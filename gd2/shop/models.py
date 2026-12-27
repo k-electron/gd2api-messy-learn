@@ -13,9 +13,12 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import time
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass, replace
+from functools import partial, wraps
 from importlib.metadata import version
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
@@ -171,39 +174,52 @@ GRID = tuple(Settings(leaves, rows, columns, l2, codes=codes) for leaves, rows, 
 ))  # fmt: skip
 
 
-def boosted(frame: pd.DataFrame, rows: Array, hit: Array, settings: Settings, watch: tuple[Array, Array] | None = None, seed: int = SEED, threads: int = 0) -> Any:
-    """A LightGBM booster, the same for the same input. With `watch` (rows, outcomes) it stops 100 trees after the lowest log loss there
-    and keeps the losses in `.losses`."""
+def dataset(frame: pd.DataFrame, rows: Array, hit: Array, codes: bool, reference: Any = None) -> Any:
+    """Rows of the table as LightGBM wants them. Binning is most of the work, so one is used for many settings."""
     import lightgbm
 
     from .table import KINDS
 
-    params = {k: v for k, v in asdict(settings).items() if k not in ("trees", "codes")}
-    params |= {"objective": "binary", "metric": "binary_logloss", "bagging_freq": 1, "seed": seed, "deterministic": True, "force_row_wise": True,
-               "num_threads": threads, "verbosity": -1, "cat_smooth": 50, "cat_l2": 30, "min_data_per_group": 100, "max_bin": 127}  # fmt: skip
-    names = columns_for(frame, settings)
-    kinds = [names.index(k) for k in KINDS if k in names]
-    make = lambda r, y, **more: lightgbm.Dataset(frame[names].to_numpy(np.float32)[r], np.asarray(y, dtype=float), categorical_feature=kinds, **more)  # noqa: E731
-    data = make(rows, hit)
+    names = columns_for(frame, codes)
+    x = frame.to_numpy(np.float32)[np.ix_(rows, [frame.columns.get_loc(n) for n in names])]
+    return lightgbm.Dataset(x, np.asarray(hit, dtype=float), reference=reference, params=_FIXED, categorical_feature=[names.index(k) for k in KINDS if k in names]).construct()
+
+
+_FIXED = {"objective": "binary", "metric": "binary_logloss", "bagging_freq": 1, "deterministic": True, "force_row_wise": True, "num_threads": 1, "verbosity": -1,
+          "cat_smooth": 50, "cat_l2": 30, "min_data_per_group": 100, "max_bin": 127, "feature_pre_filter": False}  # fmt: skip
+
+
+def boosted(data: Any, settings: Settings, watch: Any = None, seed: int = SEED) -> Any:
+    """A LightGBM booster, the same for the same input. With `watch` it stops 100 trees after the lowest log loss there and keeps the losses in `.losses`.
+    One thread each: many boosters side by side are faster than one with many threads, by far on a busy machine."""
+    import lightgbm
+
+    params = _FIXED | {k: v for k, v in asdict(settings).items() if k not in ("trees", "codes")} | {"seed": seed}
     if watch is None:
         return lightgbm.train(params, data, settings.trees)
     losses: dict[str, Any] = {}
-    model = lightgbm.train(params, data, settings.trees, valid_sets=[make(*watch, reference=data)],
+    model = lightgbm.train(params, data, settings.trees, valid_sets=[watch],
                            callbacks=[lightgbm.early_stopping(PATIENCE, verbose=False), lightgbm.record_evaluation(losses)])  # fmt: skip
     model.losses = losses["valid_0"]["binary_logloss"]
     return model
 
 
-def columns_for(frame: pd.DataFrame, settings: Settings) -> list[str]:
+def side_by_side(function: Callable[..., Any], *items: Iterable[Any], workers: int = 0) -> list[Any]:
+    """Like map. Threads will do, since training runs outside Python."""
+    with ThreadPoolExecutor(workers or os.cpu_count()) as pool:
+        return list(pool.map(function, *items))
+
+
+def columns_for(frame: pd.DataFrame, codes: bool) -> list[str]:
     from .table import KINDS
 
-    return [c for c in frame.columns if settings.codes or c not in KINDS]
+    return [c for c in frame.columns if codes or c not in KINDS]
 
 
 def estimate(models: Sequence[Any], frame: pd.DataFrame, rows: Array, settings: Settings) -> Array:
     """The average of the boosters, on the logit scale."""
-    x = frame[columns_for(frame, settings)].to_numpy(np.float32)[rows]
-    return sigmoid(np.mean([m.predict(x, raw_score=True, num_iteration=settings.trees) for m in models], axis=0))
+    x = frame.to_numpy(np.float32)[np.ix_(rows, [frame.columns.get_loc(n) for n in columns_for(frame, settings.codes)])]
+    return sigmoid(np.mean([m.predict(x, raw_score=True, num_iteration=settings.trees, num_threads=1) for m in models], axis=0))
 
 
 # --- choosing settings on the past --------------------------------------------------------------------
@@ -238,35 +254,50 @@ def windows(table: Table, count: int = WINDOWS, days: int = WINDOW_DAYS) -> list
     return out
 
 
-def choose_settings(frames: Sequence[pd.DataFrame], parts: Sequence[Window], grid: Sequence[Settings] = GRID, threads: int = 0) -> tuple[Settings, list[dict[str, Any]], Array]:
-    """The settings and number of trees with the lowest log loss over all windows, everything tried, and the winner's estimates."""
+def choose_settings(frames: Sequence[pd.DataFrame], parts: Sequence[Window], grid: Sequence[Settings] = GRID, workers: int = 0) -> tuple[Settings, list[dict[str, Any]], Array]:
+    """The settings and number of trees with the lowest log loss over all windows (the first of the grid if level), everything tried, and the winner's estimates."""
+
+    def one(frame: pd.DataFrame, w: Window) -> list[tuple[list[float], Any]]:
+        data: dict[bool, Any] = {}
+        out = []
+        for settings in grid:
+            if settings.codes not in data:
+                known = dataset(frame, w.rows, w.hit, settings.codes)
+                data[settings.codes] = known, dataset(frame, w.asked, w.truth, settings.codes, known)
+            model = boosted(data[settings.codes][0], settings, data[settings.codes][1])
+            out.append((model.losses, model))
+        return out
+
+    by_window, sizes = side_by_side(one, frames, parts, workers=workers), [len(w.asked) for w in parts]
     tried, best = [], None
-    for settings in grid:
-        models = [boosted(f, w.rows, w.hit, settings, (w.asked, w.truth), threads=threads) for f, w in zip(frames, parts)]
-        longest = max(len(m.losses) for m in models)
-        curves = np.array([np.r_[m.losses, np.full(longest - len(m.losses), m.losses[-1])] for m in models])
-        mean = np.average(curves, axis=0, weights=[len(w.asked) for w in parts])
+    for i, settings in enumerate(grid):
+        curves = [w[i][0] for w in by_window]
+        longest = max(map(len, curves))
+        mean = np.average([np.r_[c, np.full(longest - len(c), c[-1])] for c in curves], axis=0, weights=sizes)
         done = replace(settings, trees=int(mean.argmin()) + 1)
         tried.append(asdict(done) | {"log_loss": round(float(mean.min()), 6)})
-        if best is None or mean.min() < best[0]:
-            best = mean.min(), done, models
-    _, settings, models = best
-    return settings, tried, np.concatenate([estimate([m], f, w.asked, settings) for m, f, w in zip(models, frames, parts)])
+        if best is None or mean.min() < best[0] - 1e-9:
+            best = mean.min(), done, i
+    _, settings, i = best
+    return settings, tried, np.concatenate([estimate([m[i][1]], f, w.asked, settings) for m, f, w in zip(by_window, frames, parts)])
 
 
-def choose_ridge(frame: pd.DataFrame, parts: Sequence[Window], ridges: Sequence[float] = RIDGES) -> tuple[float, list[dict[str, Any]], Array]:
-    found: dict[float, list[Array]] = {r: [] for r in ridges}
-    for w in parts:
-        design, start = Design(frame, w.rows), None
+def choose_ridge(frame: pd.DataFrame, parts: Sequence[Window], ridges: Sequence[float] = RIDGES, workers: int = 0) -> tuple[float, list[dict[str, Any]], Array]:
+    def one(w: Window) -> dict[float, Array]:
+        design, start, out = Design(frame, w.rows), None, {}
         known, asked = design(frame, w.rows), design(frame, w.asked)
         for ridge in sorted(ridges, reverse=True):
             model = fit_logistic(known, w.hit, ridge, start)
             start = model.weights
-            found[ridge].append(model.predict(asked))
+            out[ridge] = model.predict(asked)
+        return out
+
+    by_window = side_by_side(one, parts, workers=workers)
+    found = {r: np.concatenate([w[r] for w in by_window]) for r in ridges}
     truth = np.concatenate([w.truth for w in parts])
-    tried = [{"ridge": r, "log_loss": round(log_loss(np.concatenate(found[r]), truth), 6)} for r in ridges]
+    tried = [{"ridge": r, "log_loss": round(log_loss(found[r], truth), 6)} for r in ridges]
     best = min(tried, key=lambda t: t["log_loss"])["ridge"]
-    return best, tried, np.concatenate(found[best])
+    return best, tried, found[best]
 
 
 @dataclass(frozen=True)
@@ -289,7 +320,21 @@ def calibrate(p: Array, hit: Array) -> Calibration:
 # --- training -----------------------------------------------------------------------------------------
 
 
-def build(store_dir: Path = STORE_DIR, grid: Sequence[Settings] = GRID, ridges: Sequence[float] = RIDGES, bag: int = BAG, threads: int = 0, say=lambda *a: None) -> dict[str, Any]:  # noqa: ANN001
+def one_thread_each(function: Callable[..., Any]) -> Callable[..., Any]:
+    """Matrix libraries get one thread inside, so that a result does not depend on the machine and side_by_side is not slowed down."""
+
+    @wraps(function)
+    def inside(*args: Any, **more: Any) -> Any:
+        from threadpoolctl import threadpool_limits
+
+        with threadpool_limits(1):
+            return function(*args, **more)
+
+    return inside
+
+
+@one_thread_each
+def build(store_dir: Path = STORE_DIR, grid: Sequence[Settings] = GRID, ridges: Sequence[float] = RIDGES, bag: int = BAG, workers: int = 0, say=lambda *a: None) -> dict[str, Any]:  # noqa: ANN001
     """Everything in estimates.json but `gbm_facts`. Reads the store only."""
     import pandas as pd
 
@@ -312,26 +357,27 @@ def build(store_dir: Path = STORE_DIR, grid: Sequence[Settings] = GRID, ridges: 
 
     parts = windows(table)
     truth = np.concatenate([w.truth for w in parts])
-    ridge, ridges_tried, by_line = choose_ridge(frame, parts, ridges)
+    ridge, ridges_tried, by_line = choose_ridge(frame, parts, ridges, workers)
     tell(f"regression: penalty {ridge:g}")
-    settings, tried, by_gbm = choose_settings([frame] * len(parts), parts, grid, threads)
+    settings, tried, by_gbm = choose_settings([frame] * len(parts), parts, grid, workers)
     tell(f"gbm: {settings}")
     # The words get the same settings, a finer draw of columns and a simpler and a richer neighbour. The rows of each frame are its own.
     told = [_with_words(frame, words, w.rows, w.hit, w.asked) for w in parts]
     near = tuple(dict.fromkeys([replace(settings, trees=MOST_TREES), replace(settings, trees=MOST_TREES, feature_fraction=settings.feature_fraction * 2 if settings.feature_fraction < 0.5 else 1.0),
                                 replace(settings, trees=MOST_TREES, num_leaves=max(2, settings.num_leaves // 2)), replace(settings, trees=MOST_TREES, num_leaves=2 * settings.num_leaves + 1)]))  # fmt: skip
-    text_settings, text_tried, by_text = choose_settings([f for f, _ in told], [w for _, w in told], near, threads)
+    text_settings, text_tried, by_text = choose_settings([f for f, _ in told], [w for _, w in told], near, workers)
     tell(f"gbm_text: {text_settings}")
     judged = {"regression": by_line, "gbm": by_gbm, "gbm_text": by_text}
     fixes = {name: calibrate(p, truth) for name, p in judged.items()}
 
     def fit(rows: Array, hit: Array, asked: Array) -> dict[str, Array]:
         """All three, learned from `rows`, for `asked`."""
-        models = [boosted(frame, rows, hit, settings, seed=SEED + i, threads=threads) for i in range(bag)]
         joined, w = _with_words(frame, words, rows, hit, asked)
-        readers = [boosted(joined, w.rows, w.hit, text_settings, seed=SEED + i, threads=threads) for i in range(bag)]
-        gain.append(_importance(models, columns_for(frame, settings)) | {"text: " + k: v for k, v in _importance(readers, columns_for(joined, text_settings)).items()})
-        return {"regression": regression(frame, rows, hit, asked, ridge), "gbm": estimate(models, frame, asked, settings), "gbm_text": estimate(readers, joined, w.asked, text_settings)}
+        data, read = dataset(frame, rows, hit, settings.codes), dataset(joined, w.rows, w.hit, text_settings.codes)
+        jobs = [(d, s, SEED + i) for d, s in ((data, settings), (read, text_settings)) for i in range(bag)]
+        line, *trees = side_by_side(lambda job: job(), [lambda: regression(frame, rows, hit, asked, ridge), *(partial(boosted, d, s, seed=k) for d, s, k in jobs)], workers=workers)
+        gain.append(_importance(trees[:bag], columns_for(frame, settings.codes)) | {"text: " + k: v for k, v in _importance(trees[bag:], columns_for(joined, text_settings.codes)).items()})
+        return {"regression": line, "gbm": estimate(trees[:bag], frame, asked, settings), "gbm_text": estimate(trees[bag:], joined, w.asked, text_settings)}
 
     gain: list[dict[str, float]] = []
     final = fit(rows, hit, test)

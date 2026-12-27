@@ -105,19 +105,19 @@ def cause_weights(terms: Mapping[str, float], off: float) -> dict[str, float]:
 
 # --- what the policy turns down ------------------------------------------------------------------------------------------------------------
 
-# Chances that a wish to return ends in a no, given why the thing should go back. Our judgement, set so that about one in eight conversations
-# about sending something back is denied (spec). `final_sale` never happens: neither listing nor order has a place to say it.
+# Chances that a wish to return ends in a no, given why the thing should go back. Our judgement, set so that 4-6% of all attempts are denied, about a
+# third each for being late, for goods that cannot go back, and for the condition they are in (docs/research.md). `final_sale` never happens: neither listing nor order has a place to say it.
 OUR_FAULT = {"defect", "not_as_described", "late"}  # then it does not matter that it was opened or used
-TOO_LATE = {"base": 0.012, "burst": 0.045, "indecisive": 0.030}  # those who buy in bursts or cannot decide sit on things past the 30 days
+TOO_LATE = {"base": 0.004, "burst": 0.018, "indecisive": 0.012}  # those who buy in bursts or cannot decide sit on things past the 30 days
 HOLIDAYS = 1.7  # times that for what was ordered from Black Friday to Christmas
-WORN = {"Clothing & Shoes": 0.06, "Sports & Outdoors": 0.06, "Garden, DIY & Car": 0.05, "Home & Kitchen": 0.04, "Baby & Kids": 0.05, "Electronics": 0.03,
-        "Books & Hobbies": 0.03, "Pets": 0.05}  # fmt: skip
+WORN = {"Clothing & Shoes": 0.015, "Sports & Outdoors": 0.015, "Garden, DIY & Car": 0.012, "Home & Kitchen": 0.010, "Baby & Kids": 0.012, "Electronics": 0.008,
+        "Books & Hobbies": 0.008, "Pets": 0.012}  # fmt: skip
 FOUND_IN_USE = 2.0  # times that where the thing clashes with the person, which often shows only in use
 HYGIENE = {"Skincare", "Makeup", "Underwear & Sleepwear", "Personal & Oral Care", "Fragrance", "Haircare", "Shaving & Grooming", "Swimming"}
-OPENED = 0.22  # of personal care and food that is not wanted, the part that was opened
+OPENED = 0.16  # of personal care and food that is not wanted, the part that was opened
 FOOD = {"Pantry", "Snacks & Sweets", "Coffee & Tea", "Vitamins & Supplements"}
-OWN_DAMAGE = {"defect": 0.05, "not_as_described": 0.01}  # they say it is broken; it looks dropped
-PARTS = {"Electronics": 0.03, "Books & Hobbies": 0.03, "Baby & Kids": 0.03, "Home & Kitchen": 0.02}  # box, cable or pieces are gone
+OWN_DAMAGE = {"defect": 0.018, "not_as_described": 0.004}  # they say it is broken; it looks dropped
+PARTS = {"Electronics": 0.010, "Books & Hobbies": 0.010, "Baby & Kids": 0.010, "Home & Kitchen": 0.006}  # box, cable or pieces are gone
 LESSONS = {"sooner": 0.35, "silent": 0.22}  # after a denial: asks sooner from then on, or often does not ask any more. The rest shrug
 SOONER, SILENT = 0.3, 0.35  # those who ask sooner are late this much as often; those who gave up asking do not ask in this share of cases
 DENIED_BY_TALK = 0.80  # the other denials are a form that comes back with "refused"

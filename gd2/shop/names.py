@@ -243,20 +243,20 @@ JOBS: dict[str, dict[int, str]] = {
 }
 
 WHERE: dict[tuple[str, str], str] = {
-    ("Northeast", "urban"): "in a row house neighborhood in a big Northeastern city|in an old mill city in New England|a few subway stops from downtown in a Northeastern city|in an old steel city in the Northeast|in a port city in the Northeast",
-    ("Northeast", "suburban"): "in a commuter suburb in the Northeast|in a suburb in New England|on a cul-de-sac in the Northeast|in an older suburb with a train station, in the Northeast|in the suburbs near the Northeast coast",
+    ("Northeast", "urban"): "in a row house neighborhood in a big Northeastern city|in an old mill city in New England|a few subway stops from downtown in a Northeastern city|in an old steel city in the Northeast|in a port city in the Northeast|in a walk-up neighborhood in a Northeastern city|in a college city in the Northeast",
+    ("Northeast", "suburban"): "in a commuter suburb in the Northeast|in a suburb in New England|on a cul-de-sac in the Northeast|in an older suburb with a train station, in the Northeast|in the suburbs near the Northeast coast|in a split-level suburb in the Northeast|in a leafy suburb of an old Northeastern city|in a beach suburb in the Northeast|off the turnpike in the Northeast|in a suburb of a college town in the Northeast",
     ("Northeast", "rural"): "in a small New England town|down a gravel road in the rural Northeast|in dairy country in the Northeast|in the woods in northern New England",
-    ("Midwest", "urban"): "in a brick two-flat neighborhood in a big Midwestern city|in a river city in the Midwest|in a Great Lakes city|near the university in a Midwestern college city|in an old factory city in the Midwest",
-    ("Midwest", "suburban"): "in a suburb of a Midwestern city|in a subdivision that used to be cornfields, in the Midwest|in a ring suburb in the Midwest|in a mid-sized town in the Midwest|on the edge of a Great Lakes city",
+    ("Midwest", "urban"): "in a brick two-flat neighborhood in a big Midwestern city|in a river city in the Midwest|in a Great Lakes city|near the university in a Midwestern college city|in an old factory city in the Midwest|on the south side of a big Midwestern city|in a state-capital city in the Midwest",
+    ("Midwest", "suburban"): "in a suburb of a Midwestern city|in a subdivision that used to be cornfields, in the Midwest|in a ring suburb in the Midwest|in a mid-sized town in the Midwest|on the edge of a Great Lakes city|in a brick-ranch suburb in the Midwest|in a suburb with good schools in the Midwest|by the interstate outside a Midwestern city|in a former railroad suburb in the Midwest|in a suburb across the river from a Midwestern city",
     ("Midwest", "rural"): "in a farm town in the Midwest|on a county road in the upper Midwest|in a town of nine hundred people in the Plains|near a lake in the northern Midwest",
-    ("Southeast", "urban"): "in a fast-growing Southern city|in a river city in the South|in a beach city in the Southeast|in an older neighborhood of a big Southern city|close to downtown in a Southern city",
-    ("Southeast", "suburban"): "in the suburbs of a Southern city|in a new subdivision in the Carolinas|in a gated community in Florida|in a bedroom community in the South|near a military base in the Southeast",
+    ("Southeast", "urban"): "in a fast-growing Southern city|in a river city in the South|in a beach city in the Southeast|in an older neighborhood of a big Southern city|close to downtown in a Southern city|in a college city in the South|in a hot, flat city in Florida|in a music city in the South",
+    ("Southeast", "suburban"): "in the suburbs of a Southern city|in a new subdivision in the Carolinas|in a gated community in Florida|in a bedroom community in the South|near a military base in the Southeast|in a suburb of a Tennessee city|on a cul-de-sac outside a Southern city|in a golf-course neighborhood in the Southeast|in an older suburb of a Southern city|in a lake community in the Southeast|on the Gulf side of Florida",
     ("Southeast", "rural"): "in the Appalachian foothills|in a small town in the Deep South|on a two-lane road in the rural South|in pine country in the South|in a crossroads town in the Southeast",
-    ("Southwest", "urban"): "in a big Texas city|in a desert city in the Southwest|on the south side of a Texas city|in an old neighborhood of a Southwestern city|in a high-desert city in the Southwest",
-    ("Southwest", "suburban"): "in the suburbs of a Texas city|in a stucco subdivision in the Southwest|in a retirement-heavy suburb in the desert|in a commuter town in the Southwest|on the edge of a city in Oklahoma",
+    ("Southwest", "urban"): "in a big Texas city|in a desert city in the Southwest|on the south side of a Texas city|in an old neighborhood of a Southwestern city|in a high-desert city in the Southwest|near downtown in a Texas city|in a border city in Texas",
+    ("Southwest", "suburban"): "in the suburbs of a Texas city|in a stucco subdivision in the Southwest|in a retirement-heavy suburb in the desert|in a commuter town in the Southwest|on the edge of a city in Oklahoma|in a master-planned suburb in Texas|in a suburb of a desert city|off the loop road of a Texas city|in an older suburb in the Southwest|in a new neighborhood on the edge of the desert",
     ("Southwest", "rural"): "in ranch country in Texas|in a small town in the high desert|in an oil town in the Southwest|out past the city limits in the Southwest",
-    ("West", "urban"): "in a big city on the West Coast|in a hilly neighborhood in a Western city|in a rainy city in the Northwest|near the light rail in a Western city|in an inland city in California",
-    ("West", "suburban"): "in a California suburb|in the suburbs of a Mountain West city|in a commuter town in the Northwest|in a planned community in the West|in a ranch-house suburb in the West",
+    ("West", "urban"): "in a big city on the West Coast|in a hilly neighborhood in a Western city|in a rainy city in the Northwest|near the light rail in a Western city|in an inland city in California|in a harbor city on the West Coast|in a mountain city in the West",
+    ("West", "suburban"): "in a California suburb|in the suburbs of a Mountain West city|in a commuter town in the Northwest|in a planned community in the West|in a ranch-house suburb in the West|in a beach suburb in Southern California|in a suburb of a Northwestern city|in the foothill suburbs of a Mountain West city|in a tract-house suburb in California|in a cul-de-sac neighborhood in the West",
     ("West", "rural"): "in a small mountain town in the West|in orchard country in the Northwest|on dry land outside a Western town|in a logging town in the Northwest|in a farm town in California's interior",
 }
 HOME_WORDS = {"detached": "house", "attached": "townhouse", "mobile_home": "mobile home", "small_building": "apartment", "apartment_block": "apartment", "large_building": "apartment"}
@@ -339,7 +339,7 @@ TRAIT_LINES: dict[tuple[str, int], list[str]] = {
         Orders are small, usually a single item"""),
     ("burst", 1): _lines("""{X} [doesn't|don't] order anything for two months and then five things in a weekend
         Orders come in waves, usually when something in the house gets on {p} nerves"""),
-    ("burst", 0): _lines("""{X} order[s] about once every so often, steadily, like paying a bill"""),
+    ("burst", 0): _lines("""{X} order[s] at a steady pace, like paying a bill"""),
     ("patience", 1): _lines("""It takes a lot to make {o} raise {p} voice at a stranger
         {X} [is|are] patient on the phone, partly because {s} [has|have] been on the other end of one"""),
     ("patience", 0): _lines("""{X} [has|have] no patience for being put on hold
@@ -568,15 +568,17 @@ class Teller:
                 named = self.listed(kids)
                 options = [f"{{S}} and {{p}} {spouse} are raising {named} in {roof}", f"{{X}} [has|have] {_number(len(kids))} {'kid' if len(kids) == 1 else 'kids'} with {{p}} {spouse}: {named}; they {their} {roof}",
                            f"There are {_number(len(kids) + 2)} of them in {roof}: {{o}}, {{p}} {spouse}, and {named}"]
+                if min(c["born"] for c in kids) < self.partner["from"]:
+                    del options[1]  # not a child of both
             elif len(company) > 2:
                 options.append(f"It is a full house: besides {name}, who is {{p}} {spouse.split(' ')[0]}, there {'is' if len(company) == 2 else 'are'} {_and(company[1:])}")
         elif kids and not others and len(kids) == len(self.children) <= 4:
             named = self.listed(kids)
-            options = [f"{{X}} [is|are] raising {named} on {{p}} own in {roof}", f"{{X}} live[s] in {roof} with {named}", f"It is {{o}} and {{p}} {'kid' if len(kids) == 1 else 'kids'}, {named}, in {roof}"]
+            options = [f"{{X}} [is|are] raising {named} on {{p}} own in {roof}", f"{{X}} live[s] in {roof} with {named}", f"It is {{o}} and {'' if len(kids) == 1 else '{p} kids '}{named} in {roof}"]
         elif parents and len(parents) == len(others) and not self.children:
             both = "parents" if len(parents) == 2 else {"woman": "mother", "man": "father"}[parents[0]["sex"]]
-            options = [f"{{X}} live[s] with {{p}} {both} in {roof}", f"{{X}} [has|have] a room at {{p}} {both + ('s' if both == 'parents' else '')}'{'' if both == 'parents' else 's'} place, {roof}".replace("parentss'", "parents'"),
-                       f"Home is {{p}} {both}{'' if both == 'parents' else ''}{chr(39) if both == 'parents' else chr(39) + 's'} place, {roof}"]
+            theirs = "parents'" if both == "parents" else both + "'s"
+            options = [f"{{X}} live[s] with {{p}} {both} in {roof}", f"{{X}} [has|have] a room at {{p}} {theirs} place, {roof}", f"Home is {{p}} {theirs} place, {roof}"]
             if self.age < 32:
                 options.append(f"{{X}} still live[s] with {{p}} {both}, in {roof}")
         elif mates and len(mates) == len(others) and not self.children:
@@ -598,7 +600,7 @@ class Teller:
         for relation, (woman, man, many) in words.items():
             group = [m for m in others if m["relation"] == relation]
             if len(group) == 1 and relation == "relative":
-                out.append(f"a relative, {group[0]['name']}," if len(others) > 1 else f"a relative named {group[0]['name']}")
+                out.append(f"a relative named {group[0]['name']}")
             elif len(group) == 1:
                 out.append(("a " if relation == "housemate" else "{p} ") + (woman if group[0]["sex"] == "woman" else man) + (" named " if relation == "housemate" else " ") + group[0]["name"])
             elif group:
@@ -616,7 +618,7 @@ class Teller:
     def brood(self, children: list[Mapping[str, Any]]) -> str:
         ages = [_age(c["born"], self.TODAY) for c in children]
         if all(a >= 18 for a in ages):
-            return ("{p} grown " + {"woman": "daughter", "man": "son"}[children[0]["sex"]] + " " + children[0]["name"]) if len(children) == 1 else f"{_number(len(children))} grown children, {_and([c['name'] for c in children])}"
+            return ("{p} grown " + {"woman": "daughter", "man": "son"}[children[0]["sex"]] + " " + children[0]["name"]) if len(children) == 1 else f"{_number(len(children))} grown children ({_and([c['name'] for c in children])})"
         if len(children) == 1:
             c, age = children[0], ages[0]
             how_old = f"{age}" if age else f"born {self.when(c['born'])}"
@@ -704,7 +706,7 @@ class Teller:
                 case "new_hobby" if note in p.interests[-1][1]:
                     weight, options = 1.3, [f"{{X}} took up {HOBBIES[note]} {w}", f"{{X}} got into {HOBBIES[note]} {w}"]
                 case "expecting" if any(m["relation"] == "child" and m["born"] > self.TODAY and m["until"] is None for m in p.household):
-                    weight, options = 5.0, [f"A baby is {note}"]
+                    weight, options = 5.0, [f"A baby is {note.replace('due ', 'due in ')}"]
                 case "started_school" if self.work == "student":
                     weight, options = 1.5, [f"{{X}} started {note} {w}"]
                 case "stopped_work" if self.work in ("at_home", "disabled"):
@@ -780,7 +782,8 @@ class Teller:
             x, kind = self.pets[0], self.pets[0]["kind"]
             size = {"small": "small ", "giant": "enormous "}.get(x["size"] or "", "")
             return self.say(self.rng.choice((f"{{X}} [has|have] a {size}{kind} named {x['name']}", f"There is also {x['name']}, a {size}{kind}", f"The {kind}, {x['name']}, runs the place", f"{x['name']} the {kind} gets the best seat")))
-        return self.say(self.rng.choice((f"{{X}} [has|have] {'; '.join(named)}", f"The animals: {'; '.join(named)}")))
+        listed = _and(named) if len(by_kind) == len(self.pets) else "; ".join(named)
+        return self.say(self.rng.choice((f"{{X}} [has|have] {listed}", f"The animals: {listed}")))
 
     def trouble(self) -> str | None:
         """One circumstance, now and then two; now and then one that has ended."""
@@ -829,7 +832,12 @@ class Teller:
         parts += tail[:max(1, target - len(parts))]
         if rng.random() < 0.12 and len(parts) > 3:
             parts[1], parts[2] = parts[2], parts[1]
-        return " ".join(re.sub(r",\.", ".", re.sub(r",, | , ", ", ", x)) for x in parts[:6])
+        parts = parts[:6]
+        for x in self.pets:  # whose animal is it, if nothing has said so
+            at = next((i for i, text in enumerate(parts) if x["name"] and text.startswith(x["name"] + " ") and f"{x['name']} the " not in text), None)
+            if at is not None and not any(x["name"] in text for text in parts[:at]):
+                parts[at] = self.say("{P} " + x["kind"])[:-1] + " " + parts[at]
+        return " ".join(re.sub(r",\.", ".", re.sub(r",, | , ", ", ", x)) for x in parts)
 
 
 def _age(born: date, day: date) -> int:

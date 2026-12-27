@@ -64,19 +64,13 @@ def parts_of(customers: Array, hit: Array) -> list[tuple[Array, Array]]:
     return [(a, b) for a, b in parts if len(b) and len(a) and 0 < hit[a].sum() < len(a)]
 
 
-def learned_trees(frame: pd.DataFrame, known: Array, hit: Array, customers: Array, asked: Array, grid: Sequence[Settings], threads: int) -> tuple[Array, Settings]:
-    """The first settings of the grid that no others beat, on customers left out."""
-    parts, best = parts_of(customers, hit), None
-    for settings in grid:
-        if best is not None and settings.min_data_in_leaf * 4 > len(known):
-            continue
-        fits = [boosted(frame, known[a], hit[a], settings, (known[b], hit[b]), threads=threads) for a, b in parts]
-        longest = max(len(m.losses) for m in fits)
-        mean = np.average([np.r_[m.losses, np.full(longest - len(m.losses), m.losses[-1])] for m in fits], axis=0, weights=[len(b) for _, b in parts])
-        if best is None or mean.min() < best[0] - 1e-9:
-            best = mean.min(), replace(settings, trees=int(mean.argmin()) + 1)
-    model = boosted(frame, known, hit, best[1], threads=threads)
-    return estimate([model], frame, asked, best[1]), best[1]
+def learned_trees(frame: pd.DataFrame, known: Array, hit: Array, customers: Array, asked: Array, grid: Sequence[Settings]) -> tuple[Array, Settings]:
+    """The settings of the grid that do best on customers left out; the first one if level."""
+    grid = [s for i, s in enumerate(grid) if i == 0 or s.min_data_in_leaf * 4 <= len(known)]
+    parts = [models.Window(known[a], hit[a], known[b], hit[b]) for a, b in parts_of(customers, hit)]
+    settings = models.choose_settings([frame] * len(parts), parts, grid, workers=1)[0] if parts else replace(grid[0], trees=1)
+    model = boosted(models.dataset(frame, known, hit, settings.codes), settings)
+    return estimate([model], frame, asked, settings), settings
 
 
 def learned_regression(frame: pd.DataFrame, known: Array, hit: Array, customers: Array, asked: Array) -> tuple[Array, float]:
@@ -92,40 +86,44 @@ def learned_regression(frame: pd.DataFrame, known: Array, hit: Array, customers:
     return fit_logistic(x, hit, ridge).predict(design(frame, asked)), ridge
 
 
-def learn(table: Table, words: Words, size: int, draw: int, grid: Sequence[Settings] = GRID, threads: int = 0) -> dict[str, Any]:
+def learn(table: Table, words: Words, size: int, draw: int, grid: Sequence[Settings] = GRID) -> dict[str, Any]:
     """The three models trained on one sample: their estimates for all test orders."""
     rows, returned = table.settled()
     at = sample(returned, size, draw)
     known, hit, customers = rows[at], returned[at], table.customers[rows[at]]
     line, ridge = learned_regression(table.frame, known, hit, customers, table.test)
-    trees, settings = learned_trees(table.frame, known, hit, customers, table.test, grid, threads)
+    trees, settings = learned_trees(table.frame, known, hit, customers, table.test, grid)
     joined, w = models._with_words(table.frame, words, known, hit, table.test)
-    reader, text_settings = learned_trees(joined, w.rows, hit, customers, w.asked, grid, threads)
+    reader, text_settings = learned_trees(joined, w.rows, hit, customers, w.asked, grid)
     return {"regression": line, "gbm": trees, "gbm_text": reader, "returns": int(hit.sum()), "ridge": ridge, "leaves": settings.num_leaves, "trees": settings.trees,
             "text_leaves": text_settings.num_leaves, "text_trees": text_settings.trees}  # fmt: skip
 
 
-def learn_all(store_dir: Path, cache: Path = CACHE, sizes: Sequence[int] = SIZES, draws: int = DRAWS, grid: Sequence[Settings] = GRID, threads: int = 0,
+@models.one_thread_each
+def learn_all(store_dir: Path, cache: Path = CACHE, sizes: Sequence[int] = SIZES, draws: int = DRAWS, grid: Sequence[Settings] = GRID, workers: int = 0,
               say: Callable[[str], Any] = lambda text: None) -> tuple[list[str], dict[int, list[dict[str, Any]]]]:  # fmt: skip
     """(checkout_ids, by size what `learn` gives for each draw). All lines can be drawn in one way only, so that is trained once."""
     folder = Path(cache) / store_hash(store_dir)[:16]
     folder.mkdir(parents=True, exist_ok=True)
-    table = build_table(load := load_store(store_dir))
+    table = build_table(store := load_store(store_dir))
     whole = len(table.settled()[0])
-    words, out = None, {}
-    for size in [*(s for s in sizes if s < whole), whole]:
-        out[size] = []
-        for draw in range(1 if size == whole else draws):
-            path = folder / f"{size}-{draw}.npz"
-            if not path.exists():
-                words = words or Words(load, table)
-                began = time.time()
-                with (half := path.with_name(f".{path.name}.tmp")).open("wb") as f:
-                    np.savez_compressed(f, **learn(table, words, size, draw, grid, threads))
-                half.replace(path)
-                say(f"{size:,} lines, sample {draw + 1}: {time.time() - began:.0f} s")
-            with np.load(path) as saved:
-                out[size].append({k: saved[k] if saved[k].ndim else saved[k].item() for k in saved.files})
+    jobs = [(size, draw) for size in [*(s for s in sizes if s < whole), whole] for draw in range(1 if size == whole else draws)]
+    path = lambda job: folder / f"{job[0]}-{job[1]}.npz"  # noqa: E731
+    todo = [job for job in jobs if not path(job).exists()]
+    words = Words(store, table) if todo else None
+
+    def work(job: tuple[int, int]) -> None:
+        began, half = time.time(), folder / f".{job[0]}-{job[1]}.tmp"
+        with half.open("wb") as f:
+            np.savez_compressed(f, **learn(table, words, *job, grid))
+        half.replace(path(job))
+        say(f"{job[0]:,} lines, sample {job[1] + 1}: {time.time() - began:.0f} s")
+
+    models.side_by_side(work, todo, workers=workers)
+    out: dict[int, list[dict[str, Any]]] = {}
+    for job in jobs:
+        with np.load(path(job)) as saved:
+            out.setdefault(job[0], []).append({k: saved[k] if saved[k].ndim else saved[k].item() for k in saved.files})
     return [table.keys[i] for i in table.test], out
 
 

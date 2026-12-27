@@ -444,7 +444,7 @@ def _reasons(store: Store, x: _Lines) -> dict[str, Array]:
         if name != "family_":
             out |= {f"{name}reason_share_{k}": divide(counts[:, i], seen.count) for i, k in enumerate(RETURN_REASONS[:5])}
     decided = Log(x.past(x.customer), x.reason_at).before(x.customer, x.at)
-    out["last_reason"] = decided.last(x.reason, -1)
+    out["last_reason"] = decided.last(x.reason + 1, 0)  # in codes of this kind 0 is "none so far"
     out["last_return_same_category"] = _same_as_last(decided, x.category, x)
     out["last_return_same_subcategory"] = _same_as_last(decided, x.subcategory, x)
     opened, refused = Log(x.past(x.customer), x.opened_at).before(x.customer, x.at), Log(x.past(x.customer), x.refused_at).before(x.customer, x.at)
@@ -560,8 +560,8 @@ def _contacts(store: Store, x: _Lines) -> dict[str, Array]:
                               ((CHANNELS, "channel"), (TOPIC_CODES, "topic_code"), (CASE_STATES, "outcome")))  # fmt: skip
     log = Log(who, began)
     seen, over = log.before(x.customer, x.at), Log(who, ended).before(x.customer, x.at)
-    out = {"contacts": seen.count, "days_since_contact": seen.days_since(), "last_channel": seen.last(channel, -1), "last_topic": seen.last(topic, -1)}
-    out["last_outcome"] = np.where(seen.last(ended, 0) < x.at, seen.last(result, -1), -1)  # -1 also while it is going on
+    out = {"contacts": seen.count, "days_since_contact": seen.days_since(), "last_channel": seen.last(channel + 1, 0), "last_topic": seen.last(topic + 1, 0)}
+    out["last_outcome"] = np.where(seen.last(ended, 0) < x.at, seen.last(result + 1, 0), 0)  # 0 also while it is going on
     out |= {f"contacts_{k}": seen.sum(channel == i) for i, k in enumerate(CHANNELS)}
     out |= {f"contacts_{k}": seen.sum(topic == i) for i, k in enumerate(TOPIC_CODES)}
     out |= {f"contact_ended_{k}": over.sum(result == i) for i, k in enumerate(CASE_STATES)}

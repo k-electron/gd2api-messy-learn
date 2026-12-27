@@ -18,6 +18,9 @@ November 2026, so do not rely on memory).
 7. Pass marks and effect sizes are fixed before the first live request. Later changes are dated and never tuned to Google's results.
 8. Never commit a key. Check for secrets before every push.
 9. **Docs change in the same commit as the code.**
+   **Datasets too:** `data/source`, `data/store` (with photos), `data/hidden` and the answers in `runs/live-*` are committed and pushed whenever they change,
+   together with the code that made them. `tools/save.sh "message"` checks for secrets and size, commits and pushes. Large tables are gzipped
+   (GitHub refuses files over 100 MB). Mock runs and trial shops are not committed.
 10. Before publishing a site page, check it against every item of `docs/site/requirements.md`. Add new feedback from the owner there.
     Those are instructions to you: never write them into the page.
 

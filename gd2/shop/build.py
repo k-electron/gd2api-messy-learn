@@ -210,16 +210,27 @@ def build(people: list[Person], out: Path, processes: int = 4, photos: bool = Fa
     return {"histories": histories, "daily": daily, "pairs": pairs, "past": past, "tables": tables, "truth": truth, "scenes": scenes, "world": world}
 
 
-def main() -> None:
+def trial_people(n: int, seed: int) -> list[Person]:
+    """Other people, and other luck for them: every draw hangs on the person's id."""
     from .people import build_people
 
+    people = build_people(n, seed=seed)
+    for p in people if seed != 1 else ():
+        p.person_id = f"s{seed}{p.person_id}"
+    return people
+
+
+def main() -> None:
     args = argparse.ArgumentParser(description=__doc__)
     args.add_argument("--people", type=int, default=PEOPLE)
     args.add_argument("--photos", action="store_true", help="render the photos too, which takes far longer")
     args.add_argument("--processes", type=int, default=4)
     args.add_argument("--out", type=Path, default=DATA_DIR)
+    args.add_argument("--seed", type=int, default=1, help="another one gives a trial population, for calibration")
     a = args.parse_args()
-    build(build_people(a.people), a.out, a.processes, a.photos)
+    if a.seed != 1 and a.out == DATA_DIR:
+        args.error("a trial population needs its own --out")
+    build(trial_people(a.people, a.seed), a.out, a.processes, a.photos)
 
 
 if __name__ == "__main__":

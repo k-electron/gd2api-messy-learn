@@ -36,8 +36,10 @@ PAST = (date(2025, 9, 1), date(2026, 9, 1))
 SETTLED = timedelta(days=45)  # after so long an order is kept or back, whatever the day of the week
 SIZES = {"everyday": 6000, "twin": 1500, "past": 12000}  # what a full build tries for; twins in pairs
 SHARES = {"past": 0.36, "twin": 0.15}  # of customers, at random; the rest are for everyday orders
+SHOWN = {"past": 0.10, "twin": 0.70}  # the same for the few who showed something in a photo and never said it: twins are a designed set, and a third of
+# them are to be told by photo only. Everyday rows of such customers weigh more in return (`weight`)
 SAME_PRODUCT = 8  # pairs about one product
-SAME_SUBJECT = 0.5  # of the other twins, those who told something on the same subject
+SAME_SUBJECT = 0.62  # how often the other twin is first sought among those who told something on the same subject; about half are found there
 SIMILAR = 2.0  # twins have orders and conversations within this factor of each other
 TWIN_DAYS = (date(2026, 9, 5), date(2026, 12, 20))
 
@@ -53,11 +55,18 @@ class Pick:
     ship_to: str
     state: str
     twin_id: str | None = None
+    weight: float = 1.0  # one everyday order is drawn per customer, so it stands for all that this customer placed in the period
 
 
-def group_of(person_id: str) -> str:
-    luck = stream(person_id, "group").random()
-    return "past" if luck < SHARES["past"] else "twin" if luck < SHARES["past"] + SHARES["twin"] else "everyday"
+def showed_only(h: History) -> bool:
+    """Something true of them that the shop has seen in a photo and was never told in words."""
+    told, start = told_by(h, datetime.combine(TWIN_DAYS[0], datetime.min.time())), TWIN_DAYS[1]
+    return any(hows == {"photo"} and still(h, k, start) for k, hows in told.items())
+
+
+def group_of(h: History) -> str:
+    luck, shares = stream(h.person.person_id, "group").random(), SHOWN if showed_only(h) else SHARES
+    return "past" if luck < shares["past"] else "twin" if luck < shares["past"] + shares["twin"] else "everyday"
 
 
 def talked_before(h: History, at: datetime) -> bool:
@@ -77,11 +86,13 @@ def everyday(histories: Iterable[History], most: int) -> list[Pick]:
     """A plain draw from the orders that customers with an earlier conversation placed in the test period, one per customer."""
     lines = [t for t in _lines(histories, *TEST) if talked_before(t[0], t[1].at)]
     stream("draw", "everyday").shuffle(lines)
-    out, seen = [], set()
+    out, seen, placed = [], set(), Counter(t[0].person.person_id for t in lines)
+    rarer = (1 - sum(SHARES.values())) / (1 - sum(SHOWN.values()))
     for h, o, x in lines:
         if h.person.person_id not in seen and len(out) < most:
             seen.add(h.person.person_id)
-            out.append(Pick(opaque("K", h.person.person_id), "everyday", h, o.at, x, o.gift_option, o.ship_to, o.state))
+            out.append(Pick(opaque("K", h.person.person_id), "everyday", h, o.at, x, o.gift_option, o.ship_to, o.state,
+                            weight=round(placed[h.person.person_id] * (rarer if showed_only(h) else 1.0), 4)))  # fmt: skip
     return out
 
 
@@ -287,7 +298,7 @@ def truth_of(pick: Pick, shopper: Shopper) -> dict[str, Any]:
     return {
         "id": pick.id, "set": pick.set, "person_id": h.person.person_id, "p_return": round(x.p, 6), "returned": x.returned,
         "cause": x.cause if x.returned else None, "clash": sorted(x.clash), "told": sorted(k for k, how in told.items() if how - {"ended"}),
-        "told_how": how, "told_in_denied": in_denied(h, set(x.clash) or set(near), pick.as_of), "ended": ended, "near_miss": near, "relationship": pick.state, "twin_id": pick.twin_id,
+        "told_how": how, "told_in_denied": in_denied(h, set(x.clash) or set(near), pick.as_of), "ended": ended, "near_miss": near, "relationship": pick.state, "twin_id": pick.twin_id, "weight": pick.weight,
         "terms": {k: round(v, 5) for k, v in x.terms.items()},
     }  # fmt: skip
 
@@ -295,7 +306,7 @@ def truth_of(pick: Pick, shopper: Shopper) -> dict[str, Any]:
 def choose_all(histories: Mapping[str, History], world: World, sizes: Mapping[str, int] = SIZES) -> tuple[list[Pick], list[tuple[Pick, Pick]], list[Pick]]:
     groups: dict[str, list[History]] = {"past": [], "twin": [], "everyday": []}
     for h in histories.values():
-        groups[group_of(h.person.person_id)].append(h)
+        groups[group_of(h)].append(h)
     daily = everyday(groups["everyday"], sizes["everyday"])
     taken = {x.history.person.person_id for x in daily}
     spare = [h for h in groups["everyday"] if h.person.person_id not in taken]

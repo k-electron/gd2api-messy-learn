@@ -197,6 +197,8 @@ def _union_chain(head: dict[str, Any]) -> Chain:
         "sex_band": {f"{x}|{b}": t for x, per in sexes.items() for b, t in per.items()},
         # A couple that parts goes back to what each was before.
         "before": {"single": {"partnered": {"divorced": -20.0, "single": math.log(2)}}, "divorced": {"partnered": {"single": -20.0, "divorced": math.log(2)}}},
+        # Few start again within a year of parting, and next to nobody marries.
+        "fresh": {"yes": dict.fromkeys(("single", "divorced", "widowed"), {"partnered": -1.2, "married": -3.0})},
         "strain": {"job_loss": {"married": {"divorced": 0.3}, "partnered": {"single": 0.3, "divorced": 0.3}}}})
 
 
@@ -431,6 +433,7 @@ class Life:
         self.enrolled = bool(cell["enrolled"]) and age < 35
         self.schooling: list[tuple[date, int]] = [(self.born, self.edu)]
         self.union, self.place = cell["partnership"], cell["place"]
+        self.parted: date | None = None
         self.pushes: list[tuple[int, str]] = []
         self._people(age)
         self._health()
@@ -706,11 +709,14 @@ class Life:
             given["before"] = self.before
         if any(k == "job_loss" and self.t - t <= 6 for t, k in self.pushes):
             given["strain"] = "job_loss"
+        if self.parted and (self.today - self.parted).days < 365:
+            given["fresh"] = "yes"
         old, new = self.union, self._step("partnership", self.union, **given)
         if new == old:
             return
         day, partner = self._day(), self.partner
         self.union = new
+        self.parted = day if old in ("married", "partnered") and new != "married" else self.parted
         if new == "widowed":
             assert partner
             partner["until"] = partner["died"] = day
@@ -1121,14 +1127,34 @@ class Life:
 
 # --- temperament, tastes, body ---------------------------------------------------------------------------------------
 
-# Mean and spread on the logistic scale, then the few pairs that go together a little. None of it depends on sex; age moves three traits a bit.
-TRAIT_SHAPE = {"return_habit": (-1.0, 1.25), "impulsive": (-0.45, 1.2), "thrift": (0.1, 1.2), "status": (-0.9, 1.2), "brand_loyal": (-0.1, 1.2),
-               "novelty": (-0.35, 1.2), "indecisive": (-0.8, 1.2), "bulk": (-0.4, 1.2), "burst": (-0.3, 1.15), "patience": (0.2, 1.2),
-               "openness": (0.0, 1.25), "gift_giver": (-0.2, 1.2)}
-TRAIT_LINKS = {("return_habit", "indecisive"): 0.22, ("return_habit", "impulsive"): 0.18, ("impulsive", "patience"): -0.25, ("thrift", "status"): -0.22,
-               ("brand_loyal", "novelty"): -0.3, ("impulsive", "burst"): 0.22, ("thrift", "impulsive"): -0.15, ("novelty", "status"): 0.1,
-               ("return_habit", "patience"): -0.08, ("bulk", "thrift"): 0.15}
-TRAIT_AGE = {"novelty": -0.012, "patience": 0.008, "brand_loyal": 0.008, "return_habit": -0.006}
+# THE KNOBS. If the shop's return or denial rates are out of band (docs/spec.md, Calibration), shift these a little and nothing else here.
+# Each trait is 1 / (1 + exp(-x)), x normal with this middle and spread, plus `per_year` for every year of age above 47. Never by sex.
+#   middle     moves everybody: +0.2 lifts the average by about 0.04. The good knob; keep a shift under about 0.4 at a time.
+#   spread     how different people are, in every group: below about 0.95 test_people.py fails for lack of variety, above 1.6 they pile up at 0 and 1.
+#   per_year   keep it within 0.015, or the trait starts to follow age.
+# Traits and pace have their own random stream: a shift keeps the people, their states and their order of rank. It moves that trait and what is read off it:
+# the voice of a few, and here and there a circumstance (hates_assembly leans on patience, orders_to_compare on indecisive) with the event that ends it.
+TEMPERAMENT: dict[str, tuple[float, float, float]] = {
+    #                middle spread per_year
+    "return_habit": (-1.00, 1.25, -0.006),  # sends back what others would keep
+    "indecisive":   (-0.80, 1.20, 0.0),     # orders two to compare, asks, changes the mind
+    "impulsive":    (-0.45, 1.20, 0.0),     # buys on a whim
+    "patience":     (0.20, 1.20, 0.008),    # with the shop and its agents
+    "burst":        (-0.30, 1.15, 0.0),     # orders in waves
+    "bulk":         (-0.40, 1.20, 0.0),     # several of a thing at once
+    "thrift":       (0.10, 1.20, 0.0),      # watches the price
+    "openness":     (0.00, 1.25, 0.0),      # tells the shop about themselves
+    "status":       (-0.90, 1.20, 0.0),
+    "brand_loyal":  (-0.10, 1.20, 0.008),
+    "novelty":      (-0.35, 1.20, -0.012),
+    "gift_giver":   (-0.20, 1.20, 0.0),
+}  # fmt: skip
+PACE = (7.0, 0.92, 0.08)  # orders a year: median, spread of the logarithm, and what each step of means (0 low, 1 middle, 2 high) adds to it
+TRAIT_LINKS = {  # correlations of the normal draws; the test allows 0.4 at most between any two traits
+    ("return_habit", "indecisive"): 0.22, ("return_habit", "impulsive"): 0.18, ("impulsive", "patience"): -0.25, ("thrift", "status"): -0.22,
+    ("brand_loyal", "novelty"): -0.3, ("impulsive", "burst"): 0.22, ("thrift", "impulsive"): -0.15, ("novelty", "status"): 0.1,
+    ("return_habit", "patience"): -0.08, ("bulk", "thrift"): 0.15,
+}
 
 
 @lru_cache(maxsize=1)
@@ -1145,12 +1171,17 @@ def _trait_mix() -> list[list[float]]:
     return low
 
 
+def _pace(rng: Random, means: int) -> float:
+    median, spread, by_means = PACE
+    return round(min(80.0, max(1.0, rng.lognormvariate(math.log(median) + by_means * (means - 1), spread))), 1)
+
+
 def _traits(rng: Random, age: float) -> dict[str, float]:
     draws = [rng.gauss(0, 1) for _ in TRAITS]
     out = {}
     for row, name in zip(_trait_mix(), TRAITS):
-        middle, spread = TRAIT_SHAPE[name]
-        x = middle + spread * sum(a * b for a, b in zip(row, draws)) + TRAIT_AGE.get(name, 0) * (age - 47)
+        middle, spread, per_year = TEMPERAMENT[name]
+        x = middle + spread * sum(a * b for a, b in zip(row, draws)) + per_year * (age - 47)
         out[name] = round(1 / (1 + math.exp(-x)), 3)
     return out
 
@@ -1588,9 +1619,10 @@ def _person(index: int, seed: int, cell: Mapping[str, Any], start: int, tallies:
     life = Life(cell, start, rng, tallies)
     life.run()
     first = month_start(start)
-    traits = _traits(rng, life.age)
-    interests = _interests(rng, life, traits, first)
-    voice, detail, typing = _voice(rng, life, traits, life.age)
+    own = {what: Random(f"{seed}|{what}|{index}") for what in ("traits", "pace", "interests", "voice")}
+    traits = _traits(own["traits"], life.age)
+    interests = _interests(own["interests"], life, traits, first)
+    voice, detail, typing = _voice(own["voice"], life, traits, life.age)
     home = life.homes[-1]
     demography = {
         "sex": life.sex, "group": cell["group"], "language": cell["language"], "english": cell["english"], "born_abroad": bool(cell["foreign"]),
@@ -1604,7 +1636,7 @@ def _person(index: int, seed: int, cell: Mapping[str, Any], start: int, tallies:
     life.events.sort(key=lambda e: e.when)
     return Person(
         person_id=f"p{index:05d}", name=life.name, gender=life.gender, born=life.born, demography=demography, household=life.household, pets=life.pets,
-        traits=traits, orders_per_year=round(min(80.0, max(1.0, rng.lognormvariate(math.log(7) + 0.08 * (life.means - 1), 0.92))), 1), interests=interests,
+        traits=traits, orders_per_year=_pace(own["pace"], life.means), interests=interests,
         sizes=_body(rng, life), life=life.events, states=life.states, circumstances=[], voice=voice, detail=detail, typing=typing,
         channel_taste=_channels(rng, life.age), account_opened=_opened(rng, life))
 

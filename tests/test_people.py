@@ -236,6 +236,18 @@ def test_traits_are_nearly_independent_and_wide_in_every_group():
             assert max(p.orders_per_year for p in group) / min(p.orders_per_year for p in group) > 13
 
 
+def test_a_turned_knob_moves_that_trait_and_leaves_the_lives_alone(monkeypatch):
+    before = people.build_people(250, seed=4, processes=1)
+    middle, *rest = people.TEMPERAMENT["patience"]
+    monkeypatch.setitem(people.TEMPERAMENT, "patience", (middle + 0.2, *rest))
+    after = people.build_people(250, seed=4, processes=1)
+    for a, b in zip(before, after):
+        assert (a.name, a.born, a.demography, a.states, a.orders_per_year, a.interests) == (b.name, b.born, b.demography, b.states, b.orders_per_year, b.interests)
+        assert {t for t in people.TRAITS if a.traits[t] != b.traits[t]} <= {"patience"} and b.traits["patience"] >= a.traits["patience"]
+    assert sum(a.circumstances != b.circumstances or a.life != b.life for a, b in zip(before, after)) < 0.05 * 250  # a few circumstances lean on temperament
+    assert 0.02 < sum(b.traits["patience"] - a.traits["patience"] for a, b in zip(before, after)) / 250 < 0.06
+
+
 def test_orders_are_heavy_tailed_and_a_quarter_of_accounts_recent():
     pace = sorted(p.orders_per_year for p in crowd())
     assert 6 <= median(pace) <= 8 and pace[int(0.95 * len(pace))] > 25 and pace[int(0.05 * len(pace))] < 2.5
@@ -303,8 +315,8 @@ ORDINARY = set(  # capitalised words that are not somebody's name
     "Returning Hunting Paying Sales Store New Small Scented Perfume Wool Cheap Loud Everybody Anything Church Picking Retirement Walking Tagalog Spanish Chinese Vietnamese "
     "Korean Japanese Arabic Haitian Creole Portuguese After Since Home Hardly Online Sunday Thursday Christmas February September May October April March January June July August "
     "November December Northeast Northeastern Midwest Midwestern Southern South Southeast Southwest Southwestern West Western Northwest Coast Texas Florida California Oklahoma "
-    "Carolinas New England Great Lakes Mountain Plains Appalachian Deep US TV Wi-Fi Wi Fi GHz EMT HVAC Army Navy Y iPhone Android A An No Nice Pneumonia Gallbladder Heart Kidney "
-    "Cancer And For To Of With Besides Near Down Out Close".split())
+    "Carolinas New England Great Lakes Mountain Plains Appalachian Deep Tennessee Gulf Northwestern US TV Wi-Fi Wi Fi GHz EMT HVAC Army Navy Y iPhone Android A An No Nice Pneumonia Gallbladder Heart Kidney "
+    "Cancer And For To Of With Besides Near Down Out Close By Off".split())
 
 
 def _words_about(p) -> set[str]:
@@ -321,7 +333,7 @@ def test_backstories_name_only_people_who_exist():
 def test_backstories_agree_with_the_data():
     for p in crowd():
         text, d = p.backstory, p.demography
-        assert 2 <= len(re.findall(r"[.!?](?= |$)", text)) <= 7, text
+        assert 3 <= len(re.findall(r"[.!?](?= |$)", text)) <= 6, text
         assert "{" not in text and "[" not in text and "  " not in text and ",." not in text and "None" not in text, text
         assert p.name in text and re.search(rf"\b{age_on(p.born, LAST_DAY)}\b", text), text
         status, there = p.states["partnership"], [m for m in p.household if m["until"] is None and m["from"] <= LAST_DAY]
