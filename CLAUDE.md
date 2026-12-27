@@ -44,5 +44,5 @@ Context rot is the main risk, so the main session coordinates and subagents do t
 
 Look at counts, keys and a few rows first. Never print a whole data file.
 
-Python: `. .venv/bin/activate`. Python 3.11+, small functions, comments only for the non-obvious. Core needs httpx and pillow only; training
+Python: `. .venv/bin/activate`. Python 3.11+, small functions, comments only for the non-obvious. Core needs httpx, pillow and numpy; training
 may use the extra `ml`. Test: `python -m pytest -q -n auto` (never touches the network).

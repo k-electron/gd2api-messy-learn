@@ -68,3 +68,13 @@ test orders are scored once, with the final settings.
 planned part of the shop (spec, *Conversations*). One more group is reported, without a verdict: test orders whose customer was denied a return before, and among
 them those who told the shop a fact in that conversation. The tables call such an item kept, so the trained models may read it as a good purchase.
 No mark has changed, and no test order had been sent.
+
+**2026-12-28, gaps in the marks, found while the scoring was written.** Still no test order had been sent, and the store was not finished.
+
+- **Question 7** cannot be measured as worded: in a twin pair the partner of a false lead is always the order that clashes. Orders with an ended circumstance or a near miss
+  are therefore compared with other twin orders that do not clash and whose customers said nothing of the kind, at equal true odds.
+- **M2 and question 3:** a gain can be clearly above zero and still be sure to be tiny (below 0.005, with an interval that excludes 0.01). That falls short.
+- **Question 8** covers everyday orders and twins. It holds up only if Google is ahead on both, and falls short if it is behind on either.
+- **Question 5:** the everyday set holds one order per customer, so frequent buyers are under-counted. Shares are weighted by the number of the customer's order lines in the
+  test period (`weight` in `truth.jsonl`). The ranking questions stay unweighted: they are about telling customers' orders apart.
+- **No verdict on fewer than 30** orders or pairs.

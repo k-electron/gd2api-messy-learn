@@ -195,7 +195,7 @@ JSONL in `store/`, gzipped where large, exactly these fields:
 - **past**: `order_id, line_id`: the settled lines that Google rates too.
 
 `hidden/truth.jsonl`, one line per test and past order: `id` (the checkout's, or `order_id/line_id`), `set` (`everyday|twin|past`), `person_id, p_return, returned, cause, clash[]` (kinds),
-`told[]` (kinds the customer had told by then), `told_how` (`text|photo|both|null`), `told_in_denied` (a circumstance was told in a denied return), `ended[]`, `near_miss[]`, `relationship, twin_id, terms{}`.
+`told[]` (kinds the customer had told by then), `told_how` (`text|photo|both|null`), `told_in_denied` (a circumstance was told in a denied return), `ended[]`, `near_miss[]`, `relationship, twin_id, weight, terms{}`.
 
 The trained models get everything tabular, contacts included: number of conversations, channel, topic code, outcome, reason codes, refusals,
 days since the last contact, message and photo counts. Only words and pictures are Google's alone.

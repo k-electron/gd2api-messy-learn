@@ -369,3 +369,17 @@ def test_command_line(mock_run, capsys, monkeypatch):
     for text in ("15", "0m", "x", "5d"):
         with pytest.raises(SystemExit):
             cli.main(["watch", "--run-dir", str(run), "--every", text, "--to", str(home)])
+
+
+def test_learning_curve_comes_from_the_run_first(tmp_path):
+    row = {"n": 50, "returns": 7.5, "draws": 3, "spearman": [0.1, 0.2, 0.3], "auroc": [0.5, 0.5, 0.5], "minus_google": None}
+    curve = {"meta": {"store_hash": score.trained.store_hash(MINI)}, "sizes": [50], "draws": 3, "google": None, "reading": None, "curves": {"gbm": [row]}}
+    general, run = tmp_path / "curve.json", tmp_path / "run"
+    run.mkdir()
+    general.write_text(json.dumps(curve))
+    got = score_data.curve_of(run, general, MINI)
+    assert got["curves"]["gbm"][0]["rank"] == [0.2, 0.12, 0.28] and not got["with_google"]
+    (run / "curve.json").write_text(json.dumps(curve | {"google": {"spearman": 0.4, "auroc": 0.6}}))
+    assert score_data.curve_of(run, general, MINI)["google"]["spearman"] == 0.4
+    general.write_text(json.dumps(curve | {"meta": {"store_hash": "other"}}))
+    assert score_data.curve_of(tmp_path, general, MINI) is None
