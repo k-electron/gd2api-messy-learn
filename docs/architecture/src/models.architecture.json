@@ -1,0 +1,201 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "parentHref": "index.html#models",
+    "title": "Who learns from what",
+    "locale": "en",
+    "output": "models.html",
+    "quality_profile": "showcase",
+    "legend": {
+      "mode": "hidden"
+    },
+    "viewBox": [
+      320,
+      432
+    ]
+  },
+  "components": [
+    {
+      "id": "past",
+      "type": "database",
+      "label": "Past orders of the shop",
+      "sublabel": "each with what came of it",
+      "pos": [
+        12,
+        14
+      ],
+      "size": [
+        296,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "nums",
+      "type": "database",
+      "label": "Figures",
+      "sublabel": "counts, rates, days",
+      "pos": [
+        12,
+        106
+      ],
+      "size": [
+        178,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "words",
+      "type": "database",
+      "label": "Words",
+      "sublabel": "from the talks",
+      "pos": [
+        214,
+        106
+      ],
+      "size": [
+        94,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "reg",
+      "type": "backend",
+      "label": "Regression",
+      "sublabel": "adds them up",
+      "pos": [
+        12,
+        206
+      ],
+      "size": [
+        92,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "gbm",
+      "type": "backend",
+      "label": "GBM",
+      "sublabel": "many trees",
+      "pos": [
+        116,
+        206
+      ],
+      "size": [
+        74,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "text",
+      "type": "backend",
+      "label": "GBM + text",
+      "sublabel": "for comparison",
+      "pos": [
+        202,
+        206
+      ],
+      "size": [
+        106,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "google",
+      "type": "external",
+      "label": "Google",
+      "sublabel": "never trained",
+      "pos": [
+        12,
+        316
+      ],
+      "size": [
+        92,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "both",
+      "type": "backend",
+      "label": "GBM + Google",
+      "sublabel": "learns how far to trust each",
+      "pos": [
+        128,
+        316
+      ],
+      "size": [
+        180,
+        52
+      ],
+      "icon": "none"
+    }
+  ],
+  "connections": [
+    {
+      "id": "past-nums",
+      "from": "past",
+      "to": "nums",
+      "variant": "emphasis",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "past-words",
+      "from": "past",
+      "to": "words",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "nums-reg",
+      "from": "nums",
+      "to": "reg",
+      "variant": "emphasis",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "nums-gbm",
+      "from": "nums",
+      "to": "gbm",
+      "variant": "emphasis",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "nums-text",
+      "from": "nums",
+      "to": "text"
+    },
+    {
+      "id": "words-text",
+      "from": "words",
+      "to": "text",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "gbm-both",
+      "from": "gbm",
+      "to": "both",
+      "variant": "emphasis",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "google-both",
+      "from": "google",
+      "to": "both",
+      "variant": "emphasis",
+      "fromSide": "right",
+      "toSide": "left"
+    }
+  ]
+}

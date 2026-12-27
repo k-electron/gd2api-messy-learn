@@ -1,0 +1,281 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "parentHref": "index.html#acts",
+    "title": "Who says what, and what follows",
+    "locale": "en",
+    "output": "acts.html",
+    "quality_profile": "showcase",
+    "legend": {
+      "mode": "hidden"
+    },
+    "viewBox": [
+      320,
+      596
+    ]
+  },
+  "components": [
+    {
+      "id": "open",
+      "type": "frontend",
+      "label": "Greets",
+      "sublabel": "states the problem",
+      "pos": [
+        18,
+        32
+      ],
+      "size": [
+        124,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "ask",
+      "type": "backend",
+      "label": "Asks",
+      "sublabel": "a detail, a photo",
+      "pos": [
+        178,
+        130
+      ],
+      "size": [
+        124,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "tell",
+      "type": "frontend",
+      "label": "Tells",
+      "sublabel": "or sends a photo",
+      "pos": [
+        18,
+        130
+      ],
+      "size": [
+        124,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "push",
+      "type": "frontend",
+      "label": "Pushes back",
+      "sublabel": "or vents",
+      "pos": [
+        18,
+        236
+      ],
+      "size": [
+        124,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "explain",
+      "type": "backend",
+      "label": "Explains",
+      "sublabel": "refuses, comforts",
+      "pos": [
+        178,
+        236
+      ],
+      "size": [
+        124,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "accept",
+      "type": "frontend",
+      "label": "Accepts",
+      "sublabel": "or says no",
+      "pos": [
+        18,
+        342
+      ],
+      "size": [
+        124,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "offer",
+      "type": "backend",
+      "label": "Offers",
+      "sublabel": "refund, exchange",
+      "pos": [
+        178,
+        342
+      ],
+      "size": [
+        124,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "confirm",
+      "type": "backend",
+      "label": "Confirms",
+      "sublabel": "what happens next",
+      "pos": [
+        178,
+        434
+      ],
+      "size": [
+        124,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "thank",
+      "type": "frontend",
+      "label": "Thanks",
+      "sublabel": "says goodbye",
+      "pos": [
+        18,
+        434
+      ],
+      "size": [
+        124,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "close",
+      "type": "backend",
+      "label": "Closes",
+      "sublabel": "the conversation",
+      "pos": [
+        178,
+        526
+      ],
+      "size": [
+        124,
+        52
+      ],
+      "icon": "none"
+    }
+  ],
+  "connections": [
+    {
+      "id": "open-ask",
+      "from": "open",
+      "to": "ask",
+      "variant": "emphasis",
+      "fromSide": "right",
+      "toSide": "top"
+    },
+    {
+      "id": "ask-tell",
+      "from": "ask",
+      "to": "tell",
+      "variant": "emphasis",
+      "fromSide": "left",
+      "toSide": "right"
+    },
+    {
+      "id": "tell-ask",
+      "from": "tell",
+      "to": "ask",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "tell-explain",
+      "from": "tell",
+      "to": "explain"
+    },
+    {
+      "id": "explain-push",
+      "from": "explain",
+      "to": "push",
+      "fromSide": "left",
+      "toSide": "right"
+    },
+    {
+      "id": "push-explain",
+      "from": "push",
+      "to": "explain",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "explain-offer",
+      "from": "explain",
+      "to": "offer",
+      "variant": "emphasis",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "push-offer",
+      "from": "push",
+      "to": "offer"
+    },
+    {
+      "id": "offer-accept",
+      "from": "offer",
+      "to": "accept",
+      "variant": "emphasis",
+      "fromSide": "left",
+      "toSide": "right"
+    },
+    {
+      "id": "accept-confirm",
+      "from": "accept",
+      "to": "confirm",
+      "variant": "emphasis"
+    },
+    {
+      "id": "confirm-thank",
+      "from": "confirm",
+      "to": "thank",
+      "variant": "emphasis",
+      "fromSide": "left",
+      "toSide": "right"
+    },
+    {
+      "id": "thank-close",
+      "from": "thank",
+      "to": "close",
+      "variant": "emphasis"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Customer",
+      "wraps": [
+        "open",
+        "tell",
+        "push",
+        "accept",
+        "thank"
+      ],
+      "pad": 8
+    },
+    {
+      "kind": "security-group",
+      "label": "Agent",
+      "wraps": [
+        "ask",
+        "explain",
+        "offer",
+        "confirm",
+        "close"
+      ],
+      "pad": 8
+    }
+  ]
+}

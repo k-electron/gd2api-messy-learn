@@ -1,0 +1,272 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "parentHref": "index.html#world",
+    "title": "How the shop is made",
+    "locale": "en",
+    "output": "world.html",
+    "quality_profile": "showcase",
+    "legend": {
+      "mode": "hidden"
+    },
+    "viewBox": [
+      320,
+      660
+    ]
+  },
+  "components": [
+    {
+      "id": "goods",
+      "type": "database",
+      "label": "Our lists",
+      "sublabel": "goods, agents, words",
+      "pos": [
+        14,
+        14
+      ],
+      "size": [
+        136,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "census",
+      "type": "database",
+      "label": "US Census",
+      "sublabel": "who lives with whom",
+      "pos": [
+        170,
+        14
+      ],
+      "size": [
+        136,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "life",
+      "type": "backend",
+      "label": "Life chains",
+      "sublabel": "month by month",
+      "pos": [
+        170,
+        122
+      ],
+      "size": [
+        136,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "person",
+      "type": "database",
+      "label": "A person",
+      "sublabel": "traits, facts, past",
+      "pos": [
+        170,
+        214
+      ],
+      "size": [
+        136,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "years",
+      "type": "backend",
+      "label": "Years of buying",
+      "sublabel": "orders and talks",
+      "pos": [
+        170,
+        306
+      ],
+      "size": [
+        136,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "truth",
+      "type": "database",
+      "label": "The truth",
+      "sublabel": "odds, moods, scenes",
+      "pos": [
+        170,
+        398
+      ],
+      "size": [
+        136,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "store",
+      "type": "database",
+      "label": "Shop records",
+      "sublabel": "and talks, photos",
+      "pos": [
+        14,
+        398
+      ],
+      "size": [
+        136,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "view",
+      "type": "security",
+      "label": "The only door",
+      "sublabel": "nothing from later",
+      "pos": [
+        14,
+        490
+      ],
+      "size": [
+        136,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "asked",
+      "type": "frontend",
+      "label": "The contestants",
+      "sublabel": "rate new orders",
+      "pos": [
+        14,
+        582
+      ],
+      "size": [
+        136,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "score",
+      "type": "backend",
+      "label": "Scoring",
+      "sublabel": "after the answers",
+      "pos": [
+        170,
+        582
+      ],
+      "size": [
+        136,
+        52
+      ],
+      "icon": "none"
+    }
+  ],
+  "connections": [
+    {
+      "id": "census-life",
+      "from": "census",
+      "to": "life",
+      "variant": "emphasis",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "life-person",
+      "from": "life",
+      "to": "person",
+      "variant": "emphasis",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "person-years",
+      "from": "person",
+      "to": "years",
+      "variant": "emphasis",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "goods-years",
+      "from": "goods",
+      "to": "years",
+      "fromSide": "bottom",
+      "toSide": "left"
+    },
+    {
+      "id": "years-store",
+      "from": "years",
+      "to": "store",
+      "variant": "emphasis",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "years-truth",
+      "from": "years",
+      "to": "truth",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "store-view",
+      "from": "store",
+      "to": "view",
+      "variant": "emphasis",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "view-asked",
+      "from": "view",
+      "to": "asked",
+      "variant": "emphasis",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "asked-score",
+      "from": "asked",
+      "to": "score",
+      "variant": "emphasis",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "truth-score",
+      "from": "truth",
+      "to": "score",
+      "fromSide": "bottom",
+      "toSide": "top"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Hidden",
+      "wraps": [
+        "life",
+        "person",
+        "years",
+        "truth"
+      ],
+      "pad": 8
+    },
+    {
+      "kind": "security-group",
+      "label": "What a shop has",
+      "wraps": [
+        "store",
+        "view",
+        "asked"
+      ],
+      "pad": 8
+    }
+  ]
+}

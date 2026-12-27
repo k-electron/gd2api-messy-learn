@@ -1,0 +1,284 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "parentHref": "index.html#scoring",
+    "title": "From answers to eight verdicts",
+    "locale": "en",
+    "output": "scoring.html",
+    "quality_profile": "showcase",
+    "legend": {
+      "mode": "hidden"
+    },
+    "viewBox": [
+      320,
+      800
+    ]
+  },
+  "components": [
+    {
+      "id": "answers",
+      "type": "database",
+      "label": "Everyone’s ratings",
+      "sublabel": "all saved",
+      "pos": [
+        12,
+        14
+      ],
+      "size": [
+        138,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "truth",
+      "type": "database",
+      "label": "The hidden truth",
+      "sublabel": "odds and outcomes",
+      "pos": [
+        170,
+        14
+      ],
+      "size": [
+        138,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "join",
+      "type": "backend",
+      "label": "Put side by side",
+      "sublabel": "for the first time",
+      "pos": [
+        12,
+        106
+      ],
+      "size": [
+        296,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "score",
+      "type": "security",
+      "label": "Score",
+      "sublabel": "by set marks",
+      "pos": [
+        12,
+        206
+      ],
+      "size": [
+        88,
+        580
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "m1",
+      "type": "frontend",
+      "label": "Google beats the GBM?",
+      "sublabel": "a main result",
+      "pos": [
+        132,
+        206
+      ],
+      "size": [
+        176,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "m2",
+      "type": "frontend",
+      "label": "Helps the GBM?",
+      "sublabel": "the other main result",
+      "pos": [
+        132,
+        281
+      ],
+      "size": [
+        176,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "q3",
+      "type": "backend",
+      "label": "Do messages help?",
+      "sublabel": "with and without them",
+      "pos": [
+        132,
+        356
+      ],
+      "size": [
+        176,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "q4",
+      "type": "backend",
+      "label": "Can it read?",
+      "sublabel": "twins",
+      "pos": [
+        132,
+        431
+      ],
+      "size": [
+        176,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "q5",
+      "type": "backend",
+      "label": "Are its odds honest?",
+      "sublabel": "says 30%, is it 30%?",
+      "pos": [
+        132,
+        506
+      ],
+      "size": [
+        176,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "q6",
+      "type": "backend",
+      "label": "Does it see photos?",
+      "sublabel": "with and without them",
+      "pos": [
+        132,
+        581
+      ],
+      "size": [
+        176,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "q7",
+      "type": "backend",
+      "label": "Fooled by old news?",
+      "sublabel": "facts that ended",
+      "pos": [
+        132,
+        656
+      ],
+      "size": [
+        176,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "q8",
+      "type": "backend",
+      "label": "Or could a GBM read it?",
+      "sublabel": "GBM + text",
+      "pos": [
+        132,
+        731
+      ],
+      "size": [
+        176,
+        52
+      ],
+      "icon": "none"
+    }
+  ],
+  "connections": [
+    {
+      "id": "answers-join",
+      "from": "answers",
+      "to": "join",
+      "variant": "emphasis",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "truth-join",
+      "from": "truth",
+      "to": "join",
+      "variant": "emphasis",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "join-score",
+      "from": "join",
+      "to": "score",
+      "variant": "emphasis",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "score-m1",
+      "from": "score",
+      "to": "m1",
+      "variant": "emphasis",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "score-m2",
+      "from": "score",
+      "to": "m2",
+      "variant": "emphasis",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "score-q3",
+      "from": "score",
+      "to": "q3",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "score-q4",
+      "from": "score",
+      "to": "q4",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "score-q5",
+      "from": "score",
+      "to": "q5",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "score-q6",
+      "from": "score",
+      "to": "q6",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "score-q7",
+      "from": "score",
+      "to": "q7",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "score-q8",
+      "from": "score",
+      "to": "q8",
+      "fromSide": "right",
+      "toSide": "left"
+    }
+  ]
+}

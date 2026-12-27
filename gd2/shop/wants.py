@@ -11,7 +11,7 @@ import math
 import re
 from collections.abc import Iterable, Mapping
 from datetime import date, timedelta
-from functools import cached_property, lru_cache
+from functools import cache, cached_property
 from random import Random
 from statistics import median
 from typing import Any
@@ -111,7 +111,7 @@ class Shelf:
         self.index = {p.sku: i for i, p in enumerate(self.products)}
         self.kinds = dict(kinds)
         rows = self.products
-        of = lambda f, kind=float: np.array([f(p) for p in rows], dtype=kind)  # noqa: E731
+        of = lambda f, kind=float: np.array([f(p) for p in rows], dtype=kind)
         self.price, self.defect, self.gift = of(lambda p: p.price), of(lambda p: p.defect_rate), of(lambda p: p.giftable)
         self.days = of(lambda p: p.consumable_days or 0)
         self.listed = of(lambda p: p.listed_on.toordinal(), int)
@@ -144,6 +144,7 @@ class Shelf:
         self.calendars = list(dict.fromkeys(calendar_for(p.category, p.subcategory, p.title) for p in rows))
         self.calendar = of(lambda p: self.calendars.index(calendar_for(p.category, p.subcategory, p.title)), int)
         self.clash_of = {k: of(lambda p, k=k: k in self.verdict(self.index[p.sku], _middle(p))[0], bool) for k in self.kinds}
+        self.subject_of = {k: self.clash_of[k] | of(lambda p, k=k: k in self.verdict(self.index[p.sku], _middle(p))[1], bool) for k in self.kinds}
         self._seasons: dict[Any, np.ndarray] = {}
 
     def _fame(self) -> None:
@@ -157,12 +158,12 @@ class Shelf:
                     of[new] = 0.7 * of[old] + 0.7 * of[new]
         self.popularity = np.exp(SPREAD * self.fame) * np.array([CATEGORY_DEMAND[p.category] for p in rows])
 
-    @lru_cache(maxsize=None)  # noqa: B019 - one shelf per process
+    @cache  # noqa: B019 - one shelf per process
     def verdict(self, i: int, size: str | None) -> tuple[frozenset[str], frozenset[str]]:
         """(kinds the product clashes with, kinds it is safe for), by its listing."""
         return judge(self.products[i].listing, size, self.kinds)
 
-    @lru_cache(maxsize=None)  # noqa: B019
+    @cache  # noqa: B019
     def suits(self, size: str) -> np.ndarray:
         """1, or little where the title names another size of dog."""
         return np.array([UNSUITED if any(rx.search(p.title) and size not in fine for rx, fine in SUITS) else 1.0 for p in self.products])
@@ -182,7 +183,7 @@ class Shelf:
         shares = np.bincount(self.calendar, self.popularity * np.where(self.days > 0, 2.0, 1.0), len(self.calendars))
         return list(zip(self.calendars, (shares / shares.sum()).tolist()))
 
-    @lru_cache(maxsize=None)  # noqa: B019
+    @cache  # noqa: B019
     def rush(self, month: int, keen: float, waits: float) -> tuple[np.ndarray, np.ndarray]:
         """Of each day of a month: orders for oneself, and orders of presents, over an average day. Part of what people order knows no season."""
         first, after = month_start(month), month_start(month + 1)
@@ -279,7 +280,7 @@ class Wants:
             if months and -30 <= (day - e.when).days < months * 30.4:
                 for tag in tags:
                     taste[names[tag]] = max(taste[names[tag]], weight)
-        own, other = self._departments(day)
+        own, _ = self._departments(day)
         for tag, department in (("womenswear", "womens"), ("menswear", "mens")):
             if department in own:
                 taste[names[tag]] = max(taste[names[tag]], PLAIN_CLOTHES)

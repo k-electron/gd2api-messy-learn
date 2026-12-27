@@ -1,6 +1,7 @@
 """Builds data/source/population.jsonl.gz from the Census Bureau's ACS 2024 1-year public use microdata (PUMS).
 
-    python tools/build_population.py WORK_DIR            # WORK_DIR holds csv_pus.zip and csv_hus.zip; about 5 minutes, 6 GB of memory
+    python tools/build_population.py WORK_DIR   # WORK_DIR holds csv_pus.zip and csv_hus.zip; about 3 minutes, 6 GB of memory
+    python tools/build_population.py fit        # only the sampling weights again, after a change of the chains
 
 Needs pandas and pyarrow (not part of the package). The files come from
 https://www2.census.gov/programs-surveys/acs/data/pums/2024/1-Year/. Two things are kept:
@@ -23,6 +24,7 @@ import numpy as np
 import pandas as pd
 import pyarrow.csv as pacsv
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 OUT = Path(__file__).resolve().parents[1] / "data" / "source" / "population.jsonl.gz"
 CELLS = 40_000
 SEED = 20240701
@@ -290,16 +292,91 @@ def draw(f: pd.DataFrame) -> list[dict]:
     return [cells[i] for i in rng.permutation(len(cells))]  # the file's order says nothing
 
 
+# --- the last correction ---------------------------------------------------------------------------------------------
+
+FITTED = ("partnership", "place", "work", "young", "alone", "income")  # by age group
+
+
+def _outcome(job: tuple[int, dict, int]) -> dict[str, str] | None:
+    from gd2.shop import people
+
+    return people.snapshot(people._person(job[0], SEED, job[1], job[2]), people.date(2024, 7, 1))
+
+
+def fit(cells: list[dict]) -> list[float]:
+    """Sampling weights for the cells. A cell is the state in January 2021, the census describes July 2024. In between the chains drift a little.
+    Every cell is walked once; then each start group (say, married at 45 to 54) gets a factor, moved until the walked sample meets the census.
+    The factors belong to groups at the start, never to what became of a person, so no kind of luck is selected."""
+    from concurrent.futures import ProcessPoolExecutor
+
+    from gd2.shop import people
+
+    young = [(c, t) for c, t in people._starts(len(cells), SEED) if t > 0]
+    people.life_chains(), people.donors()
+    jobs = [(i, c, t) for i, (c, t) in enumerate([(c, 0) for c in cells] + young)]
+    with ProcessPoolExecutor() as pool:
+        after = list(pool.map(_outcome, jobs, chunksize=200))
+    base = np.array(people._age_weights(cells))
+    base *= (len(cells) - len(young)) / base.sum()
+    weight0 = np.concatenate([base, np.ones(len(young))]) * np.array([o is not None for o in after])
+    group = lambda a: str(max(x for x in (18, 25, 35, 45, 55, 65, 75) if x <= a))  # noqa: E731
+    before = [dict(ages=group(c["age"] + 4), partnership=c["partnership"], place=c["place"], work=c["work"], alone="no" if c["household"] else "yes",
+                   young="yes" if any(m[1] < 18 for m in c["household"]) else "no", income=str(max(x for x in (0, 25, 50, 75, 100, 150, 200) if x * 1000 <= c["income"])))
+              for c in cells]
+    wanted = census_targets()
+    end = {f: np.array([f"{o['ages']}|{o[f]}" if o else "" for o in after]) for f in FITTED}
+    start = {f: np.array([f"{b['ages']}|{b[f]}" for b in before]) for f in FITTED}
+    masks = {(f, k): (start[f] == k, end[f] == k) for f in FITTED for k in wanted[f]}
+    of_age = {a: np.char.startswith(end["work"], a + "|") for a in ("18", "25", "35", "45", "55", "65", "75")}
+    factors = {k: 1.0 for k in masks}
+    for _ in range(150):
+        w = np.ones(len(cells))
+        for k, (mine, _there) in masks.items():
+            w[mine] *= factors[k]
+        full = weight0 * np.concatenate([w, np.ones(len(young))])
+        for (f, k), (_mine, there) in masks.items():
+            now = full[there].sum() / full[of_age[k.split("|")[0]]].sum()
+            factors[f, k] = float(np.clip(factors[f, k] * (max(wanted[f][k], 1e-4) / max(now, 1e-4)) ** 0.15, 0.6, 1.7))
+    w /= np.average(w, weights=base)
+    size = (base * w).sum() ** 2 / ((base * w) ** 2).sum() / (base.sum() ** 2 / (base**2).sum())
+    print(f"fitted weights from {w.min():.2f} to {w.max():.2f}, effective sample {size:.0%}")
+    return w.round(3).tolist()
+
+
+def census_targets() -> dict[str, dict[str, float]]:
+    from gd2.shop import people
+
+    t = people.census()[0]["targets"]
+    return {f: {f"{a}|{v}": s for a, row in t[f"{f}_by_age"].items() for v, s in row.items()} for f in FITTED}
+
+
+def write(head: dict, cells: list[dict]) -> None:
+    with open(OUT, "wb") as raw, gzip.GzipFile(filename="", mode="wb", fileobj=raw, mtime=0) as out:
+        for record in [head, *cells]:
+            out.write((json.dumps(record, separators=(",", ":")) + "\n").encode())
+
+
+def refit() -> None:
+    """Needed again whenever the chains change; does not need the census files."""
+    from gd2.shop import people
+
+    head, cells = people.census()
+    for c in cells:
+        c.pop("w", None)
+    write(head, [{**c, "w": w} for c, w in zip(cells, fit(cells))])
+
+
 def main() -> None:
+    if sys.argv[1:] == ["fit"]:
+        return refit()
     work = Path(sys.argv[1])
     f = derive(load(work)).assign(sex_=lambda d: d.SEX)
     adults = f[f.AGEP >= 18]
     head = {"source": "U.S. Census Bureau, 2024 American Community Survey 1-year Public Use Microdata Sample; coarsened and blurred by us",
             "adults": int(adults.PWGTP.sum()), "records": len(adults), "rates": rates(adults), "targets": targets(adults)}
     cells = draw(f)
-    with open(OUT, "wb") as raw, gzip.GzipFile(filename="", mode="wb", fileobj=raw, mtime=0) as out:
-        for record in [head, *cells]:
-            out.write((json.dumps(record, separators=(",", ":")) + "\n").encode())
+    write(head, cells)
+    refit()
     print(f"{len(cells):,} cells from {len(adults):,} records, {OUT.stat().st_size / 1e6:.1f} MB")
 
 

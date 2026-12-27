@@ -1,0 +1,304 @@
+"""Everything the report is made from, brought together order by order. The only place where answers meet the hidden truth."""
+
+from __future__ import annotations
+
+import gzip
+import json
+from collections import Counter, defaultdict
+from collections.abc import Iterable, Mapping, Sequence
+from dataclasses import dataclass, field
+from datetime import datetime, timezone
+from pathlib import Path
+from statistics import median
+from typing import Any
+
+import numpy as np
+
+from ..metrics import SEED
+from ..run import answered, load_run
+from ..schema import Result
+from . import estimates as trained
+from .store import STORE_DIR, Store, days_between, known_sales, known_talks, load_store
+
+TRAINED = ("regression", "gbm", "gbm_text", "gbm_facts", "product_rate")
+CONDITIONS = {"messy": "google", "tables": "google_tables", "no_photos": "google_no_photos"}
+REFITS = 10
+
+Record = dict[str, Any]
+
+
+@dataclass
+class Mention:
+    """Where a customer last told the shop of a circumstance that bears on the order."""
+
+    conversation: Record
+    message: int
+    kind: str
+    days_ago: int
+
+
+@dataclass
+class Case:
+    """One test order that every needed condition has answered."""
+
+    id: str
+    truth: Record
+    said: dict[str, float]  # likelihood of a return, by contestant and reference
+    risk: float | None  # Google's second question, as a chance
+    clash: float | None  # "has the customer told the shop something that makes this a bad fit?"
+    clash_no_photos: float | None
+    photos: int
+    conversations: int
+    customer_age: int  # days since the account was opened
+    orders_before: int
+    product_age: int  # days since it was listed
+    talks: list[Record] = field(repr=False, default_factory=list)
+    mention: Mention | None = None  # of what the order clashes with, or else of the false lead
+
+    @property
+    def told(self) -> bool:
+        """The order runs into something that the customer has told the shop."""
+        return self.truth["told_how"] is not None
+
+    @property
+    def lead(self) -> bool:
+        """Something told is on the subject but is no reason to send the order back: it is over, or the product is fine with it."""
+        return bool(self.truth["ended"] or self.truth["near_miss"])
+
+
+@dataclass
+class Material:
+    mock: bool
+    cases: list[Case]
+    pairs: list[tuple[Case, Case]]  # (runs into something told, does not)
+    progress: Record
+    use: list[Record]
+    combination: Record | None  # how GBM + Google was made, or None
+    refits: list[dict[str, dict[str, float]]]  # the combination learned again, each time without a tenth of the past customers
+    missing: list[str]  # why some contestants are not here
+    curve: Record | None
+    store: Store
+
+
+# --- files -------------------------------------------------------------------------------------------------------------------------------
+
+
+def read_rows(path: Path) -> Iterable[Record]:
+    packed = path.with_name(path.name + ".gz")
+    with gzip.open(packed, "rt", encoding="utf-8") if packed.exists() else path.open(encoding="utf-8") as f:
+        yield from map(json.loads, f)
+
+
+def shuffle(values: Mapping[str, float], name: str) -> dict[str, float]:
+    """The same numbers, swapped among the orders."""
+    order = np.random.default_rng([SEED, *name.encode()]).permutation(len(values))
+    kept = list(values.values())
+    return {k: kept[n] for k, n in zip(values, order)}
+
+
+def shuffled(estimates: Record) -> Record:
+    return estimates | {part: {k: shuffle(v, f"{part} {k}") for k, v in estimates[part].items()} for part in ("test", "past")}
+
+
+# --- the run -----------------------------------------------------------------------------------------------------------------------------
+
+
+def noul(r: Result, question: str) -> float | None:
+    answer = r.response["answers"].get(question) if r.response else None
+    return None if answer is None else answer["noul"]
+
+
+def chance_of_risk(r: Result) -> float | None:
+    """The five levels are steps of 20 points, so a level stands for its middle."""
+    answer = r.response["answers"].get("return_risk") if r.response else None
+    return None if answer is None else 0.1 + 0.2 * answer["score"]
+
+
+def usage(results: Iterable[Result], label: str) -> list[Record]:
+    """Tokens and time by condition. Answers from the cache cost neither."""
+    by: dict[str, list[Result]] = defaultdict(list)
+    for r in results:
+        by[r.meta.get("condition", r.suite)].append(r)
+    out = []
+    for condition, rows in by.items():
+        good = [r for r in rows if answered(r)]
+        tokens = [r.response["usage"].get("total_input_tokens") or 0 for r in good]
+        parts: Counter[str] = Counter()
+        for r in good:
+            for part in r.response["usage"].get("input_tokens_by_modality") or ():
+                parts[part["modality"]] += part["tokens"]
+        waits = sorted(r.latency_ms for r in good if r.latency_ms is not None)
+        out.append({
+            "run": label, "condition": condition, "answered": len(good), "blocked": sum(bool(r.blocked) for r in rows),
+            "failed": sum(not answered(r) and not r.blocked for r in rows), "tokens": sum(tokens),
+            "tokens_median": median(tokens) if tokens else None, "tokens_most": max(tokens, default=None), "tokens_by": dict(parts),
+            "photos": sum(r.meta.get("photos", 0) for r in good), "order_lines_left_out": sum(r.meta.get("order_lines_left_out", 0) > 0 for r in good),
+            "seconds_median": round(median(waits) / 1000, 2) if waits else None,
+            "seconds_slow": round(waits[int(0.95 * (len(waits) - 1))] / 1000, 2) if waits else None,
+            "days": len({datetime.fromtimestamp(r.ts, timezone.utc).date() for r in good if r.ts}),
+        })  # fmt: skip
+    return sorted(out, key=lambda row: list(CONDITIONS).index(row["condition"]) if row["condition"] in CONDITIONS else 9)
+
+
+def _open(run_dir: Path, past: bool) -> tuple[Record, dict[str, Result]]:
+    meta, results = load_run(run_dir)
+    if "recipe" not in meta:
+        raise SystemExit(f"{run_dir} is not a run")
+    if bool(meta["recipe"]["past"]) != past:
+        raise SystemExit("--run-dir takes the run on the test orders, --past-run the one on past orders")
+    return meta, results
+
+
+def is_mock(run_dir: Path, meta: Record) -> bool:
+    return meta["mock"] is not False or Path(run_dir).name.startswith("mock-")
+
+
+# --- bringing it together ----------------------------------------------------------------------------------------------------------------
+
+
+def _mentions(store: Store, hidden: Path, customers: set[str]) -> dict[str, list[tuple[str, int, str]]]:
+    """By conversation: (kind, message, "now" or "ended" or "photo"), as noted when the conversation was made."""
+    wanted = {t["conversation_id"] for c in customers for t in store.talks[c]}
+    path = hidden / "talks.jsonl"
+    if not path.exists() and not path.with_name(path.name + ".gz").exists():
+        return {}
+    return {n["conversation_id"]: [(kind, at, how) for kind, how, at in n["told"]] for n in read_rows(path) if n["conversation_id"] in wanted}
+
+
+def _mention(truth: Record, talks: list[Record], notes: Mapping[str, list[tuple[str, int, str]]], as_of: str) -> Mention | None:
+    """The latest one of a kind that the order clashes with; without a clash, of a kind that is a false lead."""
+    clash = set(truth["clash"]) & set(truth["told"])
+    kinds = clash or set(truth["ended"]) | set(truth["near_miss"])
+    for talk in reversed(talks):
+        for kind, at, how in notes.get(talk["conversation_id"], ()):
+            if kind in kinds and at < len(talk["messages"]) and not (clash and how == "ended"):
+                return Mention(talk, at, kind, days_between(talk["started_at"], as_of))
+    return None
+
+
+def _case(store: Store, truth: Record, said: dict[str, float], got: Mapping[str, Result], notes: Mapping[str, Any]) -> Case:
+    order = store.checkouts[truth["id"]]
+    customer, as_of = order["customer_id"], order["as_of"]
+    talks = known_talks(store, customer, as_of)
+    messy, bare = got["messy"], got.get("no_photos")
+    return Case(
+        id=truth["id"], truth=truth, said=said, risk=chance_of_risk(messy), clash=noul(messy, "clash"),
+        clash_no_photos=noul(bare or messy, "clash"), photos=sum(len(m["photos"]) for t in talks for m in t["messages"]),
+        conversations=len(talks), customer_age=days_between(store.customers[customer]["account_opened"], as_of),
+        orders_before=len({s.order["order_id"] for s in known_sales(store, customer, as_of)}),
+        product_age=days_between(store.product(order["line"]["sku"])["listed_on"], as_of), talks=talks, mention=_mention(truth, talks, notes, as_of),
+    )  # fmt: skip
+
+
+def pairs_of(cases: Sequence[Case]) -> list[tuple[Case, Case]]:
+    by: dict[str, list[Case]] = defaultdict(list)
+    for c in cases:
+        if c.truth["twin_id"] is not None:
+            by[c.truth["twin_id"]].append(c)
+    out = []
+    for name, two in sorted(by.items()):
+        if len(two) == 2:
+            right, other = sorted(two, key=lambda c: not c.told)
+            if not right.told or other.told:
+                raise ValueError(f"twins {name}: exactly one of them must run into something told")
+            out.append((right, other))
+    return out
+
+
+def _combine(estimates: Record, past: Mapping[str, Result], test: Mapping[str, Result]) -> Record:
+    from . import models
+
+    plain = lambda rs: {r.meta["of"]: {k: r.response["answers"][k].get("noul", r.response["answers"][k].get("score")) for k in  # noqa: E731
+                                       ("returned", "return_risk", "clash")} for r in rs if answered(r) and r.meta["condition"] == "messy"}  # fmt: skip
+    return models.combine(estimates, plain(past.values()), plain(test.values()))
+
+
+def _refits(estimates: Record, past: Mapping[str, Result], test: Mapping[str, Result]) -> list[Record]:
+    """For a jackknife: how much the combination owes to which past customers it learned from."""
+    customer = estimates["past_customer"]
+    names = np.array(sorted({customer[r.meta["of"]] for r in past.values() if answered(r)}))
+    if len(names) < 100:
+        return []
+    fold = dict(zip(names, np.random.default_rng(SEED).permutation(len(names)) % REFITS))
+    parts = ({k: r for k, r in past.items() if fold.get(customer[r.meta["of"]]) != n} for n in range(REFITS))
+    return [{k: v for k, v in _combine(estimates, part, test).items() if k != "meta"} for part in parts]
+
+
+def gather(run_dir: Path, past_run: Path | None = None, *, store_dir: Path | None = None, hidden_dir: Path | None = None,
+           estimates_file: Path = trained.ESTIMATES, curve_file: Path = trained.CURVE) -> Material:  # fmt: skip
+    meta, results = _open(run_dir, past=False)
+    store_dir = store_dir or Path(meta["recipe"]["store"] or STORE_DIR)
+    hidden_dir = hidden_dir or store_dir.parent / "hidden"
+    store = load_store(store_dir, photos=False)
+    past_meta, past_results = _open(past_run, past=True) if past_run else (None, {})
+    mock = is_mock(run_dir, meta)
+    if past_meta and is_mock(past_run, past_meta) != mock:
+        raise SystemExit("one of the two runs is a mock run and the other is not")
+
+    missing, estimates, combination = [], None, None
+    if estimates_file.exists():
+        estimates = trained.load(estimates_file, store_dir)
+        estimates = shuffled(estimates) if mock else estimates
+    else:
+        missing.append(f"The trained models have made no estimates yet ({estimates_file.name}).")
+    n_past = sum(answered(r) for r in past_results.values())
+    refits = []
+    if estimates and n_past:
+        combination = _combine(estimates, past_results, results)
+        refits = _refits(estimates, past_results, results)
+    elif estimates:
+        missing.append("GBM + Google needs Google's answers on past orders (--past-run).")
+
+    truth = {t["id"]: t for t in read_rows(hidden_dir / "truth.jsonl") if t["set"] != "past"}
+    if truth.keys() != store.checkouts.keys():
+        raise ValueError(f"{hidden_dir}/truth.jsonl is not about the test orders of {store_dir}")
+    by_order: dict[str, dict[str, Result]] = defaultdict(dict)
+    for r in results.values():
+        by_order[r.meta["of"]][r.meta["condition"]] = r
+    needed = [k for k in ("messy", "tables") if k in (meta["recipe"]["conditions"] or ("messy", "tables"))]
+    if "messy" not in needed:
+        raise SystemExit(f"{run_dir} does not ask in the condition messy, so there is nothing to compare")
+    have = {of: got for of, got in by_order.items() if all(k in got and answered(got[k]) for k in needed)}
+    blocked = sum(any(got[k].blocked for k in needed if k in got) for got in by_order.values())
+    notes = _mentions(store, hidden_dir, {store.checkouts[of]["customer_id"] for of in have})
+    cases = [_case(store, truth[of], _said(of, truth[of], have[of], store, estimates, combination), have[of], notes) for of in sorted(have)]
+
+    done = bool(meta["finished"]) and len(cases) + blocked >= len(truth)
+    past_done = bool(past_meta and past_meta["finished"] and n_past + past_meta["blocked"] >= len(store.past))
+    progress = {
+        "finished": done, "scored": len(cases), "test_orders": len(truth), "blocked": blocked, "conditions": needed,
+        "planned": meta["planned_items"], "answered": meta["answered"], "failed": meta["errors"], "updated": meta["updated"],
+        "past": {"finished": past_done, "answered": n_past, "past_orders": len(store.past)} if past_meta else None,
+        "run": Path(run_dir).name, "past_run": Path(past_run).name if past_run else None, "model": meta["model"], "requests_sent": meta["requests_sent"],
+    }  # fmt: skip
+    use = usage(results.values(), "test") + usage(past_results.values(), "past")
+    return Material(mock, cases, pairs_of(cases), progress, use, combination and combination["meta"], refits, missing,
+                    None if mock else curve_of(Path(run_dir), curve_file, store_dir), store)  # fmt: skip
+
+
+def _said(of: str, truth: Record, got: Mapping[str, Result], store: Store, estimates: Record | None, combination: Record | None) -> dict[str, float]:
+    said = {name: noul(got[k], "returned") for k, name in CONDITIONS.items() if k in got and answered(got[k])}
+    if "no_photos" not in got and not any(m["photos"] for t in known_talks(store, store.checkouts[of]["customer_id"], store.checkouts[of]["as_of"]) for m in t["messages"]):
+        said["google_no_photos"] = said["google"]  # there was no photo to leave out
+    if estimates:
+        said |= {k: estimates["test"][k][of] for k in TRAINED if k in estimates["test"]}
+        said["average"] = (said["google"] + said["gbm"]) / 2
+    if combination:
+        said |= {"gbm_google": combination["gbm_google"][of], "control": combination["control"][of]}
+    return said | {"true_odds": truth["p_return"]}
+
+
+def curve_of(run_dir: Path, curve_file: Path, store_dir: Path) -> Record | None:
+    """The learning curve as curve.py left it, the draws of each size summed up. The one made with this run comes first."""
+    path = next((p for p in (run_dir / "curve.json", curve_file) if p.exists()), None)
+    if path is None:
+        return None
+    curve = json.loads(path.read_text(encoding="utf-8"))
+    if curve["meta"].get("store_hash") not in (None, trained.store_hash(store_dir)):
+        return None
+    spread = lambda xs: [round(float(x), 4) for x in (np.mean(xs), *np.percentile(xs, (10, 90)))]  # noqa: E731
+    return {
+        "with_google": path.parent == run_dir, "sizes": curve["sizes"], "draws": curve["draws"], "google": curve.get("google"), "reading": curve.get("reading"),
+        "curves": {model: [{"n": row["n"], "returns": row["returns"], "rank": spread(row["spearman"]), "auroc": spread(row["auroc"]),
+                            "minus_google": row.get("minus_google")} for row in rows] for model, rows in curve["curves"].items()},
+    }  # fmt: skip

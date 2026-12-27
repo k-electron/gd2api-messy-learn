@@ -1,0 +1,244 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "parentHref": "index.html#circumstance",
+    "title": "The life of one hidden fact",
+    "locale": "en",
+    "output": "circumstance.html",
+    "quality_profile": "showcase",
+    "legend": {
+      "mode": "hidden"
+    },
+    "viewBox": [
+      320,
+      660
+    ]
+  },
+  "components": [
+    {
+      "id": "true",
+      "type": "database",
+      "label": "Old wiring at home",
+      "sublabel": "true, but the shop has no field for it",
+      "pos": [
+        12,
+        14
+      ],
+      "size": [
+        296,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "bad",
+      "type": "messagebus",
+      "label": "A bad buy",
+      "sublabel": "air fryer trips it",
+      "pos": [
+        12,
+        106
+      ],
+      "size": [
+        170,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "knows",
+      "type": "database",
+      "label": "They notice",
+      "sublabel": "and buy fewer of these",
+      "pos": [
+        12,
+        198
+      ],
+      "size": [
+        170,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "never",
+      "type": "external",
+      "label": "Never told",
+      "sublabel": "no one can know",
+      "pos": [
+        206,
+        198
+      ],
+      "size": [
+        102,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "told",
+      "type": "frontend",
+      "label": "They tell the shop",
+      "sublabel": "in words or by photo",
+      "pos": [
+        12,
+        290
+      ],
+      "size": [
+        170,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "file",
+      "type": "database",
+      "label": "On file",
+      "sublabel": "in a conversation, in no table",
+      "pos": [
+        12,
+        382
+      ],
+      "size": [
+        296,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "still",
+      "type": "database",
+      "label": "Still true",
+      "sublabel": "same home",
+      "pos": [
+        12,
+        474
+      ],
+      "size": [
+        138,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "ended",
+      "type": "messagebus",
+      "label": "Ended",
+      "sublabel": "they moved",
+      "pos": [
+        170,
+        474
+      ],
+      "size": [
+        138,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "risky",
+      "type": "security",
+      "label": "Big hair dryer?",
+      "sublabel": "likely to come back",
+      "pos": [
+        12,
+        584
+      ],
+      "size": [
+        138,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "fine",
+      "type": "backend",
+      "label": "Big hair dryer?",
+      "sublabel": "no problem now",
+      "pos": [
+        170,
+        584
+      ],
+      "size": [
+        138,
+        52
+      ],
+      "icon": "none"
+    }
+  ],
+  "connections": [
+    {
+      "id": "true-bad",
+      "from": "true",
+      "to": "bad",
+      "variant": "emphasis",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "bad-knows",
+      "from": "bad",
+      "to": "knows",
+      "variant": "emphasis",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "knows-never",
+      "from": "knows",
+      "to": "never",
+      "variant": "dashed",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "knows-told",
+      "from": "knows",
+      "to": "told",
+      "variant": "emphasis",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "told-file",
+      "from": "told",
+      "to": "file",
+      "variant": "emphasis",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "file-still",
+      "from": "file",
+      "to": "still",
+      "variant": "emphasis",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "file-ended",
+      "from": "file",
+      "to": "ended",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "still-risky",
+      "from": "still",
+      "to": "risky",
+      "label": "real clue",
+      "variant": "emphasis",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "ended-fine",
+      "from": "ended",
+      "to": "fine",
+      "label": "false lead",
+      "fromSide": "bottom",
+      "toSide": "top"
+    }
+  ]
+}

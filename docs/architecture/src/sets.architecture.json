@@ -1,0 +1,213 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "parentHref": "index.html#sets",
+    "title": "Three sets of orders",
+    "locale": "en",
+    "output": "sets.html",
+    "quality_profile": "showcase",
+    "legend": {
+      "mode": "hidden"
+    },
+    "viewBox": [
+      320,
+      420
+    ]
+  },
+  "components": [
+    {
+      "id": "all",
+      "type": "frontend",
+      "label": "All customers",
+      "sublabel": "with their years of orders",
+      "pos": [
+        12,
+        14
+      ],
+      "size": [
+        296,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "split",
+      "type": "backend",
+      "label": "Split at random",
+      "sublabel": "nobody is in two sets",
+      "pos": [
+        12,
+        106
+      ],
+      "size": [
+        296,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "daily",
+      "type": "database",
+      "label": "Everyday",
+      "sublabel": "as they come",
+      "pos": [
+        18,
+        224
+      ],
+      "size": [
+        84,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "twins",
+      "type": "database",
+      "label": "Twins",
+      "sublabel": "two people",
+      "pos": [
+        116,
+        224
+      ],
+      "size": [
+        84,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "past",
+      "type": "database",
+      "label": "Past",
+      "sublabel": "a year before",
+      "pos": [
+        220,
+        224
+      ],
+      "size": [
+        84,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "main",
+      "type": "backend",
+      "label": "Who wins?",
+      "sublabel": "main result",
+      "pos": [
+        18,
+        342
+      ],
+      "size": [
+        84,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "read",
+      "type": "backend",
+      "label": "Can it read?",
+      "sublabel": "same order",
+      "pos": [
+        116,
+        342
+      ],
+      "size": [
+        84,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "learn",
+      "type": "backend",
+      "label": "GBM+Google",
+      "sublabel": "learns here",
+      "pos": [
+        220,
+        342
+      ],
+      "size": [
+        84,
+        52
+      ],
+      "icon": "none"
+    }
+  ],
+  "connections": [
+    {
+      "id": "all-split",
+      "from": "all",
+      "to": "split",
+      "variant": "emphasis",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "split-daily",
+      "from": "split",
+      "to": "daily",
+      "variant": "emphasis",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "split-twins",
+      "from": "split",
+      "to": "twins",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "split-past",
+      "from": "split",
+      "to": "past",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "daily-main",
+      "from": "daily",
+      "to": "main",
+      "variant": "emphasis",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "twins-read",
+      "from": "twins",
+      "to": "read",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "past-learn",
+      "from": "past",
+      "to": "learn",
+      "fromSide": "bottom",
+      "toSide": "top"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "security-group",
+      "label": "Tested, fall 2026",
+      "wraps": [
+        "daily",
+        "twins"
+      ],
+      "pad": 8
+    },
+    {
+      "kind": "region",
+      "label": "Settled",
+      "wraps": [
+        "past"
+      ],
+      "pad": 8
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+.hero { padding-top: clamp(1.6rem, 1rem + 3vw, 3.6rem); }
+.hero > div { max-width: 50rem; }
+.lede { font-size: 1.2rem; line-height: 1.5; margin-top: 1.1rem; }
+.hero .doors { max-width: 34rem; }
+
+.order { display: flex; gap: 1rem; align-items: center; margin-top: 1.4rem; padding: .9rem 1.1rem; background: var(--card); border: 1px solid var(--line); border-radius: 1rem; max-width: 41rem; }
+.order svg { width: 5.6rem; flex: none; }
+.order p { margin-top: .15rem; }
+.pair { display: grid; gap: 1rem; margin-top: 1rem; }
+@media (min-width: 52rem) { .pair { grid-template-columns: 1fr 1fr; align-items: stretch; } .pair .talk { display: flex; flex-direction: column; } .pair .pick { margin-top: auto; } }
+.pick { margin: 0 1rem 1rem; }
+.js .answer:not(.open) { display: none; }
+.js .pair:not(.open) .clue { background: none; }
+.clue { background: var(--marker); color: var(--marker-ink); padding: .08em .25em; margin-inline: -.05em; border-radius: .2em; -webkit-box-decoration-break: clone; box-decoration-break: clone; transition: background .4s; }
+.js .pair:not(.open) .clue { color: inherit; padding-inline: 0; margin-inline: 0; }
+.pair.open .lure, html:not(.js) .lure { text-decoration: underline wavy var(--plain) 1.5px; text-underline-offset: .25em; }
+.answer { margin-top: 1rem; max-width: 45rem; }
+
+.pile { display: flex; flex-wrap: wrap; gap: .7rem; margin-top: 1.4rem; align-items: flex-start; }
+.pile q { quotes: none; display: block; max-width: 25rem; background: var(--card); border: 1px solid var(--line); border-radius: 1.1rem 1.1rem 1.1rem .3rem; padding: .6rem .95rem; line-height: 1.45; transition: opacity .35s, background .35s; }
+.pile q:nth-of-type(3n) { margin-left: clamp(0rem, 4vw, 2.5rem); }
+.pile.sorted q { opacity: .5; }
+.pile.sorted q[data-is] { opacity: 1; }
+.pile.sorted q[data-is=fact] { background: var(--marker); color: var(--marker-ink); border-color: transparent; }
+.pile.sorted q[data-is=old], .pile.sorted q[data-is=other] { border-style: dashed; border-color: var(--rule); }
+.pile.sorted q[data-is]::after { content: attr(data-kind) ": " attr(data-note); display: block; font-size: .86rem; font-weight: 650; margin-top: .3rem; }
+
+.contest { margin-top: 1rem; max-width: 52rem; min-width: 21rem; }
+.contest th small { display: block; font-weight: 400; color: var(--soft); font-size: .87rem; line-height: 1.35; margin-top: .15rem; }
+.contest td::before { display: block; font-weight: 800; font-size: 1.1rem; line-height: 1.3; }
+.contest td.yes::before { content: "✓"; }
+.contest td.no::before { content: "–"; }
+.contest td.no { color: var(--soft); }
+@media (max-width: 40rem) { .contest { font-size: .92rem; } .contest th, .contest td { padding-right: .5rem; } .contest td, .contest thead th:not(:first-child) { width: 19%; } }
+
+.numbers { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: 1.4rem 1.6rem; margin: 1.6rem 0 0; }
+.numbers dt { font-size: 2.1rem; font-weight: 750; letter-spacing: -.03em; line-height: 1.1; }
+.numbers dd { margin: .25rem 0 0; font-size: .95rem; line-height: 1.45; color: var(--soft); }
+
+.steps { list-style: none; margin: 1.3rem 0 0; padding: 0; max-width: var(--text); }
+.steps li { position: relative; padding: 0 0 1.25rem 2.3rem; line-height: 1.4; font-weight: 600; }
+.steps li::before { content: ""; position: absolute; left: 0; top: .05rem; width: 1.35rem; height: 1.35rem; border-radius: 50%; border: 2px solid var(--rule); background: var(--page); z-index: 1; font-size: .85rem; line-height: 1.25rem; text-align: center; }
+.steps li:not(:last-child)::after { content: ""; position: absolute; left: .62rem; top: 1.3rem; bottom: 0; width: 2px; background: var(--rule); }
+.steps small { display: block; font-weight: 400; color: var(--soft); }
+.steps li.past::before { content: "✓"; background: var(--ink); border-color: var(--ink); color: var(--page); font-weight: 800; }
+.steps li.now::before { border: .4rem solid var(--google); }
+.steps li.now { color: var(--ink); }
+.steps li.now::marker { content: ""; }
+.steps .tag { margin-left: .5rem; }

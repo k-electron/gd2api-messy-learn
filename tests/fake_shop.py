@@ -6,7 +6,7 @@ from datetime import date, timedelta
 from functools import lru_cache
 from random import Random
 
-from gd2.shop.types import Brief, Circumstance, Message, Person, Scene, Talk
+from gd2.shop.types import Brief, Circumstance, Message, Person, Talk
 
 TAGS = ("cooking", "running", "gaming", "gardening", "fiction", "skincare", "diy", "coffee", "hiking", "crafts")
 
@@ -49,10 +49,6 @@ def fake_converse(brief: Brief) -> Talk:
     return Talk(messages, outcome, ["opened", outcome], "changed_mind", satisfaction, told)
 
 
-def fake_scene(rng: Random, photo_id: str, product, shows: str, subject: str) -> Scene:
-    return Scene(photo_id, product.sku, product.subcategory, "red", shows, subject or "crack", rng.randrange(10**6), rng.random())
-
-
 @lru_cache(maxsize=1)
 def fake_world():
     from gd2.shop.build import load_agents
@@ -60,7 +56,7 @@ def fake_world():
     from gd2.shop.shopping import World
     from gd2.shop.wants import Shelf
 
-    return World(Shelf(load_catalogue(), load_circumstances()), load_agents(), fake_converse, fake_scene)
+    return World(Shelf(load_catalogue(), load_circumstances()), load_agents(), fake_converse, lambda product, cause: ["crack"])
 
 
 @lru_cache(maxsize=1)

@@ -1,0 +1,158 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "parentHref": "index.html#twins",
+    "title": "One order, two customers",
+    "locale": "en",
+    "output": "twins.html",
+    "quality_profile": "showcase",
+    "legend": {
+      "mode": "hidden"
+    },
+    "viewBox": [
+      320,
+      384
+    ]
+  },
+  "components": [
+    {
+      "id": "item",
+      "type": "database",
+      "label": "A 1,700-watt hair dryer",
+      "sublabel": "same price, same day",
+      "pos": [
+        12,
+        14
+      ],
+      "size": [
+        296,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "a",
+      "type": "frontend",
+      "label": "Customer A wrote",
+      "sublabel": "“the breaker trips”",
+      "pos": [
+        12,
+        106
+      ],
+      "size": [
+        138,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "b",
+      "type": "frontend",
+      "label": "Customer B wrote",
+      "sublabel": "“new place, no trips”",
+      "pos": [
+        170,
+        106
+      ],
+      "size": [
+        138,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "qa",
+      "type": "external",
+      "label": "Asked about A",
+      "sublabel": "how likely back?",
+      "pos": [
+        12,
+        206
+      ],
+      "size": [
+        138,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "qb",
+      "type": "external",
+      "label": "Asked about B",
+      "sublabel": "how likely back?",
+      "pos": [
+        170,
+        206
+      ],
+      "size": [
+        138,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "cmp",
+      "type": "backend",
+      "label": "Is A rated riskier?",
+      "sublabel": "yes: right. no: wrong. a guess: half",
+      "pos": [
+        12,
+        316
+      ],
+      "size": [
+        296,
+        52
+      ],
+      "icon": "none"
+    }
+  ],
+  "connections": [
+    {
+      "id": "item-a",
+      "from": "item",
+      "to": "a",
+      "variant": "emphasis",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "item-b",
+      "from": "item",
+      "to": "b",
+      "variant": "emphasis",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "a-qa",
+      "from": "a",
+      "to": "qa",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "b-qb",
+      "from": "b",
+      "to": "qb",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "qa-cmp",
+      "from": "qa",
+      "to": "cmp",
+      "variant": "emphasis",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "qb-cmp",
+      "from": "qb",
+      "to": "cmp",
+      "variant": "emphasis",
+      "fromSide": "bottom",
+      "toSide": "top"
+    }
+  ]
+}

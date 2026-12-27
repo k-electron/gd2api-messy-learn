@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Results: the messy shop</title>
+<meta name="description" content="Four contestants predict which orders of an invented shop come back. One of them reads the customers' conversations and photos.">
+<meta property="og:title" content="Results of the messy shop">
+<meta property="og:type" content="website">
+<link rel="icon" href="css/icon.svg" type="image/svg+xml">
+<link rel="preload" href="css/fonts/next.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/results.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the results</a>
+<header class="top"><div class="wrap">
+  <a class="brand" href="../"><img src="css/icon.svg" alt="" width="30" height="30">The messy shop</a>
+  <nav class="tabs" aria-label="Pages"><a href="how.html">How it works</a><a href="data.html">Meet the shop</a><a href="results.html" aria-current="page">Results</a></nav>
+</div></header>
+
+<main id="main" class="wrap">
+  <div id="banner" hidden></div>
+  <div class="intro">
+    <h1 id="title">Which orders come back?</h1>
+    <div id="lead">
+      <p class="lede"><span class="chip open">– No results yet</span></p>
+      <p>Four contestants will rate the same new orders of an invented shop by how likely they are to be returned. Nothing has been sent to Google so far. Once the run starts, this page fills up while the answers arrive.</p>
+    </div>
+    <ul class="legend" aria-label="The contestants">
+      <li><span class="who regression">Regression</span> <small>learned from this shop's tables</small></li>
+      <li><span class="who gbm">GBM</span> <small>learned from the same tables, with decision trees</small></li>
+      <li><span class="who google">Google</span> <small>never trained here, but reads the conversations and photos too</small></li>
+      <li><span class="who both">GBM + Google</span> <small>a formula that weighs the two</small></li>
+    </ul>
+  </div>
+
+  <div id="results"></div>
+
+  <section id="questions" aria-labelledby="q-title">
+    <h2 id="q-title">The eight questions</h2>
+    <p id="q-intro">We wrote down what counts as a pass on December 27, 2026, before the shop existed. A verdict needs a 95% interval, which is the range that the true value plausibly lies in, given that other customers might have been in the test. If the whole interval lies in the green part, the answer holds up. If it lies in the red part, it falls short. Anything else is undecided.</p>
+    <div class="qs" id="qs"></div>
+  </section>
+
+  <section id="coming" aria-labelledby="c-title">
+    <h2 id="c-title">What else will be here</h2>
+    <p>Besides the verdicts, the page will show how well each contestant sorts the orders from safe to risky, whether a rating of 30% really means that 30 of 100 come back, and how many past orders a trained model needs before it catches up with Google. It will also show single orders with everybody's rating and the sentence that gave the answer away.</p>
+    <p>Orders will be split into those that clash with something the customer told the shop, those that clash with something nobody knows, and the rest. If reading helps at all, it should help in the first group.</p>
+  </section>
+
+  <div class="doors three">
+    <a class="door" href="how.html">How it works<span>the whole method, with diagrams</span></a>
+    <a class="door" href="data.html">Meet the shop<span>customers, agents, conversations</span></a>
+    <a class="door" href="../">Start<span>the idea in two minutes</span></a>
+  </div>
+</main>
+
+<footer class="foot"><div class="wrap">
+  <p id="source">All people, products and messages are invented. The <a href="https://github.com/k-electron/gd2api-messy-learn/blob/main/docs/goals.md">pass marks</a> and the code are <a href="https://github.com/k-electron/gd2api-messy-learn">on GitHub</a>.</p>
+</div></footer>
+<script type="module" src="js/results.js"></script>
+</body>
+</html>

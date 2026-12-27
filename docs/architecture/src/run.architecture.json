@@ -1,0 +1,233 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "parentHref": "index.html#run",
+    "title": "A run that may take days",
+    "locale": "en",
+    "output": "run.html",
+    "quality_profile": "showcase",
+    "legend": {
+      "mode": "hidden"
+    },
+    "viewBox": [
+      320,
+      640
+    ]
+  },
+  "components": [
+    {
+      "id": "list",
+      "type": "frontend",
+      "label": "All requests",
+      "sublabel": "in a fixed random order",
+      "pos": [
+        40,
+        14
+      ],
+      "size": [
+        160,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "seen",
+      "type": "database",
+      "label": "Answer saved?",
+      "sublabel": "then skip it",
+      "pos": [
+        40,
+        106
+      ],
+      "size": [
+        160,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "room",
+      "type": "security",
+      "label": "Free quota left?",
+      "sublabel": "per minute, per day",
+      "pos": [
+        40,
+        206
+      ],
+      "size": [
+        160,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "wait",
+      "type": "messagebus",
+      "label": "Wait",
+      "sublabel": "or till midnight",
+      "pos": [
+        224,
+        206
+      ],
+      "size": [
+        84,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "google",
+      "type": "external",
+      "label": "Google",
+      "sublabel": "one plain request",
+      "pos": [
+        40,
+        306
+      ],
+      "size": [
+        160,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "fail",
+      "type": "messagebus",
+      "label": "Failed",
+      "sublabel": "ask again",
+      "pos": [
+        224,
+        306
+      ],
+      "size": [
+        84,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "save",
+      "type": "database",
+      "label": "Save at once",
+      "sublabel": "a stop loses nothing",
+      "pos": [
+        40,
+        406
+      ],
+      "size": [
+        160,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "done",
+      "type": "backend",
+      "label": "All answered",
+      "sublabel": "only now the scoring",
+      "pos": [
+        40,
+        506
+      ],
+      "size": [
+        160,
+        52
+      ],
+      "icon": "none"
+    }
+  ],
+  "connections": [
+    {
+      "id": "list-seen",
+      "from": "list",
+      "to": "seen",
+      "variant": "emphasis",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "seen-room",
+      "from": "seen",
+      "to": "room",
+      "label": "no",
+      "variant": "emphasis",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "room-google",
+      "from": "room",
+      "to": "google",
+      "label": "yes",
+      "variant": "emphasis",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "room-wait",
+      "from": "room",
+      "to": "wait",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "wait-room",
+      "from": "wait",
+      "to": "room",
+      "fromSide": "left",
+      "toSide": "right"
+    },
+    {
+      "id": "google-fail",
+      "from": "google",
+      "to": "fail",
+      "variant": "dashed",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "fail-room",
+      "from": "fail",
+      "to": "room",
+      "variant": "dashed",
+      "fromSide": "top",
+      "toSide": "right"
+    },
+    {
+      "id": "google-save",
+      "from": "google",
+      "to": "save",
+      "label": "answer",
+      "variant": "emphasis",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "save-done",
+      "from": "save",
+      "to": "done",
+      "variant": "emphasis",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "save-seen",
+      "from": "save",
+      "to": "seen",
+      "label": "next",
+      "fromSide": "left",
+      "toSide": "left",
+      "via": [
+        [
+          16,
+          432
+        ],
+        [
+          16,
+          132
+        ]
+      ]
+    }
+  ]
+}

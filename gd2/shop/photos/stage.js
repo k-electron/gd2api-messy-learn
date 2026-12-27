@@ -103,7 +103,7 @@ function environment(renderer, kind) {
 export const VIEW = { long: 1024, short: 768 };
 let gl = null, rts = null;
 export function renderer() {
-  if (!gl) { gl = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: false }); gl.shadowMap.enabled = true; gl.shadowMap.type = THREE.PCFShadowMap; gl.toneMapping = THREE.NoToneMapping; gl.setPixelRatio(1); }
+  if (!gl) { gl = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: false }); gl.shadowMap.enabled = true; gl.shadowMap.type = THREE[window.tune?.sh ?? 'PCFShadowMap']; gl.toneMapping = THREE.NoToneMapping; gl.setPixelRatio(1); }
   return gl;
 }
 
@@ -127,7 +127,7 @@ export class Stage {
     this.key = new THREE.DirectionalLight(tone[0], this.mood === 'out' ? 3.4 : 2.5); this.sky = new THREE.DirectionalLight(tone[1], this.mood === 'out' ? 1.5 : 2.1);
     if (this.flash) { this.key.intensity = 3.2; this.key.color.set('#f4f6ff'); this.sky.intensity = 0.7; }
     this.soft = this.flash ? 0.012 : this.mood === 'out' ? L.pick([0.02, 0.4]) : L.u(0.12, 0.3);
-    for (const l of [this.key, this.sky]) { l.castShadow = true; l.shadow.mapSize.set(1024, 1024); l.shadow.radius = 1.6; l.shadow.bias = -0.0006; l.shadow.normalBias = 0.02; this.scene.add(l, l.target); }
+    for (const l of [this.key, this.sky]) { l.castShadow = true; l.shadow.mapSize.set(window.tune?.map ?? 1024, window.tune?.map ?? 1024); l.shadow.radius = 1.6; l.shadow.bias = -0.0006; l.shadow.normalBias = 0.02; this.scene.add(l, l.target); }
     this.fill = new THREE.HemisphereLight('#ffffff', '#8c7a66', 0.16); this.scene.add(this.fill);
     this.extra = [];
   }
@@ -200,7 +200,7 @@ export class Stage {
   }
 
   /** Everything after the lens: exposure, white balance, noise, sharpening, thumb. Returns a canvas. */
-  shoot({ samples = 20, blur = null, defocus = 0, thumb = null, haze = 0 } = {}) {
+  shoot({ samples = window.tune?.n ?? 20, blur = null, defocus = 0, thumb = null, haze = 0 } = {}) {
     const q = this.quality, P = this.R.sub('phone'), { w, h } = this;
     const shake = blur ?? (q < 0.5 ? P.u(0.5, 1) * (0.5 - q) * 12 : P.u(0, 0.8));
     const lin = this.expose(samples, { blur: shake, defocus });

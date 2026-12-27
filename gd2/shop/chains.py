@@ -12,14 +12,16 @@ import gzip
 import json
 from collections import defaultdict
 from collections.abc import Iterable, Iterator
+from functools import partial
 from pathlib import Path
 from typing import Any
 
 from ..schema import DATA_DIR
-from .markov import Chain, Tally, order_test
+from .markov import Chain, Comparison, Tally, order_test
 from .shopping import CHANNEL_CHAIN, RELATIONSHIP_CHAIN
 
 ENOUGH, WIDEST = 1000, 0.02  # the pass mark of docs/research.md
+LIVES = 6000  # people walked afresh for the life chains
 SURE = 0.01  # p-value, divided by the number of chains
 
 
@@ -44,19 +46,23 @@ def tallied(chain: Chain, moves: Iterable[tuple[str, str, dict[str, Any]]]) -> d
 
 def report(tally: Tally, sequences: Iterable[list[str]] | None = None) -> dict[str, Any]:
     """Intended and estimated shares per row, the widest gap, and whether chance explains it."""
-    found = tally.compare()
-    enough = [r for r in found.rows if r.n >= ENOUGH] or found.rows
-    widest = max(enough, key=lambda r: r.gap)
-    out = {
-        "moves": sum(r.n for r in found.rows), "gap": round(widest.gap, 4), "where": f"{widest.state} -> {widest.gap_to}", "departures_there": widest.n,
-        "chi2": round(found.chi2, 1), "df": found.df, "p": round(found.p, 4), "impossible_moves": len(found.impossible),
+    out = summary(tally.compare()) | {
         "intended": {a: {b: round(e / sum(row.values()), 4) for b, e in sorted(row.items()) if e} for a, row in sorted(tally.expected.items())},
         "estimated": {a: {b: round(n / sum(row.values()), 4) for b, n in sorted(row.items())} for a, row in sorted(tally.counts.items())},
-    }  # fmt: skip
+    }
     if sequences is not None:
         t = order_test(sequences)
         out["second_order"] = {"g2": round(t.g2, 1), "df": t.df, "p": round(t.p, 4), "worth_it": t.bic_gain > 0}
     return out
+
+
+def summary(found: Comparison) -> dict[str, Any]:
+    enough = [r for r in found.rows if r.n >= ENOUGH] or found.rows
+    widest = max(enough, key=lambda r: r.gap)
+    return {
+        "moves": sum(r.n for r in found.rows), "gap": round(widest.gap, 4), "where": f"{widest.state} -> {widest.gap_to}", "departures_there": widest.n,
+        "chi2": round(found.chi2, 1), "df": found.df, "p": round(found.p, 4), "impossible_moves": len(found.impossible),
+    }  # fmt: skip
 
 
 def relationship(hidden: Path) -> dict[str, Any]:
@@ -73,9 +79,12 @@ def channel(hidden: Path) -> dict[str, Any]:
     return _strata(tallied(CHANNEL_CHAIN, ((r["from"], r["to"], r["given"]) for r in rows(hidden / "channels.jsonl.gz"))))
 
 
-def shopping(hidden: Path) -> dict[str, Any]:
+def counted(name: str, hidden: Path) -> dict[str, Any]:
+    """Chains whose rows depend on more than fits in a file: the build adds up the odds of every move as it is drawn."""
     tally = Tally()
-    for r in rows(hidden / "shopping.jsonl.gz"):
+    for r in rows(hidden / "moves.jsonl.gz"):
+        if r["chain"] != name:
+            continue
         if r["n"]:
             tally.counts[r["from"]][r["to"]] = r["n"]
         tally.expected[r["from"]][r["to"]] = r["expected"]
@@ -90,11 +99,14 @@ def _strata(strata: dict[str, Tally], sequences: list[list[str]] | None = None) 
     return out
 
 
-CHAINS = {"relationship": relationship, "channel": channel, "shopping": shopping}
+CHAINS = {"relationship": relationship, "channel": channel} | {name: partial(counted, name) for name in ("shopping", "dialogue", "mood", "case")}
 
 
 def check(hidden: Path) -> dict[str, Any]:
-    out = {name: estimate(hidden) for name, estimate in CHAINS.items()}
+    """The life chains are checked on fresh lives: their rows depend on age, household and more, which people.py adds up while it walks."""
+    from .people import check_chains
+
+    out = {name: estimate(hidden) for name, estimate in CHAINS.items()} | {f"life/{name}": summary(found) for name, found in check_chains(LIVES).items()}
     for one in out.values():
         one["passes"] = one["gap"] <= WIDEST and one["p"] > SURE / len(out) and not one["impossible_moves"]
     return out
@@ -107,7 +119,7 @@ def main() -> None:
     found = check(hidden)
     (hidden / "chains.json").write_text(json.dumps(found, indent=1) + "\n")
     for name, one in found.items():
-        print(f"{name:14} {one['moves']:>9,} moves  widest gap {one['gap']:.3f} ({one['where']}, n {one['departures_there']:,})  p {one['p']:.3f}"
+        print(f"{name:16} {one['moves']:>9,} moves  widest gap {one['gap']:.3f} ({one['where']}, n {one['departures_there']:,})  p {one['p']:.3f}"
               f"  {'passes' if one['passes'] else 'FAILS'}")  # fmt: skip
 
 

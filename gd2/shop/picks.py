@@ -16,8 +16,19 @@ from typing import Any
 
 import numpy as np
 
-from .shopping import OFFERS, DEALS, History, Line, Order, Shopper, World, active, clock, opaque
 from .seasons import busy_day, day_of
+from .shopping import (
+    DEALS,
+    OFFERS,
+    History,
+    Line,
+    Order,
+    Shopper,
+    World,
+    active,
+    clock,
+    opaque,
+)
 from .wants import stream
 
 TEST = (date(2026, 9, 1), date(2027, 1, 1))  # the test period, end not included
@@ -128,7 +139,7 @@ class Side:
 
 def twins(histories: Iterable[History], world: World, most: int) -> list[tuple[Pick, Pick]]:
     """Two customers place the same order on the same day. For the first it runs into something they told the shop, for the second it does not."""
-    rng, s = stream("draw", "twins"), world.shelf
+    rng = stream("draw", "twins")
     sides = [Side(h, world) for h in sorted(histories, key=lambda h: h.person.person_id) if h.states[-1] not in ("gone",)]
     sides = [x for x in sides if x.talks and x.orders >= 2]
     if not sides:
@@ -202,7 +213,7 @@ def _pair(rng: Random, a: Side, others: _Others, used: set[str], count: Counter[
             return None
         i = rng.choices(range(len(wanted)), wanted.tolist())[0]
         ok, size = a.size(i, day)
-        clash, safe = a.shopper.bearing(i, size, day) if ok else ((), ())
+        clash, _ = a.shopper.bearing(i, size, day) if ok else ((), ())
         hit = [k for k in clash if k in kinds]
         subject = others.near[:, i] if want_near else ~others.subject[:, i]
         takers = np.flatnonzero(alike & others.fine[:, i] & subject)

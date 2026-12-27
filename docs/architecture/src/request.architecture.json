@@ -1,0 +1,216 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "parentHref": "index.html#request",
+    "title": "What Google is sent",
+    "locale": "en",
+    "output": "request.html",
+    "quality_profile": "showcase",
+    "legend": {
+      "mode": "hidden"
+    },
+    "viewBox": [
+      320,
+      690
+    ]
+  },
+  "components": [
+    {
+      "id": "order",
+      "type": "database",
+      "label": "New order",
+      "sublabel": "the listing, size, price, gift",
+      "pos": [
+        18,
+        32
+      ],
+      "size": [
+        284,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "record",
+      "type": "database",
+      "label": "How the product did",
+      "sublabel": "sold and returned, all customers",
+      "pos": [
+        18,
+        112
+      ],
+      "size": [
+        284,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "customer",
+      "type": "database",
+      "label": "The customer",
+      "sublabel": "figures, and a list of contacts",
+      "pos": [
+        18,
+        192
+      ],
+      "size": [
+        284,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "history",
+      "type": "database",
+      "label": "Order history",
+      "sublabel": "every line, and what came back",
+      "pos": [
+        18,
+        272
+      ],
+      "size": [
+        284,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "talks",
+      "type": "database",
+      "label": "Earlier conversations",
+      "sublabel": "word for word, photos in their place",
+      "pos": [
+        18,
+        380
+      ],
+      "size": [
+        284,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "ask",
+      "type": "frontend",
+      "label": "Questions",
+      "sublabel": "Returned? How likely? Any clash?",
+      "pos": [
+        18,
+        480
+      ],
+      "size": [
+        284,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "google",
+      "type": "external",
+      "label": "Google",
+      "sublabel": "reads it all at once",
+      "pos": [
+        18,
+        556
+      ],
+      "size": [
+        284,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "answer",
+      "type": "database",
+      "label": "Answers",
+      "sublabel": "a likelihood for each",
+      "pos": [
+        18,
+        632
+      ],
+      "size": [
+        284,
+        52
+      ],
+      "icon": "none"
+    }
+  ],
+  "connections": [
+    {
+      "id": "order-record",
+      "from": "order",
+      "to": "record",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "record-customer",
+      "from": "record",
+      "to": "customer",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "customer-history",
+      "from": "customer",
+      "to": "history",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "history-talks",
+      "from": "history",
+      "to": "talks",
+      "variant": "emphasis",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "talks-ask",
+      "from": "talks",
+      "to": "ask",
+      "variant": "emphasis",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "ask-google",
+      "from": "ask",
+      "to": "google",
+      "variant": "emphasis",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "google-answer",
+      "from": "google",
+      "to": "answer",
+      "variant": "emphasis",
+      "fromSide": "bottom",
+      "toSide": "top"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "In every request",
+      "wraps": [
+        "order",
+        "record",
+        "customer",
+        "history"
+      ],
+      "pad": 8
+    },
+    {
+      "kind": "security-group",
+      "label": "Left out to see what it adds",
+      "wraps": [
+        "talks"
+      ],
+      "pad": 8
+    }
+  ]
+}

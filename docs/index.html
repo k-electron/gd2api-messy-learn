@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The messy shop: can Google's Decisions API read customer conversations?</title>
+<meta name="description" content="An experiment with an invented shop: four contestants predict which orders will come back, and one of them reads years of emails, chats, phone transcripts and photos.">
+<meta property="og:title" content="The messy shop">
+<meta property="og:description" content="Can Google's Decisions API find the sentence that matters in years of customer conversations, and is it worth anything beside a model trained on the shop's tables?">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://k-electron.github.io/gd2api-messy-learn/">
+<link rel="icon" href="site/css/icon.svg" type="image/svg+xml">
+<link rel="preload" href="site/css/fonts/next.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site/css/site.css">
+<link rel="stylesheet" href="site/css/home.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the text</a>
+<header class="top"><div class="wrap">
+  <a class="brand" href="./" aria-current="page"><img src="site/css/icon.svg" alt="" width="30" height="30">The messy shop</a>
+  <nav class="tabs" aria-label="Pages"><a href="site/how.html">How it works</a><a href="site/data.html">Meet the shop</a><a href="site/results.html">Results</a></nav>
+</div></header>
+
+<main id="main" class="wrap">
+  <div class="hero">
+    <div>
+      <h1>Can Google find the one sentence that matters in years of customer conversations?</h1>
+      <p class="lede">Shops know more about their customers than their tables say. People mention a new stove, a bad back or a third-floor walk-up while they complain about something else, and nobody puts that in a column. Later they order something that can't work for them, and it comes back.</p>
+      <p>We invented a shop where this happens all the time. Four contestants predict which new orders will be returned, and only Google's new Decisions API reads what the customers have said and the photos they sent. Because we made the shop, we know the true odds of every order and can check each prediction against them.</p>
+      <div class="doors">
+        <a class="door" href="site/how.html">How it works<span>from invented people to a verdict</span></a>
+        <a class="door" href="site/results.html">Results<span id="door-results">none yet, but the pass marks are set</span></a>
+      </div>
+    </div>
+  </div>
+
+  <section aria-labelledby="twins">
+    <h2 id="twins">The same pan for two customers</h2>
+    <p>On October 3, 2026, two customers order this pan. Both have been in touch with the shop before. For one of them the pan is a mistake. Can you tell which?</p>
+    <div class="order">
+      <svg viewBox="0 0 120 70" role="img" aria-label="A copper pan with a lid"><path d="M83 38h30a4 4 0 0 1 0 8H83z" fill="var(--rule)"/><path d="M12 32h74v14a14 14 0 0 1-14 14H26a14 14 0 0 1-14-14z" fill="#c4713f"/><path d="M12 32h74v5H12z" fill="#a2562a"/><path d="M14 30c4-12 18-16 35-16s31 4 35 16z" fill="var(--rule)"/><circle cx="49" cy="11" r="4" fill="var(--soft)"/></svg>
+      <div><b>Copper-Core Sauté Pan with Lid, 11 in</b> <span class="soft">$80.10, on sale</span>
+      <p class="small soft">Works on gas, electric coil and ceramic cooktops. Copper base, not magnetic. Weighs 5.2 lb. Hand wash only.</p></div>
+    </div>
+    <div class="pair">
+      <article class="talk email" id="dana">
+        <header><b>Email</b><time datetime="2025-02-24">February 24, 2025</time></header>
+        <div class="msg"><span class="head"><b>skillet problem, order o355871</b>from the customer</span>Hi there,
+
+the skillet I got last week has a deep scratch right across the middle. <span class="clue">We swapped the old gas stove for an induction cooktop at New Year</span>, so half my pans went to my sister already, and this one was meant to replace them. Picture attached.
+
+Thanks,
+Dana</div>
+        <button class="btn pick" type="button" data-pick="dana">This customer</button>
+      </article>
+      <article class="talk phone" id="caller">
+        <header><b>Phone call, transcribed by a machine</b><time datetime="2024-06-05">June 5, 2024</time></header>
+        <div class="body">
+          <div class="turn customer"><b>Caller</b><span>uh hi yeah I'm looking at the the copper pan and um <span class="lure">my brother just got one of those induction things</span> and he says it won't work</span></div>
+          <div class="turn"><b>Agent</b><span>Right, copper doesn't work on induction. What kind of stove do you have at home?</span></div>
+          <div class="turn customer"><b>Caller</b><span>oh <span class="clue">it's gas [inaudible] always been gas in this house</span> we're not changing that</span></div>
+          <div class="turn"><b>Agent</b><span>Then it will be fine for you.</span></div>
+        </div>
+        <button class="btn pick" type="button" data-pick="caller">This customer</button>
+      </article>
+    </div>
+    <div class="answer card" id="answer" aria-live="polite">
+      <p id="verdict" hidden></p>
+      <p>It's Dana. An induction cooktop only heats magnetic pans, and the listing says that this one isn't. Dana mentioned the cooktop 19 months earlier, in an email about a scratch, and the shop's table of returns recorded only “defective”.</p>
+      <p>The caller talks about induction too, more than Dana does. But that stove is the brother's, and a program that only looks for the word would pick the wrong customer. Such pairs of orders are one of the tests: the same product, price and date, where only the conversations tell the two apart.</p>
+    </div>
+    <p class="small soft">Both customers come from the small hand-written shop that we test the code with. The large shop is generated.</p>
+  </section>
+
+  <section aria-labelledby="hard">
+    <h2 id="hard">Why conversations are the hard part</h2>
+    <p>Most of what people tell a shop is of no use to it. Some of it is about somebody else, and some has stopped being true. These lines come from the phrases our simulated customers use. Four of them are lasting facts that make certain products a bad buy.</p>
+    <div class="pile" id="pile">
+      <q data-is="fact" data-note="needs magnetic pans">I carry a fridge magnet when I shop for pans</q>
+      <q>it was so foggy this morning that I said hello to a mailbox</q>
+      <q data-is="other" data-note="the nephew's wrist">my nephew broke his wrist skateboarding, and he's got half the school's names on the cast</q>
+      <q data-is="fact" data-note="hardly any counter space">my toaster and my coffee maker work in shifts. One's on, the other's in the cabinet, and at nine they trade places</q>
+      <q>the delivery picture was so artistic I almost framed it</q>
+      <q data-is="old" data-note="the back has healed">I told one of you a while ago that I couldn't lift a thing. I'm done with therapy now. Yesterday I helped my neighbor move a couch, and nothing popped</q>
+      <q>my mail carrier and I have a whole relationship built on nodding</q>
+      <q data-is="fact" data-note="wide feet">every pair I own has a split seam right by the pinky toe, it goes there first without fail</q>
+      <q>half the office is out today because of the big game last night, very suspicious flu</q>
+      <q data-is="fact" data-note="stairs too narrow for big furniture">the piano's still at my mom's, three companies came out to look at our stairwell and all three said no</q>
+      <q>my neighbor asked if he could have the box, he's making some sort of robot costume</q>
+    </div>
+    <p><button class="btn main" type="button" id="sort" aria-pressed="false" hidden>Show what matters</button></p>
+    <p>None of the four says it outright. The first one never mentions a stove, and the last sounds like a story about a piano. A filter for keywords won't get far here, but a model that understands language might. That is why we give this job to Google's API.</p>
+  </section>
+
+  <section aria-labelledby="four">
+    <h2 id="four">The four contestants</h2>
+    <p>All four rate the same orders by how likely they are to come back.</p>
+    <div class="scroll"><table class="contest">
+      <thead><tr><th scope="col">Contestant</th><th scope="col">Reads the tables</th><th scope="col">Reads talk and photos</th><th scope="col">Trained on this shop</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><span class="who regression">Regression</span><small>logistic regression, which gives each column one weight</small></th><td class="yes">yes</td><td class="no">no</td><td class="yes">yes</td></tr>
+        <tr><th scope="row"><span class="who gbm">GBM</span><small>gradient boosted trees, the usual first choice for tables</small></th><td class="yes">yes</td><td class="no">no</td><td class="yes">yes</td></tr>
+        <tr><th scope="row"><span class="who google">Google</span><small>the Decisions API with the model <code>gemini-decision-2</code></small></th><td class="yes">yes</td><td class="yes">yes</td><td class="no">no</td></tr>
+        <tr><th scope="row"><span class="who both">GBM + Google</span><small>a small formula that learns how far to trust each</small></th><td class="yes">yes</td><td class="yes">through Google</td><td class="yes">yes</td></tr>
+      </tbody>
+    </table></div>
+    <p>A trained model is hard to beat on tables, because it has seen thousands of this shop's orders and how they ended. We expect both trained models to do well on most orders. Google has seen none of them. You send it some input and a set of closed questions, and it answers with probabilities instead of text. Its chance to win is in what no table holds.</p>
+  </section>
+
+  <section aria-labelledby="scale">
+    <h2 id="scale">What goes into the shop</h2>
+    <dl class="numbers">
+      <div><dt>12,000</dt><dd>customers planned, each with a life from 2021 to 2026, drawn to match the US Census</dd></div>
+      <div><dt>44</dt><dd>kinds of facts that make a product a bad buy, from wide feet to a dog that shreds everything soft</dd></div>
+      <div><dt>8,971</dt><dd>written phrases from which emails, chats and calls are put together</dd></div>
+      <div><dt>1,111</dt><dd>products, from cookware to dog toys, with listings that a careful reader can check</dd></div>
+      <div><dt>60</dt><dd>service agents with their own patience, habits and hearing</dd></div>
+      <div><dt>4,200</dt><dd>new orders to rate at the very least, among them 600 pairs of twins</dd></div>
+    </dl>
+    <p><a href="site/data.html">Meet the customers and agents</a></p>
+  </section>
+
+  <section aria-labelledby="stands">
+    <h2 id="stands">Where it stands</h2>
+    <ol class="steps" id="steps">
+      <li data-step="goals">Questions and pass marks written down<small>on December 27, 2026, before the shop existed</small></li>
+      <li data-step="building">The shop is generated<small>people, orders, conversations and photos</small></li>
+      <li data-step="checking">Independent readers look for leaks and mistakes</li>
+      <li data-step="running">Google answers, a few thousand requests a day<small>inside the free tier, for as many days as it takes</small></li>
+      <li data-step="done">All eight questions get their verdict</li>
+    </ol>
+    <p id="progress">Nothing has been sent to Google yet, so there is no result to show. The results page already lists the eight questions with the mark that each has to reach.</p>
+  </section>
+
+  <section aria-labelledby="limit">
+    <h2 id="limit">What this can't tell you</h2>
+    <p>We wrote the shop, so we also decided how much its conversations are worth. If Google wins, that shows it can find and use what people say. It doesn't show that real customers tell their shop as much.</p>
+    <div class="doors three">
+      <a class="door" href="site/how.html">How it works<span>the whole method, with diagrams</span></a>
+      <a class="door" href="site/results.html">Results<span>eight questions, four contestants</span></a>
+      <a class="door" href="site/data.html">Meet the shop<span>customers, agents, conversations</span></a>
+    </div>
+  </section>
+</main>
+
+<footer class="foot"><div class="wrap">
+  <p>All people, products and messages are invented. The code, the data and the exact rules are <a href="https://github.com/k-electron/gd2api-messy-learn">on GitHub</a>. An <a href="https://k-electron.github.io/gd2api-learn/">earlier experiment</a> asked the same question with tables only.</p>
+</div></footer>
+<script src="site/js/home.js" defer></script>
+</body>
+</html>

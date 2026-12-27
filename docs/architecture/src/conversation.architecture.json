@@ -1,0 +1,258 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "parentHref": "index.html#conversation",
+    "title": "How one message is made",
+    "locale": "en",
+    "output": "conversation.html",
+    "quality_profile": "showcase",
+    "legend": {
+      "mode": "hidden"
+    },
+    "viewBox": [
+      320,
+      572
+    ]
+  },
+  "components": [
+    {
+      "id": "who",
+      "type": "database",
+      "label": "Customer and agent",
+      "sublabel": "what each wants, and what is still to say",
+      "pos": [
+        40,
+        14
+      ],
+      "size": [
+        268,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "agenda",
+      "type": "security",
+      "label": "Agenda",
+      "sublabel": "what makes sense now",
+      "pos": [
+        40,
+        106
+      ],
+      "size": [
+        160,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "case",
+      "type": "backend",
+      "label": "Case",
+      "sublabel": "ask, pay, no",
+      "pos": [
+        224,
+        106
+      ],
+      "size": [
+        84,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "act",
+      "type": "backend",
+      "label": "Dialogue chain",
+      "sublabel": "draws the next step",
+      "pos": [
+        40,
+        206
+      ],
+      "size": [
+        160,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "mood",
+      "type": "backend",
+      "label": "Mood",
+      "sublabel": "calm, angry",
+      "pos": [
+        224,
+        206
+      ],
+      "size": [
+        84,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "phrase",
+      "type": "backend",
+      "label": "Pick the words",
+      "sublabel": "by step, topic, voice",
+      "pos": [
+        40,
+        306
+      ],
+      "size": [
+        160,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "bank",
+      "type": "database",
+      "label": "Phrases",
+      "sublabel": "a big list",
+      "pos": [
+        224,
+        306
+      ],
+      "size": [
+        84,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "noise",
+      "type": "backend",
+      "label": "Make it messy",
+      "sublabel": "typos, mishearings",
+      "pos": [
+        40,
+        398
+      ],
+      "size": [
+        160,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "msg",
+      "type": "database",
+      "label": "One message",
+      "sublabel": "stored by the shop",
+      "pos": [
+        40,
+        498
+      ],
+      "size": [
+        160,
+        52
+      ],
+      "icon": "none"
+    }
+  ],
+  "connections": [
+    {
+      "id": "who-agenda",
+      "from": "who",
+      "to": "agenda",
+      "variant": "emphasis",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "who-case",
+      "from": "who",
+      "to": "case",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "case-agenda",
+      "from": "case",
+      "to": "agenda",
+      "fromSide": "left",
+      "toSide": "right"
+    },
+    {
+      "id": "agenda-act",
+      "from": "agenda",
+      "to": "act",
+      "variant": "emphasis",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "act-mood",
+      "from": "act",
+      "to": "mood",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "mood-act",
+      "from": "mood",
+      "to": "act",
+      "fromSide": "left",
+      "toSide": "right"
+    },
+    {
+      "id": "act-phrase",
+      "from": "act",
+      "to": "phrase",
+      "variant": "emphasis",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "bank-phrase",
+      "from": "bank",
+      "to": "phrase",
+      "fromSide": "left",
+      "toSide": "right"
+    },
+    {
+      "id": "mood-bank",
+      "from": "mood",
+      "to": "bank",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "phrase-noise",
+      "from": "phrase",
+      "to": "noise",
+      "variant": "emphasis",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "noise-msg",
+      "from": "noise",
+      "to": "msg",
+      "variant": "emphasis",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "msg-agenda",
+      "from": "msg",
+      "to": "agenda",
+      "label": "next",
+      "variant": "dashed",
+      "fromSide": "left",
+      "toSide": "left",
+      "via": [
+        [
+          16,
+          524
+        ],
+        [
+          16,
+          132
+        ]
+      ]
+    }
+  ]
+}

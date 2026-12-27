@@ -10,7 +10,6 @@ from __future__ import annotations
 import hashlib
 import heapq
 import math
-from collections import Counter
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from datetime import date, datetime, time, timedelta
@@ -21,13 +20,27 @@ import numpy as np
 
 from .markov import ANY, Chain, Tally
 from .seasons import day_of
+from .talk import settlement
 from .types import Brief, Circumstance, Person, Scene, ServiceAgent, Talk
-from .wants import FIRST_DAY, LAST_DAY, SEED, THINGS, Shelf, Wants, age_in, child_size, month_index, month_start, size_table, stream
+from .wants import (
+    FIRST_DAY,
+    LAST_DAY,
+    SEED,
+    THINGS,
+    Shelf,
+    Wants,
+    age_in,
+    child_size,
+    month_index,
+    month_start,
+    size_table,
+    stream,
+)
 
 # --- the true odds ------------------------------------------------------------------------------------------------------------------------
 
 RETURN_ODDS = {  # log-odds that an order line comes back. Tuned to plausible return rates only, never to what a model can predict
-    "intercept": -2.72,  # with everything else, about 15% of lines come back (spec)
+    "intercept": -2.22,  # with everything else, about 15% of lines come back (spec)
     "habit": 2.4,  # times (return_habit - 0.4). A fixed personal level matters more than memory (research 6b)
     "defect": 8.0,  # times the product's defect rate, which is 0.01 to 0.2
     "listing": 0.3,  # times how far the listing oversells the product: standard normal, one per product
@@ -41,7 +54,7 @@ RETURN_ODDS = {  # log-odds that an order line comes back. Tuned to plausible re
     "relationship": 1.0,  # times MOOD_OF_STATE. Kept small, or the state would become the answer (research 6b)
 }
 CATEGORY_ODDS = {  # after the research table: apparel 22-28%, electronics 12, home 10, accessories 10, beauty 5, pets, toys and grocery 3-8
-    "Clothing & Shoes": 0.15, "Electronics": 0.10, "Sports & Outdoors": -0.05, "Home & Kitchen": 0.05, "Baby & Kids": -0.15,
+    "Clothing & Shoes": 0.15, "Electronics": -0.10, "Sports & Outdoors": -0.20, "Home & Kitchen": 0.05, "Baby & Kids": -0.15,
     "Beauty & Health": -0.45, "Garden, DIY & Car": -0.10, "Books & Hobbies": -0.55, "Pets": -0.45, "Grocery & Household": -0.75,
 }  # fmt: skip
 STATE_ODDS = {"wary": 0.15, "annoyed": 0.35, "loyal": -0.10}
@@ -136,7 +149,8 @@ RELATIONSHIP_CHAIN = Chain(
     },
 )
 NEW, OLD = {"trying": 0.42, "regular": 0.48, "loyal": 0.10}, {"regular": 0.62, "loyal": 0.29, "wary": 0.04, "lapsed": 0.05}
-HERE = 0.46  # `orders_per_year` counts a person's orders at shops like this one; so many of them are placed here
+HERE = (3.5, 6.75, 0.65)  # orders a year here = first * (orders_per_year / second) ** third: `orders_per_year` counts all shops of this kind, and
+# those who order most spread it over more of them. About 250,000 lines in all (spec)
 PACE = {"trying": 0.55, "regular": 1.0, "loyal": 1.55, "wary": 0.5, "annoyed": 0.25, "lapsed": 0.03, "gone": 0.0}  # of the person's own pace
 CONTACT = {"trying": 1.1, "regular": 1.0, "loyal": 0.95, "wary": 1.25, "annoyed": 1.45}  # how readily they write rather than click
 
@@ -212,14 +226,14 @@ ADVICE = {"wary": 0.15}  # chance per order that they ask before buying; elsewhe
 ADVICE_ELSE = 0.08
 DISPUTE = 0.03  # chance per return by form that they have to ask where the money is
 EXCHANGE = 0.35  # of misfits in a conversation, those that want the other size
-TELL = {"cause": (0.60, 0.32), "asked": (0.55, 0.40), "near": (0.25, 0.45), "passing": (0.04, 0.20), "ended": (0.15, 0.40), "ended_told": 0.2}
+TELL = {"cause": (0.60, 0.32), "asked": (0.55, 0.40), "near": (0.35, 0.45), "passing": (0.06, 0.30), "ended": (0.15, 0.40), "ended_told": 0.2}
 # chance to bring a circumstance up: base, plus this times openness. "cause": it is why the thing goes back. "asked": advice on a product it
 # bears on. "near": the talk is about a product it bears on, or about a parcel and it is about the home. "passing": about anything else.
 # "ended_told": added if the shop had been told. Set so that about half of what people know about themselves comes up over the years
 AT_THE_DOOR = {"home", "family"}  # groups that bear on a delivery
 AGAIN = 0.35  # times this for what the shop was told before
-PHOTO = {"defect": 0.62, "not_as_described": 0.30, "clash": 0.40, "misfit_small": 0.05, "misfit_large": 0.05}  # in email and chat; else:
-PHOTO_ELSE = 0.02
+PHOTO = {"defect": 0.52, "not_as_described": 0.34, "shown": 0.60, "misfit_small": 0.05, "misfit_large": 0.05, "else": 0.03}  # in email and chat.
+# "shown": where a circumstance that a camera can show is the matter
 PHOTO_ROLE = {"repeats": 0.35, "only": 0.35, "off": 0.30}  # off: looks fine, contradicts, or shows nothing useful
 
 # --- shopping habits ------------------------------------------------------------------------------------------------------------------------
@@ -236,6 +250,7 @@ SWING, PACE_LASTS = (0.10, 0.70), 0.88  # the pace of buying wanders: log-normal
 BUSY = {"moved_home": 2.0, "bought_home": 2.2, "birth": 1.5, "new_pet": 1.4, "married": 1.3}  # for four months
 CARE = (0.70, 0.85)  # people who know a circumstance buy this much less of what clashes with it
 AGAIN_BUY = 0.45  # chance that something used up is bought here again
+ON_THE_MIND = 1.5  # demand for goods that a circumstance bears on, badly or well
 LEARN_KEPT = 0.25  # chance to notice a circumstance from a bad buy that was kept
 SELF_ONLY = {"body", "taste", "habit"}  # groups that concern what people buy for themselves
 PRICE_CAP = 6.0  # nobody pays more than this many times their comfortable price
@@ -304,10 +319,24 @@ class History:
 class World:
     """What all shoppers share. One per process."""
 
-    def __init__(self, shelf: Shelf, agents: list[ServiceAgent], converse: Callable[[Brief], Talk], scene: Callable[..., Scene | None]) -> None:
-        self.shelf, self.agents, self.converse, self.scene = shelf, agents, converse, scene
+    def __init__(self, shelf: Shelf, agents: list[ServiceAgent], converse: Callable[[Brief], Talk],
+                 defects: Callable[[dict[str, Any], str], list[str]]) -> None:  # fmt: skip
+        """`defects(product, cause)`: what can be wrong with it, among what customers have words for."""
+        self.shelf, self.agents, self.converse, self.defects = shelf, agents, converse, defects
         self.chain = shopping_chain(shelf)
-        self.tally = Tally()
+        self.tallies: dict[str, Tally] = {"shopping": Tally()}
+
+    def photograph(self, rng: Random, photo_id: str, i: int, size: str | None, price: float, shows: str, subject: str, person: Person) -> Scene:
+        """The scene behind a photo; docs/photos.md lists what each subject reads from `params`. What belongs to the person stays the same."""
+        p, own = self.shelf.products[i], stream(person.person_id, "photos")
+        params: dict[str, Any] = {"family": p.family, "hex": p.photo_colour, "title": p.title, "skin": own.randrange(5), "inches": own.randint(25, 29)}
+        if p.sizes and size in p.sizes:
+            at = p.sizes.index(size)
+            params["sizes"] = [size, p.sizes[at + 1] if at + 1 < len(p.sizes) else p.sizes[at - 1]]
+        params["price"] = price
+        colour = str(p.listing.attributes.get("colour") or "")
+        quality = min(1.0, max(0.05, rng.betavariate(2.6, 1.6)))
+        return Scene(photo_id, p.sku, p.subcategory, colour, shows, subject, rng.randrange(1 << 31), round(quality, 3), params)
 
     def agent(self, rng: Random, channel: str, day: date) -> ServiceAgent:
         there = [a for a in self.agents if channel in a.channels and a.hired <= day and (a.left is None or day < a.left)]
@@ -403,6 +432,7 @@ class Shopper:
     def live(self) -> History:
         rng, h = self.rng, self.h
         pace, chain_rng = self._pace(), stream(self.id, "relationship")
+        yearly = HERE[0] * (self.p.orders_per_year / HERE[1]) ** HERE[2]
         burst = 0.35 * (1.6 / 0.35) ** self.t["burst"]  # spread of the gaps between orders over their mean
         need = 0.0 if self.opened >= FIRST_DAY else rng.random()  # an account is opened to buy something
         for month in range(h.first_month, month_index(LAST_DAY) + 1):
@@ -416,7 +446,7 @@ class Shopper:
             daily = (1 - self.giving) * own + self.giving * gifts
             if month == h.first_month:
                 daily = np.where(np.arange(1, len(daily) + 1) < self.start.day, 0.0, daily)
-            rate = np.cumsum(daily) * self.p.orders_per_year * HERE / 365.25 * PACE[self.state] * pace[month - h.first_month]
+            rate = np.cumsum(daily) * yearly / 365.25 * PACE[self.state] * pace[month - h.first_month]
             passed = 0.0
             while rate[-1] - passed >= need:
                 passed += need
@@ -524,7 +554,7 @@ class Shopper:
             return (), ()
         clash, safe = self.shelf.verdict(i, size)
         mine = self._for_self(i, day)
-        fits = lambda k: (mine or not concerns_self(self.shelf, k)) and not (compared and k == "orders_to_compare")  # noqa: E731
+        fits = lambda k: (mine or not concerns_self(self.shelf, k)) and not (compared and k == "orders_to_compare")
         return tuple(k for k in holds if k in clash and fits(k)), tuple(k for k in holds if k in safe and fits(k))
 
     def _for_self(self, i: int, day: date) -> bool:
@@ -547,13 +577,28 @@ class Shopper:
             for _, sub, factor in self.recent:
                 tired[sub] *= factor
             want *= np.where(s.days > 0, 1.0, tired[s.sub])
-        for kind, care in self.care.items():
-            if kind in self.known and self.known[kind] <= day and any(c.kind == kind and active(c, day) for c in self.p.circumstances):
-                mask = s.clash_of[kind]
-                if concerns_self(s, kind):
-                    mask = mask & (self.wants.whose(day) < 0)
-                want *= np.where(mask, 1 - care, 1.0)
+        for c in self.p.circumstances:
+            if active(c, day):
+                want = self._mind(c.kind, self._knows(c, day), day, want)
         return want
+
+    def _mind(self, kind: str, knows: bool, day: date, want: np.ndarray) -> np.ndarray:
+        """What a circumstance does to demand. Its subject is on people's minds and what serves badly is replaced sooner. Who knows of it avoids
+        what clashes, most of the time. Wide feet need shoes all the same, so a part of what is avoided goes to other goods of the kind."""
+        s = self.shelf
+        clash, subject = s.clash_of[kind], s.subject_of[kind]
+        if concerns_self(s, kind):
+            own = self.wants.whose(day) < 0
+            clash, subject = clash & own, subject & own
+        want = np.where(subject, want * ON_THE_MIND, want)
+        if not knows:
+            return want
+        left = np.where(clash, want * (1 - self.care[kind]), want)
+        if s.kinds[kind].group == "home":  # without a yard nobody needs a grill
+            return left
+        n = len(s.subs)
+        before, after = np.bincount(s.sub, want, n), np.bincount(s.sub, left, n)
+        return left * np.where(after > 0, np.sqrt(before / np.where(after > 0, after, 1.0)), 1.0)[s.sub]
 
     def _basket(self, rng: Random, day: date, size: int) -> list[tuple[int, str | None, str, float]]:
         picked: list[tuple[int, str | None, str, float]] = []
@@ -587,7 +632,7 @@ class Shopper:
             if not pull.sum() > 0:
                 return None
             pulls = dict(zip(s.subs, (pull / pull.sum()).tolist()))
-            sub = self.world.chain.step(rng, self.last_sub, tally=self.world.tally, pull=pulls)
+            sub = self.world.chain.step(rng, self.last_sub, tally=self.world.tallies["shopping"], pull=pulls)
             self.last_sub = sub
             i = draw(rng, np.where(s.sub == s.subs.index(sub), want, 0.0))
             if s.size_kind[i] is None:
@@ -726,7 +771,7 @@ class Shopper:
             talk, record = self._talk(at, topic, order, line, refundable=True)
             opened, ended = datetime.fromisoformat(record["started_at"]), datetime.fromisoformat(record["ended_at"])
             via, reason = record["channel"], talk.reason_code
-            outcome = "replaced" if talk.outcome == "replaced" else "store_credit" if record["credit"] else "refunded"
+            outcome = settlement(talk) or "refunded"
         else:
             opened = ended = at
             via, outcome = "form", rng.choices(("refunded", "replaced", "store_credit"), (86, 7, 7))[0]
@@ -790,10 +835,9 @@ class Shopper:
             at = at.replace(hour=rng.randint(9, 19))
         product, number = self.shelf.products[i], opaque("V", self.id, len(self.h.talks))
         clash = () if order is None else line.clash
-        photo, role = self._photo(rng, number, channel, cause, i, clash)
+        paid = product.price if order is None else line.price
+        photo, role = self._photo(rng, number, at.date(), channel, topic, cause, i, size, paid, clash)
         tells = self._tells(rng, at.date(), topic, cause, i, size, clash, photo, role)
-        if photo and photo.shows == "circumstance" and not any(photo.subject == self.shelf.kinds[k].photo for k, _ in tells):
-            photo = None
         facts = {"order_id": None, "line_id": None, "ordered_at": None, "size": size, "qty": 1, "unit_price": product.price}
         if order is not None:
             facts = {"order_id": order.order_id, "line_id": line.line_id, "ordered_at": order.at.isoformat(timespec="seconds"), "size": size,
@@ -818,36 +862,49 @@ class Shopper:
         mood = choose(rng, KINDER.get(topic, START_MOOD))
         return ONE_WORSE[mood] if topic != "advice" and rng.random() < WORSE.get(self.state, 0.0) else mood
 
-    def _photo(self, rng: Random, number: str, channel: str, cause: str, i: int, clash: tuple[str, ...]) -> tuple[Scene | None, str]:
+    def _photo(self, rng: Random, number: str, day: date, channel: str, topic: str, cause: str, i: int, size: str | None, price: float,
+               clash: tuple[str, ...]) -> tuple[Scene | None, str]:  # fmt: skip
         """(scene, role). Role "repeats": words and picture say the same. "only": the picture alone does. "off": it shows nothing of the kind."""
-        if channel == "phone" or rng.random() > PHOTO.get(cause, PHOTO_ELSE):
+        s = self.shelf
+        if channel == "phone":
+            return None, ""
+        if topic == "advice":  # "would it fit through this?"
+            subjects = [c.kind for c in self.p.circumstances if self._knows(c, day) and s.kinds[c.kind].photo and c.kind in frozenset().union(*s.verdict(i, size))]
+        else:
+            subjects = [k for k in clash if s.kinds[k].photo] if cause == "clash" else []
+        likely = PHOTO["shown"] if subjects else PHOTO.get(cause, PHOTO["else"])
+        if rng.random() > likely:
             return None, ""
         role = choose(rng, PHOTO_ROLE)
-        subject = next((self.shelf.kinds[k].photo for k in clash if self.shelf.kinds[k].photo), "") if cause == "clash" else ""
-        if role != "off" and not subject and cause not in ("defect", "not_as_described"):
+        faults = self.world.defects(dict(s.products[i].store), cause) if cause in ("defect", "not_as_described") else []
+        if role != "off" and not subjects and not faults:
             role = "off"
-        shows = ("circumstance" if subject else "defect") if role != "off" else rng.choice(("fine", "useless"))
-        scene = self.world.scene(stream(number, "photo"), opaque("P", number), self.shelf.products[i], shows, subject if shows == "circumstance" else "")
-        return (scene, role) if scene else (None, "")
+        if role == "off":
+            shows, subject = rng.choice(("fine", "useless")), ""
+        elif subjects:
+            shows, subject = "circumstance", s.kinds[subjects[0]].photo
+        else:
+            shows, subject = "defect", rng.choice(faults)
+        return self.world.photograph(stream(number, "photo"), opaque("P", number), i, size, price, shows, subject, self.p), role
 
     def _tells(self, rng: Random, day: date, topic: str, cause: str, i: int, size: str | None, clash: tuple[str, ...], photo: Scene | None,
                role: str) -> list[tuple[str, str]]:  # fmt: skip
         """Which circumstances come up. It depends on what the talk is about and how open the person is, never on what they will order."""
         openness, tells = self.t["openness"], []
-        chance_of = lambda what: TELL[what][0] + TELL[what][1] * openness  # noqa: E731
-        shown = next((k for k in clash if photo and photo.shows == "circumstance" and self.shelf.kinds[k].photo == photo.subject), None)
+        chance_of = lambda what: TELL[what][0] + TELL[what][1] * openness
+        shown = next((c.kind for c in self.p.circumstances if photo and photo.shows == "circumstance" and self.shelf.kinds[c.kind].photo == photo.subject), None)
+        if shown:
+            tells.append((shown, "photo" if role == "only" else "now"))
         if cause == "clash":
             for n, k in enumerate(clash):
-                if k == shown:
-                    tells.append((k, "photo" if role == "only" else "now"))
-                elif not shown and rng.random() < chance_of("cause") * (0.3 if n else 1):
+                if not shown and rng.random() < chance_of("cause") * (0.3 if n else 1):
                     tells.append((k, "now"))
         near = frozenset().union(*self.shelf.verdict(i, size))
         told = {x.kind for x in self.h.told if x.how != "ended"}
         others = [c for c in self.p.circumstances if c.kind not in {k for k, _ in tells} and c.kind not in clash]
         rng.shuffle(others)
         for c in others:
-            if sum(how != "photo" for _, how in tells) >= 2 or (tells and rng.random() < 0.7):
+            if sum(how != "photo" for _, how in tells) >= 2 or (tells and rng.random() < 0.4):
                 break
             if self._knows(c, day):
                 bears = c.kind in near or (topic == "delivery" and self.shelf.kinds[c.kind].group in AT_THE_DOOR)
@@ -863,7 +920,7 @@ class Shopper:
 
     def _keep(self, brief: Brief, talk: Talk, role: str) -> dict[str, Any]:
         """Split a talk into what the shop has on record and what only we know."""
-        stamp = lambda t: t.isoformat(timespec="seconds")  # noqa: E731
+        stamp = lambda t: t.isoformat(timespec="seconds")
         begun, ended = talk.messages[0].at, talk.messages[-1].at
         code = {"exchange": "exchange", "advice": "advice", "delivery": "delivery"}.get(brief.topic, "return")
         used = {photo for m in talk.messages for photo in m.photos}
@@ -893,5 +950,4 @@ class Shopper:
             else:
                 how = "text"
             self.h.told.append(Told(ended, kind, how, brief.conversation_id))
-        offered = any(m.act == "offer_credit" for m in talk.messages)
-        return record | {"credit": offered and talk.outcome == "refunded" and self.rng.random() < 0.6}
+        return record

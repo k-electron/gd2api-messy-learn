@@ -32,8 +32,8 @@ def hidden(tmp_path_factory):
     lives = fake_lives().values()
     build.write(out / "relationship.jsonl", ({"first_month": h.first_month, "fickle": h.fickle, "states": h.states, "kicks": h.kicks} for h in lives), True)
     build.write(out / "channels.jsonl", ({"from": a, "to": b, "given": g} for h in lives for a, b, g in h.contacts), True)
-    tally = fake_world().tally
-    build.write(out / "shopping.jsonl", ({"from": a, "to": b, "n": tally.counts[a][b], "expected": e} for a, row in tally.expected.items()
+    tally = fake_world().tallies["shopping"]
+    build.write(out / "moves.jsonl", ({"chain": "shopping", "from": a, "to": b, "n": tally.counts[a][b], "expected": e} for a, row in tally.expected.items()
                                          for b, e in row.items()), True)  # fmt: skip
     return out
 

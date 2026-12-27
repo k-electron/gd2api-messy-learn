@@ -17,24 +17,27 @@ import pickle
 import shutil
 import time
 from collections.abc import Iterable, Iterator
+from concurrent.futures import ProcessPoolExecutor
 from dataclasses import asdict, is_dataclass
 from datetime import date, datetime
-from functools import partial
-from multiprocessing import Pool
 from pathlib import Path
+from random import Random
 from typing import Any
 
 from ..schema import DATA_DIR
 from . import background, picks, shopping
 from .goods import load_catalogue, load_circumstances
 from .markov import Tally
+from .phrases import Bank
 from .shopping import History, Shopper, World
+from .talk import converse
 from .types import Person, ServiceAgent
 from .wants import Shelf
 
 PEOPLE = 12_000
 CHUNK = 60
 PACKED = {"product_months", "orders", "conversations"}
+COUNTED = ("shopping", "dialogue", "mood", "case")  # chains whose moves are counted against the odds they were drawn from
 CLOCK_END = "2027-01-01"  # nothing later is on record
 
 _world: World | None = None
@@ -47,9 +50,9 @@ def load_agents(path: Path | None = None) -> list[ServiceAgent]:
 
 
 def make_world() -> World:
-    from . import scenes, talk
-
-    return World(Shelf(load_catalogue(), load_circumstances()), load_agents(), talk.converse, scenes.scene_for)
+    bank = Bank.load()
+    world = World(Shelf(load_catalogue(), load_circumstances()), load_agents(), lambda b: converse(b, bank, Random(b.seed), world.tallies), bank.defects)
+    return world
 
 
 def _start() -> None:
@@ -57,37 +60,35 @@ def _start() -> None:
     _world = make_world()
 
 
-def _live(people: list[Person]) -> tuple[bytes, Tally, background.Crowd]:
+def _live(people: list[Person]) -> tuple[bytes, dict[str, Tally], background.Crowd]:
     assert _world
-    _world.tally = Tally()
+    _world.tallies = {name: Tally() for name in COUNTED}
     crowd = background.Crowd(len(_world.shelf.products), datetime.combine(picks.TEST[0], datetime.min.time()))
     out = []
     for p in people:
         h = Shopper(p, _world).live()
         crowd.add(h, _world.shelf)
         out.append(h)
-    return pickle.dumps(out, protocol=5), _world.tally, crowd
+    return pickle.dumps(out, protocol=5), _world.tallies, crowd
 
 
-def simulate(people: list[Person], processes: int) -> tuple[dict[str, History], Tally, background.Crowd]:
+def simulate(people: list[Person], processes: int) -> tuple[dict[str, History], dict[str, Tally], background.Crowd]:
     chunks = [people[i : i + CHUNK] for i in range(0, len(people), CHUNK)]
-    histories, tally, crowd = {}, Tally(), None
-    if processes <= 1:
+    histories, tallies, crowd = {}, {name: Tally() for name in COUNTED}, None
+    pool = ProcessPoolExecutor(processes, initializer=_start) if processes > 1 else None  # unlike Pool, it notices when a worker dies
+    if pool is None:
         _start()
-        results: Iterable[Any] = map(_live, chunks)
-        pool = None
-    else:
-        pool = Pool(processes, _start)
-        results = pool.imap(_live, chunks)  # in order, so that sums come out the same
-    for packed, t, c in results:
-        for h in pickle.loads(packed):
-            histories[h.person.person_id] = h
-        tally.merge(t)
-        crowd = c if crowd is None else (crowd.merge(c) or crowd)
-    if pool:
-        pool.close()
-        pool.join()
-    return histories, tally, crowd
+    try:
+        for packed, counted, c in (pool.map if pool else map)(_live, chunks):  # in order, so that sums come out the same
+            for h in pickle.loads(packed):
+                histories[h.person.person_id] = h
+            for name, tally in counted.items():
+                tallies[name].merge(tally)
+            crowd = c if crowd is None else (crowd.merge(c) or crowd)
+    finally:
+        if pool:
+            pool.shutdown(cancel_futures=True)
+    return histories, tallies, crowd
 
 
 # --- the store ---------------------------------------------------------------------------------------------------------------------------
@@ -161,8 +162,8 @@ def hidden_lines(shelf: Shelf, histories: dict[str, History]) -> Iterator[dict[s
 def build(people: list[Person], out: Path, processes: int = 4, photos: bool = False, sizes: dict[str, int] = picks.SIZES,
           say: Any = print) -> dict[str, Any]:  # fmt: skip
     began = time.time()
-    clocked = lambda text: say(f"{time.time() - began:6.0f} s  {text}")  # noqa: E731
-    histories, tally, crowd = simulate(people, processes)
+    clocked = lambda text: say(f"{time.time() - began:6.0f} s  {text}")
+    histories, tallies, crowd = simulate(people, processes)
     clocked(f"{len(histories):,} lives with the shop")
     if _world is None:
         _start()
@@ -194,8 +195,8 @@ def build(people: list[Person], out: Path, processes: int = 4, photos: bool = Fa
     write(hidden / "relationship.jsonl", ({"person_id": h.person.person_id, "first_month": h.first_month, "fickle": h.fickle, "states": h.states,
                                            "kicks": h.kicks} for h in histories.values()), pack=True)  # fmt: skip
     write(hidden / "channels.jsonl", ({"from": a, "to": b, "given": g} for h in histories.values() for a, b, g in h.contacts), pack=True)
-    write(hidden / "shopping.jsonl", ({"from": a, "to": b, "n": tally.counts[a][b], "expected": round(e, 6)}
-                                      for a, row in sorted(tally.expected.items()) for b, e in sorted(row.items())), pack=True)  # fmt: skip
+    write(hidden / "moves.jsonl", ({"chain": name, "from": a, "to": b, "n": tally.counts[a][b], "expected": round(e, 6)} for name, tally in tallies.items()
+                                   for a, row in sorted(tally.expected.items()) for b, e in sorted(row.items())), pack=True)  # fmt: skip
     clocked("files written")
     if photos:
         from .photos import render_all

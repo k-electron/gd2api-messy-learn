@@ -10,13 +10,20 @@ import math
 from collections import Counter
 from collections.abc import Iterable, Iterator
 from datetime import date, datetime, timedelta
-from functools import lru_cache
+from functools import cache
 from typing import Any
 
 import numpy as np
 
 from .seasons import Calendar, day_of
-from .shopping import BIAS_STEPS, CATEGORY_ODDS, RETURN_ODDS, History, cause_weights, form_reasons
+from .shopping import (
+    BIAS_STEPS,
+    CATEGORY_ODDS,
+    RETURN_ODDS,
+    History,
+    cause_weights,
+    form_reasons,
+)
 from .types import REASON_CODES
 from .wants import FIRST_DAY, LAST_DAY, Shelf, month_index, month_start, stream
 
@@ -51,7 +58,7 @@ class Crowd:
                     for code, n in given.items():
                         self.reasons[x.i, REASON_CODES.index(code)] += each * n
 
-    def merge(self, other: "Crowd") -> None:
+    def merge(self, other: Crowd) -> None:
         self.lines += other.lines
         self.risk += other.risk
         self.reasons += other.reasons
@@ -105,7 +112,7 @@ def _name(month: int) -> str:
     return month_start(month).isoformat()[:7]
 
 
-@lru_cache(maxsize=None)
+@cache
 def _back_within(days: float) -> float:
     """Share of returns that arrive within so many days, see `WAIT`."""
     low, high, mode = WAIT
@@ -116,7 +123,7 @@ def _back_within(days: float) -> float:
     return 1 - (high - days) ** 2 / ((high - low) * (high - mode))
 
 
-@lru_cache(maxsize=None)
+@cache
 def _demand(calendar: Calendar, month: int, listed: date | None, gone: date | None, presents: float) -> tuple[float, float]:
     """(demand in a month over an average month, share of its returns that arrive before the month is over)."""
     first, after = month_start(month), month_start(month + 1)

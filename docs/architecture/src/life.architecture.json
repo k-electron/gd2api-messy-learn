@@ -1,0 +1,408 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "parentHref": "index.html#life",
+    "title": "Five chains, one life",
+    "locale": "en",
+    "output": "life.html",
+    "quality_profile": "showcase",
+    "legend": {
+      "mode": "hidden"
+    },
+    "viewBox": [
+      320,
+      590
+    ]
+  },
+  "components": [
+    {
+      "id": "work1",
+      "type": "database",
+      "label": "Full-time",
+      "sublabel": "2021",
+      "pos": [
+        18,
+        32
+      ],
+      "size": [
+        82,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "work2",
+      "type": "messagebus",
+      "label": "No job",
+      "sublabel": "spring 2022",
+      "pos": [
+        119,
+        32
+      ],
+      "size": [
+        82,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "work3",
+      "type": "database",
+      "label": "Full-time",
+      "sublabel": "that summer",
+      "pos": [
+        220,
+        32
+      ],
+      "size": [
+        82,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "love1",
+      "type": "database",
+      "label": "Single",
+      "sublabel": "2021",
+      "pos": [
+        18,
+        130
+      ],
+      "size": [
+        82,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "love2",
+      "type": "database",
+      "label": "Together",
+      "sublabel": "May 2023",
+      "pos": [
+        119,
+        130
+      ],
+      "size": [
+        82,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "love3",
+      "type": "database",
+      "label": "Married",
+      "sublabel": "2024",
+      "pos": [
+        220,
+        130
+      ],
+      "size": [
+        82,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "home1",
+      "type": "database",
+      "label": "Roommates",
+      "sublabel": "2021",
+      "pos": [
+        18,
+        228
+      ],
+      "size": [
+        82,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "home2",
+      "type": "database",
+      "label": "Rents",
+      "sublabel": "May 2023",
+      "pos": [
+        119,
+        228
+      ],
+      "size": [
+        82,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "home3",
+      "type": "database",
+      "label": "Owns",
+      "sublabel": "late 2025",
+      "pos": [
+        220,
+        228
+      ],
+      "size": [
+        82,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "kids1",
+      "type": "database",
+      "label": "No children",
+      "sublabel": "2021",
+      "pos": [
+        18,
+        326
+      ],
+      "size": [
+        82,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "kids2",
+      "type": "database",
+      "label": "Expecting",
+      "sublabel": "early 2025",
+      "pos": [
+        119,
+        326
+      ],
+      "size": [
+        82,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "kids3",
+      "type": "database",
+      "label": "Small child",
+      "sublabel": "fall 2025",
+      "pos": [
+        220,
+        326
+      ],
+      "size": [
+        82,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "body1",
+      "type": "database",
+      "label": "Well",
+      "sublabel": "2021",
+      "pos": [
+        18,
+        424
+      ],
+      "size": [
+        82,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "body2",
+      "type": "messagebus",
+      "label": "Bad wrist",
+      "sublabel": "June 2026",
+      "pos": [
+        119,
+        424
+      ],
+      "size": [
+        82,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "body3",
+      "type": "database",
+      "label": "Well",
+      "sublabel": "August 2026",
+      "pos": [
+        220,
+        424
+      ],
+      "size": [
+        82,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "fact",
+      "type": "frontend",
+      "label": "A fact about this person",
+      "sublabel": "one hand in a splint, for two months",
+      "pos": [
+        18,
+        522
+      ],
+      "size": [
+        284,
+        52
+      ],
+      "icon": "none"
+    }
+  ],
+  "connections": [
+    {
+      "id": "work1-work2",
+      "from": "work1",
+      "to": "work2",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "work2-work3",
+      "from": "work2",
+      "to": "work3",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "love1-love2",
+      "from": "love1",
+      "to": "love2",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "love2-love3",
+      "from": "love2",
+      "to": "love3",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "home1-home2",
+      "from": "home1",
+      "to": "home2",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "home2-home3",
+      "from": "home2",
+      "to": "home3",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "kids1-kids2",
+      "from": "kids1",
+      "to": "kids2",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "kids2-kids3",
+      "from": "kids2",
+      "to": "kids3",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "body1-body2",
+      "from": "body1",
+      "to": "body2",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "body2-body3",
+      "from": "body2",
+      "to": "body3",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "love2-home2",
+      "from": "love2",
+      "to": "home2",
+      "variant": "emphasis",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "kids3-home3",
+      "from": "kids3",
+      "to": "home3",
+      "variant": "emphasis",
+      "fromSide": "top",
+      "toSide": "bottom"
+    },
+    {
+      "id": "body2-fact",
+      "from": "body2",
+      "to": "fact",
+      "variant": "emphasis",
+      "fromSide": "bottom",
+      "toSide": "top"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Work",
+      "wraps": [
+        "work1",
+        "work2",
+        "work3"
+      ],
+      "pad": 8
+    },
+    {
+      "kind": "region",
+      "label": "Partnership",
+      "wraps": [
+        "love1",
+        "love2",
+        "love3"
+      ],
+      "pad": 8
+    },
+    {
+      "kind": "region",
+      "label": "Home",
+      "wraps": [
+        "home1",
+        "home2",
+        "home3"
+      ],
+      "pad": 8
+    },
+    {
+      "kind": "region",
+      "label": "Family",
+      "wraps": [
+        "kids1",
+        "kids2",
+        "kids3"
+      ],
+      "pad": 8
+    },
+    {
+      "kind": "region",
+      "label": "Health",
+      "wraps": [
+        "body1",
+        "body2",
+        "body3"
+      ],
+      "pad": 8
+    }
+  ]
+}

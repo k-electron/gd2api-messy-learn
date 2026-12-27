@@ -41,7 +41,7 @@ FAMILY = ("no_children", "expecting", "small_children", "school_children", "grow
 EVENTS = ("birth moved_home bought_home married separated divorced widowed bereavement moved_in_together new_job job_loss retired started_school graduated "
           "stopped_work back_to_work partner_job_loss partner_new_job partner_retired child_left_home child_returned grandchild became_carer relative_moved_in "
           "illness injury limitation recovered new_pet pet_died new_hobby dropped_hobby income_up income_down expecting "
-          "new_provider new_tv switched_phone weight_change doctor_cleared operation").split()
+          "new_provider new_tv switched_phone weight_change doctor_cleared operation faded").split()
 TAGS = ("cooking baking coffee tea barbecue snacks gardening diy home_decor furniture bedding cleaning kitchen_appliances audio gaming computing phone "
         "smart_home photography tv running cycling yoga strength hiking swimming team_sports fishing golf skincare makeup haircare shaving fragrance "
         "vitamins mobility womenswear menswear formalwear outerwear workwear jewellery fiction nonfiction business_books crafts painting music_making "
@@ -279,7 +279,7 @@ def _home_chains(head: dict[str, Any]) -> tuple[Chain, Chain]:
                 for p in PLACES:
                     flow[p][to] *= inflow[to] / size
         for p in PLACES:
-            chance = monthly(min(0.75, sum(flow[p].values()) / s[p])) * (0.66 if b < 35 else 0.8)  # new couples and the pushes add the rest
+            chance = monthly(min(0.75, sum(flow[p].values()) / s[p])) * ((0.45 if p in ("with_family", "sharing") else 0.72) if b < 35 else 0.8)  # new couples and the pushes add the rest
             stays[f"{p}|{b}"] = {"stay": {"move": chance, "stay": 1 - chance}, "move": {"stay": 1.0}}
         leads[b] = {p: {to: f / sum(row.values()) for to, f in row.items()} for p, row in flow.items()}
     rows, by = _by_band(stays)
@@ -906,21 +906,27 @@ class Life:
 
     def _graduate(self, day: date) -> None:
         rng, old = self.rng, self.edu
+        self.enrolled, title = False, None
         if self.edu == 0:
-            self.edu = 1
-        elif self.edu < 4 and rng.random() < (0.62 if self.edu == 2 else 0.85):
-            self.edu = pick(rng, {2: 0.5, 3: 0.5}) if self.edu == 1 else self.edu + 1
-        self.enrolled = False
+            self.edu = title = 1
+        elif self.edu <= 2:
+            title = pick(rng, {None: 0.27, 2: 0.18, 3: 0.55})
+            self.edu = title or 2
+        elif self.edu == 3 and rng.random() < 0.85:
+            self.edu = title = 4
         if self.edu != old:
             self.schooling.append((day, self.edu))
-            self._happens(day, "graduated", names.DEGREES[self.edu])
+        if title:
+            self._happens(day, "graduated", names.DEGREES[title])
 
     def _new_work(self, old: str) -> None:
         rng, day, new = self.rng, self._day(), self.work
         if old == "student":
             stays = self.edu == 0 or (self.edu == 1 and rng.random() < 0.25 and self.age < 21)
             self._graduate(day)
-            if stays and self.edu == 1 and rng.random() < 0.6 and self.age < 21:  # from high school straight on to college
+            if stays and self.edu == 1 and rng.random() < 0.62 and self.age < 21:  # from high school straight on to college
+                self.edu = 2  # the census says "some college" from the first term on
+                self.schooling.append((day, 2))
                 self.work, self.work_left, self.enrolled = "student", rng.randint(22, 52), True
                 self._happens(day + timedelta(days=60 if self.t < MONTHS - 3 else 0), "started_school", "college")
                 return
@@ -951,6 +957,9 @@ class Life:
         elif new == "student":
             self.enrolled = True
             self._happens(day, "started_school", "college" if self.edu < 3 else "graduate school")
+            if self.edu == 1:
+                self.edu = 2
+                self.schooling.append((day, 2))
             self.own *= 0.3
         elif new == "disabled":
             self._happens(day, "stopped_work", "health")
@@ -1322,11 +1331,10 @@ def against_census(people: Iterable[Person], day: date = date(2024, 7, 1)) -> li
 
 
 # --- circumstances ---------------------------------------------------------------------------------------------------
-# `rate` in source/circumstances.jsonl is read as the share of all people who have it at some time in the six years, before SCALE. Who gets it
-# follows `needs` and a weight (`_leaning`); when it starts and stops follows the life.
+# `rate` in source/circumstances.jsonl is the share of all adults who have it at some time in the six years. Where `needs` lets only some have it,
+# their chance is higher by as much. Who among them gets it follows a weight (`_leaning`); when it starts and stops follows the life.
 
-SCALE = 0.7  # brings the number in force at a time to about 2.5 per person
-MOST = 7
+MOST = 10
 LONG_AGO = date(1920, 1, 1)
 Span = tuple[date, date | None]
 YEARLY = {"weight_change": 0.12, "new_provider": 0.13, "new_tv": 0.16, "switched_phone": 0.03, "doctor_cleared": 0.12, "operation": 0.16, "faded": 0.05}
@@ -1431,9 +1439,9 @@ def _leaning(person: Person, kind: str) -> float:
     height = (sizes["height_cm"] - (161.5 if woman else 175.5)) / 7
     letters = "XS S M L XL XXL".split()
     if kind == "tall":
-        return math.exp(2.2 * height) if height > 0.6 else 0.0
+        return math.exp(1.0 * height) if height > 0.4 else 0.0
     if kind == "petite":
-        return math.exp(-1.8 * height) if height < -0.5 else 0.0
+        return math.exp(-0.7 * height) if height < -0.3 else 0.0
     if kind == "between_sizes":
         return 1.0 + 2.5 * abs(letters.index(sizes["top"]) - letters.index(sizes["bottom"]))
     if kind == "small_hands":
@@ -1511,8 +1519,7 @@ def _ends(rng: Random, kind: Mapping[str, Any], person: Person, since: date, unt
             if day > min(until or LAST_DAY, LAST_DAY):
                 return until
             if rng.random() < chance:
-                if event != "faded":
-                    person.life.append(LifeEvent(day, event, kind["id"]))
+                person.life.append(LifeEvent(day, event, kind["id"]))
                 return day
     return until
 
@@ -1526,7 +1533,7 @@ def _circumstances(rng: Random, person: Person, usual: Mapping[str, float]) -> l
         if len(out) >= MOST or usual[name] <= 0 or any(other in out for other in kind["needs"].get("not_with", ())):
             continue
         roll = rng.random()
-        if roll >= min(0.92, kind["rate"] * SCALE * _leaning(person, name) / usual[name]):  # cheap test first
+        if roll >= min(0.92, kind["rate"] * _leaning(person, name) / usual[name]):  # cheap test first
             continue
         spans = _spans(person, kind, first)
         if not spans:
@@ -1607,30 +1614,34 @@ def _finish(person: Person, seed: int, usual: Mapping[str, float]) -> Person:
 
 # --- the sample ------------------------------------------------------------------------------------------------------
 
-def _starts(n: int, seed: int) -> list[tuple[dict[str, Any], int]]:
-    """A cell and a first month for each person. The cells are taken as people of January 2021, weighted so that the ages in July 2024 are the
-    census ages. Those who come of age between 2021 and mid-2026 start at 18."""
-    head, cells = census()
-    rng = Random(f"{seed}|sample")
-    ages = {int(a): share for a, share in head["targets"]["single_year"].items()}
-    later = CENSUS_MONTH / 12
-    young = [c for c in cells if c["age"] <= 19]
-    teens, after = ages[18] * 0.5 + ages[18] + ages[19] + ages[20], 2.0 * ages[18]
-    newcomers = round(n * (teens + after) / (1 + after))
-    count = defaultdict(int)
+def _age_weights(cells: list[dict[str, Any]]) -> list[float]:
+    """How often to take each cell of January 2021, so that the ages in July 2024 are the census ages."""
+    ages = {int(a): share for a, share in census()[0]["targets"]["single_year"].items()}
+    count: dict[int, int] = defaultdict(int)
     for c in cells:
         count[c["age"]] += 1
     smooth = {a: sum(count.get(a + d, 0) for d in (-1, 0, 1)) / 3 for a in count}
-    weights = []
-    for c in cells:
-        a = c["age"] + 0.5 + later
-        low = int(a - 0.5)
-        there = ages.get(min(low, 91), 0) * 0.5 + ages.get(min(low + 1, 91), 0) * 0.5 if a < 92 else ages[92] / 8
-        weights.append(c.get("w", 1.0) * there / smooth[c["age"]])
+
+    def there(age: float) -> float:
+        low = int(age - 0.5)
+        return (ages[min(low, 91)] + ages[min(low + 1, 91)]) / 2 if age < 92 else ages[92] / 8
+
+    return [there(c["age"] + 0.5 + CENSUS_MONTH / 12) / smooth[c["age"]] for c in cells]
+
+
+def _starts(n: int, seed: int) -> list[tuple[dict[str, Any], int]]:
+    """A cell and a first month for each person. Those who come of age between 2021 and mid-2026 start at 18. `w` in the file corrects for what
+    the chains drift in three and a half years (tools/build_population.py, `fit`)."""
+    head, cells = census()
+    rng = Random(f"{seed}|sample")
+    ages = head["targets"]["single_year"]
+    teens, after = ages["18"] * 1.5 + ages["19"] + ages["20"], 2.0 * ages["18"]
+    newcomers = round(n * (teens + after) / (1 + after))
+    weights = [w * c.get("w", 1.0) for w, c in zip(_age_weights(cells), cells)]
     order = sorted(range(len(cells)), key=lambda i: -math.log(1 - rng.random()) / max(weights[i], 1e-12))  # weighted, without replacement
     starts = [(cells[i], 0) for i in order[:n - newcomers]]
-    months = 5.5 * 12
-    starts += [(rng.choice(young), 1 + int(rng.random() * (months - 1))) for _ in range(newcomers)]
+    young = [c for c in cells if c["age"] <= 19]
+    starts += [(rng.choice(young), 1 + int(rng.random() * 65)) for _ in range(newcomers)]
     rng.shuffle(starts)
     return starts
 

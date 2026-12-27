@@ -1,0 +1,187 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "parentHref": "index.html#question",
+    "title": "Who gets to see what",
+    "locale": "en",
+    "output": "question.html",
+    "quality_profile": "showcase",
+    "legend": {
+      "mode": "hidden"
+    },
+    "viewBox": [
+      320,
+      372
+    ]
+  },
+  "components": [
+    {
+      "id": "order",
+      "type": "frontend",
+      "label": "One new order",
+      "sublabel": "will it come back?",
+      "pos": [
+        12,
+        14
+      ],
+      "size": [
+        296,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "tables",
+      "type": "database",
+      "label": "The shop's tables",
+      "sublabel": "orders, returns, products",
+      "pos": [
+        12,
+        108
+      ],
+      "size": [
+        186,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "talks",
+      "type": "database",
+      "label": "Its messages",
+      "sublabel": "words, photos",
+      "pos": [
+        208,
+        108
+      ],
+      "size": [
+        100,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "reg",
+      "type": "backend",
+      "label": "Regression",
+      "sublabel": "trained",
+      "pos": [
+        12,
+        206
+      ],
+      "size": [
+        88,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "gbm",
+      "type": "backend",
+      "label": "GBM",
+      "sublabel": "trained",
+      "pos": [
+        110,
+        206
+      ],
+      "size": [
+        60,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "google",
+      "type": "external",
+      "label": "Google",
+      "sublabel": "not trained here",
+      "pos": [
+        180,
+        206
+      ],
+      "size": [
+        128,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "both",
+      "type": "backend",
+      "label": "GBM + Google",
+      "sublabel": "learned how far to trust each",
+      "pos": [
+        110,
+        304
+      ],
+      "size": [
+        198,
+        52
+      ],
+      "icon": "none"
+    }
+  ],
+  "connections": [
+    {
+      "id": "order-tables",
+      "from": "order",
+      "to": "tables",
+      "variant": "emphasis",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "order-talks",
+      "from": "order",
+      "to": "talks",
+      "variant": "emphasis",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "tables-reg",
+      "from": "tables",
+      "to": "reg",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "tables-gbm",
+      "from": "tables",
+      "to": "gbm",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "tables-google",
+      "from": "tables",
+      "to": "google",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "talks-google",
+      "from": "talks",
+      "to": "google",
+      "variant": "emphasis",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "gbm-both",
+      "from": "gbm",
+      "to": "both",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "google-both",
+      "from": "google",
+      "to": "both",
+      "variant": "emphasis",
+      "fromSide": "bottom",
+      "toSide": "top"
+    }
+  ]
+}

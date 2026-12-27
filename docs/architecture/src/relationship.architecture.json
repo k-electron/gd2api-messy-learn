@@ -1,0 +1,204 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "parentHref": "index.html#relationship",
+    "title": "A customer and the shop",
+    "locale": "en",
+    "output": "relationship.html",
+    "quality_profile": "showcase",
+    "legend": {
+      "mode": "hidden"
+    },
+    "viewBox": [
+      320,
+      412
+    ]
+  },
+  "components": [
+    {
+      "id": "trying",
+      "type": "frontend",
+      "label": "Trying",
+      "sublabel": "first orders",
+      "pos": [
+        12,
+        14
+      ],
+      "size": [
+        116,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "lapsed",
+      "type": "external",
+      "label": "Lapsed",
+      "sublabel": "quiet for now",
+      "pos": [
+        192,
+        14
+      ],
+      "size": [
+        116,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "regular",
+      "type": "database",
+      "label": "Regular",
+      "sublabel": "the usual pace",
+      "pos": [
+        12,
+        118
+      ],
+      "size": [
+        116,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "loyal",
+      "type": "database",
+      "label": "Loyal",
+      "sublabel": "orders more",
+      "pos": [
+        192,
+        118
+      ],
+      "size": [
+        116,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "wary",
+      "type": "messagebus",
+      "label": "Wary",
+      "sublabel": "orders half",
+      "pos": [
+        12,
+        222
+      ],
+      "size": [
+        116,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "annoyed",
+      "type": "messagebus",
+      "label": "Annoyed",
+      "sublabel": "hardly orders",
+      "pos": [
+        12,
+        340
+      ],
+      "size": [
+        116,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "gone",
+      "type": "external",
+      "label": "Gone",
+      "sublabel": "almost for good",
+      "pos": [
+        192,
+        340
+      ],
+      "size": [
+        116,
+        52
+      ],
+      "icon": "none"
+    }
+  ],
+  "connections": [
+    {
+      "id": "trying-regular",
+      "from": "trying",
+      "to": "regular",
+      "label": "goes well",
+      "variant": "emphasis",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "trying-lapsed",
+      "from": "trying",
+      "to": "lapsed",
+      "variant": "dashed",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "lapsed-regular",
+      "from": "lapsed",
+      "to": "regular",
+      "label": "comes back"
+    },
+    {
+      "id": "regular-loyal",
+      "from": "regular",
+      "to": "loyal",
+      "label": "slowly",
+      "variant": "emphasis",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "regular-wary",
+      "from": "regular",
+      "to": "wary",
+      "label": "a fault",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "wary-regular",
+      "from": "wary",
+      "to": "regular",
+      "label": "solved",
+      "fromSide": "top",
+      "toSide": "bottom"
+    },
+    {
+      "id": "wary-annoyed",
+      "from": "wary",
+      "to": "annoyed",
+      "label": "refused",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "annoyed-wary",
+      "from": "annoyed",
+      "to": "wary",
+      "label": "calms",
+      "fromSide": "top",
+      "toSide": "bottom"
+    },
+    {
+      "id": "annoyed-gone",
+      "from": "annoyed",
+      "to": "gone",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "wary-lapsed",
+      "from": "wary",
+      "to": "lapsed",
+      "variant": "dashed"
+    }
+  ]
+}

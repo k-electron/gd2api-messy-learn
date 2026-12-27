@@ -7,7 +7,15 @@ import pytest
 from fake_shop import fake_lives, fake_people, fake_world
 
 from gd2.shop import shopping
-from gd2.shop.shopping import CHANNEL_CHAIN, MOST_CLASH, RELATIONSHIP_CHAIN, Shopper, cause_weights, chance, return_terms
+from gd2.shop.shopping import (
+    CHANNEL_CHAIN,
+    MOST_CLASH,
+    RELATIONSHIP_CHAIN,
+    Shopper,
+    cause_weights,
+    chance,
+    return_terms,
+)
 from gd2.shop.types import CAUSES, REASON_CODES
 
 

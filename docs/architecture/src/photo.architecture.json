@@ -1,0 +1,171 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "parentHref": "index.html#photo",
+    "title": "What a photo can mean",
+    "locale": "en",
+    "output": "photo.html",
+    "quality_profile": "showcase",
+    "legend": {
+      "mode": "hidden"
+    },
+    "viewBox": [
+      320,
+      520
+    ]
+  },
+  "components": [
+    {
+      "id": "scene",
+      "type": "database",
+      "label": "Hidden scene",
+      "sublabel": "a product, and what is wrong with it",
+      "pos": [
+        12,
+        14
+      ],
+      "size": [
+        296,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "render",
+      "type": "backend",
+      "label": "3D drawing",
+      "sublabel": "with a hasty phone camera",
+      "pos": [
+        12,
+        106
+      ],
+      "size": [
+        296,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "photo",
+      "type": "database",
+      "label": "Photo",
+      "sublabel": "in the chat",
+      "pos": [
+        12,
+        206
+      ],
+      "size": [
+        92,
+        298
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "same",
+      "type": "frontend",
+      "label": "Repeats the words",
+      "sublabel": "“it cracked”, and it did",
+      "pos": [
+        140,
+        206
+      ],
+      "size": [
+        168,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "only",
+      "type": "frontend",
+      "label": "Says it alone",
+      "sublabel": "“see picture”",
+      "pos": [
+        140,
+        288
+      ],
+      "size": [
+        168,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "against",
+      "type": "messagebus",
+      "label": "Contradicts them",
+      "sublabel": "“broken”, but looks fine",
+      "pos": [
+        140,
+        370
+      ],
+      "size": [
+        168,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "nothing",
+      "type": "external",
+      "label": "Shows nothing useful",
+      "sublabel": "blurred, or a parcel",
+      "pos": [
+        140,
+        452
+      ],
+      "size": [
+        168,
+        52
+      ],
+      "icon": "none"
+    }
+  ],
+  "connections": [
+    {
+      "id": "scene-render",
+      "from": "scene",
+      "to": "render",
+      "variant": "emphasis",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "render-photo",
+      "from": "render",
+      "to": "photo",
+      "variant": "emphasis",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "photo-same",
+      "from": "photo",
+      "to": "same",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "photo-only",
+      "from": "photo",
+      "to": "only",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "photo-against",
+      "from": "photo",
+      "to": "against",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "photo-nothing",
+      "from": "photo",
+      "to": "nothing",
+      "fromSide": "right",
+      "toSide": "left"
+    }
+  ]
+}

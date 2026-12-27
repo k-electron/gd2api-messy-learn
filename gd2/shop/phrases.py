@@ -55,6 +55,11 @@ _FACTS = [(re.compile(topic), fact, value, re.compile(text, re.I)) for topic, fa
     (r"^exchange", "swap", "size", r"\{size_other\}|other size|\{size\}"),
     (r"^exchange", "swap", "colour", r"other color|different color"),
     (r"^exchange", "swap", "other", r"one that works|the right one"),
+    (r"^advice$", "about", "sale", r"go on sale"),
+    (r"^advice$", "about", "same", r"you sold last year"),
+    (r"^advice$", "about", "worth", r"any good|worth \{price\}|miracle"),
+    (r"^advice$", "about", "more", r"a bit more about|page tells me nothing|a question first"),
+    (r"^advice$", "choice", "two", r"between (two|these|the two)|\bboth\b|either one|middle one|cheaper one|simpler one|smaller of"),
     (r"^price", "cheaper", "else", r"other store|three stores|three other|buy it elsewhere|another store"),
     (r"^price", "cheaper", "here", r"your own|on sale|now listed|you lowered|your site|website|same page|\bsale\b|dropped|sale starts"),
 )]
@@ -62,13 +67,15 @@ _FEATURES = [(need, re.compile(text, re.I)) for need, text in (
     # Generic lines that only make sense for some goods. Problem lines carry their own `if`.
     ("powered", r"\bplug|unplug|outlet|off and on|turn(s|ed)? (it )?on\b|from off|charging|\bbattery|firmware|sparks|serial number|only acts up|error code|out of the box\. I'm sorry it"),
     ("clothes", r"shoulders|\bwaist|tags off|tags on\b|the tags|through the wash|washed or worn|no face needed|the cut's|hot wash|garment|unworn|\bpetite\b|the label inside"),
+    ("hard", r"old one lasted|most durable|bells and whistles|held together with|durability"),
     ("shoes", r"\bshoes?\b|your foot|your toes"),
+    ("hard", r"(all the|every|any) parts?\b|\bscrews?\b|\bbolts?\b|model number"),
     ("wearable", r"size tag|size label|the tag\b|with it on"),
 )]
 AGENT_NEVER = re.compile(  # lines that claim what this shop cannot know, or that no answer fits
     r"last four|size in between|What came back wasn't|have a signature|has a signature|was sent to the card you paid|went out in full|pending charge"
     r"|condition\. I'm sorry|this version|gray button|take a wide|your trip|I have \{city\}|as \{city\}|part you put in parentheses|you were looking forward"
-    r"|down to two|first while the first|the smaller of the two|the big one|Based on what you have told|For a first one", re.I)
+    r"|down to two|first while the first|the big one|For a first one|skip the standard questions|sorry this took a couple|two or three you like", re.I)
 
 
 PLANTS = [(kind, re.compile(text, re.I)) for kind, text in (
@@ -100,10 +107,13 @@ def _facts(line: dict[str, Any]) -> dict[str, str]:
     found = dict(line.get("facets") or {})
     if line.get("fault"):
         found["fault"] = line["fault"]
-    if not line["topic"].startswith(("red_herring", "subject")) and line["act"] not in ("accept", "decline", "ask_policy", "give_circumstance", "explain_policy"):
+    if line["topic"] not in ("red_herring", "subject") and line["act"] not in ("accept", "decline", "ask_policy", "give_circumstance", "explain_policy"):
+        about = line["topic"].removeprefix("subject/")
         for topic, fact, value, text in _FACTS:
-            if fact not in found and topic.search(line["topic"]) and text.search(line["text"]):
+            if fact not in found and topic.search(about) and text.search(line["text"]):
                 found[fact] = value
+    if line["who"] == "agent" and line["act"] == "advise" and line["topic"] == "advice":
+        found.setdefault("about", "which")
     return found
 
 
@@ -218,6 +228,7 @@ class Line:
     near: str | None
     fits: tuple[str, ...] | None
     defect: str | None
+    fault: str | None  # lines of the same fault belong together
     asks: tuple[str, ...]
     opening: str  # its first two words, to keep neighbours from starting alike
     starts: bool
@@ -312,7 +323,7 @@ def _line(number: int, raw: dict[str, Any]) -> Line:
         needs.add(raw["number"])
     if raw.get("when"):
         needs.add(raw["when"])
-    if raw["topic"] in ("any", "defect", "clash", "misfit_small", "misfit_large") or raw["topic"].startswith("policy/"):
+    if raw["topic"] in ("any", "advice", "defect", "clash", "misfit_small", "misfit_large") or raw["topic"].startswith(("policy/", "outcome/")):
         needs |= {need for need, pattern in _FEATURES if pattern.search(text)}
     if act == "give_circumstance" and who == "customer" and "leather" in text and raw["topic"] == "hates_synthetics":
         needs.add("not:vegan")
@@ -323,7 +334,7 @@ def _line(number: int, raw: dict[str, Any]) -> Line:
     return Line(number, who, act, raw["topic"], raw["part"], int(raw.get("detail") or 2), _names(raw.get("voices")), _names(raw.get("channels")),
                 _names(raw.get("moods")), text, frozenset(SLOT.findall(text)), kinds, frozenset(needs), tuple(_facts(raw).items()),
                 frozenset(raw["months"]) if raw.get("months") else None, raw.get("near"), tuple(raw["fits"]) if raw.get("fits") else None,
-                raw.get("defect"), questions(act, text), opening(text), bool(raw.get("starts")), bool(_AWKWARD.search(text)), bool(_NUMBER.search(text)))
+                raw.get("defect"), raw.get("fault"), questions(act, text), opening(text), bool(raw.get("starts")), bool(_AWKWARD.search(text)), bool(_NUMBER.search(text)))
 
 
 class Bank:
@@ -448,7 +459,7 @@ def fill(text: str, slots: dict[str, str]) -> str:
 # --- joining ----------------------------------------------------------------------------------------------------------
 
 _PROPER = re.compile(r"^(I\b|I'|[A-Z]{2,}|[A-Z][a-z]+(?:day|uary|ember|tober)\b|March\b|April\b|June\b|July\b|August\b|Mr|Mrs|Ms|Dr|Christmas|Easter|Thanksgiving"
-                     r"|Wi-Fi|Android|HDMI|Bluetooth|T-shirt)")
+                     r"|Wi-Fi|Hollis|O\d{4}|Android|HDMI|Bluetooth|T-shirt)")
 
 
 def lower_first(text: str) -> str:
