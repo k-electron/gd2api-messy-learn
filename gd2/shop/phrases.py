@@ -42,6 +42,8 @@ _FACTS = [(re.compile(topic), fact, value, re.compile(text, re.IGNORECASE)) for 
     (r"defect", "outside", "fine", r"(box|package|packaging) (was|is|looked|showed) (just |perfectly )?(fine|good|okay|gorgeous|no damage|perfect)|I think the box was okay"),
     (r"^delivery", "asked_around", "yes", r"neighbor|front desk|side door"),
     (r"^(regret|defect|any|misfit|not_as|price|gift|late|to/)", "came", "lately", r"by Saturday it was back|just (came|arrived)|\bit came (today|yesterday)|this week"),
+    (r"^denied/(again/)?incomplete", "gap", "packaging", r"packaging|cardboard|recycling|keep all that"),
+    (r"^denied/(again/)?incomplete", "gap", "part", r"\b(part|parts|piece|bit|bag|thing)\b"),
     (r"^gift", "gift", "receiver", r"(gave|given) (me|to me)|from my friend|got it as a gift|not the one who paid|use for it, bless|returning it|already been unwrapped"),
     (r"^gift", "gift", "giver", r"for my|\bI (bought|got|gave|brought|should have|wrapped)|my \{relative\}|he's|she's|\bhe\b|\bshe\b|purchased as a gift|present"),
     (r"^delivery", "parcel", "address", r"change the address|change of address"),
@@ -115,7 +117,7 @@ def _facts(line: dict[str, Any]) -> dict[str, str]:
     found = dict(line.get("facets") or {})
     if line.get("fault"):
         found["fault"] = line["fault"]
-    if line["topic"] not in ("red_herring", "subject") and line["act"] not in ("accept", "decline", "ask_policy", "give_circumstance", "explain_policy"):
+    if line["topic"] not in ("red_herring", "subject") and line["act"] not in ("accept", "decline", "ask_policy", "give_circumstance", "explain_policy", "ask_detail"):
         about = line["topic"].removeprefix("subject/")
         for topic, fact, value, text in _FACTS:
             if fact not in found and topic.search(about) and text.search(line["text"]):
@@ -315,6 +317,7 @@ def opening(text: str) -> str:
 
 
 _AWKWARD = re.compile(r"\b(a|an|this|that|another|one) \{(item|subcat)\}|\{item\}.*\b(it|it's|its)\b", re.IGNORECASE)
+_ADJECTIVE = re.compile(r"\b(a|an|another) ([a-z]+ )+?\{(item|subcat)\}", re.IGNORECASE)  # "a decent {item}" cannot be put in the plural
 _NUMBER = re.compile(r"\d|\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|dozen|twenty|thirty|forty|fifty|sixty|seventy|hundred|twice|once)\b", re.IGNORECASE)
 
 
@@ -333,6 +336,8 @@ def _line(number: int, raw: dict[str, Any]) -> Line:
         needs.add(raw["when"])
     if raw["topic"] in ("any", "advice") or raw["topic"].startswith(("policy/", "outcome/")) or who == "agent" and "/" not in raw["topic"]:
         needs |= {need for need, pattern in _FEATURES if pattern.search(text)}
+    if _ADJECTIVE.search(text):
+        needs.add("sg")
     if act == "give_circumstance" and who == "customer" and "leather" in text and raw["topic"] == "hates_synthetics":
         needs.add("not:vegan")
     kinds = None

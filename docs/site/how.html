@@ -35,7 +35,7 @@
     <h2>The question</h2>
     <p>An online shop would like to know which new orders will come back. The usual way is to train a model on past orders and what became of them. Such a model works on tables: what was bought, for how much, how often this product and this customer had returns before.</p>
     <p>But customers also write emails, chat with an agent, call, and send photos. Google's Decisions API can take all of that as input. You send it text and images with a set of closed questions, and its model <code>gemini-decision-2</code> answers each question with probabilities. It writes no text and gives no reasons. “Will this order come back?” suits it well, because the answer is a number.</p>
-    <p>So four contestants rate the same orders. The <span class="who regression">regression</span> and the <span class="who gbm">GBM</span> learn from this shop's past orders and see the tables only. <span class="who google">Google</span> has never seen this shop's outcomes, but it gets the tables and every earlier conversation with the photos. The fourth, <span class="who both">GBM + Google</span>, is a small formula that learned from past orders how much weight to give each of the two.</p>
+    <p>So four contestants rate the same orders. The <span class="who regression">regression</span> and the <span class="who gbm">GBM</span> learn from this shop's past orders and see the tables only. <span class="who google">Google</span> was not trained on this shop, but it gets the tables and every earlier conversation with the photos. The fourth, <span class="who both">GBM + Google</span>, is a small formula that learned from past orders how much weight to give each of the two.</p>
     <p>On tables with a long history we expect the trained models to be strong, since that is what they were built for. The open question is what the conversations add, and to whom.</p>
     <figure class="dia"><div class="stage" data-diagram="question"><img src="../architecture/question.svg" width="320" height="372" loading="lazy" alt="One new order goes to four contestants. The regression and the GBM see the shop&#x27;s tables and were trained on this shop. Google sees the tables and also the messages, with words and photos, and was not trained here. GBM + Google weighs the ratings of both and has learned how far to trust each."></div></figure>
   </div>
@@ -82,7 +82,7 @@
           <h4>What comes next, and how likely</h4><ol class="walk-odds"></ol>
         </div>
       </div>
-      <p class="walk-note">The bars show the row of the table for the present state. Purple bars are the customer's moves, blue ones the agent's.</p>
+      <p class="walk-note">The bars show the row of the table for the present state. You draw from it with every step.</p>
     </div>
     <noscript><p>The walk-through needs JavaScript.</p></noscript>
 
@@ -136,7 +136,7 @@
     <p>How much somebody tells depends on the person, not on whether it matters. A talkative customer goes on about the neighbor's driveway, and a terse one writes “too small”. The facts that count turn up in the middle of this, often as an aside.</p>
     <p>No language model takes part while the conversations are made. Each one is assembled by a program that knows what was said and why. That is how we know for sure what a customer has told the shop, without a model's opinion.</p>
     <h3 id="denied">When the answer is no</h3>
-    <p>Some customers want to send something back and are turned down. The 30 days are over, the shoes have been worn, the jar is open, or it was a final sale. This should happen to 4 to 6% of those who try, as far as surveys let us work it out. Some customers accept it, and others argue until they get a supervisor, a credit or an exception.</p>
+    <p>Some customers want to send something back and are turned down. The 30 days are over, the shoes have been worn, the jar is open, or it was a final sale. This should happen to 4 to 6% of those who try, as far as surveys let us work it out. Some customers accept it, and others argue until they get a small credit or a promise that a supervisor will look at it.</p>
     <p>These conversations are interesting because the tables tell only half of what happened. The item counts as kept, with “refused” beside it, so a trained model may take it for a good purchase. The conversation says that the customer wanted to be rid of it, and why. Whether that makes a difference is reported for these customers separately, without a pass mark.</p>
     <figure class="dia" id="conversation"><div class="stage" data-diagram="conversation"><img src="../architecture/conversation.svg" width="320" height="572" loading="lazy" alt="What the customer and the agent want, and the state of the case, set an agenda of what makes sense now. The dialogue chain draws the next step from it. What the agent does moves the customer&#x27;s mood, and the mood bends the next draw. The words are picked from a list of phrases by step, topic, voice and mood, then made messy with typos or mishearings. The result is one message as the shop stores it, and the next one starts at the agenda again."></div></figure>
   </div>
@@ -176,7 +176,7 @@
   <section id="learn"><div class="with">
     <h2>Who learns from what</h2>
     <p>The regression and the GBM learn from past orders whose outcome is known. Their tables include everything the shop could count about the contacts: how many there were, through which channel, about what, with which outcome, and how many photos came with them. Only the words and the pictures are left to Google.</p>
-    <p>Google learns nothing here. What its model was trained on in general, Google doesn't disclose.</p>
+    <p>Google is not trained here. What its model was trained on in general, Google doesn't disclose.</p>
     <p>GBM + Google needs some examples to learn how far to trust each side. For that, Google rates at least 6,000 past orders from customers who appear in no test. To tell how much Google adds, the same formula is fitted a second time without Google's answers, and the two are compared.</p>
   </div></section>
 

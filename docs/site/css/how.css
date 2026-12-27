@@ -51,8 +51,8 @@ details .scroll { margin-top: .4rem; }
 .walk-odds { list-style: none; margin: .4rem 0 0; padding: 0; }
 .walk-odds li { display: grid; grid-template-columns: 1fr 2.8rem; column-gap: .6rem; font-size: .93rem; line-height: 1.3; margin-top: .42rem; align-items: center; }
 .walk-odds span { grid-column: 1; } .walk-odds b { grid-column: 2; grid-row: 1 / span 2; text-align: right; font-variant-numeric: tabular-nums; }
-.walk-odds i { grid-column: 1; height: .4rem; border-radius: 0 4px 4px 0; background: var(--gbm); margin-top: .15rem; transition: width .3s; }
-.walk-odds .customer i { background: var(--google); }
+.walk-odds i { grid-column: 1; height: .4rem; border-radius: 0 4px 4px 0; background: var(--ink); margin-top: .15rem; transition: width .3s; }
+.walk-odds .customer i { background: var(--plain); }
 .walk-note { min-height: 3.2em; margin: 0; padding: 0 1.1rem 1.1rem; font-size: .95rem; line-height: 1.5; }
 @media (min-width: 52rem) {
   .walk-main { grid-template-columns: 1fr 21rem; }

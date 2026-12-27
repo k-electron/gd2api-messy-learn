@@ -233,16 +233,15 @@ def settlement(talk: Talk) -> str | None:
     return "store_credit" if offers and offers[-1] == "offer_credit" else "refunded"
 
 
-def converse(brief: Brief, bank: Bank, rng: Random, tally: Mapping[str, Tally] | None = None, exceptions: bool = False) -> Talk:
+def converse(brief: Brief, bank: Bank, rng: Random, tally: Mapping[str, Tally] | None = None) -> Talk:
     """The whole conversation. `tally` may hold a Tally for "dialogue", "mood" and "case", which then count the moves and the odds of each.
 
-    A request with a `denial` is refused, and the customer keeps the item, at best with a small credit. With `exceptions`, some of them are
-    refunded against the policy after all: whoever allows that must look at `settlement` and book a return."""
-    return _Conversation(brief, bank, rng, tally or {}, exceptions).run()
+    A request with a `denial` is refused, and the customer keeps the item, at best with a small credit: a denial never turns into a return."""
+    return _Conversation(brief, bank, rng, tally or {}).run()
 
 
 class _Conversation:
-    def __init__(self, b: Brief, bank: Bank, rng: Random, tally: Mapping[str, Tally], exceptions: bool = False) -> None:
+    def __init__(self, b: Brief, bank: Bank, rng: Random, tally: Mapping[str, Tally]) -> None:
         if b.refundable != (b.denial is None) or b.denial and b.denial not in DENIALS:
             raise ValueError(f"{b.conversation_id}: refundable is {b.refundable}, but the denial is {b.denial!r}")
         self.b, self.bank, self.rng, self.tally = b, bank, rng, tally
@@ -280,7 +279,7 @@ class _Conversation:
         self.goal_with: dict[str, Any] = {}
         self.later: list[tuple[str, dict[str, Any]]] = []  # what the agent still has to say once all is settled
         self.tried: Sequence[str] = ()
-        self.denial, self.exceptions = b.denial, exceptions
+        self.denial = b.denial
         self.established = b.denial is None  # does the agent know what the policy turns on?
         self.repeated = False
         self.admits = self.mercy = self.manager = self.goodwill = self.settled_credit = False
@@ -405,7 +404,7 @@ class _Conversation:
         self.admits = rng.random() < (.5 if self.email else .3)
         if self.why in ("window", "final_sale") and rng.random() < .5:
             self.established = True  # it says so on the screen
-        self.mercy = "refund" if self.exceptions and rng.random() < .2 * kind else "credit" if rng.random() < .35 * kind else ""
+        self.mercy = rng.random() < .35 * kind
 
     # --- the run ---
 
@@ -514,6 +513,8 @@ class _Conversation:
         opening, late, waiting = not self.answered_once, self.stage != "talk", self.waiting
         for a in self.asides:
             place = a["place"]
+            if a.get("again"):
+                return a, 40.0
             if opening:
                 if place == "open" or self.email and a["how"] and place == "asked":
                     return a, 40.0
@@ -548,7 +549,7 @@ class _Conversation:
         if left["vent"] and "vent" not in said and (bad or opening and self.rng.random() < .1) and not (self.stage == "settled" and last != "refuse") and last != "close":
             o["vent"] = 1.0
         if last == "refuse" and left["push_back"] and not said:
-            o["push_back"] = 3.0
+            o["push_back"] = 6.0 if self.denial else 3.0
         if self.b.photo and not self.photo_sent and not self.phone and opening and "send_photo" not in said:
             o["send_photo"] = 1.6 if self.email else .5
         if self.answered_once and not said and last != "close":
@@ -587,7 +588,7 @@ class _Conversation:
 
     def _agrees(self, offer: str) -> bool:
         if self.denial:
-            return offer == "offer_refund" or self.mood != "angry" and self.rng.random() < .75
+            return self.mood != "angry" and self.rng.random() < .75
         if self.offers >= 2 or offer == "offer_credit" and self.facts["gift"] == "receiver":  # they have no card to refund
             return True
         if self.agrees is None:
@@ -712,20 +713,13 @@ class _Conversation:
         return None
 
     def _soften(self, heard: Sequence[str]) -> bool:
-        """After the no: an exception, a small credit, or a word of advice, if this agent is the kind."""
+        """After the no: a small credit, or a word of advice, if this agent is the kind."""
         rng, asked = self.rng, "push_back" in heard
         if self.closed or "goodbye" in heard:
             return False
         if self.mercy and not self.goodwill and not self.manager and (asked or rng.random() < .3):
-            self.goodwill = True
-            if self.mercy == "refund":
-                self.goodwill = False
-                self.states.append("approved")
-                self.case = "approved"
-                self.goal, self.goal_with = "offer_refund", {"topics": ["denied/exception"]}
-            else:
-                self.goal, self.goal_with = "offer_credit", {"topics": ["denied/credit"]}
-            self.mercy = ""
+            self.goodwill, self.mercy = True, False
+            self.goal, self.goal_with = "offer_credit", {"topics": ["denied/credit"]}
             return True
         if not asked and self.left["advise"] and not self.settled_credit:
             self.left["advise"] = 0
@@ -819,14 +813,9 @@ class _Conversation:
             self._case({"refunded": 1.0})
             self.outcome, self.stage = "refunded", "settled"
         elif self.denial and self.rng.random() < .22:
-            if self.exceptions and self.rng.random() < .5:
-                self._case({"approved": 1.0})
-                q.append(("confirm", {"topics": ["denied/above_yes"]}))
-                self._settle("refunded")
-            else:
-                self._case({"refused": 1.0})
-                self.mercy, self.goodwill = "", True
-                self.goal, self.goal_with = "offer_credit", {"topics": ["denied/above_credit"]}
+            self._case({"refused": 1.0})
+            self.mercy, self.goodwill = False, True
+            self.goal, self.goal_with = "offer_credit", {"topics": ["denied/above_credit"]}
         elif self.rng.random() < (.85 if self.denial else .68):
             self._case({"refused": 1.0})
             q.append(("refuse", {"topics": ["above"]}))
@@ -1160,8 +1149,6 @@ class _Conversation:
                 line = self._object() if self.denial else self._pick(act, ["to/refuse", topic] if self.count.get(act) else [topic, "to/refuse"], thin=8)
         elif act == "decline":
             line = self._pick(act, [f"to/{due[1]}"], thin=1)
-        elif act == "accept" and self.denial and due[1] == "offer_refund":
-            line = self._pick(act, ["denied/exception"], thin=1)
         elif act == "accept":
             line = self._pick(act, [f"to/{due[1]}", "any"], thin=20)
         elif act == "ack":
@@ -1436,7 +1423,7 @@ class _Conversation:
         base = {"refunded": .72, "replaced": .74, "closed": .66, "escalated": .34, "refused": .22}[outcome]
         base += {"calm": .05, "confused": -.05, "annoyed": -.16, "angry": -.3, "relieved": .16}[self.mood]
         if self.denial:  # a kind no hurts less
-            base += .2 * self.settled_credit + .06 * self.count.get("advise", 0) + {"warm": .08, "scripted": -.04, "brisk": -.04}.get(self.b.agent.style, 0)
+            base += .07 + .2 * self.settled_credit + .06 * self.count.get("advise", 0) + {"warm": .08, "scripted": -.04, "brisk": -.04}.get(self.b.agent.style, 0)
         base += .1 * (self.b.agent.patience - .5) + .05 * self.count.get("empathise", 0) - .03 * self.count.get("push_back", 0) - .004 * len(self.messages)
         return Talk(self.messages, outcome, self.states, self._reason(), min(1.0, max(0.0, base + self.rng.gauss(0, .08))), self.told)
 

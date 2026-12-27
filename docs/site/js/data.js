@@ -186,7 +186,7 @@ function chains(list) {
     const c = shown[i], from = Object.keys(c.intended), to = [...new Set([...from, ...from.flatMap((f) => Object.keys(c.intended[f]))])].filter((s) => from.some((f) => (c.intended[f][s] ?? 0) + (c.estimated[f]?.[s] ?? 0) > 0));
     press($$('button', pick), $$('button', pick)[i]);
     const cell = (f, s) => { const want = c.intended[f][s] ?? 0, got = c.estimated[f]?.[s] ?? 0; if (want + got === 0) return '<td class="soft">·</td>';
-      return `<td style="background:color-mix(in oklab, var(--google) ${Math.round(got * 80)}%, var(--sunk));${got > 0.45 ? 'color:#fff' : ''}">${pct(got, got < 0.095 ? 1 : 0)}<small>${pct(want, want < 0.095 ? 1 : 0)}</small></td>`; };
+      return `<td style="background:color-mix(in oklab, var(--brand) ${Math.round(got * 85)}%, var(--sunk));${got > 0.5 ? 'color:var(--brand-ink)' : ''}">${pct(got, got < 0.095 ? 1 : 0)}<small>${pct(want, want < 0.095 ? 1 : 0)}</small></td>`; };
     $('#matrix').innerHTML = `<div class="scroll"><table class="matrix"><caption class="sr">${CHAINS[c.name]}: counted share, then intended share</caption><thead><tr><td></td>${to.map((s) => `<th scope="col">${plain(s)}</th>`).join('')}</tr></thead><tbody>${from.map((f) => `<tr><th scope="row">${plain(f)}</th>${to.map((s) => cell(f, s)).join('')}</tr>`).join('')}</tbody></table></div>
       <p class="now">Over ${num(c.moves)} steps, the largest difference is ${(c.gap * 100).toFixed(1)} points, at “${c.where.replaceAll('_', ' ').replace(' -> ', '” to “')}”.</p>`;
   };

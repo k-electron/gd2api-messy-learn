@@ -294,7 +294,8 @@ def draw(f: pd.DataFrame) -> list[dict]:
 
 # --- the last correction ---------------------------------------------------------------------------------------------
 
-FITTED = ("partnership", "place", "work", "young", "alone", "income", "disability")  # by age group
+FITTED = ("partnership", "place", "work", "young", "alone", "income", "disability", "edu")  # by age group
+FITTED_WHOLE = ("sex", "group", "foreign")  # over all ages
 
 
 def _outcome(job: tuple[int, dict, int]) -> dict[str, str] | None:
@@ -320,14 +321,16 @@ def fit(cells: list[dict]) -> list[float]:
     base *= (len(cells) - len(young)) / base.sum()
     weight0 = np.concatenate([base, np.ones(len(young))]) * np.array([o is not None for o in after])
     group = lambda a: str(max(x for x in (18, 25, 35, 45, 55, 65, 75) if x <= a))  # noqa: E731
-    before = [dict(ages=group(c["age"] + 4), partnership=c["partnership"], place=c["place"], work=c["work"], alone="no" if c["household"] else "yes",
+    before = [dict(ages=group(c["age"] + 4), sex=c["sex"], group=c["group"], foreign="yes" if c["foreign"] else "no", edu=str(c["edu"]),
+                   partnership=c["partnership"], place=c["place"], work=c["work"], alone="no" if c["household"] else "yes",
                    young="yes" if any(m[1] < 18 for m in c["household"]) else "no", disability="yes" if c["difficulties"] else "no", income=str(max(x for x in (0, 25, 50, 75, 100, 150, 200) if x * 1000 <= c["income"])))
               for c in cells]
     wanted = census_targets()
-    end = {f: np.array([f"{o['ages']}|{o[f]}" if o else "" for o in after]) for f in FITTED}
-    start = {f: np.array([f"{b['ages']}|{b[f]}" for b in before]) for f in FITTED}
-    masks = {(f, k): (start[f] == k, end[f] == k) for f in FITTED for k in wanted[f]}
-    of_age = {a: np.char.startswith(end["work"], a + "|") for a in ("18", "25", "35", "45", "55", "65", "75")}
+    key = lambda who, f: f"{'all' if f in FITTED_WHOLE else who['ages']}|{who[f]}" if who else ""  # noqa: E731
+    end = {f: np.array([key(o, f) for o in after]) for f in wanted}
+    start = {f: np.array([key(b, f) for b in before]) for f in wanted}
+    masks = {(f, k): (start[f] == k, end[f] == k) for f in wanted for k in wanted[f]}
+    of_age = {a: np.char.startswith(end["work"], a + "|") for a in ("18", "25", "35", "45", "55", "65", "75")} | {"all": end["work"] != ""}
     factors = {k: 1.0 for k in masks}
     third = np.array([c["age"] // 3 for c in cells])
     ages = [third == a for a in np.unique(third)]
@@ -350,7 +353,8 @@ def census_targets() -> dict[str, dict[str, float]]:
     from gd2.shop import people
 
     t = people.census()[0]["targets"]
-    return {f: {f"{a}|{v}": s for a, row in t[f"{f}_by_age"].items() for v, s in row.items()} for f in FITTED}
+    return {f: {f"{a}|{v}": s for a, row in t[f"{f}_by_age"].items() for v, s in row.items()} for f in FITTED} | {
+        f: {f"all|{v}": s for v, s in t[f].items()} for f in FITTED_WHOLE}
 
 
 def write(head: dict, cells: list[dict]) -> None:
