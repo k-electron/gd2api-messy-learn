@@ -23,10 +23,15 @@
 
 <main id="main" class="wrap">
   <div class="hero">
-    <div>
+    <div class="noise" aria-hidden="true">
+      <i style="--w:78%"></i><i class="me" style="--w:46%"></i><i style="--w:62%"></i><i class="me" style="--w:70%"></i>
+      <b>our front door is only 29 inches</b>
+      <i class="me" style="--w:38%"></i><i style="--w:84%"></i><i style="--w:30%"></i><i class="me" style="--w:58%"></i>
+    </div>
+    <div class="say">
       <h1>Can Google find the one sentence that matters in years of customer conversations?</h1>
       <p class="lede">Shops know more about their customers than their tables say. People mention a new stove, a bad back or a third-floor walk-up while they complain about something else, and nobody puts that in a column. Later they order something that can't work for them, and it comes back.</p>
-      <p>We invented a shop where this happens all the time. Four contestants predict which new orders will be returned, and only Google's new Decisions API reads what the customers have said and the photos they sent. Because we made the shop, we know the true odds of every order and can check each prediction against them.</p>
+      <p>We invented a shop where this happens often. Four contestants predict which new orders will be returned, and only Google's new Decisions API reads what the customers have said and the photos they sent. Because we made the shop, we know the true odds of every order and can check each prediction against them.</p>
       <div class="doors">
         <a class="door" href="site/how.html">How it works<span>from invented people to a verdict</span></a>
         <a class="door" href="site/results.html">Results<span id="door-results">none yet, but the pass marks are set</span></a>
@@ -89,7 +94,7 @@ Dana</div>
       <q>my neighbor asked if he could have the box, he's making some sort of robot costume</q>
     </div>
     <p><button class="btn main" type="button" id="sort" aria-pressed="false" hidden>Show what matters</button></p>
-    <p>None of the four says it outright. The first one never mentions a stove, and the last sounds like a story about a piano. A filter for keywords won't get far here, but a model that understands language might. That is why we give this job to Google's API.</p>
+    <p>None of the four says it outright. The first one never mentions a stove, and the last sounds like a story about a piano. A model that understands language might catch them, which is why we give this job to Google's API. We'll also check how far simple word counts get.</p>
   </section>
 
   <section aria-labelledby="four">
@@ -129,7 +134,7 @@ Dana</div>
       <li data-step="running">Google answers, a few thousand requests a day<small>inside the free tier, for as many days as it takes</small></li>
       <li data-step="done">All eight questions get their verdict</li>
     </ol>
-    <p id="progress">Nothing has been sent to Google yet, so there is no result to show. The results page already lists the eight questions with the mark that each has to reach.</p>
+    <p id="progress">No test order has been sent to Google yet, so there is no result to show. The results page already lists the eight questions with the mark that each has to reach.</p>
   </section>
 
   <section aria-labelledby="limit">

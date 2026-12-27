@@ -12,7 +12,7 @@
     },
     "viewBox": [
       320,
-      800
+      720
     ]
   },
   "components": [
@@ -63,30 +63,30 @@
     },
     {
       "id": "score",
-      "type": "security",
+      "type": "backend",
       "label": "Score",
-      "sublabel": "by set marks",
+      "sublabel": "fixed marks",
       "pos": [
         12,
         206
       ],
       "size": [
-        88,
-        580
+        96,
+        500
       ],
       "icon": "none"
     },
     {
       "id": "m1",
       "type": "frontend",
-      "label": "Google beats the GBM?",
+      "label": "Beats the GBM?",
       "sublabel": "a main result",
       "pos": [
-        132,
+        136,
         206
       ],
       "size": [
-        176,
+        172,
         52
       ],
       "icon": "none"
@@ -97,11 +97,11 @@
       "label": "Helps the GBM?",
       "sublabel": "the other main result",
       "pos": [
-        132,
-        281
+        136,
+        270
       ],
       "size": [
-        176,
+        172,
         52
       ],
       "icon": "none"
@@ -112,11 +112,11 @@
       "label": "Do messages help?",
       "sublabel": "with and without them",
       "pos": [
-        132,
-        356
+        136,
+        334
       ],
       "size": [
-        176,
+        172,
         52
       ],
       "icon": "none"
@@ -127,11 +127,11 @@
       "label": "Can it read?",
       "sublabel": "twins",
       "pos": [
-        132,
-        431
+        136,
+        398
       ],
       "size": [
-        176,
+        172,
         52
       ],
       "icon": "none"
@@ -142,11 +142,11 @@
       "label": "Are its odds honest?",
       "sublabel": "says 30%, is it 30%?",
       "pos": [
-        132,
-        506
+        136,
+        462
       ],
       "size": [
-        176,
+        172,
         52
       ],
       "icon": "none"
@@ -155,13 +155,13 @@
       "id": "q6",
       "type": "backend",
       "label": "Does it see photos?",
-      "sublabel": "with and without them",
+      "sublabel": "facts shown, not said",
       "pos": [
-        132,
-        581
+        136,
+        526
       ],
       "size": [
-        176,
+        172,
         52
       ],
       "icon": "none"
@@ -172,11 +172,11 @@
       "label": "Fooled by old news?",
       "sublabel": "facts that ended",
       "pos": [
-        132,
-        656
+        136,
+        590
       ],
       "size": [
-        176,
+        172,
         52
       ],
       "icon": "none"
@@ -187,11 +187,11 @@
       "label": "Or could a GBM read it?",
       "sublabel": "GBM + text",
       "pos": [
-        132,
-        731
+        136,
+        654
       ],
       "size": [
-        176,
+        172,
         52
       ],
       "icon": "none"

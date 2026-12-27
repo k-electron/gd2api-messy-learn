@@ -52,11 +52,11 @@
       "label": "Everyday",
       "sublabel": "as they come",
       "pos": [
-        18,
+        14,
         224
       ],
       "size": [
-        84,
+        88,
         52
       ],
       "icon": "none"
@@ -67,11 +67,11 @@
       "label": "Twins",
       "sublabel": "two people",
       "pos": [
-        116,
+        110,
         224
       ],
       "size": [
-        84,
+        88,
         52
       ],
       "icon": "none"
@@ -80,13 +80,13 @@
       "id": "past",
       "type": "database",
       "label": "Past",
-      "sublabel": "a year before",
+      "sublabel": "same shop",
       "pos": [
         220,
         224
       ],
       "size": [
-        84,
+        88,
         52
       ],
       "icon": "none"
@@ -97,11 +97,11 @@
       "label": "Who wins?",
       "sublabel": "main result",
       "pos": [
-        18,
+        14,
         342
       ],
       "size": [
-        84,
+        88,
         52
       ],
       "icon": "none"
@@ -112,11 +112,11 @@
       "label": "Can it read?",
       "sublabel": "same order",
       "pos": [
-        116,
+        110,
         342
       ],
       "size": [
-        84,
+        88,
         52
       ],
       "icon": "none"
@@ -124,14 +124,14 @@
     {
       "id": "learn",
       "type": "backend",
-      "label": "GBM+Google",
-      "sublabel": "learns here",
+      "label": "How to mix?",
+      "sublabel": "GBM + Google",
       "pos": [
         220,
         342
       ],
       "size": [
-        84,
+        88,
         52
       ],
       "icon": "none"
@@ -157,9 +157,7 @@
     {
       "id": "split-twins",
       "from": "split",
-      "to": "twins",
-      "fromSide": "bottom",
-      "toSide": "top"
+      "to": "twins"
     },
     {
       "id": "split-past",
@@ -203,7 +201,7 @@
     },
     {
       "kind": "region",
-      "label": "Settled",
+      "label": "Year before",
       "wraps": [
         "past"
       ],

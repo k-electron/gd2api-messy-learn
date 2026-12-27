@@ -206,7 +206,7 @@
     },
     {
       "kind": "security-group",
-      "label": "Left out to see what it adds",
+      "label": "Left out in a test",
       "wraps": [
         "talks"
       ],

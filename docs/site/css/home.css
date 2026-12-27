@@ -1,5 +1,11 @@
 .hero { padding-top: clamp(1.6rem, 1rem + 3vw, 3.6rem); }
-.hero > div { max-width: 50rem; }
+.hero { display: grid; gap: 1.6rem; }
+@media (min-width: 62rem) { .hero { grid-template-columns: minmax(0, 43rem) minmax(0, 1fr); gap: 3.5rem; } .noise { order: 2; align-self: center; } }
+.noise { display: flex; flex-direction: column; gap: .5rem; align-items: flex-start; }
+.noise i { height: 1.55rem; width: var(--w); background: var(--sunk); border-radius: .9rem .9rem .9rem .2rem; }
+.noise i.me { align-self: flex-end; background: var(--agent); border-radius: .9rem .9rem .2rem .9rem; }
+.noise b { background: var(--marker); color: var(--marker-ink); padding: .4rem .9rem; border-radius: .9rem .9rem .9rem .2rem; font-weight: 600; line-height: 1.35; }
+@media (max-width: 61.9rem) { .noise { order: 2; max-width: 34rem; } .noise i { height: 1.1rem; } .noise i:nth-of-type(n+7), .noise i:nth-of-type(-n+2) { display: none; } }
 .lede { font-size: 1.2rem; line-height: 1.5; margin-top: 1.1rem; }
 .hero .doors { max-width: 34rem; }
 

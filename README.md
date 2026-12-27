@@ -9,7 +9,7 @@ To find out, four contestants rate the same new orders by how likely they are to
    It has no training on this shop, but it also reads the customer's earlier emails, chats, phone transcripts and photos.
 4. **GBM + Google:** a small formula that learns from past orders how far to trust each.
 
-**There are no results yet.** The shop is still being built, and nothing has been sent to Google. What we want to know, and what counts as a pass, is
+**There are no results yet.** The shop is still being built, and no test order has been sent to Google. What we want to know, and what counts as a pass, is
 already written down in [`docs/goals.md`](docs/goals.md).
 
 ## What is different from the first experiment

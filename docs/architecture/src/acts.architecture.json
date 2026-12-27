@@ -12,7 +12,7 @@
     },
     "viewBox": [
       320,
-      596
+      600
     ]
   },
   "components": [
@@ -199,16 +199,12 @@
     {
       "id": "explain-push",
       "from": "explain",
-      "to": "push",
-      "fromSide": "left",
-      "toSide": "right"
+      "to": "push"
     },
     {
       "id": "push-explain",
       "from": "push",
-      "to": "explain",
-      "fromSide": "right",
-      "toSide": "left"
+      "to": "explain"
     },
     {
       "id": "explain-offer",

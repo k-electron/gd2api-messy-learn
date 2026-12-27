@@ -140,7 +140,7 @@
       "id": "risky",
       "type": "security",
       "label": "Big hair dryer?",
-      "sublabel": "likely to come back",
+      "sublabel": "riskier",
       "pos": [
         12,
         584
@@ -155,7 +155,7 @@
       "id": "fine",
       "type": "backend",
       "label": "Big hair dryer?",
-      "sublabel": "no problem now",
+      "sublabel": "no riskier now",
       "pos": [
         170,
         584

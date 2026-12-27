@@ -20,7 +20,7 @@
       "id": "scene",
       "type": "database",
       "label": "Hidden scene",
-      "sublabel": "a product, and what is wrong with it",
+      "sublabel": "a product and its flaw, or a home",
       "pos": [
         12,
         14
@@ -34,7 +34,7 @@
     {
       "id": "render",
       "type": "backend",
-      "label": "3D drawing",
+      "label": "Drawn in 3D",
       "sublabel": "with a hasty phone camera",
       "pos": [
         12,
@@ -50,7 +50,7 @@
       "id": "photo",
       "type": "database",
       "label": "Photo",
-      "sublabel": "in the chat",
+      "sublabel": "to the shop",
       "pos": [
         12,
         206

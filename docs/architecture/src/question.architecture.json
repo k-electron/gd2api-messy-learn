@@ -127,38 +127,28 @@
       "id": "order-tables",
       "from": "order",
       "to": "tables",
-      "variant": "emphasis",
-      "fromSide": "bottom",
-      "toSide": "top"
+      "variant": "emphasis"
     },
     {
       "id": "order-talks",
       "from": "order",
       "to": "talks",
-      "variant": "emphasis",
-      "fromSide": "bottom",
-      "toSide": "top"
+      "variant": "emphasis"
     },
     {
       "id": "tables-reg",
       "from": "tables",
-      "to": "reg",
-      "fromSide": "bottom",
-      "toSide": "top"
+      "to": "reg"
     },
     {
       "id": "tables-gbm",
       "from": "tables",
-      "to": "gbm",
-      "fromSide": "bottom",
-      "toSide": "top"
+      "to": "gbm"
     },
     {
       "id": "tables-google",
       "from": "tables",
-      "to": "google",
-      "fromSide": "bottom",
-      "toSide": "top"
+      "to": "google"
     },
     {
       "id": "talks-google",

@@ -1,9 +1,10 @@
-"""gd2 plan | run | status | show | quota"""
+"""gd2 plan | run | status | show | report | watch | quota"""
 
 from __future__ import annotations
 
 import argparse
 import json
+import re
 import time
 from pathlib import Path
 
@@ -88,6 +89,35 @@ def cmd_show(args):
     print(f"{item.id}  {json.dumps(item.meta)}\nabout {live.expected_tokens(item):,} tokens\n\n{view.readable(item)}")
 
 
+def cmd_report(args):
+    from .shop.score import write_report  # needs numpy
+
+    report = write_report(args.run_dir, args.past_run)
+    if report["notice"]:
+        print(report["notice"])
+    print("\n".join(f"{v['id']:<3} {v['verdict'].replace('_', ' '):<12} {v['question']}" for v in report["verdicts"]))
+    print(args.run_dir / "report.md")
+    return report
+
+
+def cmd_watch(args):
+    """Until the run is complete. A folder without enough answers yet is tried again later."""
+    from .shop.score import NothingYet, publish
+
+    while True:
+        done = False
+        try:
+            done = not cmd_report(args)["provisional"]
+            print(f"{time.strftime('%H:%M')} {publish(args.run_dir, args.to)}", flush=True)
+        except NothingYet as e:
+            if args.once:
+                raise
+            print(e, flush=True)
+        if done or args.once:
+            return
+        time.sleep(args.every)
+
+
 def cmd_quota(args):
     print(json.dumps(Quota().usage(), indent=2))
     print("Counts only requests sent from this machine. Google counts per project.")
@@ -97,6 +127,12 @@ def _positive(text):
     if not text.isdecimal() or int(text) < 1:
         raise argparse.ArgumentTypeError(f"not a positive number: {text!r}")
     return int(text)
+
+
+def _seconds(text):
+    if not (found := re.fullmatch(r"([1-9]\d*)([smh])", text)):
+        raise argparse.ArgumentTypeError(f"not a time such as 90s, 15m or 1h: {text!r}")
+    return int(found[1]) * {"s": 1, "m": 60, "h": 3600}[found[2]]
 
 
 def main(argv=None):
@@ -124,6 +160,14 @@ def main(argv=None):
     s = add("show", cmd_show, "print one request", store=True)
     s.add_argument("order", help="checkout ID, or order_id/line_id for a past order")
     s.add_argument("--condition", choices=view.CONDITIONS, default="messy")
+    for name, fn, help in (("report", cmd_report, "score a run, finished or not, into its report.md and report.json"),
+                           ("watch", cmd_watch, "score a running run again and again, for a web page")):  # fmt: skip
+        s = add(name, fn, help)
+        s.add_argument("--run-dir", type=Path, required=True, help="the run on the test orders")
+        s.add_argument("--past-run", type=Path, help="the run on past orders, from which GBM + Google learns")
+    s.add_argument("--every", type=_seconds, default="15m", help="time between reports, such as 90s, 15m or 1h (default: %(default)s)")
+    s.add_argument("--to", type=Path, required=True, help="folder that gets the report as results.json")
+    s.add_argument("--once", action="store_true", help="only once")
     add("quota", cmd_quota, "usage so far on this machine")
 
     args = p.parse_args(argv)

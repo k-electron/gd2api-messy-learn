@@ -168,15 +168,12 @@
       "id": "room-wait",
       "from": "room",
       "to": "wait",
-      "fromSide": "right",
-      "toSide": "left"
+      "label": "no"
     },
     {
       "id": "wait-room",
       "from": "wait",
-      "to": "room",
-      "fromSide": "left",
-      "toSide": "right"
+      "to": "room"
     },
     {
       "id": "google-fail",
@@ -187,12 +184,12 @@
       "toSide": "left"
     },
     {
-      "id": "fail-room",
+      "id": "fail-wait",
       "from": "fail",
-      "to": "room",
+      "to": "wait",
       "variant": "dashed",
       "fromSide": "top",
-      "toSide": "right"
+      "toSide": "bottom"
     },
     {
       "id": "google-save",

@@ -263,10 +263,11 @@ def _place(rng: Random, a: Side, b: Side, i: int, size: str | None, theirs: str 
 
 
 def on_subject(h: History, shopper: Shopper, i: int, size: str | None, at: datetime) -> tuple[list[str], list[str]]:
-    """(told and true, but the product is fine with it; told, but over by now), as far as it bears on this product."""
+    """(told and true but the product is fine with it, or told of somebody else; told, but over by now), as far as it bears on this product."""
     told, day = told_by(h, at), at.date()
     clash, safe = shopper.shelf.verdict(i, size)
-    near = [k for k, hows in told.items() if k in safe and "ended" not in hows and still(h, k, day)]
+    near = {k for k, hows in told.items() if k in safe and "ended" not in hows and still(h, k, day)}
+    near |= {x.kind for x in h.hearsay if x.at < at and x.kind in clash | safe and x.kind not in told}
     ended = [k for k in told if k in clash | safe and not still(h, k, day)]
     return sorted(near), sorted(ended)
 

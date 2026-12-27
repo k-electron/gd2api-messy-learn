@@ -22,7 +22,7 @@
       "label": "Full-time",
       "sublabel": "2021",
       "pos": [
-        18,
+        12,
         32
       ],
       "size": [
@@ -37,7 +37,7 @@
       "label": "No job",
       "sublabel": "spring 2022",
       "pos": [
-        119,
+        118,
         32
       ],
       "size": [
@@ -52,7 +52,7 @@
       "label": "Full-time",
       "sublabel": "that summer",
       "pos": [
-        220,
+        224,
         32
       ],
       "size": [
@@ -67,7 +67,7 @@
       "label": "Single",
       "sublabel": "2021",
       "pos": [
-        18,
+        12,
         130
       ],
       "size": [
@@ -82,7 +82,7 @@
       "label": "Together",
       "sublabel": "May 2023",
       "pos": [
-        119,
+        118,
         130
       ],
       "size": [
@@ -97,7 +97,7 @@
       "label": "Married",
       "sublabel": "2024",
       "pos": [
-        220,
+        224,
         130
       ],
       "size": [
@@ -112,7 +112,7 @@
       "label": "Roommates",
       "sublabel": "2021",
       "pos": [
-        18,
+        12,
         228
       ],
       "size": [
@@ -127,7 +127,7 @@
       "label": "Rents",
       "sublabel": "May 2023",
       "pos": [
-        119,
+        118,
         228
       ],
       "size": [
@@ -142,7 +142,7 @@
       "label": "Owns",
       "sublabel": "late 2025",
       "pos": [
-        220,
+        224,
         228
       ],
       "size": [
@@ -157,7 +157,7 @@
       "label": "No children",
       "sublabel": "2021",
       "pos": [
-        18,
+        12,
         326
       ],
       "size": [
@@ -172,7 +172,7 @@
       "label": "Expecting",
       "sublabel": "early 2025",
       "pos": [
-        119,
+        118,
         326
       ],
       "size": [
@@ -187,7 +187,7 @@
       "label": "Small child",
       "sublabel": "fall 2025",
       "pos": [
-        220,
+        224,
         326
       ],
       "size": [
@@ -202,7 +202,7 @@
       "label": "Well",
       "sublabel": "2021",
       "pos": [
-        18,
+        12,
         424
       ],
       "size": [
@@ -217,7 +217,7 @@
       "label": "Bad wrist",
       "sublabel": "June 2026",
       "pos": [
-        119,
+        118,
         424
       ],
       "size": [
@@ -232,7 +232,7 @@
       "label": "Well",
       "sublabel": "August 2026",
       "pos": [
-        220,
+        224,
         424
       ],
       "size": [
@@ -247,11 +247,11 @@
       "label": "A fact about this person",
       "sublabel": "one hand in a splint, for two months",
       "pos": [
-        18,
+        12,
         522
       ],
       "size": [
-        284,
+        294,
         52
       ],
       "icon": "none"
@@ -362,7 +362,7 @@
         "work2",
         "work3"
       ],
-      "pad": 8
+      "pad": 6
     },
     {
       "kind": "region",
@@ -372,7 +372,7 @@
         "love2",
         "love3"
       ],
-      "pad": 8
+      "pad": 6
     },
     {
       "kind": "region",
@@ -382,7 +382,7 @@
         "home2",
         "home3"
       ],
-      "pad": 8
+      "pad": 6
     },
     {
       "kind": "region",
@@ -392,7 +392,7 @@
         "kids2",
         "kids3"
       ],
-      "pad": 8
+      "pad": 6
     },
     {
       "kind": "region",
@@ -402,7 +402,7 @@
         "body2",
         "body3"
       ],
-      "pad": 8
+      "pad": 6
     }
   ]
 }

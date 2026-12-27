@@ -68,14 +68,15 @@ _FEATURES = [(need, re.compile(text, re.I)) for need, text in (
     ("powered", r"\bplug|unplug|outlet|off and on|turn(s|ed)? (it )?on\b|from off|charging|\bbattery|firmware|sparks|serial number|only acts up|error code|out of the box\. I'm sorry it"),
     ("clothes", r"shoulders|\bwaist|tags off|tags on\b|the tags|through the wash|washed or worn|no face needed|the cut's|hot wash|garment|unworn|\bpetite\b|the label inside"),
     ("hard", r"old one lasted|most durable|bells and whistles|held together with|durability"),
-    ("shoes", r"\bshoes?\b|your foot|your toes"),
+    ("cracked", r"cracked when"),
+    ("shoes", r"\bsocks\b|\bshoes?\b|your foot|your toes"),
     ("hard", r"(all the|every|any) parts?\b|\bscrews?\b|\bbolts?\b|model number"),
     ("wearable", r"size tag|size label|the tag\b|with it on"),
 )]
 AGENT_NEVER = re.compile(  # lines that claim what this shop cannot know, or that no answer fits
     r"last four|size in between|What came back wasn't|have a signature|has a signature|was sent to the card you paid|went out in full|pending charge"
     r"|condition\. I'm sorry|this version|gray button|take a wide|your trip|I have \{city\}|as \{city\}|part you put in parentheses|you were looking forward"
-    r"|down to two|first while the first|the big one|For a first one|skip the standard questions|sorry this took a couple|two or three you like", re.I)
+    r"|down to two|first while the first|the big one|For a first one|skip the standard questions|sorry this took a couple|two or three you like|for what you're describing", re.I)
 
 
 PLANTS = [(kind, re.compile(text, re.I)) for kind, text in (
@@ -323,7 +324,7 @@ def _line(number: int, raw: dict[str, Any]) -> Line:
         needs.add(raw["number"])
     if raw.get("when"):
         needs.add(raw["when"])
-    if raw["topic"] in ("any", "advice", "defect", "clash", "misfit_small", "misfit_large") or raw["topic"].startswith(("policy/", "outcome/")):
+    if raw["topic"] in ("any", "advice") or raw["topic"].startswith(("policy/", "outcome/")) or who == "agent" and "/" not in raw["topic"]:
         needs |= {need for need, pattern in _FEATURES if pattern.search(text)}
     if act == "give_circumstance" and who == "customer" and "leather" in text and raw["topic"] == "hates_synthetics":
         needs.add("not:vegan")
@@ -436,6 +437,7 @@ _VERBS = {"is": "are", "was": "were", "has": "have", "isn't": "aren't", "wasn't"
 _AGREE = re.compile(r"\{(item|subcat)\}(( (?:just|still|really|only|never|also|already|itself))? )(" + "|".join(sorted(_VERBS, key=len, reverse=True)) + r")(?![\w'])")
 _CONTRACT = re.compile(r"\{(item|subcat)\}'s (?=(?:a|an|the|not|too|so|just|been|never|still|way|really|only|already|gone|got|in|on)\b)")
 _DETERMINER = re.compile(r"\b(a|an|this|that) ((?:[a-z]+ )?)\{(item|subcat)\}", re.I)
+_SIZE = re.compile(r"\b(a) \{(size|size_other)\}", re.I)
 _PLURAL_DETERMINER = {"this": "these", "that": "those", "a": "some", "an": "some"}
 
 
@@ -453,6 +455,8 @@ def fill(text: str, slots: dict[str, str]) -> str:
         text = _DETERMINER.sub(determiner, text)
         text = _AGREE.sub(lambda m: f"{{{m[1]}}}{m[2]}{_VERBS[m[4]]}" if is_plural(slots[m[1]]) else m[0], text)
         text = _CONTRACT.sub(lambda m: f"{{{m[1]}}} are " if is_plural(slots[m[1]]) else m[0], text)
+    if "{size" in text:
+        text = _SIZE.sub(lambda m: f"{m[1]}n {{{m[2]}}}" if re.match(r"[AEFHILMNOSX]|8|11$|18$", slots[m[2]]) else m[0], text)
     return SLOT.sub(lambda m: slots[m[1]], text)
 
 

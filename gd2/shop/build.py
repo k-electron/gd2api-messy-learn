@@ -22,6 +22,7 @@ from dataclasses import asdict, is_dataclass
 from datetime import date, datetime
 from pathlib import Path
 from random import Random
+from types import SimpleNamespace
 from typing import Any
 
 from ..schema import DATA_DIR
@@ -60,7 +61,7 @@ def _start() -> None:
     _world = make_world()
 
 
-def _live(people: list[Person]) -> tuple[bytes, dict[str, Tally], background.Crowd]:
+def _live(people: list[Person]) -> tuple[bytes, dict[str, Any], background.Crowd]:
     assert _world
     _world.tallies = {name: Tally() for name in COUNTED}
     crowd = background.Crowd(len(_world.shelf.products), datetime.combine(picks.TEST[0], datetime.min.time()))
@@ -69,7 +70,8 @@ def _live(people: list[Person]) -> tuple[bytes, dict[str, Tally], background.Cro
         h = Shopper(p, _world).live()
         crowd.add(h, _world.shelf)
         out.append(h)
-    return pickle.dumps(out, protocol=5), _world.tallies, crowd
+    counts = {name: SimpleNamespace(counts=dict(t.counts), expected={a: dict(row) for a, row in t.expected.items()}) for name, t in _world.tallies.items()}
+    return pickle.dumps(out, protocol=5), counts, crowd
 
 
 def simulate(people: list[Person], processes: int) -> tuple[dict[str, History], dict[str, Tally], background.Crowd]:

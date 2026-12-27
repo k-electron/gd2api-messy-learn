@@ -159,33 +159,25 @@
       "id": "regular-wary",
       "from": "regular",
       "to": "wary",
-      "label": "a fault",
-      "fromSide": "bottom",
-      "toSide": "top"
+      "label": "a fault"
     },
     {
       "id": "wary-regular",
       "from": "wary",
       "to": "regular",
-      "label": "solved",
-      "fromSide": "top",
-      "toSide": "bottom"
+      "label": "solved"
     },
     {
       "id": "wary-annoyed",
       "from": "wary",
       "to": "annoyed",
-      "label": "refused",
-      "fromSide": "bottom",
-      "toSide": "top"
+      "label": "refused"
     },
     {
       "id": "annoyed-wary",
       "from": "annoyed",
       "to": "wary",
-      "label": "calms",
-      "fromSide": "top",
-      "toSide": "bottom"
+      "label": "calms"
     },
     {
       "id": "annoyed-gone",

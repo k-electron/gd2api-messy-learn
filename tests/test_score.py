@@ -1,0 +1,332 @@
+"""The report, on orders whose answers are planted. A contestant that knows everything must pass, one that knows nothing must not."""
+
+import json
+import random
+import shutil
+from dataclasses import replace
+
+import numpy as np
+import pytest
+
+from gd2 import cli
+from gd2.metrics import auroc
+from gd2.mock import mock_client
+from gd2.run import load_run, stream
+from gd2.schema import ROOT
+from gd2.shop import live, score, score_data
+from gd2.shop import store as st
+from gd2.shop.score_data import Case, Material, Mention
+from gd2.shop.score_stats import Sample, Stat, captures, extra, rankings, share, share_difference
+from gd2.shop.score_text import markdown
+
+MINI = ROOT / "tests" / "fixtures" / "ministore"
+TALK = {"conversation_id": "v1", "channel": "email", "started_at": "2026-01-05T10:00:00", "messages": [
+    {"at": "2026-01-05T10:00:00", "from": "customer", "text": "we moved to induction", "photos": ["ph1"]}]}  # fmt: skip
+
+
+def chance(x):
+    return 1 / (1 + np.exp(-np.asarray(x, float)))
+
+
+def material(google, *, n=1500, pairs=300, seed=0, **others) -> Material:
+    """Orders with known odds. `google(sees, rng, how)` turns what an order's odds are made of into a likelihood; `gbm` never sees what was told."""
+    rng = np.random.default_rng(seed)
+    mini, template = st.load_store(MINI), st.load_store(MINI).checkouts["k30517"]
+    skus, checkouts, cases = list(mini.products), {}, []
+
+    def add(name, kind, twin, base, how, lead):
+        checkouts[name] = template | {"checkout_id": name, "line": template["line"] | {"sku": skus[int(rng.integers(len(skus)))]}}
+        full, tables = base + 1.8 * (how is not None), base + rng.normal(0, 0.8)
+        p = float(chance(full))
+        truth = {"id": name, "set": kind, "p_return": p, "returned": bool(rng.random() < p), "cause": None, "clash": ["induction_hob"] if how else [],
+                 "told": ["induction_hob"] if how or lead else [], "told_how": how, "ended": ["induction_hob"] if lead else [], "near_miss": [], "twin_id": twin}  # fmt: skip
+        says = {"google": google(full, rng, how), "google_tables": float(chance(tables)), "google_no_photos": google(base if how == "photo" else full, rng, how),
+                "gbm": float(chance(tables)), "regression": float(chance(tables + rng.normal(0, 0.5))), "true_odds": p}  # fmt: skip
+        says |= {k: f(full, tables, rng) for k, f in others.items()}
+        return Case(name, truth, says, 0.5, 0.9 if how else 0.1, 0.1, 1, int(rng.integers(1, 12)), 700, 9, 200, [TALK], Mention(TALK, 0, "induction_hob", 200) if how else None)
+
+    for k in range(n):
+        cases.append(add(f"e{k}", "everyday", None, rng.normal(-2, 1), rng.choice(["text", "photo"]) if rng.random() < 0.1 else None, rng.random() < 0.1))
+    for k in range(pairs):
+        base = rng.normal(-1.5, 0.7)
+        cases.append(add(f"a{k}", "twin", f"t{k}", base + rng.normal(0, 0.3), "photo" if k % 3 == 0 else "text", False))
+        cases.append(add(f"b{k}", "twin", f"t{k}", base + rng.normal(0, 0.3), None, k % 2 == 0))
+    store = st.Store(mini.products, mini.customers, mini.orders, mini.returns, mini.conversations, mini.agents, checkouts, mini.past, mini.product_months, mini.photo_dir)
+    progress = {"finished": True, "scored": len(cases), "test_orders": len(cases), "blocked": 0, "conditions": ["messy", "tables"], "planned": 1, "answered": 1, "failed": 0,
+                "updated": 0.0, "past": {"finished": True, "answered": 10, "past_orders": 10}, "run": "live-planted", "past_run": "p", "model": "m", "requests_sent": 1}  # fmt: skip
+    return Material(False, cases, score_data.pairs_of(cases), progress, [], None, [], [], None, store)
+
+
+def verdicts(m: Material) -> dict[str, str]:
+    everyday = score.Board([c for c in m.cases if c.truth["set"] == "everyday"])
+    return {v["id"]: v["verdict"] for v in score.verdicts(m, everyday, score.Pairs(m.pairs))}
+
+
+HELPED = {"gbm_text": lambda full, tables, rng: float(chance(tables)), "control": lambda full, tables, rng: float(chance(tables)),
+          "gbm_google": lambda full, tables, rng: float(chance(full))}  # fmt: skip
+
+
+# --- verdicts ----------------------------------------------------------------------------------------------------------------------------
+
+
+def test_who_knows_everything_passes_everything():
+    assert set(verdicts(material(lambda full, rng, how: float(chance(full)), **HELPED)).values()) == {"holds_up"}
+
+
+@pytest.mark.parametrize("seed", range(3))
+def test_who_guesses_passes_nothing(seed):
+    said = {k: lambda full, tables, rng: float(rng.random()) for k in HELPED}
+    found = verdicts(material(lambda full, rng, how: float(rng.random()), seed=seed, **said))
+    assert "holds_up" not in found.values()
+    assert found["M1"] == found["4"] == found["5"] == "falls_short"
+
+
+@pytest.mark.parametrize("level", [0.0, 0.2, 1.0])
+def test_who_always_says_the_same_passes_nothing(level):
+    said = {k: lambda full, tables, rng: level for k in HELPED}
+    m = material(lambda full, rng, how: level, **said)
+    assert "holds_up" not in verdicts(m).values()
+    json.dumps(score.build(m), allow_nan=False)
+
+
+def test_a_constant_is_not_fooled_but_that_is_no_pass():
+    everyday = material(lambda full, rng, how: 0.2, **HELPED)
+    seventh = score.judge(score.Board([c for c in everyday.cases if c.truth["set"] == "everyday"]), score.Pairs(everyday.pairs))[6]
+    assert seventh.met == 1 and seventh.verdict == "undecided"
+
+
+def test_being_fooled_is_found_and_measured():
+    m = material(lambda full, rng, how: 0.0)
+    for c in m.cases:
+        c.said["google"] = float(chance(np.log(c.truth["p_return"] / (1 - c.truth["p_return"])) + 0.8 * c.lead))
+    lift = score.lead_lift([b for _, b in m.pairs], "google")
+    assert lift.value == pytest.approx(0.8, abs=0.02) and verdicts(m)["7"] == "falls_short"
+
+
+def test_photo_only_evidence_counts_only_when_photos_make_the_difference():
+    blind = material(lambda full, rng, how: float(chance(full - 1.8 * (how == "photo"))))
+    for c in blind.cases:
+        c.said["google_no_photos"] = c.said["google"]
+    assert verdicts(blind)["6"] != "holds_up"
+
+
+def test_too_few_orders_give_no_verdict():
+    found = verdicts(material(lambda full, rng, how: float(chance(full)), n=25, pairs=20, **HELPED))
+    assert set(found.values()) == {"undecided"}
+
+
+def test_missing_contestants_wait():
+    m = material(lambda full, rng, how: float(chance(full)))
+    found = verdicts(m)
+    assert found["M2"] == found["8"] == "waiting" and found["M1"] == "holds_up"
+
+
+@pytest.mark.parametrize(("value", "low", "high", "mark"), [
+    (0.02, 0.01, 0.03, 1), (0.003, 0.001, 0.005, -1), (0.003, -0.002, 0.008, -1), (0.004, -0.004, 0.012, 0), (-0.02, -0.03, -0.01, -1), (0.02, -0.01, 0.05, 0),
+])  # fmt: skip
+def test_gains_too_small_to_matter(value, low, high, mark):
+    assert score.mark_gain(Stat(np.r_[value, np.linspace(low, high, 2001)])) == mark
+
+
+# --- numbers -----------------------------------------------------------------------------------------------------------------------------
+
+
+def test_measures_agree_with_their_plain_definitions():
+    rng = np.random.default_rng(3)
+    odds, xs = rng.random(300), np.round(rng.random(300), 1)
+    back = rng.random(300) < odds
+    s = Sample(np.arange(300), 50)
+    found = rankings(s, {"x": xs}, odds, back)["x"]
+    middle = lambda v: np.array([(v < a).sum() + ((v == a).sum() + 1) / 2 for a in v])  # noqa: E731
+    for r in (0, 7, 50):
+        rows = np.repeat(np.arange(300), s.times[r])
+        assert found["rank"].series[r] == pytest.approx(np.corrcoef(middle(xs[rows]), middle(odds[rows]))[0, 1])
+        assert found["auroc"].series[r] == pytest.approx(auroc(xs[rows], back[rows]))
+
+
+def test_capture_counts_a_part_of_equal_ratings():
+    s = Sample(np.arange(20), 10)
+    worth = np.r_[np.ones(5), np.zeros(15)]
+    assert captures(s, np.full(20, 0.3), worth, (0.1, 0.2))[1].value == pytest.approx(0.2)
+    assert captures(s, worth, worth, (0.1, 0.25))[0].value == pytest.approx(0.4)
+    assert captures(s, worth, worth, (0.1, 0.25))[1].value == pytest.approx(1)
+
+
+def test_known_differences_are_recovered():
+    m = material(lambda full, rng, how: float(chance(full - 0.7)), n=4000, **HELPED)
+    r = score.build(m)
+    lean = r["scores"]["everyday"]["of"]["google"]["lean"]
+    odds = np.array([c.truth["p_return"] for c in m.cases if c.truth["set"] == "everyday"])
+    assert lean[0] == pytest.approx(float(np.mean(chance(np.log(odds / (1 - odds)) - 0.7) - odds)), abs=1e-3)
+    assert lean[1] < lean[0] < lean[2]
+    d = next(x for x in r["differences"]["everyday"] if (x["a"], x["b"]) == ("gbm", "google"))
+    of = r["scores"]["everyday"]["of"]
+    assert d["rank"][0] == pytest.approx(of["gbm"]["rank"][0] - of["google"]["rank"][0], abs=2e-4) and d["rank"][2] < 0
+
+
+def test_a_perfect_score_still_has_doubt():
+    s = Sample(np.arange(40), 200)
+    low, high = share(s, np.ones(40)).ci
+    assert low == pytest.approx(0.912, abs=0.005) and high == 1
+    low, high = share_difference(s, np.ones(40), np.full(40, 0.5)).ci
+    assert low < 0.5 < high or high - low > 0.1
+
+
+def test_few_customers_have_no_interval():
+    assert Sample(np.arange(9)).mean(np.arange(9)).ci is None
+    assert extra(Sample(np.arange(30)), np.arange(30.0), np.zeros(30, bool), np.arange(30.0)).value is None
+
+
+def test_twins_are_redrawn_together():
+    rng = np.random.default_rng(1)
+    shared = np.repeat(rng.normal(size=200), 2)
+    width = lambda s: np.subtract(*reversed(s.mean(shared).ci))  # noqa: E731
+    assert width(Sample(np.repeat(np.arange(200), 2))) > 1.25 * width(Sample(np.arange(400)))
+
+
+def test_intervals_hold_the_truth_about_as_often_as_they_say():
+    """200 simulated shops, 150 orders each. With 95% coverage, 180 or fewer hits would come once in 1,000 times."""
+    rng = np.random.default_rng(8)
+
+    def draw(n):
+        odds = chance(rng.normal(-2, 1, n))
+        return odds, rng.random(n) < odds, *(odds * np.exp(rng.normal(0, sd, n)) for sd in (0.4, 0.8))
+
+    def measures(s, odds, back, a, b):
+        found = rankings(s, {"a": a, "b": b}, odds, back)
+        yield found["a"]["rank"] - found["b"]["rank"]
+        yield found["a"]["auroc"] - found["b"]["auroc"]
+        yield share(s, back)
+        yield share_difference(s, (a > odds).astype(float), (b > odds).astype(float))
+
+    truth = [x.value for x in measures(Sample(np.zeros(200_000)), *draw(200_000))]
+    hits = np.zeros(4)
+    for seed in range(200):
+        for k, x in enumerate(measures(Sample(np.arange(150), 400, seed), *draw(150))):
+            hits[k] += x.ci[0] <= truth[k] <= x.ci[1]
+    assert (hits > 180).all() and (hits < 200).any(), hits
+
+
+# --- the report --------------------------------------------------------------------------------------------------------------------------
+
+
+@pytest.fixture(scope="module")
+def planted():
+    m = material(lambda full, rng, how: float(chance(full + rng.normal(0, 0.5))), n=400, pairs=60, **HELPED)
+    return m, score.build(m)
+
+
+def test_report_is_plain_json_and_reads_as_text(planted):
+    m, r = planted
+    assert json.loads(json.dumps(r, allow_nan=False))["verdicts"][0]["id"] == "M1"
+    text = markdown(r)
+    assert "MOCK" not in text and "PROVISIONAL" not in text and "nan" not in text.lower() and "None" not in text
+    assert "## Examples" in text
+
+
+def test_ids_only_in_the_examples(planted):
+    m, r = planted
+    names = {c.id for c in m.cases} | {c.truth["twin_id"] for c in m.cases}
+    rest = json.dumps({k: v for k, v in r.items() if k != "examples"})
+    assert not any(f'"{x}"' in rest for x in names)
+    assert len(r["orders"]["rows"]) == len(m.cases) and len(r["orders"]["rows"][0]) == len(r["orders"]["columns"])
+
+
+def test_examples_are_the_middle_ones(planted):
+    m, r = planted
+    first = r["examples"]["examples"][0]
+    group = sorted((a.said["google"], a.id) for a, _ in m.pairs if a.truth["told_how"] == "text")
+    assert first["checkout_id"] == group[(len(group) - 1) // 2][1]
+    assert first["twin"]["told_how"] is None and first["excerpt"]["messages"][0]["told_here"]
+    assert len({x["checkout_id"] for x in r["examples"]["examples"]}) == len(r["examples"]["examples"])
+
+
+def test_groups_split_the_orders(planted):
+    _, r = planted
+    n = {g["key"]: g["n"] for g in r["groups"]}
+    assert n["clash_told"] + n["clash_untold"] + n["no_clash"] == 400 == n["customer_new"] + n["customer_old"]
+    assert n["clash_text"] + n["clash_photo"] + n["clash_both"] == n["clash_told"]
+    assert all(g["few"] == (g["n"] < 30) for g in r["groups"])
+
+
+def test_refits_widen_the_gain(planted):
+    m, r = planted
+    noisy = [{k: {c.id: c.said[k] * random.Random(f"{c.id}{n}").uniform(0.5, 2) for c in m.cases} for k in ("gbm_google", "control")} for n in range(10)]
+    everyday = score.Board([c for c in m.cases if c.truth["set"] == "everyday"])
+    value, low, high = score.verdicts(replace(m, refits=noisy), everyday, score.Pairs(m.pairs))[1]["with_doubt_about_the_weights"]
+    assert r["verdicts"][1]["parts"][0]["value"][0] == value
+    assert low < r["verdicts"][1]["parts"][0]["value"][1] and high > r["verdicts"][1]["parts"][0]["value"][2]
+
+
+# --- from files --------------------------------------------------------------------------------------------------------------------------
+
+
+@pytest.fixture(scope="module")
+def mock_run(tmp_path_factory):
+    """A mock run on the tiny shop, with a truth and estimates made up here."""
+    home = tmp_path_factory.mktemp("shop")
+    shutil.copytree(MINI, home / "store")
+    store = st.load_store(home / "store")
+    ids = list(store.checkouts)
+    row = {"clash": [], "told": [], "told_how": None, "ended": [], "near_miss": [], "twin_id": None, "cause": None, "returned": False, "p_return": 0.1, "set": "everyday"}
+    told = {"set": "twin", "twin_id": "t"}
+    rows = [row | {"id": k} for k in ids[2:]] + [row | told | {"id": ids[1]}, row | told | {
+        "id": ids[0], "clash": ["induction_hob"], "told": ["induction_hob"], "told_how": "photo", "returned": True, "p_return": 0.5}]  # fmt: skip
+    (home / "hidden").mkdir()
+    (home / "hidden" / "truth.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
+    talk = store.talks[store.checkouts[ids[0]]["customer_id"]][0]["conversation_id"]
+    (home / "hidden" / "talks.jsonl").write_text(json.dumps({"conversation_id": talk, "told": [["induction_hob", "now", 1]]}) + "\n")
+    past = ["/".join(k) for k in store.past]
+    each = {k: {x: 0.01 * n + 0.001 * i for n, x in enumerate(ids, 1)} for i, k in enumerate(score_data.TRAINED)}
+    estimates = {"meta": {"store_hash": score.trained.store_hash(home / "store")}, "test": each, "past": {k: dict.fromkeys(past, 0.2) for k in each},
+                 "past_returned": past[:1], "past_customer": {"/".join(k): store.lines[k][0]["customer_id"] for k in store.past}}  # fmt: skip
+    (home / "estimates.json").write_text(json.dumps(estimates))
+    run = home / "mock-test-1"
+    recipe = {"past": False, "conditions": None, "limit": None, "store": str(home / "store")}
+    stream(mock_client(), live.requests(store), run, recipe)
+    return home, run
+
+
+def test_mock_report_shouts_and_hides_the_models(mock_run):
+    home, run = mock_run
+    r = score.write_report(run, estimates_file=home / "estimates.json", curve_file=home / "none.json")
+    assert r["mock"] and r["notice"].startswith("MOCK") and r["learning_curve"] is None
+    assert (run / "report.md").read_text().startswith("# MOCK report")
+    assert json.loads((run / "report.json").read_text())["progress"]["scored"] == 4
+    m = score_data.gather(run, estimates_file=home / "estimates.json", curve_file=home / "none.json")
+    real = json.loads((home / "estimates.json").read_text())["test"]["gbm"]
+    assert {c.id: c.said["gbm"] for c in m.cases} != real and sorted(c.said["gbm"] for c in m.cases) == sorted(real.values())
+    first = next(c for c in m.cases if c.told)
+    assert first.mention.message == 1 and first.mention.kind == "induction_hob"
+
+
+def test_unfinished_run_compares_only_complete_orders(mock_run, tmp_path):
+    home, run = mock_run
+    part = tmp_path / "mock-part"
+    shutil.copytree(run, part)
+    lines = [x for x in (part / "results.jsonl").read_text().splitlines() if '"item_id": "tables:k51940"' not in x]
+    (part / "results.jsonl").write_text("\n".join(lines) + "\n")
+    m = score_data.gather(part, estimates_file=home / "none.json", curve_file=home / "none.json")
+    assert len(load_run(part)[1]) > len(m.cases) == 3 and not m.progress["finished"]
+    assert "PROVISIONAL: 3 of 4" in score.notice_of(m)
+
+
+def test_mock_never_replaces_real_results(mock_run, tmp_path):
+    home, run = mock_run
+    score.write_report(run, estimates_file=home / "none.json", curve_file=home / "none.json")
+    assert score.publish(run, tmp_path / "site").exists()
+    (tmp_path / "site" / "results.json").write_text('{"mock": false}')
+    with pytest.raises(SystemExit, match="mock"):
+        score.publish(run, tmp_path / "site")
+
+
+def test_command_line(mock_run, capsys, monkeypatch):
+    home, run = mock_run
+    monkeypatch.setattr(score.trained, "ESTIMATES", home / "none.json")
+    cli.main(["report", "--run-dir", str(run)])
+    assert "MOCK" in capsys.readouterr().out
+    cli.main(["watch", "--run-dir", str(run), "--every", "1s", "--to", str(home / "site"), "--once"])
+    assert json.loads((home / "site" / "results.json").read_text())["mock"]
+    for text in ("15", "0m", "x", "5d"):
+        with pytest.raises(SystemExit):
+            cli.main(["watch", "--run-dir", str(run), "--every", text, "--to", str(home)])

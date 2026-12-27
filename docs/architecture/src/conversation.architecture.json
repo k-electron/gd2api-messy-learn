@@ -22,11 +22,11 @@
       "label": "Customer and agent",
       "sublabel": "what each wants, and what is still to say",
       "pos": [
-        40,
+        32,
         14
       ],
       "size": [
-        268,
+        276,
         52
       ],
       "icon": "none"
@@ -37,11 +37,11 @@
       "label": "Agenda",
       "sublabel": "what makes sense now",
       "pos": [
-        40,
+        32,
         106
       ],
       "size": [
-        160,
+        152,
         52
       ],
       "icon": "none"
@@ -50,13 +50,13 @@
       "id": "case",
       "type": "backend",
       "label": "Case",
-      "sublabel": "ask, pay, no",
+      "sublabel": "refund or not",
       "pos": [
-        224,
+        208,
         106
       ],
       "size": [
-        84,
+        100,
         52
       ],
       "icon": "none"
@@ -67,11 +67,11 @@
       "label": "Dialogue chain",
       "sublabel": "draws the next step",
       "pos": [
-        40,
+        32,
         206
       ],
       "size": [
-        160,
+        152,
         52
       ],
       "icon": "none"
@@ -82,11 +82,11 @@
       "label": "Mood",
       "sublabel": "calm, angry",
       "pos": [
-        224,
+        208,
         206
       ],
       "size": [
-        84,
+        100,
         52
       ],
       "icon": "none"
@@ -95,13 +95,13 @@
       "id": "phrase",
       "type": "backend",
       "label": "Pick the words",
-      "sublabel": "by step, topic, voice",
+      "sublabel": "by topic and voice",
       "pos": [
-        40,
+        32,
         306
       ],
       "size": [
-        160,
+        152,
         52
       ],
       "icon": "none"
@@ -112,11 +112,11 @@
       "label": "Phrases",
       "sublabel": "a big list",
       "pos": [
-        224,
+        208,
         306
       ],
       "size": [
-        84,
+        100,
         52
       ],
       "icon": "none"
@@ -127,11 +127,11 @@
       "label": "Make it messy",
       "sublabel": "typos, mishearings",
       "pos": [
-        40,
+        32,
         398
       ],
       "size": [
-        160,
+        152,
         52
       ],
       "icon": "none"
@@ -142,11 +142,11 @@
       "label": "One message",
       "sublabel": "stored by the shop",
       "pos": [
-        40,
+        32,
         498
       ],
       "size": [
-        160,
+        152,
         52
       ],
       "icon": "none"
@@ -245,11 +245,11 @@
       "toSide": "left",
       "via": [
         [
-          16,
+          12,
           524
         ],
         [
-          16,
+          12,
           132
         ]
       ]

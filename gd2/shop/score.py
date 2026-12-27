@@ -568,14 +568,18 @@ def build(m: Material) -> Record:
     }  # fmt: skip
 
 
-def write_report(run_dir: Path, past_run: Path | None = None, *, store_dir: Path | None = None, estimates_file: Path = trained.ESTIMATES,
-                 curve_file: Path = trained.CURVE) -> Record:  # fmt: skip
+class NothingYet(SystemExit):
+    """The run has no order yet that could be scored."""
+
+
+def write_report(run_dir: Path, past_run: Path | None = None, *, store_dir: Path | None = None, estimates_file: Path | None = None,
+                 curve_file: Path | None = None) -> Record:  # fmt: skip
     """report.json and report.md in the run's folder. Returns what is in the first."""
     from .score_text import markdown
 
     m = gather(Path(run_dir), past_run, store_dir=store_dir, estimates_file=estimates_file, curve_file=curve_file)
     if not m.cases:
-        raise SystemExit(f"{run_dir}: no test order has been answered in every condition yet, so there is nothing to score")
+        raise NothingYet(f"{run_dir}: no test order has been answered in every condition yet, so there is nothing to score")
     report = build(m)
     write_atomic(Path(run_dir) / "report.json", json.dumps(report, ensure_ascii=False, allow_nan=False, separators=(",", ":")) + "\n")
     write_atomic(Path(run_dir) / "report.md", markdown(report))

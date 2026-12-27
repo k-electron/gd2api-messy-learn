@@ -305,6 +305,7 @@ class History:
     notes: list[dict[str, Any]] = field(default_factory=list)  # hidden side of each talk
     scenes: list[Scene] = field(default_factory=list)
     told: list[Told] = field(default_factory=list)
+    hearsay: list[Told] = field(default_factory=list)  # what they told of others, which sounds alike
     states: list[str] = field(default_factory=list)  # one per month since `first_month`
     first_month: int = 0
     kicks: list[tuple[bool, bool, bool]] = field(default_factory=list)  # solved, problem, rebuffed: what moved states[n] to states[n + 1]
@@ -910,7 +911,7 @@ class Shopper:
                 bears = c.kind in near or (topic == "delivery" and self.shelf.kinds[c.kind].group in AT_THE_DOOR)
                 p = chance_of("passing" if not bears else "asked" if topic == "advice" else "near")
                 how, p = "now", p * (AGAIN if c.kind in told else 1)
-            elif c.until and c.until <= day and c.kind in self.known and any(x.kind == c.kind and x.how == "ended" for x in self.h.told) is False:
+            elif c.until and c.until <= day and self.shelf.kinds[c.kind].ends["event"] != "never" and c.kind in self.known and any(x.kind == c.kind and x.how == "ended" for x in self.h.told) is False:
                 how, p = "ended", (chance_of("ended") if c.kind in near else 0.02) + TELL["ended_told"] * (c.kind in told)
             else:
                 continue
@@ -941,6 +942,9 @@ class Shopper:
         })  # fmt: skip
         ways: dict[str, set[str]] = {}
         for kind, how, _ in talk.told:
+            if how == "near_miss":  # "my sister can't wear wool": somebody else's
+                self.h.hearsay.append(Told(ended, kind, how, brief.conversation_id))
+                continue
             ways.setdefault(kind, set()).add(how)
         for kind, hows in ways.items():
             if "ended" in hows:

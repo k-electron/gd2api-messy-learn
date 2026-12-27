@@ -225,7 +225,8 @@ def _refits(estimates: Record, past: Mapping[str, Result], test: Mapping[str, Re
 
 
 def gather(run_dir: Path, past_run: Path | None = None, *, store_dir: Path | None = None, hidden_dir: Path | None = None,
-           estimates_file: Path = trained.ESTIMATES, curve_file: Path = trained.CURVE) -> Material:  # fmt: skip
+           estimates_file: Path | None = None, curve_file: Path | None = None) -> Material:  # fmt: skip
+    estimates_file, curve_file = estimates_file or trained.ESTIMATES, curve_file or trained.CURVE
     meta, results = _open(run_dir, past=False)
     store_dir = store_dir or Path(meta["recipe"]["store"] or STORE_DIR)
     hidden_dir = hidden_dir or store_dir.parent / "hidden"

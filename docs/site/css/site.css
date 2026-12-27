@@ -6,7 +6,7 @@
 :root {
   color-scheme: light dark;
   --page: #f5f3f8; --card: #ffffff; --sunk: #eae6f0; --ink: #1d1626; --soft: #5b5268; --line: #d8d1e2; --rule: #b9afc7;
-  --brand: #6b2a63; --brand-ink: #ffffff; --link: #7c2a71;
+  --brand: #6b2a63; --brand-ink: #ffffff; --door: #6b2a63; --door-ink: #ffffff; --link: #7c2a71;
   --marker: #ffe04a; --marker-ink: #1d1626;
   --agent: #efe3f1; --agent-ink: #2b1a30;
   --google: #b0389a; --gbm: #257de0; --regression: #009b80; --truth: #1d1626; --plain: #8a8296;
@@ -17,7 +17,7 @@
 @media (prefers-color-scheme: dark) {
   :root {
     --page: #15111b; --card: #1f1a28; --sunk: #2a2435; --ink: #f1edf6; --soft: #b3a9c2; --line: #3a3247; --rule: #5b5169;
-    --brand: #e3b1dc; --brand-ink: #25132a; --link: #e6a9dd;
+    --brand: #e3b1dc; --brand-ink: #25132a; --door: #54264f; --door-ink: #fbeefa; --link: #e6a9dd;
     --marker: #f4d23c; --marker-ink: #1d1626;
     --agent: #3b2a41; --agent-ink: #f5eaf6;
     --google: #b95cc0; --gbm: #338ced; --regression: #00a888; --truth: #f1edf6; --plain: #948aa3;
@@ -26,7 +26,7 @@
   }
 }
 
-* { box-sizing: border-box; }
+*, ::before, ::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; scroll-padding-top: 4.5rem; }
 body { margin: 0; background: var(--page); color: var(--ink); font: 400 1.0625rem/1.6 "Next", system-ui, sans-serif; overflow-wrap: break-word; }
 h1, h2, h3, h4 { line-height: 1.15; text-wrap: balance; margin: 0; letter-spacing: -.012em; }
@@ -68,7 +68,7 @@ section { margin-top: clamp(3.2rem, 2.4rem + 3.5vw, 5.5rem); }
 
 /* big links */
 .doors { display: grid; gap: .8rem; grid-template-columns: repeat(auto-fit, minmax(9.6rem, 1fr)); margin-top: 1.6rem; }
-.door { display: flex; flex-direction: column; gap: .2rem; padding: 1rem 1.1rem; background: var(--brand); color: var(--brand-ink); border-radius: 1.1rem 1.1rem 1.1rem .25rem; text-decoration: none; font-weight: 700; font-size: 1.1rem; line-height: 1.25; }
+.door { display: flex; flex-direction: column; gap: .2rem; padding: 1rem 1.1rem; background: var(--door); color: var(--door-ink); border-radius: 1.1rem 1.1rem 1.1rem .25rem; text-decoration: none; font-weight: 700; font-size: 1.1rem; line-height: 1.25; }
 .door span { font-weight: 400; font-size: .9rem; opacity: .88; }
 .door:hover { filter: brightness(1.12); }
 @media (max-width: 40rem) { .doors.three { grid-template-columns: 1fr 1fr; } .doors.three > :last-child { grid-column: 1 / -1; } }
