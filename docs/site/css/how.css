@@ -28,6 +28,8 @@ details .scroll { margin-top: .4rem; }
 }
 .with + .with { margin-top: 2rem; }
 
+.dia figcaption { margin-top: .5rem; font-size: .9rem; color: var(--soft); }
+
 /* the walk */
 .walk { margin-top: 1.6rem; padding: 0; overflow: clip; max-width: 60rem; }
 .walk-main { display: grid; }

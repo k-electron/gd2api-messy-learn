@@ -96,8 +96,8 @@ There are also conversations without a return: advice, delivery, exchange, and *
 - **Who says what** comes from chain 7. **How it is said** comes from the phrase bank, the person's voice and the agent's habits.
 - **Denied returns.** A customer wants to send something back and the agent says no, by policy: outside the 30 days (`window`), worn or used (`worn`),
   opened personal care (`hygiene`), opened food (`opened_food`), clearance sold as final (`final_sale`), damage the customer caused (`customer_damage`), parts or
-  packaging missing (`incomplete`). *(aim: 4-6% of all attempts to return, see Calibration.)* Some customers accept it, some argue, some get an exception, a
-  credit or a supervisor, depending on both people. **The tables then count the item as kept**, with no more than "refused" beside it, while the conversation says that the customer
+  packaging missing (`incomplete`). *(aim: 4-6% of all attempts to return, see Calibration.)* Some customers accept it, some argue, some get a small
+  courtesy credit or wait for a supervisor's answer, depending on both people. **The tables then count the item as kept**, with no more than "refused" beside it, while the conversation says that the customer
   was unhappy with it and why. What they say about themselves is as true as in any other conversation, and a circumstance learned this way raises the odds of the next
   clash just the same. A denial also moves the relationship, and it teaches some customers to ask sooner or to stop asking.
 - Red herrings are common: weather, a holiday, a neighbour's dog. Many conversations hold nothing useful.

@@ -30,13 +30,13 @@ class BankError(LookupError):
 
 _FACTS = [(re.compile(topic), fact, value, re.compile(text, re.IGNORECASE)) for topic, fact, value, text in (
     (r".", "used", "no", r"never (used|opened)|\bunused|\bunopened|not used|haven't (touched|used)|hasn't been (opened|used)|still sealed|did not use it"
-                         r"|tags are still on|haven't even broken the seal|put it right back|still closed|never cooked in it|as good as new"),
+                         r"|tags are still on|haven't even broken the seal|put it right back|still closed|never cooked in it|as good as new|only opened the box|still in the box"),
     (r".", "used", "yes", r"used once|\bused it\b|I've used|lasted|stopped working after|ordinary use|stopped day|couple of times|wore (it|them)"),
     (r"defect|any|to/", "noticed", "first", r"day one|from the start|right out of the box|first (day|use|time)|before I even|(came|arrived) (damaged|broken|defective)"
                                             r"|with a (crack|flaw|defect)|on arrival|pre-broken|opened the package|the whole time|from the beginning"),
     (r"defect|any|to/", "noticed", "later", r"after about a week|\{days\} days|worked fine at first|acting up|day \{days\}|worse every day|first it was"),
     (r".", "box", "no", r"box is gone|threw out the box|breaks? down a box|no box"),
-    (r".", "box", "yes", r"still have (the|all the) (box|packaging)|kept the (receipt and the )?box|back in the box|original packaging|have the box"),
+    (r".", "box", "yes", r"still have (the|all the) (box|packaging)|kept the (receipt and the )?box|back in the box|have the original packaging|have the box|still in the box|in the box by"),
     (r"defect", "outside", "bad", r"\b(box|package|parcel|packaging)\b[^.]*\b(dent|crush|squash|split|wreck|boot print|open|torn|ripped|wet|stood on)|dent in one corner"
                              r"|bottom of the truck"),
     (r"defect", "outside", "fine", r"(box|package|packaging) (was|is|looked|showed) (just |perfectly )?(fine|good|okay|gorgeous|no damage|perfect)|I think the box was okay"),
@@ -83,7 +83,7 @@ _FEATURES = [(need, re.compile(text, re.IGNORECASE)) for need, text in (
 AGENT_NEVER = re.compile(  # lines that claim what this shop cannot know, or that no answer fits
     r"last four|size in between|What came back wasn't|have a signature|has a signature|was sent to the card you paid|went out in full|pending charge"
     r"|condition\. I'm sorry|this version|gray button|take a wide|your trip|I have \{city\}|as \{city\}|part you put in parentheses|you were looking forward"
-    r"|that's a good question|Glad that helps|down to two|first while the first|the big one|For a first one|skip the standard questions|sorry this took a couple|two or three you like|for what you're describing", re.IGNORECASE)
+    r"|that's a good question|Glad that helps|creasing across|I can see they've|tell by where it is|down to two|first while the first|the big one|For a first one|skip the standard questions|sorry this took a couple|two or three you like|for what you're describing", re.IGNORECASE)
 
 
 PLANTS = [(kind, re.compile(text, re.IGNORECASE)) for kind, text in (

@@ -11,9 +11,27 @@ import pytest
 from gd2.shop.build import load_agents
 from gd2.shop.goods import clashes, load_catalogue, load_circumstances
 from gd2.shop.markov import Tally
-from gd2.shop.phrases import Bank, BankError, attach, fill, is_plural, plants, spoken_name
+from gd2.shop.phrases import (
+    Bank,
+    BankError,
+    attach,
+    fill,
+    is_plural,
+    plants,
+    spoken_name,
+)
 from gd2.shop.talk import ACTS, ASKS, CASE, converse, hear, mistype, settlement
-from gd2.shop.types import CASE_STATES, CHANNELS, MOODS, OTHER_TOPICS, Brief, Circumstance, Person, Scene
+from gd2.shop.types import (
+    CASE_STATES,
+    CHANNELS,
+    DENIALS,
+    MOODS,
+    OTHER_TOPICS,
+    Brief,
+    Circumstance,
+    Person,
+    Scene,
+)
 
 VOICES = ("plain", "terse", "chatty", "formal", "blunt", "anxious", "warm", "second_language")
 TOPICS = ("defect", "not_as_described", "misfit_small", "misfit_large", "regret", "price", "late", "gift", "spare", "clash", "exchange", "delivery", "refund_dispute", "advice")
@@ -38,7 +56,15 @@ def setup():
     return bank, products, [(p, sorted(clashes(p.sku, None))) for p in products if clashes(p.sku, None)], load_agents()
 
 
-def make_brief(rng, number, people, topic=None, channel=None):
+def pick_denial(rng, topic, product):
+    """The reasons that the shop may have for this product and this complaint."""
+    reasons = ["window", "incomplete", "final_sale"] + ["customer_damage"] * (topic in ("defect", "not_as_described", "regret", "clash"))
+    if topic not in ("defect", "not_as_described", "late", "spare"):
+        reasons.append("hygiene" if product.category == "Beauty & Health" else "opened_food" if product.category == "Grocery & Household" else "worn")
+    return rng.choice(reasons)
+
+
+def make_brief(rng, number, people, topic=None, channel=None, deny=False):
     bank, products, clashing, agents = setup()
     kinds = load_circumstances()
     p, topic, channel, tells, photo = rng.choice(people), topic or rng.choice(TOPICS), channel or rng.choice(CHANNELS), {}, None
@@ -59,15 +85,16 @@ def make_brief(rng, number, people, topic=None, channel=None):
     if topic in ("defect", "not_as_described") and channel != "phone" and (shown := bank.defects(store, topic)) and rng.random() < .5:
         photo = Scene(f"F{number}", product.sku, "", "", "defect", rng.choice(shown), 1, .8)
     at = datetime(rng.randint(2021, 2026), rng.randint(1, 12), rng.randint(1, 27), rng.randint(9, 18), rng.randint(0, 59))
-    refundable = topic in OTHER_TOPICS or rng.random() < .8
+    denial = deny if deny in DENIALS else pick_denial(rng, topic, product) if deny or topic not in OTHER_TOPICS and rng.random() < .25 else None
+    in_time = denial != "window"
     sizes = (store.get("attributes") or {}).get("sizes")
-    order = {"order_id": f"O{rng.randint(10**7, 10**8 - 1)}", "line_id": "L1", "ordered_at": (at - timedelta(days=rng.uniform(8, 26) if refundable else rng.uniform(37, 60))).isoformat(),
+    order = {"order_id": f"O{rng.randint(10**7, 10**8 - 1)}", "line_id": "L1", "ordered_at": (at - timedelta(days=rng.uniform(8, 26) if in_time else rng.uniform(37, 60))).isoformat(),
              "size": rng.choice(sizes) if sizes else None, "qty": 1, "unit_price": store["price"]}
     if topic == "advice":
         order |= {"order_id": None, "line_id": None, "ordered_at": None, "size": None}
     cause = rng.choice(("misfit_small", "misfit_large")) if topic == "exchange" else topic
     agent = rng.choice([a for a in agents if channel in a.channels])
-    return Brief(f"V{number}", p, agent, channel, at, topic, cause, store, order, list(tells.items()), rng.choice(MOODS), refundable, photo, f"s{number}")
+    return Brief(f"V{number}", p, agent, channel, at, topic, cause, store, order, list(tells.items()), rng.choice(MOODS), denial is None, denial, photo, f"s{number}")
 
 
 def talks(n, seed, bank, tally=None, **fixed):
@@ -116,7 +143,7 @@ def small_bank():
 
 def small_brief(rng, number=0, **more):
     brief = make_brief(rng, number, [person(rng, number)], topic="regret", channel="chat")
-    brief.tells, brief.refundable, brief.agent.habits = [], True, []
+    brief.tells, brief.refundable, brief.denial, brief.agent.habits = [], True, None, []
     for name, value in more.items():
         setattr(brief, name, value)
     return brief

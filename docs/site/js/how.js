@@ -4,26 +4,30 @@ import { walk } from './chain.js';
 document.documentElement.classList.add('js');
 
 // A diagram starts as a picture. The interactive page, d/<name>.html, lies in a frame above it once it says that it is ready.
-const stages = new Map();
-const open = (stage) => {
-  if (stages.has(stage)) return;
-  const frame = Object.assign(document.createElement('iframe'), { src: `d/${stage.dataset.diagram}.html?inline=1`, title: `${stage.querySelector('img').alt.split('.')[0]} (interactive)`, allow: 'fullscreen' });
+const dark = matchMedia('(prefers-color-scheme: dark)'), stages = new Map();
+const address = (stage) => new URL(`d/${stage.dataset.diagram}.html?inline=1&theme=${dark.matches ? 'dark' : 'light'}`, location).href;
+const near = new IntersectionObserver((seen) => seen.forEach(({ target: stage, isIntersecting }) => {
+  if (!isIntersecting) return;
+  near.unobserve(stage);
+  const frame = Object.assign(document.createElement('iframe'), { src: address(stage), title: `Interactive diagram. ${stage.querySelector('img').alt}`, allow: 'fullscreen' });
   stages.set(stage, frame);
   stage.append(frame);
-};
-const near = new IntersectionObserver((seen) => seen.forEach((e) => { if (e.isIntersecting) { near.unobserve(e.target); open(e.target); } }), { rootMargin: '500px' });
+}), { rootMargin: '600px 0px' });
 document.querySelectorAll('.stage').forEach((s) => near.observe(s));
-addEventListener('message', (e) => {
-  const found = [...stages].find(([, frame]) => frame.contentWindow === e.source);
-  if (!found || !e.data?.diagram) return;
-  const [stage] = found;
-  if (e.data.diagram === 'ready') stage.classList.add('live');
-  stage.classList.toggle('big', e.data.diagram === 'big');  // an iPhone has no full screen for frames: cover the page instead
-});
+dark.addEventListener('change', () => stages.forEach((frame, stage) => frame.contentWindow.location.replace(address(stage))));
 
-// Archify's pages link back with how.html#<diagram>.
-const jump = () => { const s = document.querySelector(`[data-diagram="${CSS.escape(location.hash.slice(1))}"]`); if (s && !document.getElementById(location.hash.slice(1))) { s.closest('details')?.setAttribute('open', ''); s.scrollIntoView(); } };
-addEventListener('hashchange', jump); jump();
+// Where a browser has no full screen for frames, such as on an iPhone, the frame covers the page instead.
+const enlarge = (stage, big) => {
+  stage.classList.toggle('big', big);
+  for (let node = stage; node !== document.body; node = node.parentNode) for (const other of node.parentNode.children) if (other !== node) other.inert = big;
+};
+addEventListener('message', (e) => {
+  const stage = [...stages.keys()].find((s) => stages.get(s).contentWindow === e.source), what = e.data?.diagram;
+  if (!stage) return;
+  if (what === 'ready') stage.classList.add('live');
+  if (what === 'big' || what === 'small') enlarge(stage, what === 'big');
+});
+addEventListener('keydown', (e) => { if (e.key === 'Escape') stages.get(document.querySelector('.stage.big'))?.contentWindow.postMessage('close', '*'); });
 
 walk(document.querySelector('.walk')).catch(() => {});
 

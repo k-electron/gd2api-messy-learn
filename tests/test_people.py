@@ -313,7 +313,7 @@ def test_every_way_to_end_occurs_and_is_backed_by_an_event():
 ORDINARY = set(  # capitalised words that are not somebody's name
     "The There They She He It Its At In On Her His Their Nothing Nobody Something Everything If Once Every Ask Choosing Orders Presents Sundays Mornings Weekends Friday From Half "
     "Returning Hunting Paying Sales Store New Small Scented Perfume Wool Cheap Loud Everybody Anything Church Picking Retirement Walking Tagalog Spanish Chinese Vietnamese "
-    "Korean Japanese Arabic Haitian Creole Portuguese After Since Home Hardly Online Sunday Thursday Christmas February September May October April March January June July August "
+    "Korean Japanese Arabic Haitian Creole Portuguese After Since Home Hardly Online Sunday Saturday Thursday Christmas February September May October April March January June July August "
     "November December Northeast Northeastern Midwest Midwestern Southern South Southeast Southwest Southwestern West Western Northwest Coast Texas Florida California Oklahoma "
     "Carolinas New England Great Lakes Mountain Plains Appalachian Deep Tennessee Gulf Northwestern US TV Wi-Fi Wi Fi GHz EMT HVAC Army Navy Y iPhone Android A An No Nice Pneumonia Gallbladder Heart Kidney "
     "Cancer And For To Of With Besides Near Down Out Close By Off".split())

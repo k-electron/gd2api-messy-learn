@@ -1,0 +1,73 @@
+"""The power analysis: standard errors that agree with the plain bootstrap, invented rivals that are what they claim, and nothing printed about an order."""
+
+import json
+
+import numpy as np
+import pytest
+
+pytest.importorskip("scipy")
+
+from gd2.shop import models, power
+
+
+def pool(n=1500, seed=1, name="everyday"):
+    r = np.random.default_rng(seed)
+    true = r.normal(-2, 1.2, n)
+    gbm = models.sigmoid(true + r.normal(0, 1.0, n))
+    return power.Orders([f"{name}{i}" for i in range(n)], np.array([f"{name}c{i // 2}" for i in range(n)]), models.sigmoid(true), {"gbm": gbm, "gbm_text": models.sigmoid(models.logit(gbm) + r.normal(0, 0.3, n))})
+
+
+def test_standard_error_and_orders_needed():
+    from scipy.stats import spearmanr
+
+    p = pool(400)
+    got = next(r for r in power.everyday(p, 400)["pairs"])
+    r, names = np.random.default_rng(5), np.unique(p.customers)
+    diffs = []
+    for _ in range(400):
+        at = np.concatenate([np.flatnonzero(p.customers == c) for c in r.choice(names, len(names))])
+        diffs.append(spearmanr(p.p["gbm"][at], p.odds[at])[0] - spearmanr(p.p["gbm_text"][at], p.odds[at])[0])
+    assert got["standard_error"] == pytest.approx(np.std(diffs), rel=0.2)
+    assert power.needed(0.01, 1000) == pytest.approx(1000 * 2.8016**2, rel=1e-3)
+    assert power.needed(0.02, 1000) == pytest.approx(4 * power.needed(0.01, 1000), rel=1e-3)
+
+
+@pytest.mark.parametrize("agreement", [0.7, 0.9, 0.98])
+def test_rivals_are_what_they_claim(agreement):
+    p = pool(4000)
+    made = power.rival(p.p["gbm"], p.odds, agreement, 0.01, np.random.default_rng(3))
+    assert power.spearman(made, p.odds) - power.spearman(p.p["gbm"], p.odds) == pytest.approx(0.01, abs=0.002)
+    assert power.spearman(made, p.p["gbm"]) == pytest.approx(agreement, abs=0.03)
+
+
+def test_the_more_they_agree_the_fewer_orders():
+    rivals = power.everyday(pool(1500), 300)["rivals"]
+    wanted = [r["orders_needed"] for r in rivals]
+    assert len(wanted) >= 6 and wanted == sorted(wanted, reverse=True)
+    assert wanted[-1] <= power.at_agreement(rivals, 0.97) <= wanted[0]
+
+
+def test_played_out_it_finds_the_difference_as_often_as_promised():
+    p = pool(4000)
+    size = power.at_agreement(power.everyday(p, 400)["rivals"], 0.95)
+    assert 0.65 < power.found_share(p, size, 0.95, tries=80, n_boot=200) < 0.95
+
+
+def test_more_past_orders_lose_less():
+    p = pool(3000, name="past")
+    facts = {k: (float(i % 20 == 0), 0, 0, 0) for i, k in enumerate(p.keys)}
+    few, many = power.weights(p, facts, (200, 6000), tries=12)
+    assert many["lost_19_of_20"] < few["lost_19_of_20"] and many["weight_spread"] < few["weight_spread"]
+
+
+def test_recommends_and_says_nothing_about_single_orders(tmp_path):
+    every, past = pool(1200), pool(1200, 2, "past")
+    rows = [{"id": k, "set": s, "person_id": c, "p_return": float(o), "returned": False, "clash": ["a"] if i % 25 == 0 else [], "told": ["a"], "ended": [], "near_miss": []}
+            for s, p in (("everyday", every), ("past", past)) for i, (k, c, o) in enumerate(zip(p.keys, p.customers, p.odds))]  # fmt: skip
+    truth = tmp_path / "truth.jsonl"
+    truth.write_text("".join(json.dumps(r) + "\n" for r in rows))
+    side = lambda p: {name: dict(zip(p.keys, v.tolist())) for name, v in p.p.items()}  # noqa: E731
+    made = power.build({"test": side(every), "past": side(past)}, truth, tries=5)
+    assert made["recommendation"]["everyday"] >= power.FLOORS["everyday"]
+    text = power.show(made) + json.dumps(made)
+    assert "Recommendation" in text and "everyday1" not in text and "past1" not in text and "p_return" not in text

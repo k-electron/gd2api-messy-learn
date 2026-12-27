@@ -862,7 +862,7 @@ class Life:
         if self.place == "sharing":
             for m in [m for m in self.household if m["relation"] == "housemate" and m["until"] is None and self.rng.random() < 0.03]:
                 day = self._day()
-                m["until"] = day
+                m["until"] = day = max(day, m["from"])
                 self._housemate(day)
 
     def _housemate(self, day: date) -> None:
@@ -1076,7 +1076,7 @@ class Life:
             moves_too |= {"parent", "relative", "sibling", "grandparent", "grandchild", "housemate"}
         for m in self.household:
             if m["until"] is None and m["relation"] not in moves_too and m["from"] <= self.today:
-                m["until"] = day
+                m["until"] = max(day, m["from"])
                 if m["relation"] == "parent":
                     self.kin = [k for k in self.kin if k is not m] + [{**m, "until": None}]
         if old in ("with_family", "sharing") and to != old:
@@ -1416,7 +1416,7 @@ def _need(person: Person, need: str, value: Any) -> list[Span]:
     if need == "gender":
         return always if {"female": "woman", "male": "man"}.get(value, value) == person.gender else []
     if need == "age":
-        return [(_years_on(person.born, value[0]), _years_on(person.born, value[1]))]
+        return [(_years_on(person.born, value[0]), _years_on(person.born, value[1]) if value[1] < 100 else None)]
     if need == "pet":
         return [(p["from"], p["until"]) for p in person.pets if p["kind"] == value]
     if need == "pet_size":
@@ -1600,7 +1600,8 @@ def _family(life: Life) -> list[dict[str, Any]]:
 def _phones(rng: Random, life: Life, first: date) -> list[tuple[date, str]]:
     """iOS on 57% of phones (StatCounter), more among the young and the well-off."""
     x = 0.25 + (0.6 if life.age < 35 else 0) + 0.35 * (life.means - 1) - (0.25 if life.age > 65 else 0)
-    phones = [(LONG_AGO, "ios" if rng.random() < 1 / (1 + math.exp(-x)) else "android")]
+    had_one = max(_years_on(life.born, 13), date(2009, 1, 1) + timedelta(days=rng.randrange(2500)))
+    phones = [(min(had_one, first), "ios" if rng.random() < 1 / (1 + math.exp(-x)) else "android")]
     day = first
     while (day := day + timedelta(days=int(rng.expovariate(0.03) * 365) + 1)) <= LAST_DAY:
         phones.append((day, "android" if phones[-1][1] == "ios" else "ios"))
