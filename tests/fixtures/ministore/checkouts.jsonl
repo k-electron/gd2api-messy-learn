@@ -1,0 +1,4 @@
+{"checkout_id": "k30517", "customer_id": "c40718", "as_of": "2026-10-03T09:30:00", "gift_option": false, "ship_to": "home", "line": {"sku": "HOME-COOK-TERR-3101", "size": null, "qty": 1, "unit_price": 80.1, "discount_pct": 10}}
+{"checkout_id": "k88264", "customer_id": "c81355", "as_of": "2026-10-03T18:05:00", "gift_option": false, "ship_to": "home", "line": {"sku": "HOME-COOK-TERR-3101", "size": null, "qty": 1, "unit_price": 80.1, "discount_pct": 10}}
+{"checkout_id": "k51940", "customer_id": "c26604", "as_of": "2026-11-12T20:15:00", "gift_option": false, "ship_to": "home", "line": {"sku": "CLTH-KNIT-HALV-5201", "size": "L", "qty": 1, "unit_price": 72.0, "discount_pct": 0}}
+{"checkout_id": "k74629", "customer_id": "c93172", "as_of": "2026-09-19T08:50:00", "gift_option": true, "ship_to": "other", "line": {"sku": "CLTH-SHOE-STRY-4102", "size": "9", "qty": 1, "unit_price": 124.0, "discount_pct": 0}}

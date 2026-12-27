@@ -45,18 +45,18 @@ Two references keep it fair. Neither is a contestant:
 | # | Chain | Step | States | Depends on |
 |---|---|---|---|---|
 | 1 | **Life** (five chains side by side) | month | work, partnership, home, family, health | age, sex, income, and each other |
-| 2 | **Relationship** with the shop | order or contact, and silence | `trying regular loyal wary annoyed lapsed gone` | what just happened: kept, returned, refused, agent's handling |
+| 2 | **Relationship** with the shop | month, plus a kick from each event | `trying regular loyal wary annoyed lapsed gone` | what just happened: kept, returned, refused, agent's handling |
 | 3 | **Shopping** | order line | product subcategory -> next subcategory | interests, season, life state |
 | 4 | **Case** | event | `opened info_asked photo_asked approved refused escalated replaced refunded closed` | policy, agent, evidence |
 | 5 | **Channel** | contact | `email chat phone` | age, urgency, last channel and how it went |
 | 6 | **Mood** (hidden) | message | `calm confused annoyed angry relieved` | temperament, last act of the agent |
-| 7 | **Dialogue** | message | speech acts, below | who speaks, channel, mood, agent's style, case state |
+| 7 | **Dialogue** | message | speech acts, below | who speaks, channel, mood, agent's style, case state. First each side gets a goal and an agenda; the chain then chooses only among acts that these allow |
 
 `python -m gd2.shop.chains` estimates every matrix back from the generated data and compares it with the intended one.
 
-**Speech acts.** Customer: `greet state_problem give_detail give_circumstance send_photo answer ask_policy push_back accept decline thank vent
-goodbye`. Agent: `greet empathise ask_detail ask_photo ask_order explain_policy offer_refund offer_exchange offer_credit advise refuse
-escalate confirm close`.
+**Speech acts.** Customer: `greet state_problem give_detail give_circumstance send_photo answer ack ask_policy push_back accept decline thank
+vent goodbye`. Agent: `greet empathise ask_detail ask_photo ask_order explain_policy offer_refund offer_exchange offer_credit advise refuse
+hold escalate confirm close`.
 
 ## People
 
@@ -86,7 +86,7 @@ walk-up, a wool allergy, a mother with arthritis for whom they buy, ordering two
 
 ## Conversations
 
-Every return opens a case, but only some lead to a conversation *(aim: 45%)*; the others use the self-service form and leave one reason code.
+Every return opens a case, but only some lead to a conversation *(aim: 40%; no public figure exists, research.md)*; the others use the self-service form and leave one reason code.
 There are also conversations without a return: advice, delivery, exchange, a refused return.
 
 - **Channels:** email threads (subject, quoted text, signature), chats (short lines, typos, timestamps), phone calls (automatic
@@ -113,6 +113,7 @@ or what surrounds it, and an amateur's camera. A photo can
 
 Logistic, all weights in one table (`RETURN_ODDS`): base rate of the category, the person's habit, defect rate, how far the listing
 oversells, size misfit, price against means, gift, impulse, **clash with a circumstance**, **state of the relationship**. The outcome is one draw.
+About 15% of order lines come back *(aim)*: online retail reports 19% by value, and a general store sells many goods that rarely do.
 
 ## The test
 

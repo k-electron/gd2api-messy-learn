@@ -1,0 +1,6 @@
+{"customer_id": "c40718", "account_opened": "2022-01-09", "region": "Midwest", "loyalty_tier": "gold", "marketing_opt_in": true, "contact_email_ok": true}
+{"customer_id": "c81355", "account_opened": "2022-06-30", "region": "South", "loyalty_tier": "none", "marketing_opt_in": true, "contact_email_ok": false}
+{"customer_id": "c26604", "account_opened": "2023-03-15", "region": "West", "loyalty_tier": "silver", "marketing_opt_in": false, "contact_email_ok": true}
+{"customer_id": "c93172", "account_opened": "2021-11-02", "region": "Northeast", "loyalty_tier": "gold", "marketing_opt_in": true, "contact_email_ok": true}
+{"customer_id": "c57290", "account_opened": "2021-05-21", "region": "South", "loyalty_tier": "silver", "marketing_opt_in": true, "contact_email_ok": true}
+{"customer_id": "c60843", "account_opened": "2024-02-02", "region": "West", "loyalty_tier": "none", "marketing_opt_in": true, "contact_email_ok": true}

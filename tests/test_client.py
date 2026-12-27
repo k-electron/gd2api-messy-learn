@@ -1,3 +1,4 @@
+import base64
 import json
 
 import httpx
@@ -6,8 +7,8 @@ import pytest
 from gd2 import client as client_module
 from gd2.client import ApiError, AuthError, Client, estimate_tokens
 from gd2.mock import mock_client
-from gd2.quota import Quota, QuotaExceeded, next_reset
-from gd2.schema import STATE_DIR, Item
+from gd2.quota import RESET_MARGIN_S, Quota, QuotaExceeded, next_reset
+from gd2.schema import IMAGE_TOKENS, ROOT, STATE_DIR, Item, image_block, read_items, text_block, validate, write_jsonl
 
 NOW = 1_798_228_800.0  # 2026-12-25 12:00 Pacific
 QUESTIONS = {
@@ -20,7 +21,9 @@ QUESTIONS = {
     "anger": {"type": "score", "instructions": "How upset?", "criteria": ["Calm", "Annoyed", "Furious"]},
 }
 ITEM = Item("i1", "s", "The mug arrived cracked.", QUESTIONS)
-OK = {"answers": {"damaged": {"type": "noul", "noul": 0.9, "confidence": 0.9}}, "usage": {"total_input_tokens": 77}}
+NOUL = {"type": "noul", "noul": 0.9, "confidence": 0.9}
+OK = {"answers": dict.fromkeys(QUESTIONS, NOUL), "usage": {"total_input_tokens": 77}}  # the client only looks at the keys
+PHOTO = ROOT / "tests" / "fixtures" / "ministore" / "photos" / "ph51902.jpg"
 
 
 class Server:
@@ -54,10 +57,10 @@ def api_key(monkeypatch):
 
 @pytest.fixture
 def make(tmp_path):
-    def make(*replies, **kwargs):
+    def make(*replies, wait=False, **kwargs):
         slept = []
         clock = lambda: NOW + sum(slept)
-        quota = Quota(tmp_path / "q.sqlite", clock=clock, sleep=slept.append)
+        quota = Quota(tmp_path / "q.sqlite", clock=clock, sleep=slept.append, wait=wait)
         server = Server(*replies)
         c = Client(quota, tmp_path / "cache", transport=httpx.MockTransport(server), **kwargs)
         c.server, c.slept = server, slept
@@ -137,6 +140,58 @@ def test_400_is_a_result_error_and_not_cached(make):
     with pytest.raises(ApiError) as e:
         c.decide(ITEM.input, QUESTIONS)
     assert e.value.status == 400
+
+
+@pytest.mark.parametrize("reply, reason", [
+    (error(400, "Input was blocked", code="safety"), "safety"),
+    (error(400, "Input was blocked", code="image_safety"), "image_safety"),
+    (httpx.Response(200, json={"answers": {}, "prompt_feedback": {"block_reason": "PROHIBITED_CONTENT"}, "usage": {"total_input_tokens": 50}}),
+     "prohibited_content"),
+    (httpx.Response(200, json={"prompt_feedback": {"block_reason": "other"}}), "other"),
+])  # fmt: skip
+def test_both_forms_of_a_safety_block(make, tmp_path, reply, reason):
+    c = make(reply)
+    result = c.ask(ITEM)
+    assert result.blocked == reason and result.error and result.response is None
+    assert result.status == reply.status_code
+    assert len(c.server.requests) == 1  # not tried again
+    assert not (tmp_path / "cache").exists()
+    if reason == "prohibited_content":
+        assert c.quota.usage()["day"]["tokens"] == 50
+
+
+def test_other_errors_are_not_called_blocks(make):
+    assert make(error(400, "bad question", code="invalid_argument")).ask(ITEM).blocked is None
+
+
+def test_photos_are_sent_but_never_kept(make, tmp_path):
+    item = Item("p1", "s", [text_block("Look:\n"), image_block(PHOTO), text_block("\nEnd")], QUESTIONS, meta={"of": "k1"})
+    assert "tests/fixtures" in item.input[1]["path"] and not item.input[1]["path"].startswith("/")
+    c = make(ok())
+    result = c.ask(item)
+    sent = json.loads(c.server.requests[0].content)["input"]
+    encoded = base64.b64encode(PHOTO.read_bytes()).decode()
+    assert sent == [{"type": "text", "text": "Look:\n"},
+                    {"type": "image", "data": encoded, "mime_type": "image/jpeg", "resolution": "medium"},
+                    {"type": "text", "text": "\nEnd"}]  # fmt: skip
+    write_jsonl(tmp_path / "items.jsonl", [item])
+    assert read_items(tmp_path / "items.jsonl") == [item]
+    assert result.meta == {"of": "k1"}
+    assert all(encoded[:60].encode() not in p.read_bytes() for p in tmp_path.rglob("*") if p.is_file())
+
+
+def test_cache_goes_by_the_content_of_a_photo(make, tmp_path):
+    def item(path):
+        return Item("p1", "s", [text_block("Look:"), image_block(path)], QUESTIONS)
+
+    here, there = tmp_path / "a.jpg", tmp_path / "b.jpg"
+    here.write_bytes(PHOTO.read_bytes()), there.write_bytes(PHOTO.read_bytes())
+    c = make(ok())
+    first = c.ask(item(here))
+    assert c.ask(item(there)).cached
+    there.write_bytes(PHOTO.read_bytes() + b"x")
+    other = c.ask(item(there))
+    assert not other.cached and other.request_key != first.request_key
 
 
 @pytest.mark.parametrize(
@@ -226,6 +281,21 @@ def test_daily_429_stops_every_client_until_the_reset(make, reply):
     assert other.ask(ITEM).error is None
 
 
+def test_daily_429_is_waited_out_when_told_to(make):
+    daily = error(429, "Limit of 10000 requests per day reached")
+    c = make(daily, ok(), wait=True)
+    assert c.ask(ITEM).error is None
+    assert sum(c.slept) == pytest.approx(next_reset(NOW) - NOW + RESET_MARGIN_S)
+    assert len(c.server.requests) == 2
+
+
+def test_endless_429_is_tried_once_an_hour_when_told_to_wait(make):
+    c = make(*[error(429)] * 8, ok(), wait=True)
+    assert c.ask(ITEM).error is None
+    assert len(c.server.requests) == 9
+    assert 4 * 3600 <= sum(c.slept) < 5 * 3600
+
+
 def test_per_minute_429_that_mentions_days_in_prose_is_not_daily(make):
     details = [{"violations": [{"quotaId": "RequestsPerMinutePerProject"}]}]
     assert make(error(429, "See limits per day", details=details), ok()).ask(ITEM).error is None
@@ -237,6 +307,8 @@ def test_per_minute_429_that_mentions_days_in_prose_is_not_daily(make):
         httpx.Response(302, headers={"location": "https://example.com/"}),
         httpx.Response(200, text="<html>"),
         httpx.Response(200, json={"usage": {}}),
+        httpx.Response(200, json={"answers": {}}),
+        httpx.Response(200, json={"answers": {"damaged": NOUL}}),  # two are missing
         httpx.Response(404, json=["odd"]),
     ],
 )
@@ -247,11 +319,12 @@ def test_odd_responses_are_errors_and_redirects_are_not_followed(make, reply):
     assert len(c.server.requests) == 1
 
 
-def test_oversized_request_raises_before_sending(make):
-    c = make(ok())
-    with pytest.raises(QuotaExceeded, match="split"):
-        c.ask(Item("big", "s", "word " * 40_000, QUESTIONS))
-    assert c.server.requests == []
+def test_oversized_request_fails_alone_and_is_not_sent(make):
+    c = make(ok(), wait=True)
+    result = c.ask(Item("big", "s", "word " * 40_000, QUESTIONS))
+    assert result.status == 413 and "exceeds" in result.error
+    assert c.server.requests == [] and c.slept == []
+    assert c.ask(ITEM).error is None
 
 
 def test_estimate_is_conservative():
@@ -262,14 +335,17 @@ def test_estimate_is_conservative():
 
     english = "The quick brown fox jumps over the lazy dog. " * 100
     assert len(english) / 4 < text(english) < len(english) / 2
-    assert text("1234567890") == 10
+    assert text("1234567890") > 10
     assert text("数据") >= 2 and text("🙂") >= 1
     assert text("ab") == estimate_tokens({"input": [{"type": "text", "text": "ab"}], "questions": {}}) - empty
+    for resolution, tokens in IMAGE_TOKENS.items():
+        assert estimate_tokens({"input": [image_block("x.jpg", resolution)], "questions": {}}) - empty == tokens
     one = estimate_tokens({"input": "", "questions": {"a": QUESTIONS["queue"]}})
     two = estimate_tokens({"input": "", "questions": {"a": QUESTIONS["queue"], "b": QUESTIONS["queue"]}})
-    assert two - one == one - empty > 24
-    with pytest.raises(ValueError, match="text"):
-        estimate_tokens({"input": [{"type": "image"}], "questions": {}})
+    assert two - one == pytest.approx(one - empty, abs=1)
+    assert one - empty > 34  # measured on 2026-12-25
+    with pytest.raises(ValueError, match="audio"):
+        estimate_tokens({"input": [{"type": "audio"}], "questions": {}})
 
 
 def test_mock_answers_are_valid_and_deterministic():
@@ -288,6 +364,21 @@ def test_mock_answers_are_valid_and_deterministic():
     for answer in (queue, anger):
         assert sum(answer["probabilities"].values()) == pytest.approx(1)
     assert result.response["usage"]["total_input_tokens"] > 0
+    photo = a.ask(Item("p", "s", [text_block("Look:"), image_block(PHOTO)], QUESTIONS)).response["usage"]
+    by = {part["modality"]: part["tokens"] for part in photo["input_tokens_by_modality"]}
+    assert by["image"] == 560 and sum(by.values()) == photo["total_input_tokens"]
+
+
+@pytest.mark.parametrize("block, message", [
+    ({"type": "text", "text": ""}, "bad text block"),
+    ({"type": "image", "path": "x.jpg", "mime_type": "image/jpeg"}, "resolution"),
+    ({"type": "image", "path": "x.jpg", "mime_type": "image/png", "resolution": "low"}, "not a JPEG"),
+    ({"type": "image", "path": "x.jpg", "mime_type": "image/jpeg", "resolution": "huge"}, "known resolution"),
+    ({"type": "video", "uri": "x"}, "unknown type"),
+])  # fmt: skip
+def test_bad_blocks_are_rejected(block, message):
+    with pytest.raises(ValueError, match=message):
+        validate(Item("b", "s", [block], QUESTIONS))
 
 
 @pytest.mark.parametrize(

@@ -14,20 +14,34 @@ RUNS_DIR = ROOT / "runs"
 STATE_DIR = ROOT / ".gd2"  # git-ignored: quota ledger + response cache
 
 QUESTION_KEY = re.compile(r"[A-Za-z0-9_-]{1,64}")
+# The most input tokens an image can cost at each `resolution` (docs/api-facts.md).
+IMAGE_TOKENS = {"low": 280, "medium": 560, "high": 1120, "ultra_high": 2240}
+
+
+def text_block(text: str) -> dict[str, str]:
+    return {"type": "text", "text": text}
+
+
+def image_block(path: Path | str, resolution: str = "medium") -> dict[str, str]:
+    """A JPEG, by its path. Items never hold the picture itself: `gd2.client` reads the file when it sends the request."""
+    path = Path(path)
+    path = path.relative_to(ROOT) if path.is_relative_to(ROOT) else path  # so that saved items work on any machine
+    return {"type": "image", "path": path.as_posix(), "mime_type": "image/jpeg", "resolution": resolution}
 
 
 @dataclass
 class Item:
     """One API request plus the answers we expect.
 
+    input is a text, or a list of `text_block` and `image_block`.
     expected[q] is a bool for noul, an option key for choice, an int level for score.
-    Omit a question from `expected` when it has no single right answer (probe suites).
-    meta holds suite-specific facts, e.g. {"group": "g1", "variant": "negated", "ideal_p": 0.7}.
+    Omit a question from `expected` when the truth is kept elsewhere, as for the shop.
+    meta says what the item is about. It is copied into the result and never sent.
     """
 
     id: str
     suite: str
-    input: str
+    input: str | list[dict[str, Any]]
     questions: dict[str, dict[str, Any]]
     expected: dict[str, bool | str | int] = field(default_factory=dict)
     meta: dict[str, Any] = field(default_factory=dict)
@@ -38,7 +52,10 @@ class Item:
 
 @dataclass
 class Result:
-    """Outcome of one Item. `response` is the raw API JSON, or None when `error` is set."""
+    """Outcome of one Item. `response` is the raw API JSON, or None when `error` is set.
+
+    `blocked` is the reason when a safety filter refused the request, such as "safety" or "image_safety".
+    """
 
     item_id: str
     suite: str
@@ -49,6 +66,9 @@ class Result:
     latency_ms: float | None = None  # network round trip; None when served from cache
     cached: bool = False
     ts: float = 0.0
+    blocked: str | None = None
+    request_key: str = ""  # hash of the request with its photos, to tell whether an answer still belongs to an item
+    meta: dict[str, Any] = field(default_factory=dict)  # that of the item
 
 
 def validate(item: Item) -> None:
@@ -59,6 +79,16 @@ def validate(item: Item) -> None:
 
     if not item.input:
         bad("empty input")
+    for n, block in enumerate(item.input if isinstance(item.input, list) else []):
+        if block.get("type") == "text":
+            if block.keys() != {"type", "text"} or not block["text"]:
+                bad(f"block {n}: bad text block")
+        elif block.get("type") != "image":
+            bad(f"block {n}: unknown type {block.get('type')!r}")
+        elif block.keys() not in ({"type", "mime_type", "resolution", source} for source in ("path", "data")):
+            bad(f"block {n}: an image needs path or data, mime_type and resolution")
+        elif block["mime_type"] != "image/jpeg" or block["resolution"] not in IMAGE_TOKENS:
+            bad(f"block {n}: not a JPEG at a known resolution")
     if not 1 <= len(item.questions) <= 1000:
         bad("needs 1-1000 questions")
     for key, q in item.questions.items():

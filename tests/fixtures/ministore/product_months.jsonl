@@ -1,0 +1,39 @@
+{"sku": "HOME-COOK-TERR-3101", "month": "2025-03", "units_sold": 60, "units_returned": 7, "reasons": {"changed_mind": 4, "not_as_described": 3}, "returned_by_month": {"2025-03": 2, "2025-04": 4, "2025-05": 1}}
+{"sku": "HOME-COOK-TERR-3102", "month": "2025-03", "units_sold": 80, "units_returned": 5, "reasons": {"defective": 4, "no_reason_given": 1}, "returned_by_month": {"2025-03": 2, "2025-04": 3}}
+{"sku": "CLTH-KNIT-HALV-5201", "month": "2025-03", "units_sold": 70, "units_returned": 10, "reasons": {"too_small": 5, "too_large": 2, "changed_mind": 3}, "returned_by_month": {"2025-03": 4, "2025-04": 6}}
+{"sku": "HOME-BEDD-LUMA-6101", "month": "2025-03", "units_sold": 90, "units_returned": 3, "reasons": {"changed_mind": 3}, "returned_by_month": {"2025-03": 1, "2025-04": 2}}
+{"sku": "PETS-DOGS-WOOF-7101", "month": "2025-03", "units_sold": 120, "units_returned": 9, "reasons": {"defective": 9}, "returned_by_month": {"2025-03": 5, "2025-04": 4}}
+{"sku": "ELEC-AUDI-VOLT-8101", "month": "2025-03", "units_sold": 40, "units_returned": 7, "reasons": {"not_as_described": 5, "defective": 2}, "returned_by_month": {"2025-03": 3, "2025-04": 4}}
+{"sku": "GROC-COFF-OATL-9101", "month": "2025-03", "units_sold": 200, "units_returned": 1, "reasons": {"arrived_late": 1}, "returned_by_month": {"2025-03": 1}}
+{"sku": "CLTH-TOPS-HALV-5301", "month": "2025-03", "units_sold": 150, "units_returned": 20, "reasons": {"too_small": 14, "too_large": 6}, "returned_by_month": {"2025-03": 9, "2025-04": 10, "2025-05": 1}}
+{"sku": "HOME-COOK-TERR-3101", "month": "2025-09", "units_sold": 60, "units_returned": 7, "reasons": {"changed_mind": 4, "not_as_described": 3}, "returned_by_month": {"2025-09": 2, "2025-10": 4, "2025-11": 1}}
+{"sku": "HOME-COOK-TERR-3102", "month": "2025-09", "units_sold": 80, "units_returned": 5, "reasons": {"defective": 4, "no_reason_given": 1}, "returned_by_month": {"2025-09": 2, "2025-10": 3}}
+{"sku": "CLTH-KNIT-HALV-5201", "month": "2025-09", "units_sold": 70, "units_returned": 10, "reasons": {"too_small": 5, "too_large": 2, "changed_mind": 3}, "returned_by_month": {"2025-09": 4, "2025-10": 6}}
+{"sku": "HOME-BEDD-LUMA-6101", "month": "2025-09", "units_sold": 90, "units_returned": 3, "reasons": {"changed_mind": 3}, "returned_by_month": {"2025-09": 1, "2025-10": 2}}
+{"sku": "PETS-DOGS-WOOF-7101", "month": "2025-09", "units_sold": 120, "units_returned": 9, "reasons": {"defective": 9}, "returned_by_month": {"2025-09": 5, "2025-10": 4}}
+{"sku": "ELEC-AUDI-VOLT-8101", "month": "2025-09", "units_sold": 40, "units_returned": 7, "reasons": {"not_as_described": 5, "defective": 2}, "returned_by_month": {"2025-09": 3, "2025-10": 4}}
+{"sku": "GROC-COFF-OATL-9101", "month": "2025-09", "units_sold": 200, "units_returned": 1, "reasons": {"arrived_late": 1}, "returned_by_month": {"2025-09": 1}}
+{"sku": "CLTH-TOPS-HALV-5301", "month": "2025-09", "units_sold": 150, "units_returned": 20, "reasons": {"too_small": 14, "too_large": 6}, "returned_by_month": {"2025-09": 9, "2025-10": 10, "2025-11": 1}}
+{"sku": "HOME-COOK-TERR-3101", "month": "2026-01", "units_sold": 60, "units_returned": 7, "reasons": {"changed_mind": 4, "not_as_described": 3}, "returned_by_month": {"2026-01": 2, "2026-02": 4, "2026-03": 1}}
+{"sku": "HOME-COOK-TERR-3102", "month": "2026-01", "units_sold": 80, "units_returned": 5, "reasons": {"defective": 4, "no_reason_given": 1}, "returned_by_month": {"2026-01": 2, "2026-02": 3}}
+{"sku": "CLTH-KNIT-HALV-5201", "month": "2026-01", "units_sold": 70, "units_returned": 10, "reasons": {"too_small": 5, "too_large": 2, "changed_mind": 3}, "returned_by_month": {"2026-01": 4, "2026-02": 6}}
+{"sku": "HOME-BEDD-LUMA-6101", "month": "2026-01", "units_sold": 90, "units_returned": 3, "reasons": {"changed_mind": 3}, "returned_by_month": {"2026-01": 1, "2026-02": 2}}
+{"sku": "PETS-DOGS-WOOF-7101", "month": "2026-01", "units_sold": 120, "units_returned": 9, "reasons": {"defective": 9}, "returned_by_month": {"2026-01": 5, "2026-02": 4}}
+{"sku": "ELEC-AUDI-VOLT-8101", "month": "2026-01", "units_sold": 40, "units_returned": 7, "reasons": {"not_as_described": 5, "defective": 2}, "returned_by_month": {"2026-01": 3, "2026-02": 4}}
+{"sku": "GROC-COFF-OATL-9101", "month": "2026-01", "units_sold": 200, "units_returned": 1, "reasons": {"arrived_late": 1}, "returned_by_month": {"2026-01": 1}}
+{"sku": "CLTH-TOPS-HALV-5301", "month": "2026-01", "units_sold": 150, "units_returned": 20, "reasons": {"too_small": 14, "too_large": 6}, "returned_by_month": {"2026-01": 9, "2026-02": 10, "2026-03": 1}}
+{"sku": "HOME-COOK-TERR-3101", "month": "2026-05", "units_sold": 60, "units_returned": 7, "reasons": {"changed_mind": 4, "not_as_described": 3}, "returned_by_month": {"2026-05": 2, "2026-06": 4, "2026-07": 1}}
+{"sku": "HOME-COOK-TERR-3102", "month": "2026-05", "units_sold": 80, "units_returned": 5, "reasons": {"defective": 4, "no_reason_given": 1}, "returned_by_month": {"2026-05": 2, "2026-06": 3}}
+{"sku": "CLTH-KNIT-HALV-5201", "month": "2026-05", "units_sold": 70, "units_returned": 10, "reasons": {"too_small": 5, "too_large": 2, "changed_mind": 3}, "returned_by_month": {"2026-05": 4, "2026-06": 6}}
+{"sku": "HOME-BEDD-LUMA-6101", "month": "2026-05", "units_sold": 90, "units_returned": 3, "reasons": {"changed_mind": 3}, "returned_by_month": {"2026-05": 1, "2026-06": 2}}
+{"sku": "PETS-DOGS-WOOF-7101", "month": "2026-05", "units_sold": 120, "units_returned": 9, "reasons": {"defective": 9}, "returned_by_month": {"2026-05": 5, "2026-06": 4}}
+{"sku": "ELEC-AUDI-VOLT-8101", "month": "2026-05", "units_sold": 40, "units_returned": 7, "reasons": {"not_as_described": 5, "defective": 2}, "returned_by_month": {"2026-05": 3, "2026-06": 4}}
+{"sku": "GROC-COFF-OATL-9101", "month": "2026-05", "units_sold": 200, "units_returned": 1, "reasons": {"arrived_late": 1}, "returned_by_month": {"2026-05": 1}}
+{"sku": "CLTH-TOPS-HALV-5301", "month": "2026-05", "units_sold": 150, "units_returned": 20, "reasons": {"too_small": 14, "too_large": 6}, "returned_by_month": {"2026-05": 9, "2026-06": 10, "2026-07": 1}}
+{"sku": "CLTH-SHOE-STRY-4101", "month": "2025-03", "units_sold": 45, "units_returned": 10, "reasons": {"too_small": 8, "too_large": 2}, "returned_by_month": {"2025-03": 4, "2025-04": 6}}
+{"sku": "CLTH-SHOE-STRY-4102", "month": "2025-09", "units_sold": 50, "units_returned": 11, "reasons": {"too_small": 9, "changed_mind": 2}, "returned_by_month": {"2025-09": 5, "2025-10": 6}}
+{"sku": "CLTH-SHOE-STRY-4102", "month": "2026-01", "units_sold": 50, "units_returned": 11, "reasons": {"too_small": 9, "changed_mind": 2}, "returned_by_month": {"2026-01": 5, "2026-02": 6}}
+{"sku": "CLTH-SHOE-STRY-4102", "month": "2026-05", "units_sold": 50, "units_returned": 11, "reasons": {"too_small": 9, "changed_mind": 2}, "returned_by_month": {"2026-05": 5, "2026-06": 6}}
+{"sku": "HOME-COOK-TERR-3101", "month": "2026-08", "units_sold": 55, "units_returned": 9, "reasons": {"changed_mind": 9}, "returned_by_month": {"2026-08": 3, "2026-09": 4, "2026-10": 2}}
+{"sku": "HOME-COOK-TERR-3101", "month": "2026-10", "units_sold": 30, "units_returned": 5, "reasons": {"defective": 5}, "returned_by_month": {"2026-10": 2, "2026-11": 3}}
+{"sku": "CLTH-SHOE-STRY-4102", "month": "2026-09", "units_sold": 25, "units_returned": 6, "reasons": {"too_small": 6}, "returned_by_month": {"2026-09": 2, "2026-10": 4}}

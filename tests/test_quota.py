@@ -11,10 +11,13 @@ from gd2.quota import (
     PUBLISHED_RPD,
     PUBLISHED_RPM,
     PUBLISHED_TPM,
+    RESET_MARGIN_S,
     WINDOW_S,
     Limits,
     Quota,
     QuotaExceeded,
+    Stopped,
+    TooBig,
     day_start,
     next_reset,
 )
@@ -125,7 +128,7 @@ def test_settle_frees_or_takes_token_room(quota, clock):
 
 
 def test_oversized_request_is_refused_and_not_counted(quota, clock):
-    with pytest.raises(QuotaExceeded, match="split"):
+    with pytest.raises(TooBig, match="40,001"):
         quota.reserve(40_001)
     assert quota.usage()["day"]["requests"] == 0
     assert clock.slept == 0
@@ -175,8 +178,85 @@ def test_block_is_never_shortened_and_long_blocks_raise(quota, clock):
     assert clock.slept == pytest.approx(100)
     assert quota.usage()["blocked_until"] is None
     quota.block_until(clock.now + 3600)
-    with pytest.raises(QuotaExceeded, match="server told us"):
+    with pytest.raises(QuotaExceeded, match="told to stop until"):
         quota.reserve(1)
+
+
+def test_wait_goes_on_after_every_reset(tmp_path, clock, capsys):
+    quota = Quota(tmp_path / "q", Limits(rpd=100), clock, clock.sleep, wait=True)
+    days = Counter()
+    for _ in range(350):
+        quota.reserve(10)
+        days[datetime.fromtimestamp(clock.now, PACIFIC).day] += 1
+    assert days == {25: 100, 26: 100, 27: 100, 28: 50}
+    assert clock.now >= pacific(2026, 12, 28) + RESET_MARGIN_S
+    assert capsys.readouterr().out.count("waiting until") == 3  # said once, not at every look
+
+
+def test_wait_sits_out_a_long_block(tmp_path, clock):
+    quota = Quota(tmp_path / "q", clock=clock, sleep=clock.sleep, wait=True)
+    quota.block_until(clock.now + 7200)
+    quota.reserve(1)
+    assert clock.slept == pytest.approx(7200)
+    with pytest.raises(TooBig):  # no day will help
+        quota.reserve(40_001)
+
+
+def test_stop_ends_every_wait_at_once(tmp_path):
+    quota = Quota(tmp_path / "q", Limits(rpd=1), clock=lambda: NOON, wait=True)  # real sleeping
+    quota.reserve(1)
+    ended = []
+
+    def one():
+        with pytest.raises(Stopped):
+            quota.reserve(1)
+        ended.append(1)
+
+    threads = [threading.Thread(target=one) for _ in range(3)]
+    for t in threads:
+        t.start()
+    quota.stop()
+    for t in threads:
+        t.join(timeout=10)
+    assert len(ended) == 3
+    assert quota.usage()["day"]["requests"] == 1
+
+
+def test_a_big_request_is_not_overtaken_for_ever(tmp_path):
+    """Small requests from other threads must not keep taking the room that a big one waits for."""
+    lock, now = threading.Lock(), [NOON]
+
+    def sleep(seconds):
+        with lock:
+            now[0] += seconds
+
+    quota, order = Quota(tmp_path / "q", clock=lambda: now[0], sleep=sleep), []
+    quota.reserve(30_000)
+    first = threading.Event()
+
+    def big():
+        first.set()
+        quota.reserve(38_000)
+        order.append("big")
+
+    def small():
+        first.wait()
+        for _ in range(100):
+            quota.reserve(2_000)
+            order.append("small")
+
+    threads = [threading.Thread(target=f) for f in (big, small, small)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    assert order.index("big") < 100
+
+
+def test_days_follow_the_tighter_cap():
+    limits = Limits()
+    assert limits.days(16_000, 1_000) == 2
+    assert limits.days(100, 40_000 * 24 * 60) == pytest.approx(WINDOW_S / 60)
 
 
 def _reserve_until_refused(path, n):

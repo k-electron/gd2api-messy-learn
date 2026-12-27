@@ -1,7 +1,11 @@
-"""The only way this repo talks to the Decisions API: quota-guarded, cached, no hidden retries."""
+"""The only way this repo talks to the Decisions API: quota-guarded, cached, no hidden retries.
+
+Photos stay files until the moment of sending: requests in memory, in the cache and in results name them by path or hash.
+"""
 
 from __future__ import annotations
 
+import base64
 import hashlib
 import json
 import math
@@ -12,25 +16,30 @@ import threading
 import time
 from dataclasses import dataclass
 from email.utils import parsedate_to_datetime
+from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
 import httpx
 
 from . import MODEL
-from .quota import Quota, QuotaExceeded, next_reset
-from .schema import STATE_DIR, Item, Result
+from .quota import RESET_MARGIN_S, Quota, QuotaExceeded, TooBig, next_reset
+from .schema import IMAGE_TOKENS, ROOT, STATE_DIR, Item, Result
 
 HOST = "generativelanguage.googleapis.com"
 URL = f"https://{HOST}/v1beta/decisions"
 TIMEOUT_S = 30.0
 MAX_TRANSIENT_RETRIES = 2  # 5xx, timeouts, dropped connections
 MAX_RATE_LIMIT_RETRIES = 4  # 429
+LONG_BACK_OFF_S = 3600.0  # still 429 after those, and told to wait
 
-# Guesses, set high on purpose: Google does not document the per-question token overhead.
-REQUEST_OVERHEAD = 32
-QUESTION_OVERHEAD = 40  # measured at about 34 on 2026-12-25, on requests of 10 and 50 questions
-OPTION_OVERHEAD = 4
+# Tokens per character and per question, fitted to 1,148 live answers of the first experiment (gd2api-learn, 2026-12-25), then
+# raised by SAFETY. The fit was off by up to 16% on a single request, so no estimate was below the real count.
+SAFETY = 1.2
+LETTER, SPACE, DIGIT, OTHER = 0.132, 0.634, 1.169, 0.542
+REQUEST_OVERHEAD, QUESTION_OVERHEAD, OPTION_OVERHEAD = 29, 35, 2.6
+
+BLOCK_CODES = {"safety", "prohibited_content", "blocklist", "image_safety", "content_blocked", "other"}
 
 
 class ApiError(Exception):
@@ -39,6 +48,14 @@ class ApiError(Exception):
     def __init__(self, message: str, status: int = 0):
         super().__init__(message)
         self.status = status
+
+
+class Blocked(ApiError):
+    """A safety filter refused this request. Asking again would not help."""
+
+    def __init__(self, reason: str, message: str, status: int):
+        super().__init__(message, status)
+        self.reason = reason
 
 
 class AuthError(Exception):
@@ -78,11 +95,14 @@ class Client:
 
     def ask(self, item: Item, *, fresh: bool = False, repeat: int = 0) -> Result:
         """Answer one item. API failures become Result.error; AuthError and QuotaExceeded raise."""
-        result = Result(item.id, item.suite, self.model, response=None, ts=time.time())
+        request = item.request(self.model)
+        result = Result(item.id, item.suite, self.model, response=None, ts=time.time(),
+                        request_key=cache_key(request), meta=item.meta)  # fmt: skip
         try:
-            reply = self._fetch(item.request(self.model), fresh, repeat)
+            reply = self._fetch(request, fresh, repeat)
         except ApiError as e:
             result.error, result.status = str(e), e.status
+            result.blocked = getattr(e, "reason", None)
             return result
         result.response, result.ts = reply.response, reply.ts
         result.latency_ms, result.cached = reply.latency_ms, reply.cached
@@ -107,15 +127,19 @@ class Client:
     def _send(self, request: dict) -> _Reply:
         """POST with retries. Every attempt reserves quota, because Google may count it."""
         estimate = estimate_tokens(request)
+        body = _with_photos(request)
         transient = rate_limited = 0
         while True:
             headers = {"x-goog-api-key": _api_key()}
-            reservation = self.quota.reserve(estimate)
+            try:
+                reservation = self.quota.reserve(estimate)
+            except TooBig as e:
+                raise ApiError(f"not sent: {e}", 413) from None
             with self._sent_lock:
                 self.sent += 1
             start = time.perf_counter()
             try:
-                http = self._http.post(URL, json=request, headers=headers)
+                http = self._http.post(URL, json=body, headers=headers)
             except httpx.RequestError as e:  # includes undecodable bodies, not just transport
                 _raise_if_blocked_by_proxy(e)
                 if transient >= MAX_TRANSIENT_RETRIES:
@@ -130,16 +154,19 @@ class Client:
                 tokens = (response.get("usage") or {}).get("total_input_tokens")
                 if isinstance(tokens, int):
                     self.quota.settle(reservation, tokens)
+                _raise_if_unanswered(response, request["questions"])
                 return _Reply(response, time.time(), latency_ms)
 
             error = _error_body(http)
             _raise_if_auth(http.status_code, error)
+            _raise_if_blocked(http.status_code, error)
             failure = ApiError(_describe(http.status_code, error), http.status_code)
             if http.status_code == 429:
                 self._back_off(http, error, rate_limited)
                 if rate_limited >= MAX_RATE_LIMIT_RETRIES:
-                    # Every other item would fail the same way, so end the run.
-                    raise QuotaExceeded(f"Still rate limited after {rate_limited} retries: {failure}")
+                    if not self.quota.wait:  # every other item would fail the same way, so end the run
+                        raise QuotaExceeded(f"Still rate limited after {rate_limited} retries: {failure}")
+                    self.quota.block_until(self.quota.clock() + LONG_BACK_OFF_S)
                 rate_limited += 1
             elif http.status_code >= 500 and transient < MAX_TRANSIENT_RETRIES:
                 self.quota.sleep(2.0**transient)
@@ -151,7 +178,9 @@ class Client:
         """Record a 429 in the shared ledger; the next reserve() of any process waits it out."""
         now = self.quota.clock()
         if _is_daily_limit(error):
-            self.quota.block_until(next_reset(now))
+            self.quota.block_until(next_reset(now) + RESET_MARGIN_S)
+            if self.quota.wait:
+                return
             raise QuotaExceeded(f"Google says the daily limit is reached: {_describe(429, error)}")
         delay = _retry_delay(http, error, now)
         if delay is None:
@@ -160,36 +189,71 @@ class Client:
 
 
 def estimate_tokens(request: dict) -> int:
-    """Overestimate the input tokens of a text-only request.
-
-    English averages over 4 characters per token; we assume 3. Digits and punctuation count as
-    one token each, and other scripts as one token per UTF-8 byte.
-    """
-    total = REQUEST_OVERHEAD + _text_tokens(_input_text(request["input"]))
+    """Overestimate the input tokens: text by its characters, each image at the documented maximum."""
+    text = 0.0
+    images = 0
+    for block in _blocks(request["input"]):
+        if block.get("type") == "text":
+            text += text_tokens(block["text"])
+        elif block.get("type") == "image":
+            images += IMAGE_TOKENS.get(block.get("resolution"), IMAGE_TOKENS["high"])
+        else:
+            raise ValueError(f"cannot estimate the tokens of a {block.get('type')!r} block")
+    text += REQUEST_OVERHEAD
     for q in request["questions"].values():
         criteria = q.get("criteria") or {}
         texts = list(criteria)  # option keys or score levels; the model sees both
         if isinstance(criteria, dict):
             texts += criteria.values()
-        total += QUESTION_OVERHEAD + OPTION_OVERHEAD * len(criteria)
-        total += sum(_text_tokens(t or "") for t in (q.get("instructions"), *texts))
-    return total
+        text += QUESTION_OVERHEAD + OPTION_OVERHEAD * len(criteria)
+        text += sum(text_tokens(t or "") for t in (q.get("instructions"), *texts))
+    return math.ceil(SAFETY * text) + images
 
 
-def _input_text(input: str | list) -> str:
-    if isinstance(input, str):
-        return input
-    if any(block.get("type") != "text" for block in input):
-        raise ValueError("only text input is supported: media tokens cannot be estimated here")
-    return "".join(block["text"] for block in input)
+def _blocks(input: str | list) -> list[dict]:
+    return [{"type": "text", "text": input}] if isinstance(input, str) else input
 
 
-def _text_tokens(text: str) -> int:
-    plain = len(re.findall(r"[A-Za-z\s]", text, re.ASCII))
-    return math.ceil(plain / 3) + len(text.encode("utf-8", "surrogatepass")) - plain
+_KINDS = [(LETTER, b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"), (SPACE, b" \n\t\r\v\f"), (DIGIT, b"0123456789"),
+          (1.0, bytes(range(128, 256)))]  # other scripts: a token per byte, not measured
+
+
+def text_tokens(text: str) -> float:
+    raw = text.encode("utf-8", "surrogatepass")
+    total, rest = 0.0, len(raw)
+    for weight, characters in _KINDS:
+        n = len(raw) - len(raw.translate(None, characters))
+        total += weight * n
+        rest -= n
+    return total + OTHER * rest
+
+
+@lru_cache(maxsize=None)
+def _photo_hash(path: Path, changed: int) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def _map_photos(request: dict, of: Any) -> dict:
+    """The request with the `path` of each image block replaced by the fields that `of(path)` gives."""
+    if isinstance(request["input"], str):
+        return request
+    blocks = []
+    for block in request["input"]:
+        if "path" in block:
+            path = ROOT / block["path"]  # an absolute path stays as it is
+            block = {k: v for k, v in block.items() if k != "path"} | of(path)
+        blocks.append(block)
+    return request | {"input": blocks}
+
+
+def _with_photos(request: dict) -> dict:
+    """The request as Google wants it."""
+    return _map_photos(request, lambda path: {"data": base64.b64encode(path.read_bytes()).decode("ascii")})
 
 
 def cache_key(request: dict, repeat: int = 0) -> str:
+    """Identifies a request by its content. A photo counts by what is in the file, not by its path."""
+    request = _map_photos(request, lambda path: {"sha256": _photo_hash(path, path.stat().st_mtime_ns)})
     # Keys are not sorted: question order can shift scores (batch packing), so it must matter.
     canonical = json.dumps([request, repeat], separators=(",", ":"))
     return hashlib.sha256(canonical.encode()).hexdigest()
@@ -231,9 +295,28 @@ def _parse_success(http: httpx.Response) -> dict[str, Any]:
         body = http.json()
     except ValueError:
         body = None
-    if not isinstance(body, dict) or not isinstance(body.get("answers"), dict):
+    if not isinstance(body, dict):
         raise ApiError(f"HTTP 200 but no answers: {_redact(http.text[:300])}", 200)
     return body
+
+
+def _raise_if_unanswered(body: dict[str, Any], questions: dict[str, dict]) -> None:
+    """Google documents safety blocks in two ways. This is the one with HTTP 200, no answers and a reason."""
+    answers = body.get("answers") or {}
+    if isinstance(answers, dict) and answers.keys() >= questions.keys():
+        return
+    feedback = body.get("prompt_feedback")
+    reason = feedback.get("block_reason") if isinstance(feedback, dict) else None
+    if not answers and reason:
+        raise Blocked(str(reason).lower(), f"HTTP 200 blocked: {_redact(json.dumps(feedback))[:300]}", 200)
+    raise ApiError(f"HTTP 200 but answers are missing: {_redact(json.dumps(body))[:300]}", 200)
+
+
+def _raise_if_blocked(status: int, error: dict) -> None:
+    """The other way: HTTP 400 with a word as its code."""
+    words = {str(error.get(k)).lower() for k in ("code", "status")} & BLOCK_CODES
+    if status == 400 and words:
+        raise Blocked(min(words), _describe(status, error), status)
 
 
 def _error_body(http: httpx.Response) -> dict[str, Any]:

@@ -13,10 +13,10 @@ REASON_CODES = ("too_small", "too_large", "defective", "not_as_described", "chan
 CHANNELS = ("email", "chat", "phone")
 MOODS = ("calm", "confused", "annoyed", "angry", "relieved")
 RELATIONSHIP = ("trying", "regular", "loyal", "wary", "annoyed", "lapsed", "gone")
-CUSTOMER_ACTS = ("greet", "state_problem", "give_detail", "give_circumstance", "send_photo", "answer", "ask_policy", "push_back",
+CUSTOMER_ACTS = ("greet", "state_problem", "give_detail", "give_circumstance", "send_photo", "answer", "ack", "ask_policy", "push_back",
                  "accept", "decline", "thank", "vent", "goodbye")
 AGENT_ACTS = ("greet", "empathise", "ask_detail", "ask_photo", "ask_order", "explain_policy", "offer_refund", "offer_exchange",
-              "offer_credit", "advise", "refuse", "escalate", "confirm", "close")
+              "offer_credit", "advise", "refuse", "hold", "escalate", "confirm", "close")
 VOICES = ("plain", "terse", "chatty", "formal", "blunt", "anxious", "warm", "second_language")
 AGENT_STYLES = ("warm", "brisk", "scripted", "expert", "weary", "formal")
 CAUSES = ("misfit_small", "misfit_large", "defect", "not_as_described", "regret", "price", "late", "gift", "spare", "clash")
@@ -79,7 +79,7 @@ class ServiceAgent:
     channels: list[str]
     hired: date
     left: date | None = None
-    habits: list[str] = field(default_factory=list)  # phrases of their own
+    habits: list[dict[str, Any]] = field(default_factory=list)  # own phrases: {"act", "text", optional topics subcats channels months}
 
 
 @dataclass

@@ -19,20 +19,20 @@ from typing import Any
 
 import httpx
 
-from .client import Client, estimate_tokens
+from .client import SAFETY, Client, estimate_tokens
 from .quota import Quota
-from .schema import Item, validate
+from .schema import IMAGE_TOKENS, Item, validate
 
 
 def mock_transport() -> httpx.MockTransport:
     return httpx.MockTransport(_handle)
 
 
-def mock_client() -> Client:
+def mock_client(*, wait: bool = False) -> Client:
     """A Client with a throwaway ledger and cache, so the real ones are never touched."""
     tmp = Path(tempfile.mkdtemp(prefix="gd2-mock-"))
     clock = _SkippingClock()
-    quota = Quota(tmp / "quota.sqlite", clock=clock.now, sleep=clock.sleep)
+    quota = Quota(tmp / "quota.sqlite", clock=clock.now, sleep=clock.sleep, wait=wait)
     client = Client(quota=quota, cache_dir=tmp / "cache", transport=mock_transport())
     client.mock = True
     weakref.finalize(client, shutil.rmtree, tmp, ignore_errors=True)
@@ -62,8 +62,12 @@ def _handle(http_request: httpx.Request) -> httpx.Response:
         error = {"code": 400, "status": "INVALID_ARGUMENT", "message": f"MOCK validation: {e}"}
         return httpx.Response(400, json={"error": error})
     answers = {key: _answer(request["input"], q) for key, q in request["questions"].items()}
-    tokens = estimate_tokens(request) * 2 // 3
-    usage = {"total_input_tokens": tokens, "total_output_tokens": 0, "total_tokens": tokens}
+    blocks = request["input"] if isinstance(request["input"], list) else []
+    image = sum(IMAGE_TOKENS[b["resolution"]] for b in blocks if b["type"] == "image")
+    text = round((estimate_tokens(request) - image) / SAFETY)
+    by_modality = [{"modality": m, "tokens": n} for m, n in (("text", text), ("image", image)) if n]
+    usage = {"total_input_tokens": text + image, "input_tokens_by_modality": by_modality,
+             "total_output_tokens": 0, "total_tokens": text + image}  # fmt: skip
     return httpx.Response(200, json={"answers": answers, "usage": usage})
 
 

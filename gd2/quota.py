@@ -7,6 +7,7 @@ another machine or tool on the same project are invisible here.
 from __future__ import annotations
 
 import sqlite3
+import threading
 import time
 from contextlib import closing
 from dataclasses import asdict, dataclass
@@ -28,12 +29,22 @@ PACIFIC = ZoneInfo("America/Los_Angeles")  # Google resets the daily count at mi
 WINDOW_S = 65.0
 # Estimates are often settled downwards while we wait, so look again at least this often.
 MAX_NAP_S = 5.0
-# A server-imposed block longer than this raises instead of sleeping.
+LONG_NAP_S = 60.0  # when waiting for the next day
+# A block longer than this raises instead of sleeping, unless we were told to wait.
 MAX_BLOCK_WAIT_S = 300.0
+RESET_MARGIN_S = 120.0  # our clock and Google's may differ
 
 
 class QuotaExceeded(Exception):
-    """Waiting a minute will not help: daily cap reached, or a request too big to ever fit."""
+    """Waiting a minute will not help: the daily cap is reached."""
+
+
+class TooBig(Exception):
+    """One request that can never fit into a minute."""
+
+
+class Stopped(Exception):
+    """`Quota.stop` was called while a request waited for its turn."""
 
 
 @dataclass(frozen=True)
@@ -49,6 +60,11 @@ class Limits:
         for name, cap in published.items():
             if not 1 <= getattr(self, name) <= cap:
                 raise ValueError(f"{name} must be between 1 and the free-tier limit {cap}")
+
+    def days(self, requests: float, tokens: float) -> float:
+        """How long a run takes at these caps, at best."""
+        minutes = max(requests / self.rpm, tokens / self.tpm) * WINDOW_S / 60
+        return max(requests / self.rpd, minutes / (24 * 60))
 
 
 def day_start(ts: float) -> float:
@@ -70,17 +86,24 @@ def _pacific(ts: float) -> str:
 
 
 class Quota:
+    """`wait`: when a day's cap is reached, wait for the next day instead of raising QuotaExceeded."""
+
     def __init__(
         self,
         path: Path = STATE_DIR / "quota.sqlite",
         limits: Limits = Limits(),
         clock: Callable[[], float] = time.time,
-        sleep: Callable[[float], None] = time.sleep,
+        sleep: Callable[[float], object] | None = None,
+        wait: bool = False,
     ):
         self.path = Path(path)
         self.limits = limits
         self.clock = clock
-        self.sleep = sleep
+        self._stopped = threading.Event()
+        self.sleep = sleep or self._stopped.wait  # so that `stop` ends a sleep of any length
+        self.wait = wait
+        self._turn = threading.Lock()
+        self._announced = 0.0
         self.path.parent.mkdir(parents=True, exist_ok=True)
         with closing(self._connect()) as db:
             db.execute(
@@ -91,19 +114,35 @@ class Quota:
             db.execute("CREATE TABLE IF NOT EXISTS blocks (until REAL NOT NULL)")
 
     def reserve(self, est_tokens: int) -> int:
-        """Record one request, first sleeping until it fits. Call it before every send."""
+        """Record one request, first sleeping until it fits. Call it before every send.
+
+        One thread at a time: otherwise small requests would keep taking the room that a big one waits for.
+        """
         if est_tokens < 0:
             raise ValueError("est_tokens must not be negative")
         if est_tokens > self.limits.tpm:
-            raise QuotaExceeded(
-                f"one request of ~{est_tokens:,} tokens exceeds the budget of "
-                f"{self.limits.tpm:,} tokens per minute; split it"
+            raise TooBig(
+                f"one request of ~{est_tokens:,} tokens exceeds the budget of {self.limits.tpm:,} tokens per minute"
             )
-        while True:
-            request_id, wait = self._try_reserve(est_tokens)
-            if request_id is not None:
-                return request_id
-            self.sleep(min(wait, MAX_NAP_S))
+        with self._turn:
+            while True:
+                if self._stopped.is_set():
+                    raise Stopped("not sent: the run was stopped")
+                request_id, wait = self._try_reserve(est_tokens)
+                if request_id is not None:
+                    return request_id
+                if wait > MAX_BLOCK_WAIT_S:
+                    self._announce(self.clock() + wait)
+                self.sleep(min(wait, MAX_NAP_S if wait <= MAX_BLOCK_WAIT_S else LONG_NAP_S))
+
+    def stop(self) -> None:
+        """Send nothing more: every waiting or later `reserve` raises Stopped."""
+        self._stopped.set()
+
+    def _announce(self, until: float) -> None:
+        if abs(until - self._announced) > 1:
+            self._announced = until
+            print(f"  waiting until {_pacific(until)}", flush=True)
 
     def settle(self, request_id: int, actual_tokens: int) -> None:
         """Replace the estimate with the real count. The request itself is never refunded."""
@@ -143,13 +182,18 @@ class Quota:
             db.execute("BEGIN IMMEDIATE")
             now = self.clock()
             if _totals(db, day_start(now))[0] >= self.limits.rpd:
-                raise QuotaExceeded(
-                    f"daily budget of {self.limits.rpd:,} requests is used up; "
-                    f"resets {_pacific(next_reset(now))}"
-                )
+                if not self.wait:
+                    raise QuotaExceeded(
+                        f"daily budget of {self.limits.rpd:,} requests is used up; "
+                        f"resets {_pacific(next_reset(now))}"
+                    )
+                if _blocked_until(db) < next_reset(now):
+                    db.execute("INSERT INTO blocks VALUES (?)", (next_reset(now) + RESET_MARGIN_S,))
+                    db.execute("COMMIT")
+                return None, _blocked_until(db) - now
             wait = _blocked_until(db) - now
-            if wait > MAX_BLOCK_WAIT_S:
-                raise QuotaExceeded(f"the server told us to stop until {_pacific(now + wait)}")
+            if wait > MAX_BLOCK_WAIT_S and not self.wait:
+                raise QuotaExceeded(f"told to stop until {_pacific(now + wait)}")
             if wait <= 0:
                 wait = self._window_wait(db, now, est_tokens)
             if wait > 0:
