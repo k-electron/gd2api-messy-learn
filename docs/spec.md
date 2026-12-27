@@ -116,11 +116,16 @@ oversells, size misfit, price against means, gift, impulse, **clash with a circu
 
 ## The test
 
+**The data decide how long the run is.** The sizes below are floors. Before the first live request, a power analysis on the finished store
+sets the real ones: enough orders that a difference of 0.01 in ranking score between two contestants would be found 4 times in 5, on
+everyday orders and with customers redrawn, and enough past orders that the combination's weights are stable. The free tier only sets the
+pace; the run takes as many days as that needs.
+
 | Set | Orders | How drawn | Used for |
 |---|---|---|---|
-| **Everyday** | 3,000 *(aim)* | at random from the orders of customers with at least one earlier conversation | the main result |
-| **Twins** | 600 pairs *(aim)* | the same product, price and date for two customers, both with earlier conversations. For one it clashes with something they told the shop; for the other it does not, though many of those mention the same subject | can it read? |
-| **Past** | 6,000 *(aim)* | at random from settled orders of the 12 months before the test period, other customers than the test's, at most two each | GBM + Google learns how far to trust Google |
+| **Everyday** | at least 3,000 | at random from the orders of customers with at least one earlier conversation | the main result |
+| **Twins** | at least 600 pairs | the same product, price and date for two customers, both with earlier conversations. For one it clashes with something they told the shop; for the other it does not, though many of those mention the same subject | can it read? |
+| **Past** | at least 6,000 | at random from settled orders of the 12 months before the test period, other customers than the test's, at most two each | GBM + Google learns how far to trust Google |
 
 One test order per customer. Test period: September to December 2026. No test customer's rows after `as_of` are used for training.
 
@@ -133,12 +138,35 @@ One test order per customer. Test period: September to December 2026. No test cu
 | `no_photos` | yes | yes | "[photo attached]" | test orders with a photo in view |
 
 Each earlier conversation is a tagged block: conversation ID, date, channel, order ID, product ID and title, outcome, then the messages in
-order, with photos where they were sent. The newest conversations that fit the budget are sent; the rest are counted in one line.
-Order history: the newest 40 lines. Average request *(aim)*: at most 6,500 tokens, so that the 8,000 requests a day of our cap also fit
-the cap on tokens. The whole run is about 16,000 requests, two to three days. Every answer is saved, and a run can be continued at any time.
+order, with photos where they were sent. **All** earlier conversations and all order lines of the customer are sent. Nothing is left out to
+save tokens; only a request above 38,000 tokens drops its oldest order lines, never a conversation, and says how many. Photos go at
+`resolution: "medium"` (up to 560 tokens each). The run saves every answer and can be continued at any time.
 
 Questions: `returned` (yes/no), `return_risk` (score), `clash` (yes/no: has the customer told the shop something that makes this product a
 bad fit?).
+
+## Store records
+
+JSONL in `store/`, gzipped where large, exactly these fields:
+
+- **products** (`products.jsonl`): the catalogue's store record, with `details[]`.
+- **product_months**: `sku, month, units_sold, units_returned, reasons{}, returned_by_month{}`, as in the old experiment: all other customers of the shop.
+- **customers**: `customer_id, account_opened, region, loyalty_tier, marketing_opt_in, contact_email_ok`. No name, age, sex or address.
+- **orders**: `order_id, customer_id, ordered_at, gift_option, ship_to` (`home|other`), `lines[{line_id, sku, size, qty, unit_price, discount_pct}]`.
+- **returns**: `order_id, line_id, opened_at, returned_at, reason, via` (`form|email|chat|phone`), `outcome` (`refunded|replaced|store_credit|refused`).
+  Refused cases have `returned_at` null and do not count as returned.
+- **conversations**: `conversation_id, customer_id, agent_id, channel, topic_code` (`return|advice|delivery|exchange`), `started_at, ended_at, order_id, line_id, sku,
+  outcome, messages[{at, from, text, photos[]}]`. `order_id` and `line_id` are null for advice before buying.
+- **agents**: `agent_id, first_name, team`.
+- **photos/**`<photo_id>.jpg`.
+- **checkouts**: `checkout_id, customer_id, as_of, gift_option, ship_to, line{sku, size, qty, unit_price, discount_pct}`: the test orders.
+- **past**: `order_id, line_id`: the settled lines that Google rates too.
+
+`hidden/truth.jsonl`, one line per test and past order: `id, set` (`everyday|twin|past`), `person_id, p_return, returned, cause, clash[]` (kinds),
+`told[]` (kinds the customer had told by then), `told_how` (`text|photo|both|null`), `ended[]`, `near_miss[]`, `relationship, twin_id, terms{}`.
+
+The trained models get everything tabular, contacts included: number of conversations, channel, topic code, outcome, reason codes, refusals,
+days since the last contact, message and photo counts. Only words and pictures are Google's alone.
 
 ## Phrase bank
 
