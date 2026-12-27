@@ -8,7 +8,7 @@ __pycache__/
 .gd2/
 # smoke runs; real runs under runs/ are committed on purpose
 runs/mock-*/
-# 35 MB for a full run, and built again from data/shop/store when needed
+# 35 MB for a full run, and built again from data/store when needed
 runs/*/items.jsonl
 # half-written files
 .*.tmp

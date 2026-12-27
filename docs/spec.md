@@ -140,7 +140,8 @@ One test order per customer. Test period: September to December 2026. No test cu
 
 Each earlier conversation is a tagged block: conversation ID, date, channel, order ID, product ID and title, outcome, then the messages in
 order, with photos where they were sent. **All** earlier conversations and all order lines of the customer are sent. Nothing is left out to
-save tokens; only a request above 38,000 tokens drops its oldest order lines, never a conversation, and says how many. Photos go at
+save tokens; only a request above 38,000 tokens drops its oldest order lines, never a conversation, and says how many. The same lines are then
+left out in every condition of that order. Photos go at
 `resolution: "medium"` (up to 560 tokens each). The run saves every answer and can be continued at any time.
 
 Questions: `returned` (yes/no), `return_risk` (score), `clash` (yes/no: has the customer told the shop something that makes this product a
@@ -150,12 +151,13 @@ bad fit?).
 
 JSONL in `store/`, gzipped where large, exactly these fields:
 
-- **products** (`products.jsonl`): the catalogue's store record, with `details[]`.
+- **products** (`products.jsonl`): the catalogue's store record, with `details[]`, and `predecessor_sku` and `discontinued_on` where there is one. `price` is the
+  constant list price; what was paid stands in the order.
 - **product_months**: `sku, month, units_sold, units_returned, reasons{}, returned_by_month{}`, as in the old experiment: all other customers of the shop.
-- **customers**: `customer_id, account_opened, region, loyalty_tier, marketing_opt_in, contact_email_ok`. No name, age, sex or address.
+- **customers**: `customer_id, account_opened, region, marketing_opt_in`, all as given when the account was opened. No name, age, sex or address.
 - **orders**: `order_id, customer_id, ordered_at, gift_option, ship_to` (`home|other`), `lines[{line_id, sku, size, qty, unit_price, discount_pct}]`.
 - **returns**: `order_id, line_id, opened_at, returned_at, reason, via` (`form|email|chat|phone`), `outcome` (`refunded|replaced|store_credit|refused`).
-  Refused cases have `returned_at` null and do not count as returned.
+  Refused cases have `returned_at` null and do not count as returned; a refusal is known from the end of its conversation, or from `opened_at` for a form.
 - **conversations**: `conversation_id, customer_id, agent_id, channel, topic_code` (`return|advice|delivery|exchange`), `started_at, ended_at, order_id, line_id, sku,
   outcome, messages[{at, from, text, photos[]}]`. `order_id` and `line_id` are null for advice before buying.
 - **agents**: `agent_id, first_name, team`.
@@ -163,7 +165,7 @@ JSONL in `store/`, gzipped where large, exactly these fields:
 - **checkouts**: `checkout_id, customer_id, as_of, gift_option, ship_to, line{sku, size, qty, unit_price, discount_pct}`: the test orders.
 - **past**: `order_id, line_id`: the settled lines that Google rates too.
 
-`hidden/truth.jsonl`, one line per test and past order: `id, set` (`everyday|twin|past`), `person_id, p_return, returned, cause, clash[]` (kinds),
+`hidden/truth.jsonl`, one line per test and past order: `id` (the checkout's, or `order_id/line_id`), `set` (`everyday|twin|past`), `person_id, p_return, returned, cause, clash[]` (kinds),
 `told[]` (kinds the customer had told by then), `told_how` (`text|photo|both|null`), `ended[]`, `near_miss[]`, `relationship, twin_id, terms{}`.
 
 The trained models get everything tabular, contacts included: number of conversations, channel, topic code, outcome, reason codes, refusals,
