@@ -320,7 +320,7 @@ class Wants:
 
     def children(self, day: date) -> list[Mapping[str, Any]]:
         """At home, or due within half a year."""
-        return [h for h in self.p.household if h["relation"] == "child" and h.get("born") and -0.5 < age_in(_day(h["born"]), day) < 18
+        return [h for h in self.p.household if h["relation"] in ("child", "grandchild") and h.get("born") and -0.5 < age_in(_day(h["born"]), day) < 18
                 and (h.get("until") is None or day < _day(h["until"]))]  # fmt: skip
 
     def _child_fit(self, child: Mapping[str, Any], day: date) -> np.ndarray:

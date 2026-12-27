@@ -31,7 +31,7 @@ RETURN_ODDS = {  # log-odds that an order line comes back. Tuned to plausible re
     "habit": 2.4,  # times (return_habit - 0.4). A fixed personal level matters more than memory (research 6b)
     "defect": 8.0,  # times the product's defect rate, which is 0.01 to 0.2
     "listing": 0.3,  # times how far the listing oversells the product: standard normal, one per product
-    "misfit": 0.75,  # per size step between what arrives and what fits
+    "misfit": 1.05,  # per size step between what arrives and what fits
     "price": 0.6,  # times ln(price / the person's comfortable price), when above it
     "gift": 0.35,  # chosen for somebody else
     "impulse": 0.8,  # bought on a whim, outside the person's interests
@@ -41,7 +41,7 @@ RETURN_ODDS = {  # log-odds that an order line comes back. Tuned to plausible re
     "relationship": 1.0,  # times MOOD_OF_STATE. Kept small, or the state would become the answer (research 6b)
 }
 CATEGORY_ODDS = {  # after the research table: apparel 22-28%, electronics 12, home 10, accessories 10, beauty 5, pets, toys and grocery 3-8
-    "Clothing & Shoes": 0.70, "Electronics": 0.30, "Sports & Outdoors": 0.10, "Home & Kitchen": 0.05, "Baby & Kids": -0.15,
+    "Clothing & Shoes": 0.15, "Electronics": 0.10, "Sports & Outdoors": -0.05, "Home & Kitchen": 0.05, "Baby & Kids": -0.15,
     "Beauty & Health": -0.45, "Garden, DIY & Car": -0.10, "Books & Hobbies": -0.55, "Pets": -0.45, "Grocery & Household": -0.75,
 }  # fmt: skip
 STATE_ODDS = {"wary": 0.15, "annoyed": 0.35, "loyal": -0.10}
@@ -136,6 +136,7 @@ RELATIONSHIP_CHAIN = Chain(
     },
 )
 NEW, OLD = {"trying": 0.42, "regular": 0.48, "loyal": 0.10}, {"regular": 0.62, "loyal": 0.29, "wary": 0.04, "lapsed": 0.05}
+HERE = 0.46  # `orders_per_year` counts a person's orders at shops like this one; so many of them are placed here
 PACE = {"trying": 0.55, "regular": 1.0, "loyal": 1.55, "wary": 0.5, "annoyed": 0.25, "lapsed": 0.03, "gone": 0.0}  # of the person's own pace
 CONTACT = {"trying": 1.1, "regular": 1.0, "loyal": 0.95, "wary": 1.25, "annoyed": 1.45}  # how readily they write rather than click
 
@@ -206,14 +207,16 @@ BY_TALK = {  # share of returns that go through a conversation; about 40% over a
 }  # fmt: skip
 LATE_REQUEST = 0.010  # chance per kept line of a request after the window has closed, which the shop turns down
 REFUSED_BY_TALK = 0.75
-DELIVERY = 0.028  # chance per order of a question about the parcel: late, lost, or only part of it arrived
-ADVICE = {"wary": 0.10}  # chance per order that they ask before buying; elsewhere:
-ADVICE_ELSE = 0.045
+DELIVERY = 0.05  # chance per order of a question about the parcel: late, lost, or only part of it arrived
+ADVICE = {"wary": 0.15}  # chance per order that they ask before buying; elsewhere:
+ADVICE_ELSE = 0.08
 DISPUTE = 0.03  # chance per return by form that they have to ask where the money is
 EXCHANGE = 0.35  # of misfits in a conversation, those that want the other size
-TELL = {"cause": (0.60, 0.32), "asked": (0.45, 0.40), "near": (0.05, 0.22), "passing": (0.008, 0.045), "ended": (0.12, 0.35), "ended_told": 0.2}
+TELL = {"cause": (0.60, 0.32), "asked": (0.55, 0.40), "near": (0.25, 0.45), "passing": (0.04, 0.20), "ended": (0.15, 0.40), "ended_told": 0.2}
 # chance to bring a circumstance up: base, plus this times openness. "cause": it is why the thing goes back. "asked": advice on a product it
-# bears on. "near": the talk is about a product it bears on. "passing": about anything else. "ended_told": added if the shop had been told
+# bears on. "near": the talk is about a product it bears on, or about a parcel and it is about the home. "passing": about anything else.
+# "ended_told": added if the shop had been told. Set so that about half of what people know about themselves comes up over the years
+AT_THE_DOOR = {"home", "family"}  # groups that bear on a delivery
 AGAIN = 0.35  # times this for what the shop was told before
 PHOTO = {"defect": 0.62, "not_as_described": 0.30, "clash": 0.40, "misfit_small": 0.05, "misfit_large": 0.05}  # in email and chat; else:
 PHOTO_ELSE = 0.02
@@ -224,9 +227,9 @@ PHOTO_ROLE = {"repeats": 0.35, "only": 0.35, "off": 0.30}  # off: looks fine, co
 BASKET = (0.08, 0.50)  # chance of one more line in an order: base, plus this times `bulk`
 WHIM = (0.01, 0.09)  # chance of a whim: base, plus this times `impulsive`
 GIFTS = (0.03, 0.18)  # share of orders that are presents, over the year: base, plus this times `gift_giver`
-SPARE = (0.80, 0.10)  # chance to add a second size, or a similar thing, times `indecisive` ** 1.5
-COMPARES = 0.60  # chance that someone who orders to compare does so with clothes, shoes and bedding
-SLIP, CHILD_SLIP, GIFT_SLIP = 0.12, 0.18, 0.30  # chance to order one size off
+SPARE = (0.50, 0.08)  # chance to add a second size, or a similar thing, times `indecisive` ** 1.5
+COMPARES = 0.40  # chance that someone who orders to compare does so with clothes, shoes and bedding
+SLIP, CHILD_SLIP, GIFT_SLIP = 0.15, 0.20, 0.30  # chance to order one size off
 DISCOUNT = (0.02, 0.60)
 OFFERS, DEALS = (5, 10, 10, 15, 20, 20, 25, 30), (15, 20, 20, 25, 30, 30, 35, 40, 50)
 SWING, PACE_LASTS = (0.10, 0.70), 0.88  # the pace of buying wanders: log-normal, correlated from quarter to quarter
@@ -361,7 +364,8 @@ class Shopper:
         self.partner_size = {"top": rng.choice("SMML"), "bottom": rng.choice("SMML"), "shoe": None}
         self.partner_foot = rng.randint(0, 4)
         taste = person.channel_taste
-        self.likes_channel = max(taste, key=lambda c: (taste[c], c)) if taste else None
+        usual = dict(zip(CHANNEL_CHAIN.rows["first"], _AGES[age_band(age_in(person.born, date(2024, 1, 1)))]))
+        self.likes_channel = max(taste, key=lambda c: (taste[c] / usual[c], c)) if taste else None
         self.channel, self.went = "first", None
         self.last_sub = "start"
         n = len(self.shelf.products)
@@ -412,7 +416,7 @@ class Shopper:
             daily = (1 - self.giving) * own + self.giving * gifts
             if month == h.first_month:
                 daily = np.where(np.arange(1, len(daily) + 1) < self.start.day, 0.0, daily)
-            rate = np.cumsum(daily) * self.p.orders_per_year / 365.25 * PACE[self.state] * pace[month - h.first_month]
+            rate = np.cumsum(daily) * self.p.orders_per_year * HERE / 365.25 * PACE[self.state] * pace[month - h.first_month]
             passed = 0.0
             while rate[-1] - passed >= need:
                 passed += need
@@ -462,7 +466,7 @@ class Shopper:
         while size < 6 and rng.random() < more:
             size += 1
         gift = rng.random() < gift_share
-        order_id = opaque("O", self.id, self.n)
+        order_id = opaque("O", self.id, at.isoformat())
         picked: list[tuple[int, str | None, str, float]] = []  # (product, size, source, size steps off)
         if gift:
             fit = rng.choice(self.recipients)
@@ -784,7 +788,7 @@ class Shopper:
         channel = self._channel(at, urgent=cause in ("defect", "late", "delivery", "refund_dispute"))
         if channel != "email" and not 8 <= at.hour < 20:  # phones and chat are staffed by day
             at = at.replace(hour=rng.randint(9, 19))
-        product, number = self.shelf.products[i], opaque("V", self.id, self.n, len(self.h.talks))
+        product, number = self.shelf.products[i], opaque("V", self.id, len(self.h.talks))
         clash = () if order is None else line.clash
         photo, role = self._photo(rng, number, channel, cause, i, clash)
         tells = self._tells(rng, at.date(), topic, cause, i, size, clash, photo, role)
@@ -846,7 +850,8 @@ class Shopper:
             if sum(how != "photo" for _, how in tells) >= 2 or (tells and rng.random() < 0.7):
                 break
             if self._knows(c, day):
-                p = chance_of("asked" if topic == "advice" and c.kind in near else "near" if c.kind in near else "passing")
+                bears = c.kind in near or (topic == "delivery" and self.shelf.kinds[c.kind].group in AT_THE_DOOR)
+                p = chance_of("passing" if not bears else "asked" if topic == "advice" else "near")
                 how, p = "now", p * (AGAIN if c.kind in told else 1)
             elif c.until and c.until <= day and c.kind in self.known and any(x.kind == c.kind and x.how == "ended" for x in self.h.told) is False:
                 how, p = "ended", (chance_of("ended") if c.kind in near else 0.02) + TELL["ended_told"] * (c.kind in told)

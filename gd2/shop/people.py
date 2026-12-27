@@ -40,7 +40,8 @@ HEALTH = ("well", "ill", "injured", "limited", "disabled")
 FAMILY = ("no_children", "expecting", "small_children", "school_children", "grown_children_home", "empty_nest")
 EVENTS = ("birth moved_home bought_home married separated divorced widowed bereavement moved_in_together new_job job_loss retired started_school graduated "
           "stopped_work back_to_work partner_job_loss partner_new_job partner_retired child_left_home child_returned grandchild became_carer relative_moved_in "
-          "illness injury limitation recovered new_pet pet_died new_hobby dropped_hobby income_up income_down expecting").split()
+          "illness injury limitation recovered new_pet pet_died new_hobby dropped_hobby income_up income_down expecting "
+          "new_provider new_tv switched_phone weight_change doctor_cleared operation").split()
 TAGS = ("cooking baking coffee tea barbecue snacks gardening diy home_decor furniture bedding cleaning kitchen_appliances audio gaming computing phone "
         "smart_home photography tv running cycling yoga strength hiking swimming team_sports fishing golf skincare makeup haircare shaving fragrance "
         "vitamins mobility womenswear menswear formalwear outerwear workwear jewellery fiction nonfiction business_books crafts painting music_making "
@@ -86,8 +87,8 @@ def census() -> tuple[dict[str, Any], list[dict[str, Any]]]:
 
 Table = dict[str, dict[str, float]]
 TINY = 1e-7
-# NCHS, provisional births per woman and year, 2025. The census question gives similar numbers, but too many births after 40.
-BIRTHS = {18: 0.0219, 20: 0.0522, 25: 0.0856, 30: 0.0962, 35: 0.0551, 40: 0.0128, 45: 0.0011}
+# Births per woman and year: the census question from 25 to 39; NCHS (provisional, 2025) below 25 and from 45, where the census finds too many; in between for 40-44.
+BIRTHS = {18: 0.0219, 20: 0.0522, 25: 0.0876, 30: 0.1015, 35: 0.0687, 40: 0.0200, 45: 0.0011}
 COHABITING_WEDS = 5.0  # a couple living together marries this many times more often than someone living alone (ours)
 BREAKUPS = {18: 0.22, 20: 0.2, 25: 0.15, 30: 0.13, 35: 0.12, 40: 0.11, 45: 0.1, 50: 0.09, 55: 0.08, 60: 0.07, 65: 0.06, 70: 0.05, 75: 0.05, 80: 0.04}  # a year (ours)
 RECOVERS = {18: 0.33, 65: 0.18, 75: 0.1}  # share of people with a moderate limitation who lose it in a year (after Laditka; ours above 65)
@@ -208,12 +209,29 @@ WORK_MOVES: Table = {  # a month; only the pattern matters, `_balance` sets the 
     "disabled": {"part_time": 0.003, "full_time": 0.001, "at_home": 0.002, "retired": 0.004},
     "retired": {"part_time": 0.0018, "full_time": 0.0007},
 }
-UNEMPLOYED_MONTHS, STUDENT_MONTHS = 3.5, 26.0  # means of the drawn durations
+UNEMPLOYED_MONTHS, STUDENT_MONTHS = 3.2, 30.0  # means of the drawn durations
+
+
+def _work_stock(head: dict[str, Any], band: int) -> dict[int, dict[str, float]]:
+    """From 62 on, the census file calls everybody without work retired. That is a change of name, not a move: up to 64 it is undone here (nobody
+    is renamed), from 65 on the names are merged."""
+    stock = {b: dict.fromkeys(WORK, 0.0) | s for b, s in _stocks(head, "work").items()}
+    for b, s in stock.items():
+        if band < 65 and b >= 60:
+            for state in ("at_home", "disabled"):
+                kept = stock[55][state] * (1.0 if b == 60 else 0.85)
+                s["retired"] -= kept - s[state]
+                s[state] = kept
+        elif band >= 65:
+            s["retired"] += s["at_home"] + s["disabled"]
+            s["at_home"] = s["disabled"] = 0.0
+    return stock
 
 
 def _work_chain(head: dict[str, Any]) -> Chain:
-    stock, tables = _stocks(head, "work"), {}
+    tables = {}
     for b in BANDS:
+        stock = _work_stock(head, b)
         seed = {s: {to: p for to, p in row.items() if (to != "retired" or b >= 50) and (to != "student" or b <= 30)} for s, row in WORK_MOVES.items()}
         drift = {s: _drift(stock, b, s) for s in WORK}
         moves = _balance(seed, stock[b], drift, {"unemployed": 1 / UNEMPLOYED_MONTHS, "student": 1 / STUDENT_MONTHS})
@@ -261,7 +279,7 @@ def _home_chains(head: dict[str, Any]) -> tuple[Chain, Chain]:
                 for p in PLACES:
                     flow[p][to] *= inflow[to] / size
         for p in PLACES:
-            chance = monthly(min(0.75, sum(flow[p].values()) / s[p])) * 0.9  # the pushes add the rest
+            chance = monthly(min(0.75, sum(flow[p].values()) / s[p])) * (0.66 if b < 35 else 0.8)  # new couples and the pushes add the rest
             stays[f"{p}|{b}"] = {"stay": {"move": chance, "stay": 1 - chance}, "move": {"stay": 1.0}}
         leads[b] = {p: {to: f / sum(row.values()) for to, f in row.items()} for p, row in flow.items()}
     rows, by = _by_band(stays)
@@ -322,7 +340,7 @@ def _child_chain(head: dict[str, Any]) -> Chain:
 
 def _pet_chain() -> Chain:
     """One step a month: does an animal join? Set against the deaths, so that ownership stays level (61.7% dog or cat, 45% dog, 33% cat)."""
-    rows = {"none": {"dog": 0.0042, "cat": 0.0024, "other": 0.0007, "none": 0.9927}, **{s: {"none": 1.0} for s in ("dog", "cat", "other")}}
+    rows = {"none": {"dog": 0.0042, "cat": 0.0019, "other": 0.0007, "none": 0.9932}, **{s: {"none": 1.0} for s in ("dog", "cat", "other")}}
     return Chain("pet", ("none", "dog", "cat", "other"), rows, by={
         "has": {"dog": {"none": {"dog": 0.25, "cat": 0.0}}, "cat": {"none": {"dog": -0.2, "cat": 1.0}}, "both": {"none": {"dog": 0.1, "cat": 0.5}}},
         "home": {"small": {"none": {"dog": -0.9, "cat": 0.0}}, "house": {"none": {"dog": 0.25}}, "shared": {"none": {"dog": -1.6, "cat": -1.0}}},
@@ -403,11 +421,13 @@ class Life:
         age = cell["age"] if start == 0 else 18
         self.born = years_before(today, age + (rng.random() if start == 0 else rng.random() / 12))
         self.taken: set[str] = set()
+        self.gender = "nonbinary" if rng.random() < (0.02 if age < 30 else 0.004) else self.sex
         self.name = self._name(self.sex, self.born.year)
         self.events: list[LifeEvent] = []
         self.states: dict[str, list[str]] = {k: [MINOR] * start for k in ("work", "partnership", "home", "family", "health")}
         self.edu, self.work, self.occupation = cell["edu"], cell["work"], cell["occupation"]
         self.enrolled = bool(cell["enrolled"]) and age < 35
+        self.schooling: list[tuple[date, int]] = [(self.born, self.edu)]
         self.union, self.place = cell["partnership"], cell["place"]
         self.pushes: list[tuple[int, str]] = []
         self._people(age)
@@ -422,10 +442,10 @@ class Life:
             self.fertility, self.fertility_left = "resting", 9
         self.work_left = 0
         if self.work in self.chains["work"].durations:
-            full = self.chains["work"].durations[self.work](rng)
-            self.work_left = max(1, round(full * rng.random())) if self.work == "student" else full  # a spell met on the way is a long one
+            # A spell met half-way through is longer than the average one, so a full one is still to come.
+            self.work_left = self._study_months() if self.work == "student" else self.chains["work"].durations[self.work](rng)
         if self.enrolled and self.work != "student":
-            self.degree_month: int | None = start + rng.randint(3, 40)
+            self.degree_month: int | None = start + self._study_months()
         else:
             self.degree_month = None
 
@@ -544,7 +564,7 @@ class Life:
         house, age = cell["home"] in HOUSES, self.age
         tilt = (0.45 if house else -0.75) + (0.3 if self._children() else 0) - (0.75 if age >= 72 else 0.25 if age >= 62 else 0) - (0.6 if self.place == "sharing" else 0)
         dog = rng.random() < 1 / (1 + math.exp(0.33 - tilt))
-        cat = rng.random() < 1 / (1 + math.exp(0.72 - 0.5 * tilt - (0.35 if dog else 0)))
+        cat = rng.random() < 1 / (1 + math.exp(0.92 - 0.5 * tilt - (0.25 if dog else 0)))
         for kind, has in (("dog", dog), ("dog", dog and rng.random() < 0.28), ("cat", cat), ("cat", cat and rng.random() < 0.4), ("other", rng.random() < 0.08)):
             if has:
                 self._get_pet(kind, self.today, old=True)
@@ -565,6 +585,10 @@ class Life:
         pet["dies"] = max(pet["dies"], day + timedelta(days=20))
         self.pets.append(pet)
         return pet
+
+    def _study_months(self) -> int:
+        """Until the course that has already begun is over: high school, college from its start, college under way, graduate school."""
+        return self.rng.randint(*{0: (1, 11), 1: (24, 50), 2: (6, 44)}.get(self.edu, (6, 34)))
 
     # looking
 
@@ -884,10 +908,11 @@ class Life:
         rng, old = self.rng, self.edu
         if self.edu == 0:
             self.edu = 1
-        elif self.edu < 4 and rng.random() < (0.72 if self.edu == 2 else 0.85):
-            self.edu = pick(rng, {2: 0.45, 3: 0.55}) if self.edu == 1 else self.edu + 1
+        elif self.edu < 4 and rng.random() < (0.62 if self.edu == 2 else 0.85):
+            self.edu = pick(rng, {2: 0.5, 3: 0.5}) if self.edu == 1 else self.edu + 1
         self.enrolled = False
         if self.edu != old:
+            self.schooling.append((day, self.edu))
             self._happens(day, "graduated", names.DEGREES[self.edu])
 
     def _new_work(self, old: str) -> None:
@@ -896,7 +921,7 @@ class Life:
             stays = self.edu == 0 or (self.edu == 1 and rng.random() < 0.25 and self.age < 21)
             self._graduate(day)
             if stays and self.edu == 1 and rng.random() < 0.6 and self.age < 21:  # from high school straight on to college
-                self.work, self.work_left, self.enrolled = "student", rng.randint(18, 50), True
+                self.work, self.work_left, self.enrolled = "student", rng.randint(22, 52), True
                 self._happens(day + timedelta(days=60 if self.t < MONTHS - 3 else 0), "started_school", "college")
                 return
         if old == "full_time":
@@ -977,6 +1002,9 @@ class Life:
                 day = self.incomes[-1][0]
                 self.incomes.pop()
             self.incomes.append((day, now))
+            known = {"new_job", "job_loss", "retired", "partner_job_loss", "partner_new_job", "partner_retired", "divorced", "separated", "widowed", "married",
+                     "moved_in_together", "stopped_work", "started_school"}
+            silent = silent or any(e.when == day and e.event in known for e in self.events[-4:])
             if not silent and last and not (0.72 * last < now < 1.38 * last) and max(now, last) > 20_000:
                 self._happens(day, "income_up" if now > last else "income_down", f"{last} to {now}")
 
@@ -985,9 +1013,9 @@ class Life:
     def _home_of(self, cell: Mapping[str, Any], rich: int) -> dict[str, Any]:
         rng = self.rng
         kind, land = cell["home"], cell["land"]
-        weights = {"detached": (0.22, 0.61, 0.17), "attached": (0.4, 0.56, 0.04), "mobile_home": (0.12, 0.38, 0.5)}.get(kind, (0.58, 0.38, 0.04))
+        weights = {"detached": (0.27, 0.65, 0.08), "attached": (0.44, 0.54, 0.02), "mobile_home": (0.15, 0.45, 0.4)}.get(kind, (0.64, 0.345, 0.015))
         if land >= 2:
-            weights = (0.02, 0.33, 0.65)
+            weights = (0.02, 0.5, 0.48)
         return {"tenure": cell["tenure"], "home_type": kind, "bedrooms": cell["bedrooms"], "built": cell["built"], "land": land,
                 "setting": pick(rng, dict(zip(SETTINGS, weights))), "region": self.region}
 
@@ -1031,14 +1059,19 @@ class Life:
                 m["until"] = day
                 if m["relation"] == "parent":
                     self.kin = [k for k in self.kin if k is not m] + [{**m, "until": None}]
-        if old == "with_family" != to:
+        if old in ("with_family", "sharing") and to != old:
             self.others = 0.0
         if to == "sharing" and old != "sharing":
             for _ in range(rng.choice((1, 1, 2, 2, 3))):
                 self._housemate(day)
+                self.others += rng.lognormvariate(math.log(38_000), 0.5)
         elif to == "sharing":
             for _ in range(rng.choice((1, 2))):
                 self._housemate(day)
+        elif to in ("renting", "owning") and old in ("with_family", "sharing") and not self._present() and rng.random() < (0.5 if self.age < 40 else 0.2):
+            self.household.append(self._member(pick(rng, {"housemate": 0.5, "sibling": 0.3, "relative": 0.2}), rng.choice(("man", "woman")),
+                                               years_before(day, max(18, self.age + rng.gauss(1, 5))), day))
+            self.others = rng.lognormvariate(math.log(36_000), 0.5)
         elif to == "with_family" and old != "with_family":
             hosts = [m for m in self.kin if m["relation"] == "parent"]
             if not hosts:
@@ -1072,6 +1105,506 @@ class Life:
                 self._happens(day, "new_pet", f"{pet['kind']} {pet['name'] or ''}".strip())
 
 
+# --- temperament, tastes, body ---------------------------------------------------------------------------------------
+
+# Mean and spread on the logistic scale, then the few pairs that go together a little. None of it depends on sex; age moves three traits a bit.
+TRAIT_SHAPE = {"return_habit": (-1.0, 1.25), "impulsive": (-0.45, 1.2), "thrift": (0.1, 1.2), "status": (-0.9, 1.2), "brand_loyal": (-0.1, 1.2),
+               "novelty": (-0.35, 1.2), "indecisive": (-0.8, 1.2), "bulk": (-0.4, 1.2), "burst": (-0.3, 1.15), "patience": (0.2, 1.2),
+               "openness": (0.0, 1.25), "gift_giver": (-0.2, 1.2)}
+TRAIT_LINKS = {("return_habit", "indecisive"): 0.22, ("return_habit", "impulsive"): 0.18, ("impulsive", "patience"): -0.25, ("thrift", "status"): -0.22,
+               ("brand_loyal", "novelty"): -0.3, ("impulsive", "burst"): 0.22, ("thrift", "impulsive"): -0.15, ("novelty", "status"): 0.1,
+               ("return_habit", "patience"): -0.08, ("bulk", "thrift"): 0.15}
+TRAIT_AGE = {"novelty": -0.012, "patience": 0.008, "brand_loyal": 0.008, "return_habit": -0.006}
+
+
+@lru_cache(maxsize=1)
+def _trait_mix() -> list[list[float]]:
+    """Cholesky factor of the correlations."""
+    n = len(TRAITS)
+    links = {frozenset(k): v for k, v in TRAIT_LINKS.items()}
+    c = [[1.0 if i == j else links.get(frozenset((TRAITS[i], TRAITS[j])), 0.0) for j in range(n)] for i in range(n)]
+    low = [[0.0] * n for _ in range(n)]
+    for i in range(n):
+        for j in range(i + 1):
+            rest = c[i][j] - sum(low[i][k] * low[j][k] for k in range(j))
+            low[i][j] = math.sqrt(rest) if i == j else rest / low[j][j]
+    return low
+
+
+def _traits(rng: Random, age: float) -> dict[str, float]:
+    draws = [rng.gauss(0, 1) for _ in TRAITS]
+    out = {}
+    for row, name in zip(_trait_mix(), TRAITS):
+        middle, spread = TRAIT_SHAPE[name]
+        x = middle + spread * sum(a * b for a, b in zip(row, draws)) + TRAIT_AGE.get(name, 0) * (age - 47)
+        out[name] = round(1 / (1 + math.exp(-x)), 3)
+    return out
+
+
+# tag: (weight, multipliers). w woman, m man, y under 35, o over 62, k children at home, h a house, r good income
+INTERESTS: dict[str, tuple[float, dict[str, float]]] = {
+    "cooking": (3.2, {"w": 1.2}), "baking": (1.8, {"w": 1.7, "k": 1.3}), "coffee": (2.6, {}), "tea": (1.2, {"w": 1.3}), "barbecue": (1.5, {"m": 2.0, "h": 1.6}),
+    "snacks": (1.8, {"y": 1.4}), "gardening": (2.0, {"h": 2.0, "o": 1.5, "y": 0.6}), "diy": (1.9, {"m": 1.8, "h": 1.7}), "home_decor": (1.7, {"w": 1.8}),
+    "furniture": (0.8, {}), "bedding": (0.8, {"w": 1.2}), "cleaning": (1.4, {"k": 1.3}), "kitchen_appliances": (1.2, {}), "audio": (1.0, {"m": 1.6}),
+    "gaming": (2.0, {"m": 1.6, "y": 2.3, "o": 0.25}), "computing": (1.1, {"m": 1.7}), "phone": (1.2, {"y": 1.4}), "smart_home": (0.8, {"m": 1.3, "r": 1.4}),
+    "photography": (0.8, {}), "tv": (1.8, {"o": 1.3}), "running": (1.2, {"o": 0.4, "r": 1.3}), "cycling": (0.9, {"m": 1.4}), "yoga": (1.0, {"w": 2.2}),
+    "strength": (1.3, {"m": 1.4, "y": 1.6, "o": 0.5}), "hiking": (1.4, {}), "swimming": (0.7, {}), "team_sports": (0.8, {"m": 1.5, "y": 1.4, "k": 1.4, "o": 0.3}),
+    "fishing": (1.0, {"m": 2.2}), "golf": (0.7, {"m": 1.9, "r": 1.7}), "skincare": (1.5, {"w": 2.4}), "makeup": (1.2, {"w": 3.0, "m": 0.15, "o": 0.6}),
+    "haircare": (1.0, {"w": 1.9}), "shaving": (0.5, {"m": 1.8}), "fragrance": (0.9, {}), "vitamins": (1.5, {"o": 1.6}), "mobility": (0.35, {"o": 4.0, "y": 0.1}),
+    "formalwear": (0.5, {}), "outerwear": (0.9, {}), "workwear": (0.7, {"m": 1.6, "o": 0.4}), "jewellery": (0.9, {"w": 2.0, "m": 0.5}),
+    "fiction": (1.8, {"w": 1.4, "o": 1.3}), "nonfiction": (1.2, {}), "business_books": (0.6, {"r": 1.5}), "crafts": (1.6, {"w": 1.9, "o": 1.3, "m": 0.5}),
+    "painting": (0.6, {}), "music_making": (0.8, {"m": 1.3}), "board_games": (0.9, {"k": 1.5}), "puzzles": (1.0, {"o": 1.6}), "stationery": (0.6, {"w": 1.5}),
+    "home_office": (0.8, {"o": 0.4}), "travel": (1.6, {"r": 1.6}), "car": (1.3, {"m": 2.0}), "party": (0.8, {"w": 1.4, "k": 1.4}), "religious_festive": (0.9, {"o": 1.3}),
+}
+PET_TAGS = {"dog": "dog", "cat": "cat", "fish_tank": "fish_tank", "bird": "bird"}
+
+
+def _interest_weights(life: Life, day: date) -> dict[str, float]:
+    age = (day - life.born).days / 365.25
+    home = _at(life.homes, day)
+    marks = {"w" if life.sex == "woman" else "m", "y" if age < 35 else "o" if age >= 62 else "", "h" if home["home_type"] in HOUSES else "",
+             "k" if any(m["relation"] == "child" and _there(m, day) for m in life.household) else "", "r" if means_of(_income_on(life.incomes, day), 2) == 2 else ""}
+    # Damped, so that a person's sex or age says little about any one of their tastes.
+    return {tag: base * math.prod(f**0.75 for mark, f in more.items() if mark in marks) for tag, (base, more) in INTERESTS.items()}
+
+
+def _interests(rng: Random, life: Life, traits: Mapping[str, float], first: date) -> list[tuple[date, dict[str, float]]]:
+    """Weights from each date on. Tastes drift: every year or so something is taken up or dropped, more often by those who like new things."""
+    weights = _interest_weights(life, first)
+    count = min(11, max(3, round(rng.gauss(6.2, 1.9))))
+    mine: dict[str, float] = {}
+    while len(mine) < count:
+        tag = pick(rng, {t: w for t, w in weights.items() if t not in mine})
+        mine[tag] = round(min(0.95, max(0.3, rng.gauss(0.62, 0.17))), 2)
+    wear = {"woman": ("womenswear",), "man": ("menswear",)}.get(life.gender, ("womenswear", "menswear"))
+    for tag in wear:
+        mine[tag] = round(min(0.95, max(0.15, rng.gauss(0.55, 0.2))), 2)
+    out = [(first, {**mine, **_pet_tags(life, first)})]
+    day = first
+    while True:
+        day += timedelta(days=int(rng.expovariate(1 / 1.0) * 365 * (1.6 - 0.9 * traits["novelty"])) + 60)
+        if day > LAST_DAY:
+            break
+        hobbies = [t for t in mine if t in names.HOBBIES]
+        if rng.random() < 0.55 or len(hobbies) < 2:
+            fresh = {t: w for t, w in _interest_weights(life, day).items() if t not in mine and t in names.HOBBIES}
+            tag = pick(rng, fresh)
+            mine[tag] = round(rng.uniform(0.5, 0.95), 2)
+            life.events.append(LifeEvent(day, "new_hobby", tag))
+        else:
+            tag = rng.choice(hobbies)
+            del mine[tag]
+            life.events.append(LifeEvent(day, "dropped_hobby", tag))
+        for t in rng.sample(sorted(mine), 2):
+            mine[t] = round(min(0.95, max(0.15, mine[t] + rng.gauss(0, 0.13))), 2)
+        out.append((day, {**mine, **_pet_tags(life, day)}))
+    return out
+
+
+def _pet_tags(life: Life, day: date) -> dict[str, float]:
+    return {PET_TAGS[p["kind"]]: 0.8 for p in life.pets if p["kind"] in PET_TAGS and _there(p, day)}
+
+
+def _body(rng: Random, life: Life) -> dict[str, Any]:
+    """Sizes as the catalogue writes them: letters, and European shoe sizes."""
+    woman = life.sex == "woman"
+    height = rng.gauss(161.5, 6.7) if woman else rng.gauss(175.5, 7.2)
+    height -= {"hispanic": 3.0, "asian": 3.0}.get(life.cell["group"], -0.6)
+    bmi = min(48.0, max(17.5, rng.lognormvariate(math.log(28.4), 0.19)))
+    girth = (bmi - 28.4) / 5.5 + (height - (161.5 if woman else 175.5)) / 14
+    letters = ("XS", "S", "M", "L", "XL", "XXL")
+    top = 2.5 + girth * 1.15 + rng.gauss(0, 0.35)
+    bottom = top + rng.gauss(0.15 if woman else 0.0, 0.6)
+    letter = lambda x: letters[min(5, max(0, round(x)))]  # noqa: E731
+    shoe = rng.gauss(39.3 + (height - 161.5) * 0.11, 1.0) if woman else rng.gauss(43.6 + (height - 175.5) * 0.12, 1.1)
+    low, high = (35, 43) if woman else (39, 48)
+    return {"top": letter(top), "bottom": letter(bottom), "shoe": str(min(high, max(low, round(shoe)))), "height_cm": round(height), "weight_lb": round(bmi * (height / 100) ** 2 * 2.2046)}
+
+
+def _voice(rng: Random, life: Life, traits: Mapping[str, float], age: float) -> tuple[str, float, float]:
+    english = life.cell["english"]
+    chance = {0: 0.0, 1: 0.25 if life.cell["foreign"] else 0.03, 2: 0.75, 3: 0.95, 4: 0.97}[english]
+    if rng.random() < chance:
+        voice = "second_language"
+    else:
+        voice = pick(rng, {"plain": 3.0, "terse": 2.2 - 1.4 * traits["openness"], "chatty": 0.4 + 1.9 * traits["openness"], "formal": 0.5 + max(0, age - 40) / 45,
+                           "blunt": 1.7 - 1.1 * traits["patience"], "anxious": 0.9, "warm": 0.6 + 1.1 * traits["patience"]})
+    middle = 0.15 + 0.6 * traits["openness"] + {"terse": -0.2, "chatty": 0.15, "blunt": -0.08}.get(voice, 0)
+    detail = min(1.0, max(0.0, rng.gauss(middle, 0.16)))
+    typing = min(1.0, max(0.0, rng.betavariate(1.5, 3.6) + (0.08 if voice == "second_language" else 0) + (0.06 if life.edu == 0 else 0)))
+    return voice, round(detail, 3), round(typing, 3)
+
+
+def _channels(rng: Random, age: float) -> dict[str, float]:
+    """After YouGov 2025: the phone grows with age (25% of the youngest, 52% of the oldest prefer it). Shops see less of it than other firms do."""
+    phone = 0.16 + 0.0045 * max(0.0, age - 20)
+    chat = max(0.1, 0.42 - 0.005 * max(0.0, age - 20))
+    raw = {"email": rng.gammavariate(1.6 * (1 - phone - chat) + 0.05, 1), "chat": rng.gammavariate(1.6 * chat + 0.05, 1), "phone": rng.gammavariate(1.6 * phone + 0.05, 1)}
+    total = sum(raw.values()) + 1e-9
+    return {c: round(0.04 + 0.88 * raw[c] / total, 3) for c in CHANNELS}
+
+
+def _opened(rng: Random, life: Life) -> date:
+    """A quarter of the accounts are from the last 16 months. Some were opened when something in life changed."""
+    adult = max(date(2018, 1, 1), life.born.replace(year=life.born.year + 18, day=min(life.born.day, 28)))
+    recent = date(2025, 7, 1)
+    low, high = (max(adult, recent), date(2026, 10, 31)) if rng.random() < 0.24 or adult >= recent else (adult, recent - timedelta(days=1))
+    reasons = [e.when for e in life.events if low <= e.when <= high and e.event in ("moved_home", "birth", "new_pet", "injury", "bought_home", "new_job")]
+    if reasons and rng.random() < 0.25:
+        return min(high, rng.choice(reasons) + timedelta(days=rng.randrange(40)))
+    return low + timedelta(days=int(rng.random() * ((high - low).days + 1)))
+
+
+# --- looking things up -----------------------------------------------------------------------------------------------
+
+def _there(entry: Mapping[str, Any], day: date) -> bool:
+    return entry["from"] <= day and (entry["until"] is None or day < entry["until"])
+
+
+def _at(spells: list[dict[str, Any]], day: date) -> dict[str, Any]:
+    return next((s for s in reversed(spells) if s["from"] <= day), spells[0])
+
+
+def _income_on(incomes: Iterable[tuple[date, int]], day: date) -> int:
+    known = list(incomes)
+    return next((x for since, x in reversed(known) if since <= day), known[0][1])
+
+
+def state_on(person: Person, chain: str, day: date) -> str:
+    """`chain` is work, partnership, home, family or health."""
+    return person.states[chain][min(MONTHS - 1, max(0, month_of(day)))]
+
+
+def household_on(person: Person, day: date) -> list[dict[str, Any]]:
+    return [m for m in person.household if _there(m, day)]
+
+
+def home_on(person: Person, day: date) -> dict[str, Any]:
+    return _at(person.demography["homes"], day)
+
+
+def income_on(person: Person, day: date) -> int:
+    return _income_on(person.demography["incomes"], day)
+
+
+def snapshot(person: Person, day: date) -> dict[str, str] | None:
+    """The person on that day in the census file's own categories. None if under 18."""
+    age = age_on(person.born, day)
+    if age < 18:
+        return None
+    home, there, income = home_on(person, day), household_on(person, day), income_on(person, day)
+    d = person.demography
+    return {
+        "ages": str(max(a for a in (18, 25, 35, 45, 55, 65, 75) if a <= age)), "sex": d["sex"], "region": home["region"], "group": d["group"],
+        "lang": d["language"] if d["language"] in ("english", "spanish") else "other", "foreign": "yes" if d["born_abroad"] else "no",
+        "partnership": state_on(person, "partnership", day), "work": state_on(person, "work", day), "place": state_on(person, "home", day),
+        "home": home["home_type"], "income": str(max(x for x in (0, 25, 50, 75, 100, 150, 200) if x * 1000 <= income)),
+        "edu": str(next(e for since, e in reversed(d["schooling"]) if since <= day)),
+        "disability": "yes" if state_on(person, "health", day) in ("limited", "disabled") else "no",
+        "young": "yes" if any(age_on(m["born"], day) < 18 for m in there) else "no", "alone": "no" if there else "yes",
+    }
+
+
+CHECKED = ("ages", "sex", "region", "group", "lang", "foreign", "partnership", "work", "place", "home", "income", "edu", "disability", "young", "alone")
+
+
+def against_census(people: Iterable[Person], day: date = date(2024, 7, 1)) -> list[dict[str, Any]]:
+    """Target and result for every category, over all adults and by age where the census head has it."""
+    seen = [s for p in people if (s := snapshot(p, day))]
+    targets, out = census()[0]["targets"], []
+    for field_ in CHECKED:
+        tables = [("all", targets[field_], seen)]
+        tables += [(age, shares, [s for s in seen if s["ages"] == age]) for age, shares in targets.get(f"{field_}_by_age", {}).items()]
+        for age, shares, rows in tables:
+            for value, target in shares.items():
+                out.append({"field": field_, "age": age, "value": value, "target": target, "result": sum(s[field_] == value for s in rows) / max(1, len(rows)), "n": len(rows)})
+    return out
+
+
+# --- circumstances ---------------------------------------------------------------------------------------------------
+# `rate` in source/circumstances.jsonl is read as the share of all people who have it at some time in the six years, before SCALE. Who gets it
+# follows `needs` and a weight (`_leaning`); when it starts and stops follows the life.
+
+SCALE = 0.7  # brings the number in force at a time to about 2.5 per person
+MOST = 7
+LONG_AGO = date(1920, 1, 1)
+Span = tuple[date, date | None]
+YEARLY = {"weight_change": 0.12, "new_provider": 0.13, "new_tv": 0.16, "switched_phone": 0.03, "doctor_cleared": 0.12, "operation": 0.16, "faded": 0.05}
+
+
+@lru_cache(maxsize=1)
+def kinds() -> dict[str, dict[str, Any]]:
+    """As written in the file. `goods.load_circumstances` checks it; only who and when matter here."""
+    with open(SOURCE / "circumstances.jsonl") as lines:
+        return {k["id"]: k for line in lines if line.strip() for k in [json.loads(line)]}
+
+
+def _years_on(day: date, years: float) -> date:
+    return day + timedelta(days=round(years * 365.25))
+
+
+def _both(a: list[Span], b: list[Span]) -> list[Span]:
+    """Where two lists of spans overlap."""
+    out = []
+    for since, until in a:
+        for start, end in b:
+            low, high = max(since, start), min(until or date.max, end or date.max)
+            if low < high:
+                out.append((low, None if high == date.max else high))
+    return out
+
+
+def _relatives(person: Person, relation: str) -> list[dict[str, Any]]:
+    seen = {(m["name"], m["born"]): m for m in (*person.demography["family"], *person.household) if m["relation"] == relation}
+    return list(seen.values())
+
+
+def _home_spans(person: Person, fits: Any) -> list[Span]:
+    homes = person.demography["homes"]
+    return [(h["from"], homes[i + 1]["from"] if i + 1 < len(homes) else None) for i, h in enumerate(homes) if fits(h)]
+
+
+def _need(person: Person, need: str, value: Any) -> list[Span]:
+    """When a need of the file holds for the person."""
+    always: list[Span] = [(LONG_AGO, None)]
+    if need == "not_with":
+        return always
+    if need == "gender":
+        return always if {"female": "woman", "male": "man"}.get(value, value) == person.gender else []
+    if need == "age":
+        return [(_years_on(person.born, value[0]), _years_on(person.born, value[1]))]
+    if need == "pet":
+        return [(p["from"], p["until"]) for p in person.pets if p["kind"] == value]
+    if need == "pet_size":
+        wanted = {"large": ("large", "giant")}.get(value, (value,))
+        return [(p["from"], p["until"]) for p in person.pets if p["size"] in wanted]
+    if need == "child_age":
+        there = [(m["from"], m["until"], m["born"]) for m in person.household if m["relation"] == "child"]
+        return [x for since, until, born in there for x in _both([(since, until)], [(_years_on(born, value[0]), _years_on(born, value[1]))])]
+    if need == "tenure":
+        return _home_spans(person, (lambda h: h["tenure"] == "rent" and h["place"] != "with_family") if value == "renter" else lambda h: h["place"] == "owning")
+    if need == "home_type":
+        types = {t for v in value for t in {"apartment": ("small_building", "apartment_block", "large_building"), "mobile": ("mobile_home",),
+                                            "house": ("detached", "attached")}[v]}
+        return _home_spans(person, lambda h: h["home_type"] in types)
+    if need == "phone":
+        phones = person.demography["phones"]
+        return [(since, phones[i + 1][0] if i + 1 < len(phones) else None) for i, (since, system) in enumerate(phones) if system == value]
+    if need == "partnered":
+        return [(m["from"], m["until"]) for m in person.household if m["relation"] == "partner"]
+    if need == "parent_age":
+        return [(_years_on(m["born"], value[0]), m.get("died")) for m in _relatives(person, "parent") if not (m.get("dies") and m["until"] and not m.get("died"))]
+    raise ValueError(f"unknown need {need!r}")
+
+
+def _complaints(person: Person, what: str, kind: str) -> list[Span]:
+    return [(c["from"], c["until"]) for c in person.demography["complaints"] if c["what"] == what and c["kind"] == kind]
+
+
+def _spans(person: Person, kind: Mapping[str, Any], first: date) -> list[Span]:
+    """When the person can have it, cut to what touches the clock for at least two months."""
+    spans: list[Span] = [(person.born, None)]
+    for need, value in kind["needs"].items():
+        spans = _both(spans, _need(person, need, value))
+    if kind["id"] == "back_injury":
+        spans = _both(spans, _complaints(person, "injury", "back") + _complaints(person, "limitation", "walking"))
+    elif kind["id"] == "wrist_injury":
+        spans = _both(spans, _complaints(person, "injury", "wrist"))
+    elif kind["group"] == "home":
+        spans = _both(spans, _home_spans(person, HOME_FITS.get(kind["id"], lambda h: True)))
+    least = 21 if kind["id"].endswith("_injury") else 60
+    return [(a, b) for a, b in spans if (min(b or LAST_DAY, LAST_DAY) - max(a, first)).days >= least]
+
+
+HOME_FITS = {
+    "small_apartment": lambda h: h["bedrooms"] <= 2, "tiny_counter": lambda h: h["bedrooms"] <= 3 and h["home_type"] != "detached" or h["built"] < 1970,
+    "old_wiring": lambda h: h["built"] < 1980, "narrow_stairs": lambda h: h["built"] < 1990 and h["home_type"] != "mobile_home",
+    "no_outdoor_space": lambda h: not h["land"], "induction_hob": lambda h: h["place"] != "sharing",
+}
+
+
+def _leaning(person: Person, kind: str) -> float:
+    """How likely this person is to have it, against others who can."""
+    t, sizes, age, woman = person.traits, person.sizes, age_on(person.born, date(2024, 1, 1)), person.demography["sex"] == "woman"
+    likes = {tag for _, weights in person.interests for tag in weights}
+    complaints = {c["kind"] for c in person.demography["complaints"]}
+    height = (sizes["height_cm"] - (161.5 if woman else 175.5)) / 7
+    letters = "XS S M L XL XXL".split()
+    if kind == "tall":
+        return math.exp(2.2 * height) if height > 0.6 else 0.0
+    if kind == "petite":
+        return math.exp(-1.8 * height) if height < -0.5 else 0.0
+    if kind == "between_sizes":
+        return 1.0 + 2.5 * abs(letters.index(sizes["top"]) - letters.index(sizes["bottom"]))
+    if kind == "small_hands":
+        return math.exp(-0.7 * height) * (1.8 if woman else 0.6)
+    if kind == "big_head":
+        return 1.6 if not woman else 0.6
+    if kind == "low_sugar":
+        return max(0.2, (age - 18) / 35)
+    if kind == "no_caffeine":
+        return (0.3 if "coffee" in likes else 1.0) * max(0.5, age / 50)
+    if kind == "vegan":
+        return 0.0 if likes & {"barbecue", "fishing"} else 1.5 if age < 40 else 0.8
+    if kind == "sleeps_hot":
+        return 2.0 if woman and 43 <= age <= 60 else 1.0
+    if kind == "fragrance_sensitive":
+        return 0.0 if likes & {"fragrance"} else 1.0
+    if kind == "wool_itch":
+        return 1.2 if woman else 0.8
+    if kind == "nickel_allergy":
+        return 1.6 if woman else 0.5
+    if kind == "hates_assembly":
+        return (0.15 if "diy" in likes else 1.0) * (1.5 - t["patience"])
+    if kind == "no_apps":
+        return (0.0 if likes & {"smart_home", "gaming"} else 1.0) * max(0.5, (age + 10) / 55)
+    if kind == "old_tv":
+        return (0.3 if likes & {"tv", "gaming", "audio"} else 1.0) * max(0.4, age / 50)
+    if kind == "low_vision":
+        return (8.0 if "sight" in complaints else 1.0) * max(0.1, (age - 40) / 25)
+    if kind == "back_injury":
+        return 1.0 if "back" in complaints else 0.15
+    if kind == "orders_to_compare":
+        return 0.2 + 2.5 * t["indecisive"]
+    if kind == "one_event":
+        return 0.3 + 1.5 * t["return_habit"]
+    if kind == "partner_vetoes":
+        return 0.6 + t["impulsive"]
+    if kind == "noise_sensitive":
+        return 1.0 + 0.8 * ("hearing" in complaints)
+    return 1.0
+
+
+def _begins(rng: Random, kind: Mapping[str, Any], person: Person, span: Span) -> date:
+    since, until = span
+    known, last = kind["known_after"], min(until or LAST_DAY, LAST_DAY)
+    if kind["id"] in ("iphone_home", "android_home", "mouthing_toddler", "sleeping_baby", "back_injury", "wrist_injury"):
+        return since
+    if kind["id"] == "low_vision" and (seen := _complaints(person, "limitation", "sight")):
+        return max(since, seen[0][0])
+    if kind["id"] == "helps_parent" and (cares := [e.when for e in person.life if e.event == "became_carer" and since <= e.when < last]):
+        return cares[0]
+    if kind["group"] == "home" and (known != "event" or rng.random() < 0.6):
+        return since
+    if known in ("diagnosis", "event"):
+        low = max(since, _years_on(last, -16))
+        return low + timedelta(days=int(rng.random() ** 0.8 * max(1, (last - low).days - 60)))
+    return since
+
+
+def _ends(rng: Random, kind: Mapping[str, Any], person: Person, since: date, until: date | None, first: date) -> date | None:
+    """`until` is when the needs stop holding. What the file calls the end can come sooner; for homes, the thing can also move along."""
+    event, chance = kind["ends"]["event"], kind["ends"]["chance"]
+    if event == "moved_home":
+        fits = _spans(person, kind, date(2000, 1, 1))
+        homes = [h["from"] for h in person.demography["homes"] if h["from"] > since]
+        for moved in homes:
+            if rng.random() < chance or not any(a <= moved and (b is None or moved < b) for a, b in fits):
+                return moved
+        return None
+    if event == "healed":
+        return until if until is None or rng.random() < chance else None
+    if event in YEARLY:
+        day = max(since, first)
+        while True:
+            day += timedelta(days=30 + int(rng.expovariate(YEARLY[event]) * 365.25))
+            if day > min(until or LAST_DAY, LAST_DAY):
+                return until
+            if rng.random() < chance:
+                if event != "faded":
+                    person.life.append(LifeEvent(day, event, kind["id"]))
+                return day
+    return until
+
+
+def _circumstances(rng: Random, person: Person, usual: Mapping[str, float]) -> list[Circumstance]:
+    """`usual` is the mean leaning of each kind over everybody, those who cannot have it included."""
+    first = max(month_start(0), _years_on(person.born, 18))
+    out: dict[str, Circumstance] = {}
+    for name in rng.sample(sorted(kinds()), len(kinds())):
+        kind = kinds()[name]
+        if len(out) >= MOST or usual[name] <= 0 or any(other in out for other in kind["needs"].get("not_with", ())):
+            continue
+        roll = rng.random()
+        if roll >= min(0.92, kind["rate"] * SCALE * _leaning(person, name) / usual[name]):  # cheap test first
+            continue
+        spans = _spans(person, kind, first)
+        if not spans:
+            continue
+        span = rng.choices(spans, [(min(b or LAST_DAY, LAST_DAY) - max(a, first)).days for a, b in spans])[0]
+        since = _begins(rng, kind, person, span)
+        until = _ends(rng, kind, person, since, span[1], first)
+        if until and (until <= first or until <= since):
+            continue
+        aware = since if kind["known_after"] != "bad_buy" else max(since, first - timedelta(days=rng.randrange(2200))) if rng.random() < 0.5 else None
+        if aware and until and aware >= until:
+            aware = since
+        out[name] = Circumstance(name, since, until, aware)
+    return sorted(out.values(), key=lambda c: (c.since, c.kind))
+
+
+# --- putting a person together ---------------------------------------------------------------------------------------
+
+EDUCATION = ("no high school diploma", "high school", "some college", "bachelor's degree", "graduate degree")
+
+
+def _family(life: Life) -> list[dict[str, Any]]:
+    """Children, parents and grandchildren who live elsewhere at the end, and parents who died on the way."""
+    at_home = {id(m) for m in life.household if m["until"] is None}
+    return [m for m in life.kin if id(m) not in at_home]
+
+
+def _phones(rng: Random, life: Life, first: date) -> list[tuple[date, str]]:
+    """iOS on 57% of phones (StatCounter), more among the young and the well-off."""
+    x = 0.25 + (0.6 if life.age < 35 else 0) + 0.35 * (life.means - 1) - (0.25 if life.age > 65 else 0)
+    phones = [(LONG_AGO, "ios" if rng.random() < 1 / (1 + math.exp(-x)) else "android")]
+    day = first
+    while (day := day + timedelta(days=int(rng.expovariate(0.03) * 365) + 1)) <= LAST_DAY:
+        phones.append((day, "android" if phones[-1][1] == "ios" else "ios"))
+        life.events.append(LifeEvent(day, "switched_phone", phones[-1][1]))
+    return phones
+
+
+def _wealth(rng: Random, life: Life) -> int:
+    """1 to 5, not the same as income: an old owner on a pension, a high earner in debt."""
+    x = {0: 1.6, 1: 2.7, 2: 3.8}[life.means] + (0.6 if life.place == "owning" else -0.5) + (life.age - 45) / 40 + rng.gauss(0, 0.7)
+    return min(5, max(1, round(x)))
+
+
+def _person(index: int, seed: int, cell: Mapping[str, Any], start: int, tallies: Mapping[str, Tally] | None = None) -> Person:
+    rng = Random(f"{seed}|person|{index}")
+    life = Life(cell, start, rng, tallies)
+    life.run()
+    first = month_start(start)
+    traits = _traits(rng, life.age)
+    interests = _interests(rng, life, traits, first)
+    voice, detail, typing = _voice(rng, life, traits, life.age)
+    home = life.homes[-1]
+    demography = {
+        "sex": life.sex, "group": cell["group"], "language": cell["language"], "english": cell["english"], "born_abroad": bool(cell["foreign"]),
+        "years_in_us": cell["years_here"], "region": home["region"], "setting": home["setting"], "home_type": home["home_type"], "tenure": home["tenure"],
+        "place": life.place, "bedrooms": home["bedrooms"], "built": home["built"], "income": life.incomes[-1][1], "wealth": _wealth(rng, life),
+        "education": EDUCATION[life.edu], "work": life.work, "occupation": life.occupation, "self_employed": bool(cell["self_employed"]),
+        "internet": bool(cell["internet"]), "vehicles": cell["vehicles"], "phone": None, "phones": _phones(rng, life, first), "together_since": life.since if life.partner else None,
+        "homes": life.homes, "incomes": life.incomes, "schooling": life.schooling, "complaints": life.complaints, "family": _family(life),
+    }
+    demography["phone"] = demography["phones"][-1][1]
+    life.events.sort(key=lambda e: e.when)
+    return Person(
+        person_id=f"p{index:05d}", name=life.name, gender=life.gender, born=life.born, demography=demography, household=life.household, pets=life.pets,
+        traits=traits, orders_per_year=round(min(80.0, max(1.0, rng.lognormvariate(math.log(7) + 0.08 * (life.means - 1), 0.92))), 1), interests=interests,
+        sizes=_body(rng, life), life=life.events, states=life.states, circumstances=[], voice=voice, detail=detail, typing=typing,
+        channel_taste=_channels(rng, life.age), account_opened=_opened(rng, life))
+
+
+def _finish(person: Person, seed: int, usual: Mapping[str, float]) -> Person:
+    rng = Random(f"{seed}|circumstances|{person.person_id}")
+    person.circumstances = _circumstances(rng, person, usual)
+    person.life.sort(key=lambda e: e.when)
+    person.backstory = names.backstory(person, Random(f"{seed}|story|{person.person_id}"))
+    return person
+
+
 # --- the sample ------------------------------------------------------------------------------------------------------
 
 def _starts(n: int, seed: int) -> list[tuple[dict[str, Any], int]]:
@@ -1100,3 +1633,42 @@ def _starts(n: int, seed: int) -> list[tuple[dict[str, Any], int]]:
     starts += [(rng.choice(young), 1 + int(rng.random() * (months - 1))) for _ in range(newcomers)]
     rng.shuffle(starts)
     return starts
+
+
+def _first_half(job: tuple[int, int, list[tuple[dict[str, Any], int]]]) -> tuple[list[Person], dict[str, float]]:
+    offset, seed, starts = job
+    people = [_person(offset + i, seed, cell, start) for i, (cell, start) in enumerate(starts)]
+    first = month_start(0)
+    return people, {name: sum(_leaning(p, name) for p in people if _spans(p, kind, max(first, _years_on(p.born, 18)))) for name, kind in kinds().items()}
+
+
+def _second_half(job: tuple[int, dict[str, float], list[Person]]) -> list[Person]:
+    seed, usual, people = job
+    return [_finish(p, seed, usual) for p in people]
+
+
+CHUNK = 250
+
+
+def build_people(n: int = 12_000, seed: int = 1, processes: int | None = None) -> list[Person]:
+    """The same `n` and `seed` give the same people, whatever the number of processes."""
+    starts = _starts(n, seed)
+    jobs = [(i, seed, starts[i:i + CHUNK]) for i in range(0, n, CHUNK)]
+    life_chains(), donors(), kinds()  # built once, before the processes are forked
+    processes = processes or min(len(jobs), os.cpu_count() or 1)
+    if processes == 1:
+        halves = [_first_half(j) for j in jobs]
+        usual = {name: sum(h[1][name] for h in halves) / n for name in kinds()}
+        return [p for h in halves for p in _second_half((seed, usual, h[0]))]
+    with ProcessPoolExecutor(processes) as pool:
+        halves = list(pool.map(_first_half, jobs))
+        usual = {name: sum(h[1][name] for h in halves) / n for name in kinds()}
+        return [p for part in pool.map(_second_half, [(seed, usual, h[0]) for h in halves]) for p in part]
+
+
+def check_chains(n: int = 1500, seed: int = 2) -> dict[str, Comparison]:
+    """Walks `n` lives and holds every move of every chain against the row that it was drawn from."""
+    tallies = {name: Tally() for name in life_chains()}
+    for i, (cell, start) in enumerate(_starts(n, seed)):
+        Life(cell, start, Random(f"{seed}|person|{i}"), tallies).run()
+    return {name: tally.compare() for name, tally in tallies.items()}

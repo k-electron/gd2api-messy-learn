@@ -187,3 +187,15 @@ PETS = ("Bella Max Luna Charlie Lucy Cooper Daisy Buddy Bailey Rocky Sadie Molly
 ILLNESSES = {"pneumonia": 0.14, "gallbladder surgery": 0.13, "a bad infection": 0.14, "heart trouble": 0.14, "an operation": 0.16, "kidney stones": 0.1,
              "a hernia operation": 0.08, "a blood clot": 0.05, "cancer treatment": 0.06}
 DEGREES = {1: "high school", 2: "associate degree", 3: "bachelor's degree", 4: "master's degree"}
+# Interests that people take up and drop, with the words for them.
+HOBBIES = {
+    "baking": "baking", "barbecue": "smoking meat on weekends", "gardening": "gardening", "diy": "fixing up the house", "audio": "listening to records",
+    "gaming": "video games", "computing": "building computers", "photography": "photography", "running": "running", "cycling": "cycling", "yoga": "yoga",
+    "strength": "lifting weights", "hiking": "hiking", "swimming": "swimming laps", "team_sports": "playing in a rec league", "fishing": "fishing", "golf": "golf",
+    "fiction": "reading novels", "nonfiction": "reading history", "crafts": "crafts", "painting": "painting", "music_making": "playing an instrument",
+    "board_games": "board games", "puzzles": "jigsaw puzzles", "travel": "traveling", "cooking": "cooking", "skincare": "skincare", "coffee": "making good coffee",
+    "makeup": "makeup",
+}
+
+def backstory(person, rng):
+    return ""

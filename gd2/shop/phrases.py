@@ -71,6 +71,31 @@ AGENT_NEVER = re.compile(  # lines that claim what this shop cannot know, or tha
     r"|down to two|first while the first|the smaller of the two|the big one|Based on what you have told|For a first one", re.I)
 
 
+PLANTS = [(kind, re.compile(text, re.I)) for kind, text in (
+    # Words of an agent that would put a circumstance into the record. Such a line needs that the customer has just told that very thing.
+    ("wide_feet", r"\b(extra[- ])?wide (feet|foot|width|fit)|\bwider (fit|width)"), ("narrow_feet", r"\bnarrow(er)? (feet|foot|width|fit)|heels? (slip|lift)"),
+    ("tall", r"\b(you're|being|for) (so |very )?tall\b|long arms"), ("petite", r"\bpetite\b|you're short\b"), ("between_sizes", r"between (two )?sizes"),
+    ("small_hands", r"small(er)? hands"), ("big_head", r"(big|large)(ger|r)? head"), ("fragrance_sensitive", r"fragrance|perfume|scent"),
+    ("wool_itch", r"\bwool\b|\bitch|your skin"), ("nickel_allergy", r"nickel"), ("latex_allergy", r"latex"), ("sleeps_hot", r"sleep(s|ing)? (hot|warm)|night sweats"),
+    ("noise_sensitive", r"too loud|loud noise|sensitive to (noise|sound)"), ("gluten_free", r"gluten|celiac"), ("no_caffeine", r"caffeine|decaf"),
+    ("low_sugar", r"\bsugar\b|diabet"), ("vegan", r"vegan|animal products"), ("induction_hob", r"induction|cooktop|your stove"), ("narrow_stairs", r"\bstairs|staircase|doorway"),
+    ("small_apartment", r"small(er)? (apartment|place|room)|studio apartment"), ("tiny_counter", r"counter space|under your cabinets|little counter"),
+    ("no_drilling", r"\bdrill|landlord|\brenting\b"), ("no_outdoor_space", r"\b(balcony|yard|patio)\b"), ("old_wiring", r"wiring|neutral wire|breaker|two-prong"),
+    ("weak_wifi", r"(weak|bad|slow|spotty) (wi-?fi|internet)"), ("iphone_home", r"iphone"), ("android_home", r"android"), ("old_tv", r"old(er)? tv|your tv is"),
+    ("no_apps", r"without an app|don't (want|use) apps"), ("mouthing_toddler", r"toddler|chok(e|ing)|in (his|her|their) mouth"), ("sleeping_baby", r"\bbaby\b|\bnap(s|ping)?\b"),
+    ("heavy_chewer", r"chewer|(he|she|your dog) chews"), ("big_dog", r"(big|large) dog"), ("picky_cat", r"(picky|fussy) cat|your cat"),
+    ("helps_parent", r"your (mother|father|mom|dad|parents?)\b"), ("low_vision", r"eyesight|large print|your eyes|low vision"), ("back_injury", r"your back\b|bad back"),
+    ("wrist_injury", r"\bwrist"), ("hates_assembly", r"(hate|don't like|not up for).*(assembl|putting)"), ("hates_synthetics", r"polyester|synthetic"),
+    ("no_plastic_food", r"plastic"), ("partner_vetoes", r"your (partner|husband|wife|spouse)"), ("orders_to_compare", r"(order|bought) (two|both).*(compare|keep)"),
+    ("one_event", r"wedding|one (night|evening|event)|just for the (event|party)"),
+)]
+
+
+def plants(text: str) -> frozenset[str]:
+    """The circumstances that a text of the agent's would bring up."""
+    return frozenset(kind for kind, pattern in PLANTS if pattern.search(text))
+
+
 def _facts(line: dict[str, Any]) -> dict[str, str]:
     found = dict(line.get("facets") or {})
     if line.get("fault"):
@@ -186,6 +211,7 @@ class Line:
     moods: frozenset[str] | None
     text: str
     slots: frozenset[str]
+    kinds: frozenset[str] | None  # agent: only when the customer has told one of these
     needs: frozenset[str]  # all of them must hold for the person, the product or the talk so far
     facts: tuple[tuple[str, str], ...]
     months: frozenset[int] | None
@@ -214,6 +240,7 @@ class Setting:
     title: str = ""
     plural: bool = False
     defect: str | None = None
+    told: set[str] = field(default_factory=set)  # circumstances that came up in words so far, and hold now
     facts: dict[str, str] = field(default_factory=dict)
     used: set[int] = field(default_factory=set)
     openings: list[str] = field(default_factory=list)
@@ -230,6 +257,8 @@ class Setting:
         if line.fits and not any(word in self.title for word in line.fits):
             return False
         if line.who == "agent":
+            if line.kinds is not None and not line.kinds & self.told:
+                return False
             return all(self.facts.get(fact) == value for fact, value in line.facts)
         return all(self.facts.get(fact, value) == value for fact, value in line.facts)
 
@@ -279,8 +308,6 @@ def _line(number: int, raw: dict[str, Any]) -> Line:
     needs = {*raw.get("if", ()), *raw.get("assumes", ())}
     if raw.get("about_item"):
         needs.add(f"clash:{raw['topic']}")
-    if raw.get("kind"):
-        needs.add(f"told:{raw['kind']}")
     if raw.get("number"):
         needs.add(raw["number"])
     if raw.get("when"):
@@ -289,8 +316,12 @@ def _line(number: int, raw: dict[str, Any]) -> Line:
         needs |= {need for need, pattern in _FEATURES if pattern.search(text)}
     if act == "give_circumstance" and who == "customer" and "leather" in text and raw["topic"] == "hates_synthetics":
         needs.add("not:vegan")
+    kinds = None
+    if who == "agent" and act != "give_circumstance":
+        kind = raw.get("kind")
+        kinds = frozenset([kind] if isinstance(kind, str) else kind) if kind else plants(text) or None
     return Line(number, who, act, raw["topic"], raw["part"], int(raw.get("detail") or 2), _names(raw.get("voices")), _names(raw.get("channels")),
-                _names(raw.get("moods")), text, frozenset(SLOT.findall(text)), frozenset(needs), tuple(_facts(raw).items()),
+                _names(raw.get("moods")), text, frozenset(SLOT.findall(text)), kinds, frozenset(needs), tuple(_facts(raw).items()),
                 frozenset(raw["months"]) if raw.get("months") else None, raw.get("near"), tuple(raw["fits"]) if raw.get("fits") else None,
                 raw.get("defect"), questions(act, text), opening(text), bool(raw.get("starts")), bool(_AWKWARD.search(text)), bool(_NUMBER.search(text)))
 
@@ -318,6 +349,11 @@ class Bank:
         if not files:
             raise BankError(f"no phrase bank in {directory}")
         return cls(json.loads(row) for file in files for row in file.read_text(encoding="utf-8").splitlines() if row.strip())
+
+    def defects(self, product: dict[str, Any], cause: str = "defect") -> list[str]:
+        """Which kinds of defect the customers can put into words for this product (`Scene.subject` when a photo shows a defect)."""
+        title, lines = product["title"].lower(), self.index.get(("customer", "state_problem", f"{cause}/{product['subcategory']}", "core"), ())
+        return sorted({line.defect for line in lines if line.defect and (not line.fits or any(word in title for word in line.fits))})
 
     def has(self, who: str, act: str, topic: str) -> bool:
         return (who, act, topic) in self.topics
@@ -348,7 +384,8 @@ _BOOKS = {"Fiction", "Nonfiction", "Business & Careers"}
 _WHOSE = re.compile(r"^(women's|men's|kids'|boys'|girls'|toddler|baby|infant|teen|adult|unisex)\s+", re.I)
 _KEEP = {"TV", "GPS", "LED", "USB", "HDMI", "USB-C", "PC", "UV", "SPF", "HEPA", "T-Shirt", "T-Shirts", "ARC", "BBQ", "RC"}
 _SINGULAR_S = ("ss", "us", "is", "lens", "gps", "canvas", "atlas", "series")
-_BUNDLE = {"set", "kit", "pack", "trio", "bundle"}
+_BUNDLE = {"set", "kit", "pack", "trio", "bundle", "assortment", "concentrate"}
+_STOCK = {("cast", "iron"), ("cold", "brew"), ("moc", "toe"), ("rope", "toys")}  # words that stay together
 
 
 def spoken_name(product: dict[str, Any]) -> str:
@@ -362,7 +399,7 @@ def spoken_name(product: dict[str, Any]) -> str:
     while words and re.search(r"\d", words[0]):  # "12 V Compact Drill"
         words = words[2:] if len(words) > 2 and re.fullmatch(r"[\d.x-]+", words[0]) and len(words[1]) <= 6 else words[1:]
     for i, word in enumerate(words):
-        if i and (re.search(r"\d", word) or re.fullmatch(r"II|III|IV|V", word)):
+        if i and (re.search(r"\d", word) or re.fullmatch(r"II|III|IV|V|No\.?|Size", word)):
             words = words[:i]
             break
     if not words:
@@ -371,7 +408,8 @@ def spoken_name(product: dict[str, Any]) -> str:
     if small & {w.lower() for w in words}:
         words = words if len(words) <= 6 else words[:next(i for i, w in enumerate(words) if w.lower() in small)]
     else:
-        words = words[-3:] if words[-1].lower() in _BUNDLE else words[-2:]
+        long = words[-1].lower() in _BUNDLE or len(words) > 2 and (words[-3].lower(), words[-2].lower()) in _STOCK
+        words = words[-3:] if long else words[-2:]
     return " ".join(w if w in _KEEP or w.isupper() and len(w) > 1 else w.lower() for w in words)
 
 

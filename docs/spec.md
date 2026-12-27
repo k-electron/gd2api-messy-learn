@@ -73,9 +73,10 @@ A circumstance is a lasting fact about a person that makes some products a bad b
 walk-up, a wool allergy, a mother with arthritis for whom they buy, ordering two sizes to compare. `source/circumstances.jsonl`:
 
 ```json
-{"id": "induction_hob", "group": "home", "rate": 0.12, "needs": {"...": "who can have it"},
- "clash": {"...": "rule over what a listing shows"}, "safe": {"...": "rule: same kind of product, but fine"},
- "effect": 1.8, "ends": {"event": "moved_home", "chance": 0.5}, "photo": "hob_symbol", "reason_codes": {"changed_mind": 0.5}}
+{"id": "induction_hob", "meaning": "...", "group": "home", "rate": 0.08, "needs": {"...": "who can have it"},
+ "clash": {"...": "rule over what a listing shows"}, "safe": {"...": "rule: same kind of product, but fine"}, "effect": 2.2,
+ "known_after": "...", "ends": {"event": "moved_home", "chance": 0.7}, "photo": "hob_symbol", "reason_codes": {"changed_mind": 0.5},
+ "topics": ["..."], "basis": "judged; set above the real US share"}
 ```
 
 - `clash` may only use what the **listing** shows, so that a careful reader of conversation and listing can tell.
