@@ -1,5 +1,82 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Meet the shop: the messy shop</title>
-<link rel="icon" href="css/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="css/site.css"></head><body>
-<header class="top"><div class="wrap"><a class="brand" href="../"><img src="css/icon.svg" alt="" width="30" height="30">The messy shop</a><nav class="tabs" aria-label="Pages"><a href="how.html">How it works</a><a href="data.html" aria-current="page">Meet the shop</a><a href="results.html">Results</a></nav></div></header>
-<main class="wrap" style="padding-top:3rem"><h1>Meet the shop</h1><p>The customers, their orders and their conversations will be here as soon as the shop is generated.</p></main></body></html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meet the shop: the messy shop</title>
+<meta name="description" content="Browse the invented customers of an invented shop: their lives, their orders, and every email, chat and phone call, with what the shop can see and what only we know.">
+<meta property="og:title" content="Meet the people of the messy shop">
+<meta property="og:type" content="website">
+<link rel="icon" href="css/icon.svg" type="image/svg+xml">
+<link rel="preload" href="css/fonts/next.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/data.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the customers</a>
+<header class="top"><div class="wrap">
+  <a class="brand" href="../"><img src="css/icon.svg" alt="" width="30" height="30">The messy shop</a>
+  <nav class="tabs" aria-label="Pages"><a href="how.html">How it works</a><a href="data.html" aria-current="page">Meet the shop</a><a href="results.html">Results</a></nav>
+</div></header>
+
+<main id="main" class="wrap">
+  <div class="intro">
+    <h1>Meet the shop</h1>
+    <p class="lede">These customers never lived, but each has a past, a home, a way of talking and reasons for sending things back. You can look at them as the shop does, or see what it doesn't know.</p>
+    <p id="sample" class="note" hidden></p>
+    <dl id="totals" class="totals"></dl>
+  </div>
+
+  <section id="customers">
+    <h2>The customers</h2>
+    <p>None of the people shown here is in the test, so nothing on this page gives an answer away.</p>
+    <div id="people" class="people" role="group" aria-label="Choose a customer"></div>
+    <div class="views" role="group" aria-label="What to show">
+      <button class="btn" type="button" data-view="all" aria-pressed="true">Everything we know</button><button class="btn" type="button" data-view="shop" aria-pressed="false">Only what the shop sees</button>
+    </div>
+    <article id="person" aria-live="polite"></article>
+    <noscript><p>This page needs JavaScript to show the data.</p></noscript>
+  </section>
+
+  <section id="agents">
+    <h2>The agents</h2>
+    <p>They answer the emails, chats and calls. Their temper and their attention shape what a customer tells them, and how strict they are decides some of the refusals.</p>
+    <label class="sort">Show first <select id="agent-sort"><option value="listening-">who listens least</option><option value="listening">who listens best</option><option value="strictness">the strictest</option><option value="patience">the most patient</option><option value="patience-">the least patient</option></select></label>
+    <div id="agent-list" class="agents"></div>
+    <button id="agent-more" class="btn" type="button" hidden></button>
+  </section>
+
+  <section id="real">
+    <h2>Does it behave like a real store?</h2>
+    <p>Each bar is the range in which we would expect an ordinary general store, from published figures where there are any. The dot is what the invented people really did.</p>
+    <div id="bands"></div>
+  </section>
+
+  <section id="country">
+    <h2>The customers against the Census</h2>
+    <p>The population is meant to look like the adults of the United States on July 1, 2024. The ring is the share in the survey, and the dot is the share in the shop's population. Where the dot sits in the ring, the two agree.</p>
+    <div id="census-pick" class="picks" role="group" aria-label="Choose a figure"></div>
+    <div id="census"></div>
+  </section>
+
+  <section id="checks">
+    <h2>Do the data follow the chains?</h2>
+    <p>Behind the lives and conversations are <a href="how.html#chains">Markov chains</a>, tables with the odds of each next step. We counted every step in the finished data and worked the odds out again. Each row is a state, each column is what came next, and a darker cell means a likelier step. The larger number is what we counted, the smaller one is what the table asks for.</p>
+    <div id="chain-pick" class="picks" role="group" aria-label="Choose a chain"></div>
+    <div id="matrix"></div>
+    <div id="chain-list"></div>
+  </section>
+
+  <div class="doors three">
+    <a class="door" href="how.html">How it works<span>the whole method, with diagrams</span></a>
+    <a class="door" href="results.html">Results<span>eight questions, four contestants</span></a>
+    <a class="door" href="../">Start<span>the idea in two minutes</span></a>
+  </div>
+</main>
+
+<footer class="foot"><div class="wrap">
+  <p>All people, products and messages are invented, and the photos are drawn by a program. Population figures: US Census Bureau, American Community Survey 2024, one-year microdata, our calculations. The Census Bureau does not endorse this. The <a href="https://github.com/k-electron/gd2api-messy-learn">code and data</a> are on GitHub.</p>
+</div></footer>
+<script type="module" src="js/data.js"></script>
+</body>
+</html>

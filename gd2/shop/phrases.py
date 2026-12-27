@@ -41,6 +41,7 @@ _FACTS = [(re.compile(topic), fact, value, re.compile(text, re.IGNORECASE)) for 
                              r"|bottom of the truck"),
     (r"defect", "outside", "fine", r"(box|package|packaging) (was|is|looked|showed) (just |perfectly )?(fine|good|okay|gorgeous|no damage|perfect)|I think the box was okay"),
     (r"^delivery", "asked_around", "yes", r"neighbor|front desk|side door"),
+    (r"^(regret|defect|any|misfit|not_as|price|gift|late|to/)", "came", "lately", r"by Saturday it was back|just (came|arrived)|\bit came (today|yesterday)|this week"),
     (r"^gift", "gift", "receiver", r"(gave|given) (me|to me)|from my friend|got it as a gift|not the one who paid|use for it, bless|returning it|already been unwrapped"),
     (r"^gift", "gift", "giver", r"for my|\bI (bought|got|gave|brought|should have|wrapped)|my \{relative\}|he's|she's|\bhe\b|\bshe\b|purchased as a gift|present"),
     (r"^delivery", "parcel", "address", r"change the address|change of address"),
@@ -76,7 +77,8 @@ _FEATURES = [(need, re.compile(text, re.IGNORECASE)) for need, text in (
     ("cracked", r"cracked when"),
     ("shoes", r"\bsocks\b|\bshoes?\b|your foot|your toes"),
     ("hard", r"(all the|every|any) parts?\b|\bscrews?\b|\bbolts?\b|model number"),
-    ("wearable", r"size tag|size label|the tag\b|with it on"),
+    ("shoes", r"across the toe|living room, fine"),
+    ("wearable", r"signs of wear|(been|clearly|or) worn\b|\bworn (or|items|a bit|pair)|It's worn|Worn or|have been outside|size tag|size label|the tag\b|with it on"),
 )]
 AGENT_NEVER = re.compile(  # lines that claim what this shop cannot know, or that no answer fits
     r"last four|size in between|What came back wasn't|have a signature|has a signature|was sent to the card you paid|went out in full|pending charge"
@@ -340,7 +342,7 @@ def _line(number: int, raw: dict[str, Any]) -> Line:
     return Line(number, who, act, raw["topic"], raw["part"], int(raw.get("detail") or 2), _names(raw.get("voices")), _names(raw.get("channels")),
                 _names(raw.get("moods")), text, frozenset(SLOT.findall(text)), kinds, frozenset(needs), tuple(_facts(raw).items()),
                 frozenset(raw["months"]) if raw.get("months") else None, raw.get("near"), tuple(raw["fits"]) if raw.get("fits") else None,
-                raw.get("defect"), raw.get("fault"), questions(act, text), opening(text), bool(raw.get("starts")), bool(_AWKWARD.search(text)), bool(_NUMBER.search(text)))
+                raw.get("defect"), raw.get("fault"), ("denial",) if act == "ask_detail" and raw["topic"].startswith("denied/") else questions(act, text), opening(text), bool(raw.get("starts")), bool(_AWKWARD.search(text)), bool(_NUMBER.search(text)))
 
 
 class Bank:

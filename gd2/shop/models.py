@@ -362,7 +362,7 @@ def build(store_dir: Path = STORE_DIR, grid: Sequence[Settings] = GRID, ridges: 
     settings, tried, by_gbm = choose_settings([frame] * len(parts), parts, grid, workers)
     tell(f"gbm: {settings}")
     # The words get the same settings, a finer draw of columns and a simpler and a richer neighbour. The rows of each frame are its own.
-    told = [_with_words(frame, words, w.rows, w.hit, w.asked) for w in parts]
+    told = [(f, replace(here, truth=w.truth)) for w in parts for f, here in [_with_words(frame, words, w.rows, w.hit, w.asked)]]
     near = tuple(dict.fromkeys([replace(settings, trees=MOST_TREES), replace(settings, trees=MOST_TREES, feature_fraction=settings.feature_fraction * 2 if settings.feature_fraction < 0.5 else 1.0),
                                 replace(settings, trees=MOST_TREES, num_leaves=max(2, settings.num_leaves // 2)), replace(settings, trees=MOST_TREES, num_leaves=2 * settings.num_leaves + 1)]))  # fmt: skip
     text_settings, text_tried, by_text = choose_settings([f for f, _ in told], [w for _, w in told], near, workers)

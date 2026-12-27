@@ -233,9 +233,12 @@ def settlement(talk: Talk) -> str | None:
     return "store_credit" if offers and offers[-1] == "offer_credit" else "refunded"
 
 
-def converse(brief: Brief, bank: Bank, rng: Random, tally: Mapping[str, Tally] | None = None) -> Talk:
-    """The whole conversation. `tally` may hold a Tally for "dialogue", "mood" and "case", which then count the moves and the odds of each."""
-    return _Conversation(brief, bank, rng, tally or {}).run()
+def converse(brief: Brief, bank: Bank, rng: Random, tally: Mapping[str, Tally] | None = None, exceptions: bool = False) -> Talk:
+    """The whole conversation. `tally` may hold a Tally for "dialogue", "mood" and "case", which then count the moves and the odds of each.
+
+    A request with a `denial` is refused, and the customer keeps the item, at best with a small credit. With `exceptions`, some of them are
+    refunded against the policy after all: whoever allows that must look at `settlement` and book a return."""
+    return _Conversation(brief, bank, rng, tally or {}, exceptions).run()
 
 
 class _Conversation:

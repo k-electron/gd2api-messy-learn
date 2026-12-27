@@ -1,7 +1,7 @@
 """Writes the data of docs/site/data.html and the chain of docs/site/how.html to docs/site/data/ (shapes: docs/site/README.md).
 
     python tools/build_site_data.py                    # from data/store and data/hidden, after a full build
-    python tools/build_site_data.py --sample           # from a trial shop of 480 other people, marked as a sample on the page
+    python tools/build_site_data.py --sample           # from a trial shop of 720 other people, marked as a sample on the page
     python tools/build_site_data.py --chain-only       # only dialogue.json, which needs no shop
 
 The page shows hidden facts, so only customers who are in no test and no past set can appear on it. The script checks that at the end.
@@ -25,7 +25,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 OUT = ROOT / "docs" / "site" / "data"
 SHOWN = 12
-SAMPLE_PEOPLE, SAMPLE_SEED = 480, 77  # another seed than the shop's, so that nobody in the sample can turn up in the test
+SAMPLE_PEOPLE, SAMPLE_SEED = 720, 77  # another seed than the shop's, so that nobody in the sample can turn up in the test
 CENSUS_FIELDS = ("ages", "region", "place", "partnership", "work", "home", "income", "disability", "young", "alone")
 Record = dict[str, Any]
 
@@ -169,7 +169,7 @@ def customer(shop: Shop, c: str, meaning: dict[str, str]) -> Record:
             sku = truth["sku"]
             lines.append({"line": x["line_id"], "title": shop.products[sku]["title"], "kind": shop.products[sku]["subcategory"], "price": x["unit_price"], "size": x["size"],
                           "qty": x["qty"], "odds": round(truth["p_return"], 3), "clash": truth["clash"], "cause": truth["cause"],
-                          "back": {k: back[k] for k in ("returned_at", "reason", "via", "outcome")} if back else None})  # fmt: skip
+                          "back": {k: back[k] for k in ("returned_at", "reason", "via", "outcome")} | {"denied": truth.get("denied")} if back else None})  # fmt: skip
         orders.append({"id": o["order_id"], "at": o["ordered_at"][:10], "gift": o["gift_option"], "lines": lines})
     talks = []
     for t in sorted(shop.talks[c], key=lambda t: t["started_at"]):
@@ -329,16 +329,20 @@ def make(folder: Path, sample: bool) -> None:
         shutil.rmtree(OUT / old, ignore_errors=True)
     shown = [customer(shop, c, meaning) for c in chosen]
     for n, c in enumerate(shown, 1):
-        write(f"customers/{n:02}.json", c)
+        c["pictures"] = []
         for photo in (p for t in c["conversations"] for m in t["messages"] for p in m["photos"]):
             source = shop.store / "photos" / f"{photo}.jpg"
             if source.exists() and source.stat().st_size > 2000:  # not a stand-in
                 (OUT / "photos").mkdir(exist_ok=True)
                 shutil.copyfile(source, OUT / "photos" / source.name)
+                c["pictures"].append(photo)
+        write(f"customers/{n:02}.json", c)
     write("index.json", {"sample": sample, "totals": totals(shop), "customers": [summary(n, c) for n, c in enumerate(shown, 1)]})
     write("agents.json", agents_of(shop))
     write("population.json", population(shop))
     write("chains.json", chains(shop))
+    measured = shop.hidden / "benchmarks.json"  # return and denial rates beside the bands of docs/spec.md, "Calibration"
+    write("benchmarks.json", json.loads(measured.read_text(encoding="utf-8")) if measured.exists() else None)
     if one := request(shop, chosen, sample):
         write("request.json", {"sample": sample} | one)
     print(f"{len(shown)} customers: " + ", ".join(f"{c['name']} ({len(c['conversations'])})" for c in shown))

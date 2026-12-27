@@ -16,7 +16,7 @@ Each diagram has a source in [`src/`](src/), a picture here that follows light a
 | [acts](acts.svg) | the speech acts, in groups, and what usually follows what | 320 x 600 |
 | [circumstance](circumstance.svg) | the life of one hidden fact, from true to told to ended | 320 x 660 |
 | [photo](photo.svg) | how a photo is made, and the four things it can mean | 320 x 520 |
-| [tables](tables.svg) | the shop's records and their keys | see the file |
+| [tables](tables.svg) | the shop's records and their keys | 296 x 1558 |
 | [request](request.svg) | what Google is sent, block by block | 320 x 690 |
 | [sets](sets.svg) | the three sets of orders and what each is for | 320 x 420 |
 | [twins](twins.svg) | the same order placed by two customers | 320 x 384 |
