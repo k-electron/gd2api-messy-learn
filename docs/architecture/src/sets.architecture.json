@@ -2,7 +2,6 @@
   "schema_version": 1,
   "diagram_type": "architecture",
   "meta": {
-    "parentHref": "how.html#sets",
     "title": "Three sets of orders",
     "locale": "en",
     "output": "sets.html",

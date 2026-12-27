@@ -29,7 +29,7 @@ computation (`gd2/shop/score.py`). No figure in `report.md` is missing here.
 | `calibration` | {`everyday`, `twins`}: {contestant: ranges of likelihood {`from`, `to`, `n`, `said`, `true_odds`, `came_back`}} |
 | `bands` | everyday orders by range of true odds: `from`, `to`, `n`, `true_odds`, `came_back`, `said` {contestant: average likelihood} |
 | `groups` | everyday orders by group: `key`, `title`, `n`, `few`, `came_back`, `true_odds`, `of` {contestant: `rank`, `auroc`, `likelihood`}, `differences` in `rank` |
-| `told` | orders of both sets that run into something told, by `how`, `ago`, `channel`, `conversations`: `title`, `n`, `few`, `found`, `likelihood` {contestant}, `pairs`, `few_pairs`, `right` {contestant}. `how` ends with those never told |
+| `told` | orders of both sets that run into something told, by `how`, `ago`, `channel`, `denied`, `conversations`: `title`, `n`, `few`, `found`, `likelihood` {contestant}, `pairs`, `few_pairs`, `right` {contestant}. `how` ends with those never told |
 | `kinds` | the same per circumstance (`title` is its ID), plus `false_leads` (count) and `false_alarms` |
 | `photos` | `everyday` (orders with a photo in view): `rank`, `rank_no_photos`, `difference`. `told`: per way of telling, `right`, `right_no_photos`, `difference`, `found`, `found_no_photos` |
 | `false_leads` | `lift` {`twins`, `everyday`: {`any`, `ended`, `near_miss`: `n`, `without`, `of` {contestant: extra log-odds}}}, `false_alarms` {the same and `none`: `n`, `share`} |
@@ -38,7 +38,7 @@ computation (`gd2/shop/score.py`). No figure in `report.md` is missing here.
 | `learning_curve` | from `curve.py`: `sizes`, `draws`, `curves` {model: `n`, `returns`, `rank` and `auroc` as [mean, 10th, 90th percentile over the draws], `minus_google`}, `google`, `reading`, `with_google`. Null in a mock report |
 | `use` | one row per run and condition: answered, blocked, failed, tokens (total, median, most, by kind), photos, seconds (median, and slowest 5%), days |
 | `examples` | `rule`, and up to 12 orders: `group`, `of` (its size), product, `said` {contestant}, `says_clash`, truth, `excerpt` (messages, photo IDs), `twin` |
-| `orders` | `columns` and `rows`, one per order: `pair` (null for everyday orders), `told_how`, `clash`, `false_lead`, `returned`, `says_clash`, then likelihoods. No IDs |
+| `orders` | `columns` and `rows`, one per order: `pair` (null for everyday orders), `told_how`, `clash`, `false_lead`, `denied` (1: denied a return before, 2: and told a fact then), `returned`, `says_clash`, then likelihoods. No IDs |
 
 `came_back` in `calibration` and `bands` is `[value, low, high]` too, with a Wilson interval. `ci`-like values under `learning_curve` keep the shape that `curve.py` gives them.
 
@@ -70,4 +70,6 @@ computation (`gd2/shop/score.py`). No figure in `report.md` is missing here.
   An order without a photo has no request without photos, so `google_no_photos` takes the answer of `google`.
 - **Where goals.md leaves room:** a gain below 0.005 whose interval excludes 0.01 falls short even if it is clearly above zero. Question 8 holds up only if Google is clearly ahead on both sets,
   and falls short if it is clearly behind on either.
+- **Denied returns:** `denied` counts customers with a refused case that the shop knew of at the time of the order, by form or conversation. `denied_told` is `told_in_denied` in
+  `hidden/truth.jsonl`: a circumstance was told in such a conversation, whether or not it bears on the order. The example of this group shows that conversation.
 - **Order weights:** a `weight` in `hidden/truth.jsonl` restores the shop's own mix in `gap`, `lean` and `calibration`. Without one, every order counts the same.

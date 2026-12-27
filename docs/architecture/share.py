@@ -36,7 +36,6 @@ def split(page: str) -> tuple[str, dict[str, str]]:
         parts.append(part)
     code, page = take(page, r"<script>\n    var Archify = .*?</script>", f'<script src="../{VIEWER}"></script>')
     text = json.dumps("\n".join(parts), ensure_ascii=False)
-    page = page.replace('href="how.html#', 'href="../how.html#')  # Archify only takes links within one folder
     return page, {
         HEAD: f"{CREDIT}document.write({text});\n",
         VIEWER: CREDIT + code.removeprefix("<script>").removesuffix("</script>"),

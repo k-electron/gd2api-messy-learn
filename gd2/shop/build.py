@@ -159,7 +159,7 @@ def hidden_lines(shelf: Shelf, histories: dict[str, History]) -> Iterator[dict[s
         for o in h.orders:
             for x in o.lines:
                 yield {"order_id": o.order_id, "line_id": x.line_id, "person_id": h.person.person_id, "at": o.at, "sku": shelf.products[x.i].sku,
-                       "source": x.source, "p_return": round(x.p, 5), "returned": x.returned, "cause": x.cause if x.returned else None, "clash": x.clash,
+                       "source": x.source, "p_return": round(x.p, 5), "returned": x.returned, "wanted": x.wants, "denied": x.denied, "cause": x.cause if x.wants else None, "clash": x.clash,
                        "relationship": o.state, "terms": {k: round(v, 4) for k, v in x.terms.items() if v}}  # fmt: skip
 
 

@@ -366,7 +366,7 @@ HOUSES = ("detached", "attached", "mobile_home")
 DOG_SIZES = {"small": 0.42, "medium": 0.28, "large": 0.23, "giant": 0.07}
 DOG_YEARS = {"small": 13.5, "medium": 12.0, "large": 10.5, "giant": 8.5}
 LIMITS = {"walking": 0.42, "hands": 0.2, "sight": 0.08, "hearing": 0.12, "energy": 0.18}
-INJURIES = {"back": 0.36, "wrist": 0.2, "knee": 0.18, "shoulder": 0.14, "ankle": 0.12}
+INJURIES = {"back": 0.34, "wrist": 0.3, "knee": 0.14, "shoulder": 0.12, "ankle": 0.1}
 
 
 @lru_cache(maxsize=1)
@@ -590,7 +590,7 @@ class Life:
 
     def _study_months(self) -> int:
         """Until the course that has already begun is over: high school, college from its start, college under way, graduate school."""
-        return self.rng.randint(*{0: (1, 11), 1: (24, 50), 2: (6, 44)}.get(self.edu, (6, 34)))
+        return self.rng.randint(*{0: (1, 11), 1: (24, 50), 2: (20, 48) if self.age < 21 else (4, 36)}.get(self.edu, (6, 34)))
 
     # looking
 
@@ -693,8 +693,8 @@ class Life:
                 kind = pick(rng, weights)
                 self.complaints.append({"what": "limitation", "kind": kind, "from": day, "until": None})
                 self._happens(day, "limitation", kind)
-            elif new == "well":
-                self._happens(day, "recovered", next(c for c in reversed(self.complaints))["kind"])
+            else:
+                self._happens(day, "recovered", self.complaints[-1]["kind"])
         self.health = new
 
     def _union_month(self) -> None:
@@ -912,14 +912,17 @@ class Life:
         if self.edu == 0:
             self.edu = title = 1
         elif self.edu <= 2:
-            title = pick(rng, {None: 0.27, 2: 0.18, 3: 0.55})
+            title = pick(rng, {None: 0.3, 2: 0.2, 3: 0.5})
             self.edu = title or 2
         elif self.edu == 3 and rng.random() < 0.85:
             self.edu = title = 4
         if self.edu != old:
-            self.schooling.append((day, self.edu))
+            self._school(day)
         if title:
             self._happens(day, "graduated", names.DEGREES[title])
+
+    def _school(self, day: date) -> None:
+        self.schooling.append((max(day, self.schooling[-1][0]), self.edu))
 
     def _new_work(self, old: str) -> None:
         rng, day, new = self.rng, self._day(), self.work
@@ -928,7 +931,7 @@ class Life:
             self._graduate(day)
             if stays and self.edu == 1 and rng.random() < 0.62 and self.age < 21:  # from high school straight on to college
                 self.edu = 2  # the census says "some college" from the first term on
-                self.schooling.append((day, 2))
+                self._school(day)
                 self.work, self.work_left, self.enrolled = "student", rng.randint(22, 52), True
                 self._happens(day + timedelta(days=60 if self.t < MONTHS - 3 else 0), "started_school", "college")
                 return
@@ -961,7 +964,7 @@ class Life:
             self._happens(day, "started_school", "college" if self.edu < 3 else "graduate school")
             if self.edu == 1:
                 self.edu = 2
-                self.schooling.append((day, 2))
+                self._school(day)
             self.own *= 0.3
         elif new == "disabled":
             self._happens(day, "stopped_work", "health")
@@ -1643,7 +1646,8 @@ def _starts(n: int, seed: int) -> list[tuple[dict[str, Any], int]]:
     order = sorted(range(len(cells)), key=lambda i: -math.log(1 - rng.random()) / max(weights[i], 1e-12))  # weighted, without replacement
     starts = [(cells[i], 0) for i in order[:n - newcomers]]
     young = [c for c in cells if c["age"] <= 19]
-    starts += [(rng.choice(young), 1 + int(rng.random() * 65)) for _ in range(newcomers)]
+    fresh = [2.0 if c["edu"] == 0 else 1.0 for c in young]  # at the 18th birthday more are still in high school than at 18 to 19
+    starts += [(c, 1 + int(rng.random() * 65)) for c in rng.choices(young, fresh, k=newcomers)]
     rng.shuffle(starts)
     return starts
 

@@ -2,7 +2,6 @@
   "schema_version": 1,
   "diagram_type": "architecture",
   "meta": {
-    "parentHref": "how.html#world",
     "title": "How the shop is made",
     "locale": "en",
     "output": "world.html",

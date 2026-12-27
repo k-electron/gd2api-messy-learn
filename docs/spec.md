@@ -96,7 +96,7 @@ There are also conversations without a return: advice, delivery, exchange, and *
 - **Who says what** comes from chain 7. **How it is said** comes from the phrase bank, the person's voice and the agent's habits.
 - **Denied returns.** A customer wants to send something back and the agent says no, by policy: outside the 30 days (`window`), worn or used (`worn`),
   opened personal care (`hygiene`), opened food (`opened_food`), clearance sold as final (`final_sale`), damage the customer caused (`customer_damage`), parts or
-  packaging missing (`incomplete`). *(aim: one in eight conversations about sending something back; our judgement.)* Some customers accept it, some argue, some get an exception, a
+  packaging missing (`incomplete`). *(aim: 4-6% of all attempts to return, see Calibration.)* Some customers accept it, some argue, some get an exception, a
   credit or a supervisor, depending on both people. **The tables then count the item as kept**, with no more than "refused" beside it, while the conversation says that the customer
   was unhappy with it and why. What they say about themselves is as true as in any other conversation, and a circumstance learned this way raises the odds of the next
   clash just the same. A denial also moves the relationship, and it teaches some customers to ask sooner or to stop asking.
@@ -122,7 +122,27 @@ Logistic, all weights in one table (`RETURN_ODDS`): base rate of the category, t
 oversells, size misfit, price against means, gift, impulse, **clash with a circumstance**, **state of the relationship**. The outcome is one draw.
 `p_return` is the chance of a **completed** return: the customer wants to send it back, asks in time, and the shop accepts. What the policy excludes, and the listing says so (final sale,
 opened food, personal care), comes back less often.
-About 15% of order lines come back *(aim)*: online retail reports 19% by value, and a general store sells many goods that rarely do.
+
+## Calibration: the shop has to behave like a real general store
+
+Rates are **measured from what the personas do**, never set directly. The bands, with sources in [research.md](research.md):
+
+| Measured in the finished store | Band | Basis |
+|---|---|---|
+| Completed returns, share of order lines | 13-17% | published figures for general merchandise and marketplaces run from 10 to 20%; judged |
+| Completed returns, share of sales value | 16-20% | 19.3% of online sales, NRF 2025 (sourced); dearer goods come back more |
+| Attempts to return, share of order lines | 14-18% | completed plus denied |
+| Denied, share of attempts | 4-6% | worked out from surveys: 30-36% of people had one denied in a year, at about 7 returns each. The estimates run from 2 to 6% |
+| Why denied | window about 35%; goods that cannot go back about 30%; condition about 35% | Blue Yonder 2025 for the first two (31% and 26%); the rest judged |
+| By category | the bands in research.md, "Returns, contacts, photos" | mixed |
+| Reasons for returns | the same table | mixed |
+| Heaviest 10% of returners | 20-30% of all returns | near a UK figure |
+
+**If a number is out of its band, the personas change, subtly, and not the outcome.** No correction factor on the odds, no quota, no draw that is repeated until it fits.
+What may move, a little at a time: the spread of temperament (how readily someone sends things back, how often they order two to compare, how impulsive or indecisive they are), how
+carefully people who know a circumstance shop, how soon they get round to a return, how they treat goods before, how strict the service agents are. Each change stays plausible for the
+person, keeps people different within a group, and is written down in [calibration.md](calibration.md) with the measurement before and after. Tuning uses trial populations with other
+random seeds; the final one is built once, measured, and reported as it is. Nobody looks at how well any contestant predicts while tuning.
 
 ## The test
 

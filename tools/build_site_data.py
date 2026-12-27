@@ -147,7 +147,8 @@ def choose(shop: Shop, count: int) -> list[str]:
     seen: Counter[str] = Counter()
     out: list[str] = []
     while offers and len(out) < count:
-        best = max(sorted(offers), key=lambda c: sum(weight(f) / (1 + 2 * seen[f]) for f in offers[c]) - len(shop.talks[c]) * 0.05)
+        denied = [c for c in offers if "outcome refused" in offers[c]] if not out else []  # one of them was turned down with a return
+        best = max(sorted(denied or offers), key=lambda c: sum(weight(f) / (1 + 2 * seen[f]) for f in offers[c]) - len(shop.talks[c]) * 0.05)
         out.append(best)
         seen.update(offers.pop(best))
     return out

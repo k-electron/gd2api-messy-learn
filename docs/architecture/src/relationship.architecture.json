@@ -2,7 +2,6 @@
   "schema_version": 1,
   "diagram_type": "architecture",
   "meta": {
-    "parentHref": "how.html#relationship",
     "title": "A customer and the shop",
     "locale": "en",
     "output": "relationship.html",

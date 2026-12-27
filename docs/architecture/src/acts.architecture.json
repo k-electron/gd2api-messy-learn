@@ -2,7 +2,6 @@
   "schema_version": 1,
   "diagram_type": "architecture",
   "meta": {
-    "parentHref": "how.html#acts",
     "title": "Who says what, and what follows",
     "locale": "en",
     "output": "acts.html",

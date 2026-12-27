@@ -2,7 +2,6 @@
   "schema_version": 1,
   "diagram_type": "architecture",
   "meta": {
-    "parentHref": "how.html#conversation",
     "title": "How one message is made",
     "locale": "en",
     "output": "conversation.html",

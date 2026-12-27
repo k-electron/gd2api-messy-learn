@@ -215,6 +215,16 @@ The survey asked only people who had returned something in the past year, so all
 | Better than if nothing had gone wrong? | Studies disagree ([de Matos et al. 2007](https://en.wikipedia.org/wiki/Service_recovery_paradox)). Do not build it in as a rule | (ii) |
 | Kept an unwanted item because returning was a hassle | 69% have done so (Shorr) | (i) |
 
+**Denied returns** (added 2026-12-27)
+
+| | Number | |
+|---|---|---|
+| Consumers with a return denied in the past year | 36%, six regions, over 6,000 people. Reasons: outside the window 31%, non-returnable 26%, own return history 20% ([Blue Yonder 2025](https://www.supplychain247.com/article/stricter-returns-policies-push-consumers-away-survey-finds)) | (i) |
+| US adults refused at least once in 12 months | 30.2% of 1,011; returners sent back 7 items on average. The same page also gives 12.5%, for returners only ([Self 2026](https://www.self.inc/info/e-commerce-returns-report/)) | (i) |
+| Returns of online purchases per person and year | 7.7 for ages 18 to 30, 7.1 and 6.5 for the other two groups shown ([NRF 2025](https://a-us.storyblok.com/f/1021220/x/6e22cae2b7/2025-retail-returns-landscape.pdf)); 13 in another US survey of 1,000 ([Savings.com 2025](https://www.savings.com/insights/return-policy-study)) | (i) |
+| Stuck with goods because the deadline had passed | 15% of US adults (Savings.com 2025) | (i) |
+| Implied share of attempts denied | 5.0% (30.2% at 7 returns), 6.2% (36% at 7), 5.6% (36% at 7.7), 2.7% (30.2% at 13), 1.9% (12.5% at 7), if every attempt were equally likely to be denied | (iii), our arithmetic |
+
 First-time buyers with a second order within a year: 20.1% at the typical shop ([ReferralCandy](https://www.referralcandy.com/blog/repeat-purchase-rate-by-industry/)) (ii).
 Close to Montaguti's 18% (i, calc).
 

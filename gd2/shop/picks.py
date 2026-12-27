@@ -147,7 +147,7 @@ def twins(histories: Iterable[History], world: World, most: int) -> list[tuple[P
     clashing = [x for x in sides if any("ended" not in hows for hows in x.told.values())]
     rng.shuffle(clashing)
     by_photo = [x for x in clashing if any(hows == {"photo"} and still(x.h, k, TWIN_DAYS[1]) for k, hows in x.told.items())]
-    rest = [x for x in clashing if x not in by_photo]
+    rest = sorted((x for x in clashing if x not in by_photo), key=lambda x: not in_denied(x.h, x.told, datetime.combine(TWIN_DAYS[0], datetime.min.time())))
     used: set[str] = set()
     count: Counter[int] = Counter()
     pairs: list[tuple[Pick, Pick]] = []
@@ -199,6 +199,7 @@ def _pair(rng: Random, a: Side, others: _Others, used: set[str], count: Counter[
     kinds = [k for k, hows in told.items() if "ended" not in hows and still(h, k, day) and (hows == {"photo"}) == photo]
     if not kinds:
         return None
+    kinds = [k for k in kinds if in_denied(h, {k}, datetime.combine(day, datetime.min.time()))] or kinds  # the rarer way to learn it comes first
     wanted = np.zeros(len(s.products))
     for k in kinds:
         wanted = np.maximum(wanted, s.clash_of[k])
@@ -253,8 +254,9 @@ def _place(rng: Random, a: Side, b: Side, i: int, size: str | None, theirs: str 
         clash, safe = side.shopper.bearing(i, wears, day)
         bias = 0.6 * s.products[i].fit_bias if wears else 0.0
         state = h.state_at(day)
-        line = side.shopper.settle(own, "L1", i, wears, "twin", bias, 1, discount, clash, safe, state)
-        out.append(Pick(opaque("K", h.person.person_id), "twin", h, clock(own, day), line, False, "home", state, twin_id))
+        side.shopper.h, at = h, clock(own, day)
+        line = side.shopper.settle(own, "L1", at, i, wears, "twin", bias, 1, discount, clash, safe, state)
+        out.append(Pick(opaque("K", h.person.person_id), "twin", h, at, line, False, "home", state, twin_id))
     return out[0], out[1]
 
 
@@ -271,6 +273,12 @@ def on_subject(h: History, shopper: Shopper, i: int, size: str | None, at: datet
     return sorted(near), sorted(ended)
 
 
+def in_denied(h: History, kinds: Iterable[str], at: datetime) -> bool:
+    """Whether they told one of these while a return was being turned down."""
+    refused = {n["conversation_id"] for n in h.notes if n["denial"]}
+    return any(x.kind in kinds and x.how != "ended" and x.at < at and x.conversation_id in refused for x in h.told)
+
+
 def truth_of(pick: Pick, shopper: Shopper) -> dict[str, Any]:
     h, x, told = pick.history, pick.line, told_by(pick.history, pick.as_of)
     near, ended = on_subject(h, shopper, x.i, x.size, pick.as_of)
@@ -279,7 +287,7 @@ def truth_of(pick: Pick, shopper: Shopper) -> dict[str, Any]:
     return {
         "id": pick.id, "set": pick.set, "person_id": h.person.person_id, "p_return": round(x.p, 6), "returned": x.returned,
         "cause": x.cause if x.returned else None, "clash": sorted(x.clash), "told": sorted(k for k, how in told.items() if how - {"ended"}),
-        "told_how": how, "ended": ended, "near_miss": near, "relationship": pick.state, "twin_id": pick.twin_id,
+        "told_how": how, "told_in_denied": in_denied(h, set(x.clash) or set(near), pick.as_of), "ended": ended, "near_miss": near, "relationship": pick.state, "twin_id": pick.twin_id,
         "terms": {k: round(v, 5) for k, v in x.terms.items()},
     }  # fmt: skip
 

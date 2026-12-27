@@ -294,7 +294,7 @@ def draw(f: pd.DataFrame) -> list[dict]:
 
 # --- the last correction ---------------------------------------------------------------------------------------------
 
-FITTED = ("partnership", "place", "work", "young", "alone", "income")  # by age group
+FITTED = ("partnership", "place", "work", "young", "alone", "income", "disability")  # by age group
 
 
 def _outcome(job: tuple[int, dict, int]) -> dict[str, str] | None:
@@ -321,7 +321,7 @@ def fit(cells: list[dict]) -> list[float]:
     weight0 = np.concatenate([base, np.ones(len(young))]) * np.array([o is not None for o in after])
     group = lambda a: str(max(x for x in (18, 25, 35, 45, 55, 65, 75) if x <= a))  # noqa: E731
     before = [dict(ages=group(c["age"] + 4), partnership=c["partnership"], place=c["place"], work=c["work"], alone="no" if c["household"] else "yes",
-                   young="yes" if any(m[1] < 18 for m in c["household"]) else "no", income=str(max(x for x in (0, 25, 50, 75, 100, 150, 200) if x * 1000 <= c["income"])))
+                   young="yes" if any(m[1] < 18 for m in c["household"]) else "no", disability="yes" if c["difficulties"] else "no", income=str(max(x for x in (0, 25, 50, 75, 100, 150, 200) if x * 1000 <= c["income"])))
               for c in cells]
     wanted = census_targets()
     end = {f: np.array([f"{o['ages']}|{o[f]}" if o else "" for o in after]) for f in FITTED}
@@ -329,15 +329,18 @@ def fit(cells: list[dict]) -> list[float]:
     masks = {(f, k): (start[f] == k, end[f] == k) for f in FITTED for k in wanted[f]}
     of_age = {a: np.char.startswith(end["work"], a + "|") for a in ("18", "25", "35", "45", "55", "65", "75")}
     factors = {k: 1.0 for k in masks}
+    third = np.array([c["age"] // 3 for c in cells])
+    ages = [third == a for a in np.unique(third)]
     for _ in range(150):
         w = np.ones(len(cells))
         for k, (mine, _there) in masks.items():
             w[mine] *= factors[k]
+        for mine in ages:  # the ages are right already
+            w[mine] /= np.average(w[mine], weights=base[mine])
         full = weight0 * np.concatenate([w, np.ones(len(young))])
         for (f, k), (_mine, there) in masks.items():
             now = full[there].sum() / full[of_age[k.split("|")[0]]].sum()
             factors[f, k] = float(np.clip(factors[f, k] * (max(wanted[f][k], 1e-4) / max(now, 1e-4)) ** 0.15, 0.75, 1.33))
-    w /= np.average(w, weights=base)
     size = (base * w).sum() ** 2 / ((base * w) ** 2).sum() / (base.sum() ** 2 / (base**2).sum())
     print(f"fitted weights from {w.min():.2f} to {w.max():.2f}, effective sample {size:.0%}")
     return w.round(3).tolist()

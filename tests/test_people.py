@@ -304,7 +304,7 @@ ORDINARY = set(  # capitalised words that are not somebody's name
     "Korean Japanese Arabic Haitian Creole Portuguese After Since Home Hardly Online Sunday Thursday Christmas February September May October April March January June July August "
     "November December Northeast Northeastern Midwest Midwestern Southern South Southeast Southwest Southwestern West Western Northwest Coast Texas Florida California Oklahoma "
     "Carolinas New England Great Lakes Mountain Plains Appalachian Deep US TV Wi-Fi Wi Fi GHz EMT HVAC Army Navy Y iPhone Android A An No Nice Pneumonia Gallbladder Heart Kidney "
-    "Cancer And For To Of With Besides".split())
+    "Cancer And For To Of With Besides Near Down Out Close".split())
 
 
 def _words_about(p) -> set[str]:

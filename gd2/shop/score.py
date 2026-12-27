@@ -21,7 +21,7 @@ import numpy as np
 from ..metrics import wilson
 from ..run import write_atomic
 from . import estimates as trained
-from .score_data import Case, Material, gather
+from .score_data import Case, Material, Mention, gather
 from .score_stats import (
     DRAWS, EDGES, Sample, Stat, calibration_gap, captures, extra, log_loss, logit, range_of, rankings, share, share_difference,
 )  # fmt: skip
@@ -334,6 +334,7 @@ def _span(value: int, limits: Sequence[int], names: Sequence[str]) -> str:
 
 CONVERSATIONS = (2, 4, 8), ("1 conversation", "2 or 3 conversations", "4 to 7 conversations", "8 or more conversations")
 AGO = (90, 365, 730), ("told less than 3 months ago", "told 3 to 12 months ago", "told 1 to 2 years ago", "told more than 2 years ago")
+DENIED = "told no fact while being denied a return", "told a fact while being denied a return"
 HOW = {"text": "told in words only", "photo": "told by photo only", "both": "told in words and by photo"}
 
 
@@ -347,6 +348,9 @@ def everyday_groups(cases: Sequence[Case]) -> list[tuple[str, str, list[Case]]]:
         ("false_lead", "False lead: told, but over or no problem here", lambda c: c.lead and not c.truth["clash"]),
         *((f"last_channel_{k}", f"Last contact by {k}", lambda c, k=k: c.talks[-1]["channel"] == k) for k in ("email", "chat", "phone")),
         *((f"conversations_{n + 1}", x.capitalize(), lambda c, x=x: _span(c.conversations, *CONVERSATIONS) == x) for n, x in enumerate(CONVERSATIONS[1])),
+        ("denied", "Was denied a return before", lambda c: c.denied),
+        ("denied_told", "Told the shop a fact while being denied a return", lambda c: c.told_in_denied),
+        ("never_denied", "Never denied a return", lambda c: not c.denied),
         ("customer_new", "Customer for less than a year", lambda c: c.customer_age < 365),
         ("customer_old", "Customer for a year or more", lambda c: c.customer_age >= 365),
         ("product_new", "On sale for less than 3 months", lambda c: c.product_age < 90),
@@ -401,6 +405,7 @@ def told_of(cases: Sequence[Case], pairs: Sequence[tuple[Case, Case]]) -> dict[s
         "how": [*rows(lambda c: HOW.get(c.truth["told_how"]), list(HOW.values())), _found("never told", never, [])],
         "ago": rows(lambda c: c.mention and _span(c.mention.days_ago, *AGO), AGO[1]),
         "channel": rows(lambda c: c.mention and f"told by {c.mention.conversation['channel']}", [f"told by {k}" for k in ("email", "chat", "phone")]),
+        "denied": rows(lambda c: DENIED[c.told_in_denied], DENIED),
         "conversations": rows(lambda c: _span(c.conversations, *CONVERSATIONS), CONVERSATIONS[1]),
     }  # fmt: skip
 
@@ -468,14 +473,15 @@ def orders_of(cases: Sequence[Case]) -> Record:
     names = [k for k in (*ORDER, "google_no_photos") if any(k in c.said for c in cases)]
     twin = {t: n for n, t in enumerate(sorted({c.truth["twin_id"] for c in cases if c.truth["twin_id"]}))}
     small = lambda p: None if p is None else round(1000 * p)  # noqa: E731
-    rows = [[twin.get(c.truth["twin_id"]), c.truth["told_how"], int(bool(c.truth["clash"])), int(c.lead), int(c.truth["returned"]), small(c.clash),
-             *(small(c.said.get(k)) for k in names)] for c in cases]  # fmt: skip
+    rows = [[twin.get(c.truth["twin_id"]), c.truth["told_how"], int(bool(c.truth["clash"])), int(c.lead), int(c.denied) + int(c.denied and c.told_in_denied),
+             int(c.truth["returned"]), small(c.clash), *(small(c.said.get(k)) for k in names)] for c in cases]  # fmt: skip
     at = names.index("true_odds") - len(names) if names else 0
-    return {"columns": ["pair", "told_how", "clash", "false_lead", "returned", "says_clash", *names], "rows": sorted(rows, key=lambda r: (r[0] is not None, r[0] or 0, r[at]))}
+    return {"columns": ["pair", "told_how", "clash", "false_lead", "denied", "returned", "says_clash", *names], "rows": sorted(rows, key=lambda r: (r[0] is not None, r[0] or 0, r[at]))}
 
 
 # --- examples ----------------------------------------------------------------------------------------------------------------------------
 
+DENIED_EXAMPLE = "All test orders: the customer told a fact while being denied a return"
 EXAMPLE_RULE = ("From each group, the order whose likelihood by Google is the middle one of the group (the lower of two; of equals, the first by ID). "
                 "An order shown already is passed over for the next one up.")  # fmt: skip
 
@@ -498,7 +504,7 @@ def examples_of(m: Material) -> Record:
         ("Everyday: a false lead", [c for c in calm if c.lead]),
         ("Everyday: runs into nothing and came back", [c for c in calm if not c.lead and c.truth["returned"]]),
         ("Everyday: runs into nothing and was kept", [c for c in calm if not c.lead and not c.truth["returned"]]),
-        ("Everyday: a customer with 8 or more conversations", [c for c in everyday if c.conversations >= 8]),
+        (DENIED_EXAMPLE, [c for c in m.cases if c.told_in_denied]),
     ]  # fmt: skip
     used: set[str] = set()
     out = []
@@ -508,31 +514,32 @@ def examples_of(m: Material) -> Record:
         chosen = next((c for c in ranked[middle:] + ranked[:middle][::-1] if c.id not in used), None) if ranked else None
         if chosen:
             used.add(chosen.id)
-            out.append({"group": title, "of": len(group)} | example(m, chosen) | {"twin": example(m, partner[chosen.id], brief=True) if chosen.id in partner else None})
+            out.append({"group": title, "of": len(group)} | example(m, chosen, denied=title == DENIED_EXAMPLE) | {"twin": example(m, partner[chosen.id], brief=True) if chosen.id in partner else None})
     return {"rule": EXAMPLE_RULE, "examples": out}
 
 
-def example(m: Material, c: Case, brief: bool = False) -> Record:
+def example(m: Material, c: Case, brief: bool = False, denied: bool = False) -> Record:
     order, t = m.store.checkouts[c.id], c.truth
     line = order["line"]
     out = {
         "checkout_id": c.id, "as_of": order["as_of"][:10], "title": m.store.product(line["sku"])["title"], "sku": line["sku"], "size": line["size"], "price": line["unit_price"],
         "said": {k: round(v, 4) for k, v in c.said.items()}, "says_clash": c.clash, "returned": t["returned"], "cause": t["cause"], "clash": t["clash"], "told_how": t["told_how"],
         "ended": t["ended"], "near_miss": t["near_miss"], "conversations": c.conversations, "photos": c.photos,
+        "denied": c.denied, "told_in_denied": c.told_in_denied,
     }  # fmt: skip
-    return out if brief else out | {"excerpt": excerpt(c)}
+    return out if brief else out | {"excerpt": excerpt(c, c.denied_mention if denied and c.denied_mention else c.mention)}
 
 
-def excerpt(c: Case) -> Record | None:
+def excerpt(c: Case, mention: Mention | None) -> Record | None:
     """The message in which it was told, with the ones before and after; without any such, the beginning of the last conversation."""
     if not c.talks:
         return None
-    talk, at = (c.mention.conversation, c.mention.message) if c.mention else (c.talks[-1], 0)
+    talk, at = (mention.conversation, mention.message) if mention else (c.talks[-1], 0)
     first = max(0, at - 1)
     return {
-        "conversation_id": talk["conversation_id"], "channel": talk["channel"], "date": talk["started_at"][:10], "about": c.mention and c.mention.kind, "left_out_before": first,
+        "conversation_id": talk["conversation_id"], "channel": talk["channel"], "date": talk["started_at"][:10], "about": mention and mention.kind, "left_out_before": first,
         "left_out_after": max(0, len(talk["messages"]) - at - 2),
-        "messages": [{"from": x["from"], "text": x["text"][:1500], "photos": x["photos"], "told_here": bool(c.mention) and n == at}
+        "messages": [{"from": x["from"], "text": x["text"][:1500], "photos": x["photos"], "told_here": mention is not None and n == at}
                      for n, x in enumerate(talk["messages"][first : at + 2], first)],
     }  # fmt: skip
 

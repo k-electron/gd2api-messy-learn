@@ -25,6 +25,8 @@ MINI = ROOT / "tests" / "fixtures" / "ministore"
 TALK = {"conversation_id": "v1", "channel": "email", "started_at": "2026-01-05T10:00:00", "messages": [
     {"at": "2026-01-05T10:00:00", "from": "customer", "text": "we moved to induction", "photos": ["ph1"]}]}  # fmt: skip
 
+REFUSED = TALK | {"conversation_id": "v0", "outcome": "refused"}
+
 
 def chance(x):
     return 1 / (1 + np.exp(-np.asarray(x, float)))
@@ -41,11 +43,12 @@ def material(google, *, n=1500, pairs=300, seed=0, **others) -> Material:
         full, tables = base + 1.8 * (how is not None), base + rng.normal(0, 0.8)
         p = float(chance(full))
         truth = {"id": name, "set": kind, "p_return": p, "returned": bool(rng.random() < p), "cause": None, "clash": ["induction_hob"] if how else [],
-                 "told": ["induction_hob"] if how or lead else [], "told_how": how, "ended": ["induction_hob"] if lead else [], "near_miss": [], "twin_id": twin}  # fmt: skip
+                 "told": ["induction_hob"] if how or lead else [], "told_how": how, "ended": ["induction_hob"] if lead else [], "near_miss": [], "twin_id": twin, "told_in_denied": how == "text" and len(cases) % 2 == 0}  # fmt: skip
         says = {"google": google(full, rng, how), "google_tables": float(chance(tables)), "google_no_photos": google(base if how == "photo" else full, rng, how),
                 "gbm": float(chance(tables)), "regression": float(chance(tables + rng.normal(0, 0.5))), "true_odds": p}  # fmt: skip
         says |= {k: f(full, tables, rng) for k, f in others.items()}
-        return Case(name, truth, says, 0.5, 0.9 if how else 0.1, 0.1, 1, int(rng.integers(1, 12)), 700, 9, 200, [TALK], Mention(TALK, 0, "induction_hob", 200) if how else None)
+        return Case(name, truth, says, 0.5, 0.9 if how else 0.1, 0.1, 1, int(rng.integers(1, 12)), 700, 9, 200, [TALK], Mention(TALK, 0, "induction_hob", 200) if how else None,
+                    truth["told_in_denied"] or len(cases) % 5 == 0, Mention(REFUSED, 0, "induction_hob", 300) if truth["told_in_denied"] else None)  # fmt: skip
 
     for k in range(n):
         cases.append(add(f"e{k}", "everyday", None, rng.normal(-2, 1), rng.choice(["text", "photo"]) if rng.random() < 0.1 else None, rng.random() < 0.1))
@@ -241,6 +244,18 @@ def test_examples_are_the_middle_ones(planted):
     assert first["checkout_id"] == group[(len(group) - 1) // 2][1]
     assert first["twin"]["told_how"] is None and first["excerpt"]["messages"][0]["told_here"]
     assert len({x["checkout_id"] for x in r["examples"]["examples"]}) == len(r["examples"]["examples"])
+
+
+def test_denied_returns_have_groups_and_an_example(planted):
+    m, r = planted
+    told = [c for c in m.cases if c.truth["told_in_denied"]]
+    groups = {g["key"]: g["n"] for g in r["groups"]}
+    assert groups["denied_told"] == sum(c.truth["set"] == "everyday" for c in told) < groups["denied"] == 400 - groups["never_denied"]
+    assert [x["n"] for x in r["told"]["denied"]] == [sum(c.told for c in m.cases) - len(told), len(told)]
+    at = r["orders"]["columns"].index("denied")
+    assert sum(row[at] == 2 for row in r["orders"]["rows"]) == len(told)
+    shown = r["examples"]["examples"][-1]
+    assert "denied" in shown["group"] and shown["told_in_denied"] and shown["excerpt"]["conversation_id"] == "v0"
 
 
 def test_groups_split_the_orders(planted):

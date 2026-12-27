@@ -13,6 +13,7 @@ import math
 from collections.abc import Callable, Collection, Mapping
 from dataclasses import dataclass, field
 from datetime import date, datetime, time, timedelta
+from itertools import accumulate
 from random import Random
 from typing import Any
 
@@ -39,8 +40,8 @@ from .wants import (
 
 # --- the true odds ------------------------------------------------------------------------------------------------------------------------
 
-RETURN_ODDS = {  # log-odds that an order line comes back. Tuned to plausible return rates only, never to what a model can predict
-    "intercept": -2.22,  # with everything else, about 15% of lines come back (spec)
+RETURN_ODDS = {  # log-odds that the customer wants to send an order line back. Tuned to plausible return rates only, never to what a model can predict
+    "intercept": -2.10,  # with everything else, and what the policy then turns down, about 15% of lines come back (spec)
     "habit": 2.4,  # times (return_habit - 0.4). A fixed personal level matters more than memory (research 6b)
     "defect": 8.0,  # times the product's defect rate, which is 0.01 to 0.2
     "listing": 0.3,  # times how far the listing oversells the product: standard normal, one per product
@@ -100,6 +101,40 @@ def cause_weights(terms: Mapping[str, float], off: float) -> dict[str, float]:
     for cause, w in ORDINARY.items():
         weights[cause] = weights.get(cause, 0.0) + w
     return weights
+
+
+# --- what the policy turns down ------------------------------------------------------------------------------------------------------------
+
+# Chances that a wish to return ends in a no, given why the thing should go back. Our judgement, set so that about one in eight conversations
+# about sending something back is denied (spec). `final_sale` never happens: neither listing nor order has a place to say it.
+OUR_FAULT = {"defect", "not_as_described", "late"}  # then it does not matter that it was opened or used
+TOO_LATE = {"base": 0.012, "burst": 0.045, "indecisive": 0.030}  # those who buy in bursts or cannot decide sit on things past the 30 days
+HOLIDAYS = 1.7  # times that for what was ordered from Black Friday to Christmas
+WORN = {"Clothing & Shoes": 0.06, "Sports & Outdoors": 0.06, "Garden, DIY & Car": 0.05, "Home & Kitchen": 0.04, "Baby & Kids": 0.05, "Electronics": 0.03,
+        "Books & Hobbies": 0.03, "Pets": 0.05}  # fmt: skip
+FOUND_IN_USE = 2.0  # times that where the thing clashes with the person, which often shows only in use
+HYGIENE = {"Skincare", "Makeup", "Underwear & Sleepwear", "Personal & Oral Care", "Fragrance", "Haircare", "Shaving & Grooming", "Swimming"}
+OPENED = 0.22  # of personal care and food that is not wanted, the part that was opened
+FOOD = {"Pantry", "Snacks & Sweets", "Coffee & Tea", "Vitamins & Supplements"}
+OWN_DAMAGE = {"defect": 0.05, "not_as_described": 0.01}  # they say it is broken; it looks dropped
+PARTS = {"Electronics": 0.03, "Books & Hobbies": 0.03, "Baby & Kids": 0.03, "Home & Kitchen": 0.02}  # box, cable or pieces are gone
+LESSONS = {"sooner": 0.35, "silent": 0.22}  # after a denial: asks sooner from then on, or often does not ask any more. The rest shrug
+SOONER, SILENT = 0.3, 0.35  # those who ask sooner are late this much as often; those who gave up asking do not ask in this share of cases
+DENIED_BY_TALK = 0.80  # the other denials are a form that comes back with "refused"
+
+
+def denials(shelf: Shelf, i: int, cause: str, late: float, clash: bool) -> dict[str, float]:
+    """Chance of each reason for a no. All of it is known when the order is placed, so the odds of a completed return are exact."""
+    p = shelf.products[i]
+    out = {"window": late, "customer_damage": OWN_DAMAGE.get(cause, 0.0), "incomplete": PARTS.get(p.category, 0.0)}
+    if cause not in OUR_FAULT and cause != "spare":
+        if p.subcategory in HYGIENE:
+            out["hygiene"] = OPENED
+        elif p.subcategory in FOOD:
+            out["opened_food"] = OPENED
+        else:
+            out["worn"] = WORN.get(p.category, 0.0) * (FOUND_IN_USE if clash else 1.0)
+    return {k: v for k, v in out.items() if v}
 
 
 FORM_REASONS = {  # what people tick on the form: coarse, and partly wrong
@@ -219,8 +254,6 @@ BY_TALK = {  # share of returns that go through a conversation; about 40% over a
     "defect": 0.56, "not_as_described": 0.46, "late": 0.50, "misfit_small": 0.34, "misfit_large": 0.34, "regret": 0.30, "price": 0.28,
     "gift": 0.36, "spare": 0.16, "clash": 0.50,
 }  # fmt: skip
-LATE_REQUEST = 0.010  # chance per kept line of a request after the window has closed, which the shop turns down
-REFUSED_BY_TALK = 0.75
 DELIVERY = 0.05  # chance per order of a question about the parcel: late, lost, or only part of it arrived
 ADVICE = {"wary": 0.15}  # chance per order that they ask before buying; elsewhere:
 ADVICE_ELSE = 0.08
@@ -269,9 +302,11 @@ class Line:
     price: float
     clash: tuple[str, ...]
     terms: dict[str, float]
-    p: float
+    p: float  # chance of a completed return: they want it, ask for it, and the shop accepts
     returned: bool
     cause: str
+    wants: bool = False  # wants to send it back
+    denied: str | None = None  # asked, and the policy said no: one of DENIALS
     safe: tuple[str, ...] = ()  # the person's circumstances that the product is made for, or is fine with
 
 
@@ -313,9 +348,13 @@ class History:
     fickle: int = 0
     contacts: list[tuple[str, str, dict[str, Any]]] = field(default_factory=list)  # steps of the channel chain
     learned: dict[str, date] = field(default_factory=dict)
+    lessons: list[tuple[datetime, str]] = field(default_factory=list)  # what denials taught them, from when: a key of LESSONS
 
     def state_at(self, day: date) -> str:
         return self.states[min(max(0, month_index(day) - self.first_month), len(self.states) - 1)]
+
+    def learned_to(self, lesson: str, at: datetime) -> bool:
+        return any(what == lesson and when < at for when, what in self.lessons)
 
 
 class World:
@@ -517,7 +556,7 @@ class Shopper:
             return
         rng.shuffle(picked)
         compared = {self.shelf.products[i].subcategory for i, _, source, _ in picked if source == "spare"}
-        lines = [self._line(rng, f"L{n}", day, *x, compared) for n, x in enumerate(picked, 1)]
+        lines = [self._line(rng, f"L{n}", at, *x, compared) for n, x in enumerate(picked, 1)]
         option, other = gift and rng.random() < 0.6, rng.random() < (0.5 if gift else 0.04)
         order = Order(order_id, at, option, "other" if other else "home", self.state, lines)
         self.h.orders.append(order)
@@ -527,8 +566,9 @@ class Shopper:
             line = rng.choice(lines)
             self._at(at + timedelta(days=rng.uniform(4, 12)), lambda when: self._parcel(when, order, line))
 
-    def _line(self, rng: Random, line_id: str, day: date, i: int, size: str | None, source: str, off: float, compared: set[str]) -> Line:
-        s, sale = self.shelf, day_of(day).sale
+    def _line(self, rng: Random, line_id: str, at: datetime, i: int, size: str | None, source: str, off: float, compared: set[str]) -> Line:
+        s, day = self.shelf, at.date()
+        sale = day_of(day).sale
         discount, qty = 0, 1
         if rng.random() < 0.9 * sale * (1 - 1 / s.calendars[s.calendar[i]].sale):
             discount = rng.choice(DEALS)
@@ -538,17 +578,30 @@ class Shopper:
             bulk = self.t["bulk"]
             qty = rng.choices((1, 2, 3, 4), (100 - 60 * bulk, 8 + 30 * bulk, 2 + 15 * bulk, 15 * bulk**2))[0]
         clash, safe = ((), ()) if source == "gift" else self.bearing(i, size, day, bool(compared & {s.products[i].subcategory}))
-        return self.settle(rng, line_id, i, size, source, off, qty, discount, clash, safe, self.state)
+        return self.settle(rng, line_id, at, i, size, source, off, qty, discount, clash, safe, self.state)
 
-    def settle(self, rng: Random, line_id: str, i: int, size: str | None, source: str, off: float, qty: int, discount: int,
+    def settle(self, rng: Random, line_id: str, at: datetime, i: int, size: str | None, source: str, off: float, qty: int, discount: int,
                clash: tuple[str, ...], safe: tuple[str, ...], state: str) -> Line:  # fmt: skip
-        """The true odds, and then the one draw."""
+        """The true odds, and then the draws. In `terms`, "policy" is what silence and denials take off the log-odds of wanting to return it."""
         terms = return_terms(self.shelf, i, habit=self.t["return_habit"], comfort=self.wants.comfort, off=off, gift=source == "gift",
                              whim=source == "whim", spare=source == "spare", clash=clash, state=state)  # fmt: skip
-        p = chance(terms)
-        cause, returned = choose(rng, cause_weights(terms, off)), rng.random() < p
+        wish, weights = chance(terms), cause_weights(terms, off)
+        late, asks = self._too_late(at), 1 - SILENT * self.h.learned_to("silent", at)
+        no = {cause: denials(self.shelf, i, cause, late, cause == "clash") for cause in weights}
+        p = wish * asks * sum(w * (1 - sum(no[cause].values())) for cause, w in weights.items()) / sum(weights.values())
+        terms["policy"] = math.log(p / (1 - p)) - math.log(wish / (1 - wish))
+        cause = choose(rng, weights)
+        wants, spoke, luck = rng.random() < wish, rng.random() < asks, rng.random()
+        reasons, bounds = list(no[cause]), [*accumulate(no[cause].values())]
+        denied = next((k for k, bound in zip(reasons, bounds) if luck < bound), None) if wants and spoke else None
+        returned = wants and spoke and denied is None
         price = round(float(self.shelf.price[i]) * (1 - discount / 100), 2)
-        return Line(line_id, i, size, source, off, qty, discount, price, clash, terms, p, returned, cause, safe)
+        return Line(line_id, i, size, source, off, qty, discount, price, clash, terms, p, returned, cause, wants, denied, safe)
+
+    def _too_late(self, at: datetime) -> float:
+        """Chance that a return is only asked for once the window has closed."""
+        late = TOO_LATE["base"] + TOO_LATE["burst"] * self.t["burst"] + TOO_LATE["indecisive"] * self.t["indecisive"]
+        return late * (HOLIDAYS if (11, 20) <= (at.month, at.day) <= (12, 25) else 1) * (SOONER if self.h.learned_to("sooner", at) else 1)
 
     def bearing(self, i: int, size: str | None, day: date, compared: bool = False) -> tuple[tuple[str, ...], tuple[str, ...]]:
         """(circumstances that hold on that day and that this product runs into, those that it is safe for)."""
@@ -726,17 +779,15 @@ class Shopper:
         """What this purchase changes, and what will come of it."""
         rng, s, i, n = self.rng, self.shelf, line.i, order.at.toordinal()
         self._remember(line, n)
-        if line.returned:
+        if line.returned or line.denied:
             opened = self._opened(rng, order, line)
             self._at(opened, lambda when: self._send_back(when, order, line))
-        else:
+        if not line.returned:
             for k in line.clash:
                 if k not in self.known and rng.random() < LEARN_KEPT:
                     self.known[k] = order.at.date() + timedelta(days=14)
             if line.source != "gift" and s.days[i] and rng.random() < AGAIN_BUY * (0.15 if line.clash else 1):
                 self.due.append((order.at.date() + timedelta(days=int(s.days[i] * line.qty * rng.uniform(0.8, 1.2))), i, line.size, line.off, "again"))
-            if rng.random() < LATE_REQUEST * CONTACT.get(self.state, 1.0) * (1 + 2 * line.p) * (0.3 if s.days[i] else 1):
-                self._at(order.at + timedelta(days=rng.triangular(36, 95, 42)), lambda when: self._too_late(when, order, line))
 
     def _remember(self, line: Line, n: int) -> None:
         s, i = self.shelf, line.i
@@ -758,6 +809,8 @@ class Shopper:
 
     def _opened(self, rng: Random, order: Order, line: Line) -> datetime:
         """When they ask to send it back: within 30 days, but presents are only looked at on Christmas Day."""
+        if line.denied == "window":
+            return order.at + timedelta(days=rng.triangular(36, 95, 42))
         wait = rng.triangular(2.5, 26, 7) if line.cause != "late" else rng.triangular(5, 18, 8)
         christmas = (date(order.at.year, 12, 26) - order.at.date()).days
         presents = line.source == "gift" or self.shelf.calendars[self.shelf.calendar[line.i]].december > 2.3
@@ -770,11 +823,13 @@ class Shopper:
         for k in line.clash:
             if line.cause == "clash":
                 self.known.setdefault(k, at.date())
+        if line.denied:
+            return self._turned_down(at, order, line)
         willing = CONTACT.get(self.state, 1.0) * (0.75 + 0.5 * self.t["openness"])
         problem = line.cause in ("defect", "late", "not_as_described")
         if rng.random() < BY_TALK[line.cause] * willing:
             topic = "gift" if line.source == "gift" and line.cause.startswith("misfit") else "exchange" if line.cause.startswith("misfit") and rng.random() < EXCHANGE else line.cause
-            talk, record = self._talk(at, topic, order, line, refundable=True)
+            talk, record = self._talk(at, topic, order, line)
             opened, ended = datetime.fromisoformat(record["started_at"]), datetime.fromisoformat(record["ended_at"])
             via, reason = record["channel"], talk.reason_code
             outcome = settlement(talk) or "refunded"
@@ -794,25 +849,29 @@ class Shopper:
         if via == "form" and rng.random() < DISPUTE:
             self._at(back + timedelta(days=rng.uniform(6, 16)), lambda when: self._dispute(when, order, line))
 
-    def _too_late(self, at: datetime, order: Order, line: Line) -> None:
-        """A request after the window has closed. The shop says no."""
+    def _turned_down(self, at: datetime, order: Order, line: Line) -> None:
+        """They ask, and the policy says no. The thing stays with them, and so does what they have found out."""
         rng = self.rng
-        if rng.random() < REFUSED_BY_TALK:
-            talk, record = self._talk(at, line.cause, order, line, refundable=False)
-            opened, via, reason = record["started_at"], record["channel"], talk.reason_code
+        if rng.random() < DENIED_BY_TALK:
+            topic = "gift" if line.source == "gift" and line.cause.startswith("misfit") else line.cause
+            talk, record = self._talk(at, topic, order, line, denial=line.denied)
+            opened, over, via, reason = record["started_at"], datetime.fromisoformat(record["ended_at"]), record["channel"], talk.reason_code
         else:
             kind = self.shelf.kinds[line.clash[0]] if line.clash else None
-            opened, via = at.isoformat(timespec="seconds"), "form"
+            opened, over, via = at.isoformat(timespec="seconds"), at, "form"
             reason = choose(rng, form_reasons(line.cause, line.size is not None, kind.reason_codes if kind else None))
             self.kick[2] = True
+        lesson = choose(rng, LESSONS | {"": 1 - sum(LESSONS.values())})
+        if lesson:
+            self.h.lessons.append((over, lesson))
         self.h.returns.append({"order_id": order.order_id, "line_id": line.line_id, "opened_at": opened, "returned_at": None, "reason": reason,
                                "via": via, "outcome": "refused"})  # fmt: skip
 
     def _parcel(self, at: datetime, order: Order, line: Line) -> None:
-        self._talk(at, "delivery", order, line, refundable=True)
+        self._talk(at, "delivery", order, line)
 
     def _dispute(self, at: datetime, order: Order, line: Line) -> None:
-        self._talk(at, "refund_dispute", order, line, refundable=True)
+        self._talk(at, "refund_dispute", order, line)
 
     def _ask_advice(self, at: datetime) -> None:
         """Some days before an order, about something they might buy."""
@@ -825,7 +884,7 @@ class Shopper:
         i = draw(rng, want)
         if i is not None:
             size = self.size(i, at.date()) if self.shelf.size_kind[i] else None
-            self._talk(when - timedelta(minutes=rng.uniform(40, 600)), "advice", None, (i, size), refundable=True)
+            self._talk(when - timedelta(minutes=rng.uniform(40, 600)), "advice", None, (i, size))
             clash, _ = self.bearing(i, size, at.date())  # whoever has asked about it buys it now or soon, unless it would not do
             if rng.random() < (ADVISED[1] if any(k in self.known for k in clash) else ADVISED[0]):
                 self.due.append((at.date() + timedelta(days=rng.choice((0, 0, 0, 4, 12))), i, size, 0.0, "asked"))
@@ -835,7 +894,7 @@ class Shopper:
     def _knows(self, c: Circumstance, day: date) -> bool:
         return active(c, day) and c.kind in self.known and self.known[c.kind] <= day
 
-    def _talk(self, at: datetime, topic: str, order: Order | None, line: Any, *, refundable: bool) -> tuple[Talk, dict[str, Any]]:
+    def _talk(self, at: datetime, topic: str, order: Order | None, line: Any, denial: str | None = None) -> tuple[Talk, dict[str, Any]]:
         rng = self.rng
         i, size = line if order is None else (line.i, line.size)
         cause = topic if order is None or topic in ("delivery", "refund_dispute") else line.cause
@@ -852,12 +911,12 @@ class Shopper:
             facts = {"order_id": order.order_id, "line_id": line.line_id, "ordered_at": order.at.isoformat(timespec="seconds"), "size": size,
                      "qty": line.qty, "unit_price": line.price}  # fmt: skip
         brief = Brief(number, self.p, self.world.agent(rng, channel, at.date()), channel, at, topic, cause, dict(product.store), facts, tells,
-                      self._mood(rng, topic), refundable, photo, f"{SEED}:{number}")  # fmt: skip
+                      self._mood(rng, topic), denial is None, denial, photo, f"{SEED}:{number}")  # fmt: skip
         talk = self.world.converse(brief)
         record = self._keep(brief, talk, role)
         self.went = "well" if talk.satisfaction >= 0.5 else "badly"
         self.kick[0] |= talk.satisfaction >= 0.6 and topic != "advice"
-        self.kick[2] |= talk.outcome == "refused" or talk.satisfaction < 0.25
+        self.kick[2] |= talk.satisfaction < (0.45 if denial else 0.25)  # a kind agent softens a no
         return talk, record
 
     def _channel(self, at: datetime, urgent: bool) -> str:
@@ -949,7 +1008,7 @@ class Shopper:
             "conversation_id": brief.conversation_id, "person_id": self.id, "topic": brief.topic, "true_cause": brief.true_cause, "tells": brief.tells,
             "told": [list(x) for x in talk.told], "acts": [m.act for m in talk.messages], "moods": [m.mood for m in talk.messages],
             "states": talk.states, "satisfaction": round(talk.satisfaction, 3), "start_mood": brief.mood, "photo_role": role if used else "",
-            "refundable": brief.refundable, "relationship": self.state,
+            "denial": brief.denial, "relationship": self.state,
         })  # fmt: skip
         ways: dict[str, set[str]] = {}
         for kind, how, _ in talk.told:

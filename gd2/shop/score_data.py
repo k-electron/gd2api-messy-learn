@@ -54,6 +54,8 @@ class Case:
     product_age: int  # days since it was listed
     talks: list[Record] = field(repr=False, default_factory=list)
     mention: Mention | None = None  # of what the order clashes with, or else of the false lead
+    denied: bool = False  # the shop has turned down a return of this customer before
+    denied_mention: Mention | None = None  # a circumstance told while a return was being denied
 
     @property
     def told(self) -> bool:
@@ -64,6 +66,11 @@ class Case:
     def lead(self) -> bool:
         """Something told is on the subject but is no reason to send the order back: it is over, or the product is fine with it."""
         return bool(self.truth["ended"] or self.truth["near_miss"])
+
+
+    @property
+    def told_in_denied(self) -> bool:
+        return bool(self.truth.get("told_in_denied"))
 
 
 @dataclass
@@ -176,17 +183,26 @@ def _mention(truth: Record, talks: list[Record], notes: Mapping[str, list[tuple[
     return None
 
 
+def _denied_mention(talks: list[Record], notes: Mapping[str, list[tuple[str, int, str]]], as_of: str) -> Mention | None:
+    for talk in reversed(talks):
+        for kind, at, _ in notes.get(talk["conversation_id"], ()) if talk["outcome"] == "refused" else ():
+            if at < len(talk["messages"]):
+                return Mention(talk, at, kind, days_between(talk["started_at"], as_of))
+    return None
+
+
 def _case(store: Store, truth: Record, said: dict[str, float], got: Mapping[str, Result], notes: Mapping[str, Any]) -> Case:
     order = store.checkouts[truth["id"]]
     customer, as_of = order["customer_id"], order["as_of"]
     talks = known_talks(store, customer, as_of)
-    messy, bare = got["messy"], got.get("no_photos")
+    messy, bare, sales = got["messy"], got.get("no_photos"), known_sales(store, customer, as_of)
     return Case(
         id=truth["id"], truth=truth, said=said, risk=chance_of_risk(messy), clash=noul(messy, "clash"),
         clash_no_photos=noul(bare or messy, "clash"), photos=sum(len(m["photos"]) for t in talks for m in t["messages"]),
         conversations=len(talks), customer_age=days_between(store.customers[customer]["account_opened"], as_of),
-        orders_before=len({s.order["order_id"] for s in known_sales(store, customer, as_of)}),
+        orders_before=len({s.order["order_id"] for s in sales}),
         product_age=days_between(store.product(order["line"]["sku"])["listed_on"], as_of), talks=talks, mention=_mention(truth, talks, notes, as_of),
+        denied=any(s.case and s.case.status == "refused" for s in sales), denied_mention=_denied_mention(talks, notes, as_of),
     )  # fmt: skip
 
 

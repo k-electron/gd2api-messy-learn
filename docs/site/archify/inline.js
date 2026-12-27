@@ -1,5 +1,5 @@
-// Fits a diagram into the guide (index.html), which opens it in a frame as <name>.html?inline=1.
-// Without that parameter this file does nothing.
+// Fits a diagram into a page of the site, which opens it in a frame as d/<name>.html?inline=1.
+// Opened on its own, a diagram gets a way back to its place in how.html.
 if (new URLSearchParams(location.search).get("inline") === "1" && window.parent !== window) {
   const html = document.documentElement;
   const big = () => html.dataset.present === "true";
@@ -104,5 +104,13 @@ if (new URLSearchParams(location.search).get("inline") === "1" && window.parent 
     describe(bar);
     new MutationObserver(() => describe(bar)).observe(document.querySelector(".diagram-container > svg"), { subtree: true, attributeFilter: ["aria-pressed"] });
     tell("ready");
+  });
+} else {
+  addEventListener("load", () => {
+    const back = document.getElementById("btn-parent-back");
+    back.lastElementChild.textContent = "How it works";
+    back.title = back.ariaLabel = "Back to the page How it works";
+    back.addEventListener("click", () => location.assign(`../how.html#${location.pathname.match(/([^/]+)\.html$/)[1]}`));
+    document.getElementById("parent-back-bar").hidden = false;
   });
 }

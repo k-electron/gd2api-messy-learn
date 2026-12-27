@@ -37,6 +37,7 @@ details .scroll { margin-top: .4rem; }
 .walk-talk .bubble + .bubble.customer { margin-top: 0; }
 .walk-talk svg { display: block; width: 8rem; border-radius: .6rem; margin: .4rem 0 .2rem; }
 .walk-buttons { display: flex; flex-wrap: wrap; gap: .5rem; padding: .8rem .9rem; border-block: 1px solid var(--line); background: var(--page); }
+@media (max-width: 26rem) { .walk-buttons { gap: .35rem; padding-inline: .6rem; } .walk-buttons .btn { padding-inline: .75rem; font-size: .92rem; } }
 .walk-buttons .btn:disabled { opacity: .4; cursor: default; }
 .walk-side { padding: 1rem 1.1rem 1.2rem; }
 .walk-side h4 { font-size: .88rem; color: var(--soft); font-weight: 600; letter-spacing: 0; }

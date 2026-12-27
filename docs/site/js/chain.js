@@ -25,7 +25,7 @@ const SAY = {
   'a.offer_credit': ['If you’d rather keep it as it is, I can credit you something for the damage.'], 'a.advise': ['Little tip, the customer photos usually tell you more than ours do'],
   'a.hold': ['Give me a minute to look, I’m still here'], 'a.escalate': ['I’m going to bring my lead into this, one sec'], 'a.close': ['Anything else I can do before you go?', 'You’re all squared away. Bye now.'],
 };
-const QUESTIONS = [['Did the box look beat up when it came?', 'there was a dent in one corner, nothing dramatic'], ['What kind of stove do you have it on?', 'Same as I described before, nothing’s changed since.'],
+const QUESTIONS = [['Did the box look beat up when it came?', 'there was a dent in one corner, nothing dramatic'], ['What kind of stove do you have it on?', ''],
   ['Does it do it every time, or only sometimes?', 'I tried it again this morning, same thing']];
 const DONE = { refund: ['Yes, please refund it to my card.', 'Done, your refund’s in the works :)'], exchange: ['An exchange works. Same address as before.', 'Okay, I’ve got the exchange in. I hope this is the one.'],
   credit: ['ok, that’s fair', 'got it. The credit’s on your account.'] };
@@ -43,13 +43,14 @@ function agenda(s) {
   if (asked === 'accepted') return { 'a.confirm': 8 };
   if (asked === 'policy') return { 'a.explain_policy': 5 };
   if (asked === 'photo') return { 'c.send_photo': 6, 'c.vent': s.annoyed ? 1 : 0 };
-  if (asked === 'order' || asked === 'detail') return { 'c.answer': 1, 'c.give_circumstance': n('c.give_circumstance') ? 0 : s.stove ? 12 : 1 };
+  if (asked === 'order' || asked === 'detail') return s.stove && asked === 'detail' ? { 'c.give_circumstance': 1 } : { 'c.answer': 1 };
   if (!s.settled) {
     a['c.give_detail'] = n('c.give_detail') < 3 ? 1 : 0; a['c.give_circumstance'] = n('c.give_circumstance') ? 0 : 1;
     a['c.send_photo'] = n('c.send_photo') ? 0 : 1; a['c.ask_policy'] = n('c.ask_policy') ? 0 : 1;
     const enough = n('c.give_detail') + n('c.answer') + n('c.send_photo') >= 2;
-    a['a.ask_detail'] = !enough && n('a.ask_detail') < 3 ? 2.5 : 0; a['a.ask_photo'] = n('a.ask_photo') || n('c.send_photo') ? 0 : 1; a['a.ask_order'] = n('a.ask_order') ? 0 : 1;
+    a['a.ask_detail'] = !enough && n('a.ask_detail') < (n('c.give_circumstance') ? 2 : 3) ? 2.5 : 0; a['a.ask_photo'] = n('a.ask_photo') || n('c.send_photo') ? 0 : 1; a['a.ask_order'] = n('a.ask_order') ? 0 : 1;
     a['a.offer_refund'] = a['a.offer_exchange'] = enough ? 5 : 0; a['a.offer_credit'] = enough ? 2 : 0;
+    delete a[s.turned];  // what was just turned down isn't offered again
     a['a.explain_policy'] = n('a.explain_policy') ? 0 : 1; a['a.hold'] = n('a.hold') ? 0 : 1; a['a.escalate'] = s.mood === 'angry' && !n('a.escalate') ? 1 : 0;
   } else { a['a.close'] = 6; a['c.thank'] = n('c.thank') ? 0 : 1; a['c.ask_policy'] = n('c.ask_policy') ? 0 : 0.5; a['a.advise'] = n('a.advise') ? 0 : 1; }
   a['a.empathise'] = n('a.empathise') < 2 ? 1 : 0; a['c.vent'] = s.annoyed && n('c.vent') < 2 ? 1 : 0; a['c.ack'] = s.last[0] === 'a' ? 1 : 0;
@@ -78,7 +79,7 @@ export async function walk(root) {
 
   function words(act) {
     const seen = s.count[act] ?? 0;
-    if (act === 'a.ask_detail') { [s.q, s.a] = QUESTIONS[seen % 3]; s.stove = s.q.includes('stove'); return s.q; }
+    if (act === 'a.ask_detail') { if (seen === 1 && s.count['c.give_circumstance']) s.skip = 1; [s.q, s.a] = QUESTIONS[(seen + (s.skip ?? 0)) % 3]; s.stove = s.q.includes('stove'); return s.q; }
     if (act === 'c.answer') return s.pending === 'order' ? 'OK7QK2M4XB, copied straight from the email' : s.a;
     if (act === 'c.send_photo') return s.pending === 'photo' ? 'Here’s the photo you asked for.' : 'I took a picture, it’s attached.';
     if (act === 'c.ask_policy') return 'Can I still return it if I’ve opened the box?';
@@ -104,7 +105,7 @@ export async function walk(root) {
     s.pending = { 'a.ask_photo': 'photo', 'a.ask_order': 'order', 'a.ask_detail': 'detail', 'c.ask_policy': 'policy', 'c.accept': 'accepted' }[act] ?? (act === 'c.vent' && before === 'photo' ? 'photo' : null);
     if (act.startsWith('a.offer_')) s.offer = act.slice(8);
     if (act === 'c.accept') { s.deal = s.offer; s.offer = null; }
-    if (act === 'c.decline' || act === 'c.push_back' || act === 'c.ask_policy') s.offer = null;
+    if (act === 'c.decline' || act === 'c.push_back' || act === 'c.ask_policy') { s.turned = act === 'c.ask_policy' || !s.offer ? s.turned : `a.offer_${s.offer}`; s.offer = null; }
     if (act === 'a.confirm') s.settled = true;
     if (act === 'a.close') s.closed = true;
     if (act[0] === 'a') s.mood = draw(chain.moods[chain.feel[act.slice(2)] ?? 'neutral'][s.mood]);
