@@ -238,6 +238,15 @@ def test_the_future_changes_no_request(world, change):
         assert [view.contact_figures(s, c) for s in (base, changed)] == [view.contact_figures(base, c)] * 2
 
 
+def test_the_end_of_a_product_is_never_told(world):
+    store, orders = world
+    for c in orders[:6]:
+        t = tables_of(store, c) | {"checkouts": [], "past": []}
+        ended = t | {"products": [p | {"discontinued_on": LATE[:10]} for p in t["products"]]}
+        a, b = ([spoken(view.build(make(x, store), c, k)) for k in view.conditions_of(store, c)] for x in (t, ended))
+        assert a == b
+
+
 def test_no_date_in_a_request_is_later_than_the_order(world):
     """Quoted text may name any date; everything else may not."""
     for item in built(*world):

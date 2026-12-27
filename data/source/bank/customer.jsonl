@@ -1261,11 +1261,11 @@
 {"who": "customer", "act": "thank", "topic": "any", "part": "whole", "detail": 1, "voices": ["second_language"], "channels": null, "moods": null, "text": "Thank you very much."}
 {"who": "customer", "act": "thank", "topic": "any", "part": "whole", "detail": 1, "voices": ["second_language"], "channels": null, "moods": null, "text": "Many thanks for your help."}
 {"who": "customer", "act": "thank", "topic": "any", "part": "whole", "detail": 1, "voices": ["anxious"], "channels": null, "moods": ["relieved"], "text": "Thank you, thank you."}
-{"who": "customer", "act": "thank", "topic": "any", "part": "whole", "detail": 2, "voices": ["plain"], "channels": ["email", "chat"], "moods": null, "text": "Thanks, I appreciate the quick answer."}
+{"who": "customer", "act": "thank", "topic": "to/advise", "part": "whole", "detail": 2, "voices": ["plain"], "channels": ["email", "chat"], "moods": null, "text": "Thanks, I appreciate the quick answer."}
 {"who": "customer", "act": "thank", "topic": "any", "part": "whole", "detail": 2, "voices": ["plain"], "channels": null, "moods": null, "text": "Appreciate you looking into it."}
 {"who": "customer", "act": "thank", "topic": "any", "part": "whole", "detail": 2, "voices": ["plain"], "channels": ["phone"], "moods": null, "text": "Alright, thanks, thanks for your help with that."}
 {"who": "customer", "act": "thank", "topic": "any", "part": "whole", "detail": 2, "voices": ["plain"], "channels": ["phone"], "moods": ["relieved"], "text": "Well, that's a, that's a load off. Thank you."}
-{"who": "customer", "act": "thank", "topic": "any", "part": "whole", "detail": 2, "voices": ["plain"], "channels": ["email", "chat"], "moods": ["relieved"], "text": "That clears it up, thanks."}
+{"who": "customer", "act": "thank", "topic": "to/advise", "part": "whole", "detail": 2, "voices": ["plain"], "channels": ["email", "chat"], "moods": ["relieved"], "text": "That clears it up, thanks."}
 {"who": "customer", "act": "thank", "topic": "any", "part": "whole", "detail": 2, "voices": ["blunt"], "channels": null, "moods": ["relieved"], "text": "Okay. You actually fixed it. Thanks."}
 {"who": "customer", "act": "thank", "topic": "any", "part": "whole", "detail": 2, "voices": ["blunt"], "channels": ["email", "chat"], "moods": ["annoyed"], "text": "Thanks for trying, I suppose."}
 {"who": "customer", "act": "thank", "topic": "any", "part": "whole", "detail": 2, "voices": ["blunt"], "channels": ["phone"], "moods": null, "text": "Good. Appreciate it."}
@@ -1286,11 +1286,11 @@
 {"who": "customer", "act": "thank", "topic": "any", "part": "whole", "detail": 2, "voices": ["warm"], "channels": ["phone"], "moods": ["relieved"], "text": "You've been an absolute doll. I hope your boss knows it.", "if": ["older"]}
 {"who": "customer", "act": "thank", "topic": "any", "part": "whole", "detail": 2, "voices": ["warm"], "channels": ["email", "chat"], "moods": ["relieved"], "text": "Please pass on my thanks to whoever packs the boxes, too."}
 {"who": "customer", "act": "thank", "topic": "any", "part": "whole", "detail": 2, "voices": ["second_language"], "channels": ["email", "chat"], "moods": ["relieved"], "text": "Thank you for your patience with me."}
-{"who": "customer", "act": "thank", "topic": "any", "part": "whole", "detail": 2, "voices": ["second_language"], "channels": ["email", "chat"], "moods": ["relieved"], "text": "You explained it very clear, thank you."}
+{"who": "customer", "act": "thank", "topic": "to/advise", "part": "whole", "detail": 2, "voices": ["second_language"], "channels": ["email", "chat"], "moods": ["relieved"], "text": "You explained it very clear, thank you."}
 {"who": "customer", "act": "thank", "topic": "any", "part": "whole", "detail": 2, "voices": ["second_language"], "channels": ["phone"], "moods": ["relieved"], "text": "Thank you, thank you, you are very kind."}
-{"who": "customer", "act": "thank", "topic": "any", "part": "whole", "detail": 2, "voices": ["second_language"], "channels": ["chat"], "moods": ["relieved"], "text": "Many thanks {agent}, now I understand"}
+{"who": "customer", "act": "thank", "topic": "to/advise", "part": "whole", "detail": 2, "voices": ["second_language"], "channels": ["chat"], "moods": ["relieved"], "text": "Many thanks {agent}, now I understand"}
 {"who": "customer", "act": "thank", "topic": "any", "part": "whole", "detail": 2, "voices": ["plain"], "channels": ["chat"], "moods": ["relieved"], "text": "awesome, that was painless"}
-{"who": "customer", "act": "thank", "topic": "any", "part": "whole", "detail": 2, "voices": ["plain"], "channels": ["email", "chat"], "moods": null, "text": "No worries, thanks for checking."}
+{"who": "customer", "act": "thank", "topic": "to/advise", "part": "whole", "detail": 2, "voices": ["plain"], "channels": ["email", "chat"], "moods": null, "text": "No worries, thanks for checking."}
 {"who": "customer", "act": "vent", "topic": "any", "part": "whole", "detail": 1, "voices": ["terse"], "channels": null, "moods": ["annoyed"], "text": "unreal"}
 {"who": "customer", "act": "vent", "topic": "any", "part": "whole", "detail": 1, "voices": ["terse"], "channels": ["chat"], "moods": ["annoyed"], "text": "this is a joke"}
 {"who": "customer", "act": "vent", "topic": "any", "part": "whole", "detail": 1, "voices": ["terse"], "channels": ["chat"], "moods": ["angry"], "text": "ridiculous"}
@@ -1301,44 +1301,44 @@
 {"who": "customer", "act": "vent", "topic": "any", "part": "whole", "detail": 1, "voices": ["chatty"], "channels": ["chat"], "moods": ["annoyed"], "text": "ughhhh"}
 {"who": "customer", "act": "vent", "topic": "any", "part": "whole", "detail": 2, "voices": ["plain"], "channels": null, "moods": ["annoyed"], "text": "I've spent more time on this than on the shopping itself."}
 {"who": "customer", "act": "vent", "topic": "any", "part": "whole", "detail": 2, "voices": ["plain"], "channels": null, "moods": ["annoyed"], "text": "It shouldn't be this hard to send something back."}
-{"who": "customer", "act": "vent", "topic": "any", "part": "whole", "detail": 2, "voices": ["plain"], "channels": ["email", "chat"], "moods": ["annoyed"], "text": "This is the third time I've had to explain it."}
+{"who": "customer", "act": "vent", "topic": "again", "part": "whole", "detail": 2, "voices": ["plain"], "channels": ["email", "chat"], "moods": ["annoyed"], "text": "This is the third time I've had to explain it."}
 {"who": "customer", "act": "vent", "topic": "any", "part": "whole", "detail": 2, "voices": ["plain"], "channels": ["email", "chat"], "moods": ["annoyed"], "text": "I took time off for this delivery, and I'm not getting those hours back."}
 {"who": "customer", "act": "vent", "topic": "any", "part": "whole", "detail": 2, "voices": ["plain"], "channels": null, "moods": ["annoyed"], "text": "I used to recommend you guys to people."}
 {"who": "customer", "act": "vent", "topic": "any", "part": "whole", "detail": 2, "voices": ["plain"], "channels": ["phone"], "moods": ["annoyed"], "text": "I'm just, I'm just tired of it, you know? Every time it's something."}
-{"who": "customer", "act": "vent", "topic": "any", "part": "whole", "detail": 2, "voices": ["plain"], "channels": ["phone"], "moods": ["annoyed"], "text": "I've been on hold so long I, uh, I forgot what I was calling about."}
-{"who": "customer", "act": "vent", "topic": "any", "part": "whole", "detail": 2, "voices": ["plain"], "channels": ["phone"], "moods": ["angry"], "text": "And nobody calls you back. They say they will. Nobody calls back."}
-{"who": "customer", "act": "vent", "topic": "any", "part": "whole", "detail": 2, "voices": ["blunt"], "channels": ["email", "chat"], "moods": ["angry"], "text": "Every person I talk to tells me something different."}
+{"who": "customer", "act": "vent", "topic": "again", "part": "whole", "detail": 2, "voices": ["plain"], "channels": ["phone"], "moods": ["annoyed"], "text": "I've been on hold so long I, uh, I forgot what I was calling about."}
+{"who": "customer", "act": "vent", "topic": "again", "part": "whole", "detail": 2, "voices": ["plain"], "channels": ["phone"], "moods": ["angry"], "text": "And nobody calls you back. They say they will. Nobody calls back."}
+{"who": "customer", "act": "vent", "topic": "again", "part": "whole", "detail": 2, "voices": ["blunt"], "channels": ["email", "chat"], "moods": ["angry"], "text": "Every person I talk to tells me something different."}
 {"who": "customer", "act": "vent", "topic": "any", "part": "whole", "detail": 2, "voices": ["blunt"], "channels": null, "moods": ["angry"], "text": "You people have no trouble taking my money."}
 {"who": "customer", "act": "vent", "topic": "any", "part": "whole", "detail": 2, "voices": ["blunt"], "channels": null, "moods": ["angry"], "text": "Whoever's running this place ought to try ordering from it."}
-{"who": "customer", "act": "vent", "topic": "any", "part": "whole", "detail": 2, "voices": ["blunt"], "channels": ["email", "chat"], "moods": ["angry"], "text": "Two chats, one call, one email. Nothing."}
+{"who": "customer", "act": "vent", "topic": "again", "part": "whole", "detail": 2, "voices": ["blunt"], "channels": ["email", "chat"], "moods": ["angry"], "text": "Two chats, one call, one email. Nothing."}
 {"who": "customer", "act": "vent", "topic": "any", "part": "whole", "detail": 2, "voices": ["blunt"], "channels": ["phone"], "moods": ["angry"], "text": "Unbelievable. Un-be-lievable."}
-{"who": "customer", "act": "vent", "topic": "any", "part": "whole", "detail": 2, "voices": ["blunt"], "channels": ["phone"], "moods": ["angry"], "text": "No, you listen for a second, because nobody over there has."}
-{"who": "customer", "act": "vent", "topic": "any", "part": "whole", "detail": 2, "voices": ["chatty"], "channels": ["chat"], "moods": ["annoyed"], "text": "I've aged ten years in this chat"}
-{"who": "customer", "act": "vent", "topic": "any", "part": "whole", "detail": 2, "voices": ["chatty"], "channels": ["chat"], "moods": ["angry"], "text": "your bot asked me if I was satisfied. SIR."}
-{"who": "customer", "act": "vent", "topic": "any", "part": "whole", "detail": 2, "voices": ["chatty"], "channels": ["email", "chat"], "moods": ["annoyed"], "text": "The hold music has moved into my head and it isn't paying rent."}
+{"who": "customer", "act": "vent", "topic": "again", "part": "whole", "detail": 2, "voices": ["blunt"], "channels": ["phone"], "moods": ["angry"], "text": "No, you listen for a second, because nobody over there has."}
+{"who": "customer", "act": "vent", "topic": "again", "part": "whole", "detail": 2, "voices": ["chatty"], "channels": ["chat"], "moods": ["annoyed"], "text": "I've aged ten years in this chat"}
+{"who": "customer", "act": "vent", "topic": "again", "part": "whole", "detail": 2, "voices": ["chatty"], "channels": ["chat"], "moods": ["angry"], "text": "your bot asked me if I was satisfied. SIR."}
+{"who": "customer", "act": "vent", "topic": "again", "part": "whole", "detail": 2, "voices": ["chatty"], "channels": ["email", "chat"], "moods": ["annoyed"], "text": "The hold music has moved into my head and it isn't paying rent."}
 {"who": "customer", "act": "vent", "topic": "any", "part": "whole", "detail": 2, "voices": ["chatty"], "channels": ["email", "chat"], "moods": ["annoyed"], "text": "At this point the {item} and I have been through more together than most couples."}
 {"who": "customer", "act": "vent", "topic": "any", "part": "whole", "detail": 2, "voices": ["chatty"], "channels": ["phone"], "moods": ["angry"], "text": "I mean, you gotta laugh, right? 'Cause otherwise, otherwise I'm gonna throw something."}
-{"who": "customer", "act": "vent", "topic": "any", "part": "whole", "detail": 3, "voices": ["chatty"], "channels": ["email"], "moods": ["annoyed"], "text": "Here's my week with you so far. Monday, the chat dropped. Tuesday, I got an email asking how the chat went. Wednesday, I called and was told to use the chat. I'd find it funny if it were happening to anybody else."}
-{"who": "customer", "act": "vent", "topic": "any", "part": "whole", "detail": 3, "voices": ["chatty"], "channels": ["phone"], "moods": ["annoyed"], "text": "First I got the, the robot lady, and she couldn't understand me, and I'm saying \"return,\" I'm saying \"RETURN,\" and she goes, \"Did you say, new order?\" No, ma'am, I did not."}
-{"who": "customer", "act": "vent", "topic": "any", "part": "whole", "detail": 2, "voices": ["formal"], "channels": ["email", "chat"], "moods": ["annoyed"], "text": "I'm disappointed by the way this has been handled."}
-{"who": "customer", "act": "vent", "topic": "any", "part": "whole", "detail": 2, "voices": ["formal"], "channels": ["email"], "moods": ["angry"], "text": "In many years of shopping by mail, I have rarely been treated so carelessly."}
+{"who": "customer", "act": "vent", "topic": "again", "part": "whole", "detail": 3, "voices": ["chatty"], "channels": ["email"], "moods": ["annoyed"], "text": "Here's my week with you so far. Monday, the chat dropped. Tuesday, I got an email asking how the chat went. Wednesday, I called and was told to use the chat. I'd find it funny if it were happening to anybody else."}
+{"who": "customer", "act": "vent", "topic": "again", "part": "whole", "detail": 3, "voices": ["chatty"], "channels": ["phone"], "moods": ["annoyed"], "text": "First I got the, the robot lady, and she couldn't understand me, and I'm saying \"return,\" I'm saying \"RETURN,\" and she goes, \"Did you say, new order?\" No, ma'am, I did not."}
+{"who": "customer", "act": "vent", "topic": "again", "part": "whole", "detail": 2, "voices": ["formal"], "channels": ["email", "chat"], "moods": ["annoyed"], "text": "I'm disappointed by the way this has been handled."}
+{"who": "customer", "act": "vent", "topic": "again", "part": "whole", "detail": 2, "voices": ["formal"], "channels": ["email"], "moods": ["angry"], "text": "In many years of shopping by mail, I have rarely been treated so carelessly."}
 {"who": "customer", "act": "vent", "topic": "any", "part": "whole", "detail": 2, "voices": ["formal"], "channels": ["phone"], "moods": ["angry"], "text": "I find this quite unacceptable, frankly."}
-{"who": "customer", "act": "vent", "topic": "any", "part": "whole", "detail": 2, "voices": ["formal"], "channels": ["email"], "moods": ["annoyed"], "text": "I had thought better of your company."}
+{"who": "customer", "act": "vent", "topic": "again", "part": "whole", "detail": 2, "voices": ["formal"], "channels": ["email"], "moods": ["annoyed"], "text": "I had thought better of your company."}
 {"who": "customer", "act": "vent", "topic": "any", "part": "whole", "detail": 2, "voices": ["anxious"], "channels": ["email", "chat"], "moods": ["annoyed"], "text": "I've been losing sleep over this, which I know is silly."}
-{"who": "customer", "act": "vent", "topic": "any", "part": "whole", "detail": 2, "voices": ["anxious"], "channels": null, "moods": ["annoyed"], "text": "I just feel like I'm being passed around."}
+{"who": "customer", "act": "vent", "topic": "again", "part": "whole", "detail": 2, "voices": ["anxious"], "channels": null, "moods": ["annoyed"], "text": "I just feel like I'm being passed around."}
 {"who": "customer", "act": "vent", "topic": "any", "part": "whole", "detail": 2, "voices": ["anxious"], "channels": ["phone"], "moods": ["annoyed"], "text": "I'm sorry, I'm, I'm not mad at you, I'm just really stressed out."}
-{"who": "customer", "act": "vent", "topic": "any", "part": "whole", "detail": 2, "voices": ["anxious"], "channels": ["chat"], "moods": ["annoyed"], "text": "every time the typing dots stop I think you're gone"}
+{"who": "customer", "act": "vent", "topic": "again", "part": "whole", "detail": 2, "voices": ["anxious"], "channels": ["chat"], "moods": ["annoyed"], "text": "every time the typing dots stop I think you're gone"}
 {"who": "customer", "act": "vent", "topic": "any", "part": "whole", "detail": 2, "voices": ["warm"], "channels": null, "moods": ["annoyed"], "text": "I hate getting short with people, but this has really tested me."}
 {"who": "customer", "act": "vent", "topic": "any", "part": "whole", "detail": 2, "voices": ["warm"], "channels": ["email", "chat"], "moods": ["annoyed"], "text": "I'm usually the one telling others to be patient, and I've run out."}
 {"who": "customer", "act": "vent", "topic": "any", "part": "whole", "detail": 2, "voices": ["warm"], "channels": ["phone"], "moods": ["annoyed"], "text": "You seem like a nice person, so I'm not, I'm not hollering at you, I'm hollering near you.", "if": ["older"]}
-{"who": "customer", "act": "vent", "topic": "any", "part": "whole", "detail": 2, "voices": ["second_language"], "channels": ["email", "chat"], "moods": ["annoyed"], "text": "I am a little angry, because I wait already very long time."}
-{"who": "customer", "act": "vent", "topic": "any", "part": "whole", "detail": 2, "voices": ["second_language"], "channels": ["email", "chat"], "moods": ["annoyed"], "text": "I feel that nobody reads what I write."}
-{"who": "customer", "act": "vent", "topic": "any", "part": "whole", "detail": 2, "voices": ["second_language"], "channels": ["phone"], "moods": ["annoyed"], "text": "Every time I call, other person, other answer. It is not good."}
+{"who": "customer", "act": "vent", "topic": "again", "part": "whole", "detail": 2, "voices": ["second_language"], "channels": ["email", "chat"], "moods": ["annoyed"], "text": "I am a little angry, because I wait already very long time."}
+{"who": "customer", "act": "vent", "topic": "again", "part": "whole", "detail": 2, "voices": ["second_language"], "channels": ["email", "chat"], "moods": ["annoyed"], "text": "I feel that nobody reads what I write."}
+{"who": "customer", "act": "vent", "topic": "again", "part": "whole", "detail": 2, "voices": ["second_language"], "channels": ["phone"], "moods": ["annoyed"], "text": "Every time I call, other person, other answer. It is not good."}
 {"who": "customer", "act": "vent", "topic": "any", "part": "whole", "detail": 2, "voices": ["second_language"], "channels": ["email", "chat"], "moods": ["angry"], "text": "This is not a serious way to work."}
-{"who": "customer", "act": "vent", "topic": "any", "part": "whole", "detail": 2, "voices": ["terse"], "channels": ["email"], "moods": ["annoyed"], "text": "Fourth message. No answer to the first three."}
+{"who": "customer", "act": "vent", "topic": "again", "part": "whole", "detail": 2, "voices": ["terse"], "channels": ["email"], "moods": ["annoyed"], "text": "Fourth message. No answer to the first three."}
 {"who": "customer", "act": "vent", "topic": "any", "part": "whole", "detail": 2, "voices": ["terse"], "channels": ["phone"], "moods": ["annoyed"], "text": "I'm tired of this."}
-{"who": "customer", "act": "vent", "topic": "any", "part": "whole", "detail": 2, "voices": ["plain"], "channels": ["email"], "moods": ["angry"], "text": "I'm writing this at midnight, because apparently that's the only time your website works."}
-{"who": "customer", "act": "vent", "topic": "any", "part": "whole", "detail": 2, "voices": ["blunt"], "channels": ["email"], "moods": ["annoyed"], "text": "I've got better things to do than chase a store."}
+{"who": "customer", "act": "vent", "topic": "again", "part": "whole", "detail": 2, "voices": ["plain"], "channels": ["email"], "moods": ["angry"], "text": "I'm writing this at midnight, because apparently that's the only time your website works."}
+{"who": "customer", "act": "vent", "topic": "again", "part": "whole", "detail": 2, "voices": ["blunt"], "channels": ["email"], "moods": ["annoyed"], "text": "I've got better things to do than chase a store."}
 {"who": "customer", "act": "vent", "topic": "defect", "part": "whole", "detail": 2, "voices": ["plain"], "channels": null, "moods": ["annoyed"], "text": "They just don't make things to last anymore."}
 {"who": "customer", "act": "vent", "topic": "defect", "part": "whole", "detail": 2, "voices": ["blunt"], "channels": null, "moods": ["angry"], "text": "Did anybody even look at it before it went in the box?"}
 {"who": "customer", "act": "vent", "topic": "defect", "part": "whole", "detail": 2, "voices": ["chatty"], "channels": ["email", "chat"], "moods": ["annoyed"], "text": "My grandmother had one of these for forty years, and I couldn't get forty days."}
@@ -1576,14 +1576,14 @@
 {"who": "customer", "act": "give_detail", "topic": "any", "part": "tail", "detail": 2, "voices": ["second_language"], "channels": null, "moods": null, "text": "I don't know if I explain it well."}
 {"who": "customer", "act": "give_detail", "topic": "any", "part": "tail", "detail": 3, "voices": ["plain"], "channels": ["email"], "moods": null, "text": "I realize that's more than you asked for, but it seemed better to say it than not."}
 {"who": "customer", "act": "give_detail", "topic": "any", "part": "tail", "detail": 3, "voices": ["chatty"], "channels": ["email"], "moods": null, "text": "If you've read this far, you deserve a raise, and I'll put that in the survey."}
-{"who": "customer", "act": "vent", "topic": "any", "part": "whole", "detail": 2, "voices": ["plain"], "channels": null, "moods": ["confused"], "text": "I honestly can't tell anymore who's handling this."}
-{"who": "customer", "act": "vent", "topic": "any", "part": "whole", "detail": 2, "voices": ["chatty"], "channels": ["chat"], "moods": ["confused"], "text": "my brain has too many tabs open for this"}
-{"who": "customer", "act": "vent", "topic": "any", "part": "whole", "detail": 2, "voices": ["anxious"], "channels": null, "moods": ["confused"], "text": "Every email says something different and I don't know which one to believe."}
-{"who": "customer", "act": "vent", "topic": "any", "part": "whole", "detail": 2, "voices": ["second_language"], "channels": null, "moods": ["confused"], "text": "I am lost now, too many messages and too many numbers."}
+{"who": "customer", "act": "vent", "topic": "again", "part": "whole", "detail": 2, "voices": ["plain"], "channels": null, "moods": ["confused"], "text": "I honestly can't tell anymore who's handling this."}
+{"who": "customer", "act": "vent", "topic": "again", "part": "whole", "detail": 2, "voices": ["chatty"], "channels": ["chat"], "moods": ["confused"], "text": "my brain has too many tabs open for this"}
+{"who": "customer", "act": "vent", "topic": "again", "part": "whole", "detail": 2, "voices": ["anxious"], "channels": null, "moods": ["confused"], "text": "Every email says something different and I don't know which one to believe."}
+{"who": "customer", "act": "vent", "topic": "again", "part": "whole", "detail": 2, "voices": ["second_language"], "channels": null, "moods": ["confused"], "text": "I am lost now, too many messages and too many numbers."}
 {"who": "customer", "act": "vent", "topic": "any", "part": "whole", "detail": 2, "voices": ["blunt"], "channels": null, "moods": ["confused"], "text": "Make it make sense."}
-{"who": "customer", "act": "vent", "topic": "any", "part": "whole", "detail": 2, "voices": ["formal"], "channels": null, "moods": ["confused"], "text": "I confess I no longer follow what is being asked of me."}
-{"who": "customer", "act": "vent", "topic": "any", "part": "whole", "detail": 2, "voices": ["warm"], "channels": null, "moods": ["confused"], "text": "Bless my heart, I've gotten myself completely turned around."}
-{"who": "customer", "act": "vent", "topic": "any", "part": "whole", "detail": 1, "voices": ["terse"], "channels": null, "moods": ["confused"], "text": "I'm lost"}
+{"who": "customer", "act": "vent", "topic": "again", "part": "whole", "detail": 2, "voices": ["formal"], "channels": null, "moods": ["confused"], "text": "I confess I no longer follow what is being asked of me."}
+{"who": "customer", "act": "vent", "topic": "again", "part": "whole", "detail": 2, "voices": ["warm"], "channels": null, "moods": ["confused"], "text": "Bless my heart, I've gotten myself completely turned around."}
+{"who": "customer", "act": "vent", "topic": "again", "part": "whole", "detail": 1, "voices": ["terse"], "channels": null, "moods": ["confused"], "text": "I'm lost"}
 {"who": "customer", "act": "state_problem", "topic": "defect", "part": "core", "detail": 2, "voices": ["plain"], "channels": null, "moods": null, "text": "part of the {item} came loose the first time I touched it", "number": "sg"}
 {"who": "customer", "act": "state_problem", "topic": "defect", "part": "core", "detail": 2, "voices": ["chatty"], "channels": null, "moods": null, "text": "I've seen better workmanship at a second-grade craft fair"}
 {"who": "customer", "act": "state_problem", "topic": "defect", "part": "core", "detail": 2, "voices": ["chatty"], "channels": ["chat"], "moods": null, "text": "ummm so mine came pre-broken"}
@@ -1621,7 +1621,7 @@
 {"who": "customer", "act": "give_detail", "topic": "defect", "part": "core", "detail": 2, "voices": ["plain"], "channels": null, "moods": null, "text": "I'd only had them out of the box the one time", "number": "pl"}
 {"who": "customer", "act": "give_detail", "topic": "defect", "part": "core", "detail": 2, "voices": ["anxious"], "channels": null, "moods": null, "text": "I was careful with them, I really was", "number": "pl"}
 {"who": "customer", "act": "thank", "topic": "any", "part": "whole", "detail": 2, "voices": ["blunt"], "channels": ["email"], "moods": null, "text": "Fair enough. Thank you for sorting it out."}
-{"who": "customer", "act": "thank", "topic": "any", "part": "whole", "detail": 2, "voices": ["anxious"], "channels": ["email"], "moods": ["relieved"], "text": "I feel so much better now, thank you for explaining it."}
+{"who": "customer", "act": "thank", "topic": "to/advise", "part": "whole", "detail": 2, "voices": ["anxious"], "channels": ["email"], "moods": ["relieved"], "text": "I feel so much better now, thank you for explaining it."}
 {"who": "customer", "act": "thank", "topic": "any", "part": "whole", "detail": 2, "voices": ["second_language"], "channels": ["email"], "moods": ["relieved"], "text": "I am very grateful for your help, {agent}."}
 {"who": "customer", "act": "thank", "topic": "any", "part": "whole", "detail": 2, "voices": ["warm"], "channels": ["chat"], "moods": ["relieved"], "text": "aw, thank you {agent}, that's so kind"}
 {"who": "customer", "act": "goodbye", "topic": "any", "part": "whole", "detail": 2, "voices": ["terse"], "channels": ["chat"], "moods": null, "text": "done here, bye"}
@@ -1633,84 +1633,81 @@
 {"who": "customer", "act": "ack", "topic": "any", "part": "whole", "detail": 1, "voices": ["terse"], "channels": null, "moods": null, "text": "got it"}
 {"who": "customer", "act": "ack", "topic": "any", "part": "whole", "detail": 1, "voices": ["terse"], "channels": ["chat"], "moods": null, "text": "sure"}
 {"who": "customer", "act": "ack", "topic": "any", "part": "whole", "detail": 1, "voices": ["terse"], "channels": ["phone"], "moods": null, "text": "Right."}
-{"who": "customer", "act": "ack", "topic": "any", "part": "whole", "detail": 1, "voices": ["terse"], "channels": ["chat"], "moods": null, "text": "waiting"}
+{"who": "customer", "act": "ack", "topic": "to/hold", "part": "whole", "detail": 1, "voices": ["terse"], "channels": ["chat"], "moods": null, "text": "waiting"}
 {"who": "customer", "act": "ack", "topic": "any", "part": "whole", "detail": 1, "voices": ["blunt"], "channels": null, "moods": null, "text": "Fine."}
-{"who": "customer", "act": "ack", "topic": "any", "part": "whole", "detail": 1, "voices": ["blunt"], "channels": null, "moods": null, "text": "Go ahead."}
+{"who": "customer", "act": "ack", "topic": "to/hold", "part": "whole", "detail": 1, "voices": ["blunt"], "channels": null, "moods": null, "text": "Go ahead."}
 {"who": "customer", "act": "ack", "topic": "any", "part": "whole", "detail": 1, "voices": ["blunt"], "channels": null, "moods": ["annoyed"], "text": "If you say so."}
-{"who": "customer", "act": "ack", "topic": "any", "part": "whole", "detail": 1, "voices": ["blunt"], "channels": ["chat"], "moods": ["annoyed"], "text": "still here"}
+{"who": "customer", "act": "ack", "topic": "to/hold", "part": "whole", "detail": 1, "voices": ["blunt"], "channels": ["chat"], "moods": ["annoyed"], "text": "still here"}
 {"who": "customer", "act": "ack", "topic": "any", "part": "whole", "detail": 1, "voices": ["plain"], "channels": null, "moods": null, "text": "Okay."}
 {"who": "customer", "act": "ack", "topic": "any", "part": "whole", "detail": 1, "voices": ["plain"], "channels": null, "moods": null, "text": "Sure, no problem."}
-{"who": "customer", "act": "ack", "topic": "any", "part": "whole", "detail": 1, "voices": ["plain"], "channels": null, "moods": null, "text": "Alright, I'll wait."}
+{"who": "customer", "act": "ack", "topic": "to/hold", "part": "whole", "detail": 1, "voices": ["plain"], "channels": null, "moods": null, "text": "Alright, I'll wait."}
 {"who": "customer", "act": "ack", "topic": "any", "part": "whole", "detail": 1, "voices": ["plain"], "channels": ["phone"], "moods": null, "text": "Mm-hm."}
 {"who": "customer", "act": "ack", "topic": "any", "part": "whole", "detail": 1, "voices": ["plain"], "channels": ["phone"], "moods": null, "text": "Yeah, okay."}
-{"who": "customer", "act": "ack", "topic": "any", "part": "whole", "detail": 1, "voices": ["chatty"], "channels": ["chat"], "moods": null, "text": "take ur time", "if": ["younger"]}
-{"who": "customer", "act": "ack", "topic": "any", "part": "whole", "detail": 1, "voices": ["chatty"], "channels": ["chat"], "moods": null, "text": "no rush, I've got snacks"}
+{"who": "customer", "act": "ack", "topic": "to/hold", "part": "whole", "detail": 1, "voices": ["chatty"], "channels": ["chat"], "moods": null, "text": "take ur time", "if": ["younger"]}
+{"who": "customer", "act": "ack", "topic": "to/hold", "part": "whole", "detail": 1, "voices": ["chatty"], "channels": ["chat"], "moods": null, "text": "no rush, I've got snacks"}
 {"who": "customer", "act": "ack", "topic": "any", "part": "whole", "detail": 1, "voices": ["chatty"], "channels": ["chat"], "moods": ["relieved"], "text": "oh nice ok"}
 {"who": "customer", "act": "ack", "topic": "any", "part": "whole", "detail": 1, "voices": ["chatty"], "channels": null, "moods": null, "text": "Okey-doke."}
 {"who": "customer", "act": "ack", "topic": "any", "part": "whole", "detail": 1, "voices": ["formal"], "channels": null, "moods": null, "text": "Very well."}
 {"who": "customer", "act": "ack", "topic": "any", "part": "whole", "detail": 1, "voices": ["formal"], "channels": null, "moods": null, "text": "Understood."}
 {"who": "customer", "act": "ack", "topic": "any", "part": "whole", "detail": 1, "voices": ["formal"], "channels": null, "moods": null, "text": "Of course."}
-{"who": "customer", "act": "ack", "topic": "any", "part": "whole", "detail": 1, "voices": ["anxious"], "channels": null, "moods": null, "text": "Okay, I'll stay right here."}
-{"who": "customer", "act": "ack", "topic": "any", "part": "whole", "detail": 1, "voices": ["anxious"], "channels": null, "moods": ["confused"], "text": "Okay... I think I follow."}
-{"who": "customer", "act": "ack", "topic": "any", "part": "whole", "detail": 1, "voices": ["warm"], "channels": null, "moods": null, "text": "Of course, take your time."}
+{"who": "customer", "act": "ack", "topic": "to/hold", "part": "whole", "detail": 1, "voices": ["anxious"], "channels": null, "moods": null, "text": "Okay, I'll stay right here."}
+{"who": "customer", "act": "ack", "topic": "to/explain_policy", "part": "whole", "detail": 1, "voices": ["anxious"], "channels": null, "moods": ["confused"], "text": "Okay... I think I follow."}
+{"who": "customer", "act": "ack", "topic": "to/hold", "part": "whole", "detail": 1, "voices": ["warm"], "channels": null, "moods": null, "text": "Of course, take your time."}
 {"who": "customer", "act": "ack", "topic": "any", "part": "whole", "detail": 1, "voices": ["warm"], "channels": null, "moods": null, "text": "Sure thing."}
 {"who": "customer", "act": "ack", "topic": "any", "part": "whole", "detail": 1, "voices": ["second_language"], "channels": null, "moods": null, "text": "Okay, I understand."}
-{"who": "customer", "act": "ack", "topic": "any", "part": "whole", "detail": 1, "voices": ["second_language"], "channels": null, "moods": null, "text": "Yes, I wait."}
-{"who": "customer", "act": "ack", "topic": "any", "part": "whole", "detail": 1, "voices": ["second_language"], "channels": null, "moods": null, "text": "No problem, please take your time."}
+{"who": "customer", "act": "ack", "topic": "to/hold", "part": "whole", "detail": 1, "voices": ["second_language"], "channels": null, "moods": null, "text": "Yes, I wait."}
+{"who": "customer", "act": "ack", "topic": "to/hold", "part": "whole", "detail": 1, "voices": ["second_language"], "channels": null, "moods": null, "text": "No problem, please take your time."}
 {"who": "customer", "act": "ack", "topic": "any", "part": "whole", "detail": 2, "voices": ["plain"], "channels": ["email", "chat"], "moods": null, "text": "Okay, thanks for checking."}
-{"who": "customer", "act": "ack", "topic": "any", "part": "whole", "detail": 2, "voices": ["plain"], "channels": null, "moods": null, "text": "Makes sense."}
-{"who": "customer", "act": "ack", "topic": "any", "part": "whole", "detail": 2, "voices": ["plain"], "channels": null, "moods": ["confused"], "text": "Okay, that's a little different from what I thought, but go on."}
-{"who": "customer", "act": "ack", "topic": "any", "part": "whole", "detail": 2, "voices": ["plain"], "channels": null, "moods": ["relieved"], "text": "Oh, good, that's what I was hoping."}
-{"who": "customer", "act": "ack", "topic": "any", "part": "whole", "detail": 2, "voices": ["plain"], "channels": ["phone"], "moods": null, "text": "Yeah, no, that's fine, I'll, I'll hold."}
+{"who": "customer", "act": "ack", "topic": "to/explain_policy", "part": "whole", "detail": 2, "voices": ["plain"], "channels": null, "moods": null, "text": "Makes sense."}
+{"who": "customer", "act": "ack", "topic": "to/explain_policy", "part": "whole", "detail": 2, "voices": ["plain"], "channels": null, "moods": ["confused"], "text": "Okay, that's a little different from what I thought, but go on."}
+{"who": "customer", "act": "ack", "topic": "to/explain_policy", "part": "whole", "detail": 2, "voices": ["plain"], "channels": null, "moods": ["relieved"], "text": "Oh, good, that's what I was hoping."}
+{"who": "customer", "act": "ack", "topic": "to/hold", "part": "whole", "detail": 2, "voices": ["plain"], "channels": ["phone"], "moods": null, "text": "Yeah, no, that's fine, I'll, I'll hold."}
 {"who": "customer", "act": "ack", "topic": "any", "part": "whole", "detail": 2, "voices": ["plain"], "channels": ["phone"], "moods": null, "text": "Uh-huh. Uh-huh. Okay."}
 {"who": "customer", "act": "ack", "topic": "any", "part": "whole", "detail": 2, "voices": ["plain"], "channels": ["email"], "moods": null, "text": "Got your message, thanks."}
-{"who": "customer", "act": "ack", "topic": "any", "part": "whole", "detail": 2, "voices": ["plain"], "channels": ["email"], "moods": null, "text": "That's fine, I'll wait to hear from you."}
+{"who": "customer", "act": "ack", "topic": "to/hold", "part": "whole", "detail": 2, "voices": ["plain"], "channels": ["email"], "moods": null, "text": "That's fine, I'll wait to hear from you."}
 {"who": "customer", "act": "ack", "topic": "any", "part": "whole", "detail": 2, "voices": ["terse"], "channels": ["email"], "moods": null, "text": "Noted."}
-{"who": "customer", "act": "ack", "topic": "any", "part": "whole", "detail": 2, "voices": ["terse"], "channels": ["email"], "moods": null, "text": "OK, will wait."}
-{"who": "customer", "act": "ack", "topic": "any", "part": "whole", "detail": 2, "voices": ["blunt"], "channels": null, "moods": ["annoyed"], "text": "Okay, but don't leave me hanging."}
-{"who": "customer", "act": "ack", "topic": "any", "part": "whole", "detail": 2, "voices": ["blunt"], "channels": ["phone"], "moods": ["annoyed"], "text": "Alright, but I'm not calling back a third time."}
-{"who": "customer", "act": "ack", "topic": "any", "part": "whole", "detail": 2, "voices": ["blunt"], "channels": ["email"], "moods": null, "text": "Fine. Let me know when it's done."}
-{"who": "customer", "act": "ack", "topic": "any", "part": "whole", "detail": 2, "voices": ["blunt"], "channels": null, "moods": ["angry"], "text": "You've got my attention, so what are you going to do about it?"}
-{"who": "customer", "act": "ack", "topic": "any", "part": "whole", "detail": 2, "voices": ["chatty"], "channels": ["chat"], "moods": null, "text": "ok ok I'm with you"}
+{"who": "customer", "act": "ack", "topic": "to/hold", "part": "whole", "detail": 2, "voices": ["terse"], "channels": ["email"], "moods": null, "text": "OK, will wait."}
+{"who": "customer", "act": "ack", "topic": "to/hold", "part": "whole", "detail": 2, "voices": ["blunt"], "channels": null, "moods": ["annoyed"], "text": "Okay, but don't leave me hanging."}
+{"who": "customer", "act": "ack", "topic": "to/hold", "part": "whole", "detail": 2, "voices": ["blunt"], "channels": ["phone"], "moods": ["annoyed"], "text": "Alright, but I'm not calling back a third time."}
+{"who": "customer", "act": "ack", "topic": "to/hold", "part": "whole", "detail": 2, "voices": ["blunt"], "channels": ["email"], "moods": null, "text": "Fine. Let me know when it's done."}
+{"who": "customer", "act": "ack", "topic": "to/explain_policy", "part": "whole", "detail": 2, "voices": ["chatty"], "channels": ["chat"], "moods": null, "text": "ok ok I'm with you"}
 {"who": "customer", "act": "ack", "topic": "any", "part": "whole", "detail": 2, "voices": ["chatty"], "channels": ["phone"], "moods": null, "text": "Oh, you're fine, you're fine, I'm just, I'm folding laundry over here."}
-{"who": "customer", "act": "ack", "topic": "any", "part": "whole", "detail": 2, "voices": ["chatty"], "channels": ["phone"], "moods": null, "text": "Sure, sure, do your thing, I'll hum along with the hold music."}
-{"who": "customer", "act": "ack", "topic": "any", "part": "whole", "detail": 2, "voices": ["chatty"], "channels": ["email"], "moods": null, "text": "Roger that, standing by, mailbox open."}
-{"who": "customer", "act": "ack", "topic": "any", "part": "whole", "detail": 2, "voices": ["chatty"], "channels": null, "moods": ["confused"], "text": "Wait, say that again like I'm five?"}
+{"who": "customer", "act": "ack", "topic": "to/hold", "part": "whole", "detail": 2, "voices": ["chatty"], "channels": ["phone"], "moods": null, "text": "Sure, sure, do your thing, I'll hum along with the hold music."}
+{"who": "customer", "act": "ack", "topic": "to/hold", "part": "whole", "detail": 2, "voices": ["chatty"], "channels": ["email"], "moods": null, "text": "Roger that, standing by, mailbox open."}
 {"who": "customer", "act": "ack", "topic": "any", "part": "whole", "detail": 2, "voices": ["formal"], "channels": ["email"], "moods": null, "text": "Your message has been received, with thanks."}
-{"who": "customer", "act": "ack", "topic": "any", "part": "whole", "detail": 2, "voices": ["formal"], "channels": ["phone"], "moods": null, "text": "Yes, I follow you. Please continue."}
-{"who": "customer", "act": "ack", "topic": "any", "part": "whole", "detail": 2, "voices": ["formal"], "channels": null, "moods": ["annoyed"], "text": "I see. That is regrettable, but I understand."}
-{"who": "customer", "act": "ack", "topic": "any", "part": "whole", "detail": 2, "voices": ["anxious"], "channels": ["chat"], "moods": null, "text": "ok, I won't touch anything till you're back"}
-{"who": "customer", "act": "ack", "topic": "any", "part": "whole", "detail": 2, "voices": ["anxious"], "channels": ["email"], "moods": null, "text": "Okay, thank you, I'll keep checking my email."}
-{"who": "customer", "act": "ack", "topic": "any", "part": "whole", "detail": 2, "voices": ["anxious"], "channels": ["phone"], "moods": null, "text": "Okay. Okay. Um, sorry, I'm writing it down."}
-{"who": "customer", "act": "ack", "topic": "any", "part": "whole", "detail": 2, "voices": ["anxious"], "channels": null, "moods": ["relieved"], "text": "Oh, okay, that's not as bad as I thought."}
-{"who": "customer", "act": "ack", "topic": "any", "part": "whole", "detail": 2, "voices": ["warm"], "channels": null, "moods": null, "text": "No hurry at all, I know you've got a lot going on."}
-{"who": "customer", "act": "ack", "topic": "any", "part": "whole", "detail": 2, "voices": ["warm"], "channels": ["phone"], "moods": null, "text": "You go right ahead, I'm not going anywhere."}
-{"who": "customer", "act": "ack", "topic": "any", "part": "whole", "detail": 2, "voices": ["warm"], "channels": ["email"], "moods": null, "text": "That's perfectly all right, whenever you get to it."}
-{"who": "customer", "act": "ack", "topic": "any", "part": "whole", "detail": 2, "voices": ["second_language"], "channels": null, "moods": ["confused"], "text": "Okay, I think I understand, you mean I should wait, yes?"}
+{"who": "customer", "act": "ack", "topic": "to/explain_policy", "part": "whole", "detail": 2, "voices": ["formal"], "channels": ["phone"], "moods": null, "text": "Yes, I follow you. Please continue."}
+{"who": "customer", "act": "ack", "topic": "to/refuse", "part": "whole", "detail": 2, "voices": ["formal"], "channels": null, "moods": ["annoyed"], "text": "I see. That is regrettable, but I understand."}
+{"who": "customer", "act": "ack", "topic": "to/hold", "part": "whole", "detail": 2, "voices": ["anxious"], "channels": ["chat"], "moods": null, "text": "ok, I won't touch anything till you're back"}
+{"who": "customer", "act": "ack", "topic": "to/hold", "part": "whole", "detail": 2, "voices": ["anxious"], "channels": ["email"], "moods": null, "text": "Okay, thank you, I'll keep checking my email."}
+{"who": "customer", "act": "ack", "topic": "to/explain_policy", "part": "whole", "detail": 2, "voices": ["anxious"], "channels": null, "moods": ["relieved"], "text": "Oh, okay, that's not as bad as I thought."}
+{"who": "customer", "act": "ack", "topic": "to/hold", "part": "whole", "detail": 2, "voices": ["warm"], "channels": null, "moods": null, "text": "No hurry at all, I know you've got a lot going on."}
+{"who": "customer", "act": "ack", "topic": "to/hold", "part": "whole", "detail": 2, "voices": ["warm"], "channels": ["phone"], "moods": null, "text": "You go right ahead, I'm not going anywhere."}
+{"who": "customer", "act": "ack", "topic": "to/hold", "part": "whole", "detail": 2, "voices": ["warm"], "channels": ["email"], "moods": null, "text": "That's perfectly all right, whenever you get to it."}
+{"who": "customer", "act": "ack", "topic": "to/hold", "part": "whole", "detail": 2, "voices": ["second_language"], "channels": null, "moods": ["confused"], "text": "Okay, I think I understand, you mean I should wait, yes?"}
 {"who": "customer", "act": "ack", "topic": "any", "part": "whole", "detail": 2, "voices": ["second_language"], "channels": ["email"], "moods": null, "text": "Thank you, I received your message."}
-{"who": "customer", "act": "ack", "topic": "any", "part": "whole", "detail": 2, "voices": ["second_language"], "channels": ["phone"], "moods": null, "text": "Yes, yes. Okay. I am listening."}
-{"who": "customer", "act": "answer", "topic": "any", "part": "whole", "detail": 1, "voices": ["terse"], "channels": null, "moods": null, "text": "sure"}
-{"who": "customer", "act": "answer", "topic": "any", "part": "whole", "detail": 1, "voices": ["terse"], "channels": ["chat"], "moods": null, "text": "yeah one sec"}
-{"who": "customer", "act": "answer", "topic": "any", "part": "whole", "detail": 1, "voices": ["blunt"], "channels": null, "moods": null, "text": "Okay, here goes."}
-{"who": "customer", "act": "answer", "topic": "any", "part": "whole", "detail": 1, "voices": ["plain"], "channels": null, "moods": null, "text": "Sure."}
-{"who": "customer", "act": "answer", "topic": "any", "part": "whole", "detail": 1, "voices": ["plain"], "channels": null, "moods": null, "text": "Yeah, of course."}
-{"who": "customer", "act": "answer", "topic": "any", "part": "whole", "detail": 1, "voices": ["chatty"], "channels": ["chat"], "moods": null, "text": "sure sure, gimme a sec"}
-{"who": "customer", "act": "answer", "topic": "any", "part": "whole", "detail": 1, "voices": ["formal"], "channels": null, "moods": null, "text": "Certainly."}
-{"who": "customer", "act": "answer", "topic": "any", "part": "whole", "detail": 1, "voices": ["anxious"], "channels": null, "moods": null, "text": "Um, sure, let me check."}
-{"who": "customer", "act": "answer", "topic": "any", "part": "whole", "detail": 1, "voices": ["warm"], "channels": null, "moods": null, "text": "Of course I can."}
-{"who": "customer", "act": "answer", "topic": "any", "part": "whole", "detail": 1, "voices": ["second_language"], "channels": null, "moods": null, "text": "Yes, of course."}
-{"who": "customer", "act": "answer", "topic": "any", "part": "whole", "detail": 2, "voices": ["plain"], "channels": ["phone"], "moods": null, "text": "Uh, yeah, hang on, let me look."}
-{"who": "customer", "act": "answer", "topic": "any", "part": "whole", "detail": 2, "voices": ["plain"], "channels": null, "moods": null, "text": "Let me check, I want to give you the right answer."}
-{"who": "customer", "act": "answer", "topic": "any", "part": "whole", "detail": 2, "voices": ["blunt"], "channels": null, "moods": ["annoyed"], "text": "What else do you need, my shoe size?"}
-{"who": "customer", "act": "answer", "topic": "any", "part": "whole", "detail": 2, "voices": ["chatty"], "channels": null, "moods": null, "text": "Good question, let me consult the pile on my desk."}
-{"who": "customer", "act": "answer", "topic": "any", "part": "whole", "detail": 2, "voices": ["chatty"], "channels": ["phone"], "moods": null, "text": "Ooh, okay, hang on, let me, let me turn the TV down first."}
-{"who": "customer", "act": "answer", "topic": "any", "part": "whole", "detail": 2, "voices": ["formal"], "channels": null, "moods": null, "text": "One moment, please, while I look into that."}
-{"who": "customer", "act": "answer", "topic": "any", "part": "whole", "detail": 2, "voices": ["anxious"], "channels": null, "moods": ["confused"], "text": "I'm not a hundred percent sure, is that a problem?"}
-{"who": "customer", "act": "answer", "topic": "any", "part": "whole", "detail": 2, "voices": ["warm"], "channels": null, "moods": null, "text": "Happy to help you help me."}
-{"who": "customer", "act": "answer", "topic": "any", "part": "whole", "detail": 2, "voices": ["second_language"], "channels": null, "moods": null, "text": "One moment please, I will look."}
-{"who": "customer", "act": "answer", "topic": "any", "part": "whole", "detail": 2, "voices": ["plain"], "channels": ["email"], "moods": null, "text": "To answer your question:"}
-{"who": "customer", "act": "answer", "topic": "any", "part": "whole", "detail": 2, "voices": ["terse"], "channels": ["email"], "moods": null, "text": "Answers below."}
-{"who": "customer", "act": "answer", "topic": "any", "part": "whole", "detail": 2, "voices": ["chatty"], "channels": ["email"], "moods": null, "text": "You asked, so here it is."}
+{"who": "customer", "act": "ack", "topic": "to/hold", "part": "whole", "detail": 2, "voices": ["second_language"], "channels": ["phone"], "moods": null, "text": "Yes, yes. Okay. I am listening."}
+{"who": "customer", "act": "answer", "topic": "stall", "part": "whole", "detail": 1, "voices": ["terse"], "channels": null, "moods": null, "text": "sure"}
+{"who": "customer", "act": "answer", "topic": "stall", "part": "whole", "detail": 1, "voices": ["terse"], "channels": ["chat"], "moods": null, "text": "yeah one sec"}
+{"who": "customer", "act": "answer", "topic": "stall", "part": "whole", "detail": 1, "voices": ["blunt"], "channels": null, "moods": null, "text": "Okay, here goes."}
+{"who": "customer", "act": "answer", "topic": "stall", "part": "whole", "detail": 1, "voices": ["plain"], "channels": null, "moods": null, "text": "Sure."}
+{"who": "customer", "act": "answer", "topic": "stall", "part": "whole", "detail": 1, "voices": ["plain"], "channels": null, "moods": null, "text": "Yeah, of course."}
+{"who": "customer", "act": "answer", "topic": "stall", "part": "whole", "detail": 1, "voices": ["chatty"], "channels": ["chat"], "moods": null, "text": "sure sure, gimme a sec"}
+{"who": "customer", "act": "answer", "topic": "stall", "part": "whole", "detail": 1, "voices": ["formal"], "channels": null, "moods": null, "text": "Certainly."}
+{"who": "customer", "act": "answer", "topic": "stall", "part": "whole", "detail": 1, "voices": ["anxious"], "channels": null, "moods": null, "text": "Um, sure, let me check."}
+{"who": "customer", "act": "answer", "topic": "stall", "part": "whole", "detail": 1, "voices": ["warm"], "channels": null, "moods": null, "text": "Of course I can."}
+{"who": "customer", "act": "answer", "topic": "stall", "part": "whole", "detail": 1, "voices": ["second_language"], "channels": null, "moods": null, "text": "Yes, of course."}
+{"who": "customer", "act": "answer", "topic": "stall", "part": "whole", "detail": 2, "voices": ["plain"], "channels": ["phone"], "moods": null, "text": "Uh, yeah, hang on, let me look."}
+{"who": "customer", "act": "answer", "topic": "stall", "part": "whole", "detail": 2, "voices": ["plain"], "channels": null, "moods": null, "text": "Let me check, I want to give you the right answer."}
+{"who": "customer", "act": "answer", "topic": "stall", "part": "whole", "detail": 2, "voices": ["blunt"], "channels": null, "moods": ["annoyed"], "text": "What else do you need, my shoe size?"}
+{"who": "customer", "act": "answer", "topic": "stall", "part": "whole", "detail": 2, "voices": ["chatty"], "channels": null, "moods": null, "text": "Good question, let me consult the pile on my desk."}
+{"who": "customer", "act": "answer", "topic": "stall", "part": "whole", "detail": 2, "voices": ["chatty"], "channels": ["phone"], "moods": null, "text": "Ooh, okay, hang on, let me, let me turn the TV down first."}
+{"who": "customer", "act": "answer", "topic": "stall", "part": "whole", "detail": 2, "voices": ["formal"], "channels": null, "moods": null, "text": "One moment, please, while I look into that."}
+{"who": "customer", "act": "answer", "topic": "stall", "part": "whole", "detail": 2, "voices": ["anxious"], "channels": null, "moods": ["confused"], "text": "I'm not a hundred percent sure, is that a problem?"}
+{"who": "customer", "act": "answer", "topic": "stall", "part": "whole", "detail": 2, "voices": ["warm"], "channels": null, "moods": null, "text": "Happy to help you help me."}
+{"who": "customer", "act": "answer", "topic": "stall", "part": "whole", "detail": 2, "voices": ["second_language"], "channels": null, "moods": null, "text": "One moment please, I will look."}
+{"who": "customer", "act": "answer", "topic": "stall", "part": "whole", "detail": 2, "voices": ["plain"], "channels": ["email"], "moods": null, "text": "To answer your question:"}
+{"who": "customer", "act": "answer", "topic": "stall", "part": "whole", "detail": 2, "voices": ["terse"], "channels": ["email"], "moods": null, "text": "Answers below."}
+{"who": "customer", "act": "answer", "topic": "stall", "part": "whole", "detail": 2, "voices": ["chatty"], "channels": ["email"], "moods": null, "text": "You asked, so here it is."}
 {"who": "customer", "act": "answer", "topic": "to/ask_order", "part": "whole", "detail": 2, "voices": ["chatty"], "channels": ["email"], "moods": null, "text": "After a small archaeological dig through my inbox, I can report that it's {order_id}."}
 {"who": "customer", "act": "answer", "topic": "to/ask_photo", "part": "whole", "detail": 2, "voices": ["chatty"], "channels": ["email"], "moods": null, "text": "I'll take a picture as soon as there's daylight, my lamp makes everything look like a crime scene."}
 {"who": "customer", "act": "answer", "topic": "to/yes", "part": "whole", "detail": 1, "voices": ["chatty"], "channels": ["email", "phone"], "moods": null, "text": "Yes indeed!"}

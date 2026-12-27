@@ -223,7 +223,7 @@ PHOTO_ROLE = {"repeats": 0.35, "only": 0.35, "off": 0.30}  # off: looks fine, co
 
 BASKET = (0.08, 0.50)  # chance of one more line in an order: base, plus this times `bulk`
 WHIM = (0.01, 0.09)  # chance of a whim: base, plus this times `impulsive`
-GIFTS = (0.05, 0.16)  # share of orders that are presents, over the year: base, plus this times a personal draw
+GIFTS = (0.03, 0.18)  # share of orders that are presents, over the year: base, plus this times `gift_giver`
 SPARE = (0.80, 0.10)  # chance to add a second size, or a similar thing, times `indecisive` ** 1.5
 COMPARES = 0.60  # chance that someone who orders to compare does so with clothes, shoes and bedding
 SLIP, CHILD_SLIP, GIFT_SLIP = 0.12, 0.18, 0.30  # chance to order one size off
@@ -232,6 +232,7 @@ OFFERS, DEALS = (5, 10, 10, 15, 20, 20, 25, 30), (15, 20, 20, 25, 30, 30, 35, 40
 SWING, PACE_LASTS = (0.10, 0.70), 0.88  # the pace of buying wanders: log-normal, correlated from quarter to quarter
 BUSY = {"moved_home": 2.0, "bought_home": 2.2, "birth": 1.5, "new_pet": 1.4, "married": 1.3}  # for four months
 CARE = (0.70, 0.85)  # people who know a circumstance buy this much less of what clashes with it
+AGAIN_BUY = 0.45  # chance that something used up is bought here again
 LEARN_KEPT = 0.25  # chance to notice a circumstance from a bad buy that was kept
 SELF_ONLY = {"body", "taste", "habit"}  # groups that concern what people buy for themselves
 PRICE_CAP = 6.0  # nobody pays more than this many times their comfortable price
@@ -352,7 +353,7 @@ class Shopper:
         self.start = max(self.opened, FIRST_DAY)
         self.h.first_month = month_index(self.start)
         self.h.fickle = rng.choices((-1, 0, 1), (30, 40, 30))[0]
-        self.giving = GIFTS[0] + GIFTS[1] * rng.random()
+        self.giving = GIFTS[0] + GIFTS[1] * self.t["gift_giver"]
         self.state = choose(rng, NEW if self.opened >= FIRST_DAY else OLD)
         self.care = {c.kind: rng.uniform(*CARE) for c in person.circumstances}
         self.known: dict[str, date] = {c.kind: c.known_from for c in person.circumstances if c.known_from}
@@ -377,10 +378,8 @@ class Shopper:
     # --- set-up ---
 
     def _customer(self, rng: Random) -> dict[str, Any]:
-        yearly = self.p.orders_per_year
-        tier = "gold" if yearly * rng.uniform(0.7, 1.3) > 7 else "silver" if yearly * rng.uniform(0.7, 1.3) > 3.5 else "standard"
         return {"customer_id": opaque("C", self.id), "account_opened": self.opened.isoformat(), "region": str(self.p.demography.get("region")),
-                "loyalty_tier": tier, "marketing_opt_in": rng.random() < 0.3 + 0.4 * self.t["thrift"], "contact_email_ok": rng.random() < 0.85}  # fmt: skip
+                "marketing_opt_in": rng.random() < 0.3 + 0.4 * self.t["thrift"]}  # fmt: skip
 
     def _recipient(self, rng: Random) -> np.ndarray:
         """What a relative or friend would be glad of."""
@@ -679,7 +678,7 @@ class Shopper:
             for k in line.clash:
                 if k not in self.known and rng.random() < LEARN_KEPT:
                     self.known[k] = order.at.date() + timedelta(days=14)
-            if line.source != "gift" and s.days[i] and rng.random() < 0.7:
+            if line.source != "gift" and s.days[i] and rng.random() < AGAIN_BUY:
                 self.due.append((order.at.date() + timedelta(days=int(s.days[i] * line.qty * rng.uniform(0.8, 1.2))), i, line.size, line.off))
             if rng.random() < LATE_REQUEST * CONTACT.get(self.state, 1.0) * (1 + 2 * line.p) * (0.3 if s.days[i] else 1):
                 self._at(order.at + timedelta(days=rng.triangular(36, 95, 42)), lambda when: self._too_late(when, order, line))

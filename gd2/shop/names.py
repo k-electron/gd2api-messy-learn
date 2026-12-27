@@ -178,3 +178,12 @@ def first_name(rng: Random, sex: str, year: int, group: str = "white", language:
     if taken is not None:
         taken.add(name)
     return name
+
+
+PETS = ("Bella Max Luna Charlie Lucy Cooper Daisy Buddy Bailey Rocky Sadie Molly Tucker Duke Bear Maggie Oliver Jack Chloe Sophie Milo Stella Zoey Penny "
+        "Toby Lola Leo Ruby Gus Oreo Shadow Pepper Smokey Simba Kitty Tiger Ginger Angel Princess Cleo Mittens Biscuit Waffles Moose Hank Ollie Finn "
+        "Nala Willow Peanut Boots Ziggy Louie Dexter Murphy Rusty Scout Winnie Rosie Olive Marley Ace Zeus Thor Diesel Remi Koda Hazel Otis Pickles "
+        "Socks Midnight Patches Whiskers Sasha Coco Roxy Harley Loki Bandit Jasper Frankie Goose Clementine Beans Mochi Nacho Tilly").split()
+ILLNESSES = {"pneumonia": 0.14, "gallbladder surgery": 0.13, "a bad infection": 0.14, "heart trouble": 0.14, "an operation": 0.16, "kidney stones": 0.1,
+             "a hernia operation": 0.08, "a blood clot": 0.05, "cancer treatment": 0.06}
+DEGREES = {1: "high school", 2: "associate degree", 3: "bachelor's degree", 4: "master's degree"}

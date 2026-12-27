@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from datetime import date, timedelta
+from functools import lru_cache
 from random import Random
 
 from gd2.shop.types import Brief, Circumstance, Message, Person, Scene, Talk
@@ -50,3 +51,21 @@ def fake_converse(brief: Brief) -> Talk:
 
 def fake_scene(rng: Random, photo_id: str, product, shows: str, subject: str) -> Scene:
     return Scene(photo_id, product.sku, product.subcategory, "red", shows, subject or "crack", rng.randrange(10**6), rng.random())
+
+
+@lru_cache(maxsize=1)
+def fake_world():
+    from gd2.shop.build import load_agents
+    from gd2.shop.goods import load_catalogue, load_circumstances
+    from gd2.shop.shopping import World
+    from gd2.shop.wants import Shelf
+
+    return World(Shelf(load_catalogue(), load_circumstances()), load_agents(), fake_converse, fake_scene)
+
+
+@lru_cache(maxsize=1)
+def fake_lives(n: int = 260):
+    from gd2.shop.shopping import Shopper
+
+    world = fake_world()
+    return {p.person_id: Shopper(p, world).live() for p in fake_people(n, world.shelf.kinds)}

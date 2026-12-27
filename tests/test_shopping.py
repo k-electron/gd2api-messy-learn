@@ -1,0 +1,134 @@
+import math
+from collections import Counter
+from datetime import date, datetime
+from random import Random
+
+import pytest
+from fake_shop import fake_lives, fake_people, fake_world
+
+from gd2.shop import shopping
+from gd2.shop.shopping import CHANNEL_CHAIN, MOST_CLASH, RELATIONSHIP_CHAIN, Shopper, cause_weights, chance, return_terms
+from gd2.shop.types import CAUSES, REASON_CODES
+
+
+@pytest.fixture(scope="module")
+def lines():
+    return [(h, o, x) for h in fake_lives().values() for o in h.orders for x in o.lines]
+
+
+def terms(i=0, **changes):
+    return return_terms(fake_world().shelf, i, **({"habit": 0.4, "comfort": 1e9, "off": 0.0} | changes))
+
+
+def test_odds_are_the_sum_of_their_terms():
+    plain = terms()
+    assert plain["habit"] == plain["misfit"] == plain["price"] == plain["clash"] == plain["relationship"] == 0
+    assert chance(plain) == pytest.approx(1 / (1 + math.exp(-sum(plain.values()))))
+    kind = fake_world().shelf.kinds["wide_feet"]
+    assert terms(clash=("wide_feet",))["clash"] == pytest.approx(kind.effect)
+    assert terms(clash=("wide_feet", "vegan", "tall"))["clash"] == MOST_CLASH
+    assert terms(off=-1.6)["misfit"] == terms(off=1.6)["misfit"] > terms(off=0.6)["misfit"]
+    assert terms(spare=True, off=1.0)["misfit"] == 0, "the second size is not a mistake"
+
+
+def test_a_clash_is_what_most_clash_returns_are_put_down_to():
+    weights = cause_weights(terms(clash=("wide_feet",)), 0.0)
+    assert set(weights) <= set(CAUSES)
+    assert weights["clash"] / sum(weights.values()) > 0.6
+    assert "misfit_small" in cause_weights(terms(off=-1.0), -1.0)
+
+
+def test_same_person_same_life():
+    world = fake_world()
+    person = fake_people(3, world.shelf.kinds)[2]
+    a, b = Shopper(person, world).live(), Shopper(person, world).live()
+    assert a == b
+
+
+def test_orders_are_possible(lines):
+    shelf = fake_world().shelf
+    for h, o, x in lines:
+        product = shelf.products[x.i]
+        assert product.on_sale(o.at.date())
+        assert h.person.account_opened <= o.at.date() <= date(2026, 12, 31)
+        assert (x.size is None) == (not product.sizes) and (x.size is None or x.size in product.sizes)
+        assert x.p == pytest.approx(chance(x.terms))
+    assert len({o.order_id for _, o, _ in lines}) == sum(len(h.orders) for h in fake_lives().values())
+
+
+def test_clashes_are_true_of_the_customer_that_day(lines):
+    shelf = fake_world().shelf
+    seen = 0
+    for h, o, x in lines:
+        for k in x.clash:
+            seen += 1
+            assert x.source != "gift"
+            assert any(c.kind == k and shopping.active(c, o.at.date()) for c in h.person.circumstances)
+            assert k in shelf.verdict(x.i, x.size)[0]
+    assert seen > 20
+
+
+def test_people_who_know_buy_less_of_what_clashes():
+    world = fake_world()
+    n = {True: [0.0, 0], False: [0.0, 0]}
+    for person in fake_people(300, world.shelf.kinds, seed=8):
+        s, day = Shopper(person, world), date(2025, 5, 5)
+        for c in person.circumstances:
+            if shopping.active(c, day) and c.kind == "vegan":
+                for known in (True, False):
+                    s.known = {"vegan": date(2020, 1, 1)} if known else {}
+                    want = s._demand(day)
+                    n[known][0] += want[world.shelf.clash_of["vegan"]].sum() / want.sum()
+                    n[known][1] += 1
+    assert 0.12 < n[True][0] / n[False][0] < 0.36
+
+
+def test_returned_lines_have_one_return_and_refused_ones_stay(lines):
+    for h in fake_lives().values():
+        by_line = {(o.order_id, x.line_id): (o, x) for o in h.orders for x in o.lines}
+        assert len({(r["order_id"], r["line_id"]) for r in h.returns}) == len(h.returns)
+        for r in h.returns:
+            order, line = by_line[r["order_id"], r["line_id"]]
+            assert (r["outcome"] == "refused") == (r["returned_at"] is None) == (not line.returned)
+            assert r["reason"] in REASON_CODES
+            assert datetime.fromisoformat(r["opened_at"]) > order.at
+
+
+def test_talks_mention_only_what_is_or_was_true():
+    told = Counter()
+    for h in fake_lives().values():
+        for x in h.told:
+            mine = [c for c in h.person.circumstances if c.kind == x.kind]
+            assert any(shopping.active(c, x.at.date()) for c in mine) or x.how == "ended"
+            told[x.how] += 1
+        assert [t["started_at"] for t in h.talks] == sorted(t["started_at"] for t in h.talks) or len(h.talks) < 40
+    assert told["text"] > 30 and told["ended"]
+
+
+def test_telling_does_not_depend_on_what_comes_later():
+    """Take away all orders after a day: everything said before it stays the same."""
+    world = fake_world()
+    for person in fake_people(12, world.shelf.kinds, seed=5):
+        whole = Shopper(person, world).live()
+        early = Shopper(person, world)
+        early._order, cut = (lambda at, share, real=early._order: real(at, share) if at < datetime(2024, 6, 1) else None), "2024-06-01"
+        half = early.live()
+        assert [t for t in half.talks if t["ended_at"] < cut] == [t for t in whole.talks if t["ended_at"] < cut]
+
+
+def test_chains_here_are_sound():
+    assert RELATIONSHIP_CHAIN.probabilities("regular", rebuffed=True)["annoyed"] > 5 * RELATIONSHIP_CHAIN.probabilities("regular")["annoyed"]
+    assert CHANNEL_CHAIN.probabilities("first", age="65+")["phone"] == pytest.approx(0.52)
+    assert CHANNEL_CHAIN.probabilities("chat", went="well")["chat"] > CHANNEL_CHAIN.probabilities("chat", went="badly")["chat"]
+    chain = fake_world().chain
+    pull = dict.fromkeys(fake_world().shelf.subs, 1.0)
+    row = chain.probabilities("Cookware", pull=pull)
+    assert row["Bakeware"] > row["Fiction"]
+    assert chain.probabilities("Cookware", pull=pull | {"Bakeware": 0.0}).get("Bakeware") is None
+
+
+def test_relationship_reacts_to_a_refusal():
+    rng, after = Random(1), Counter()
+    for rebuffed in (False, True):
+        after[rebuffed] = sum(RELATIONSHIP_CHAIN.step(rng, "loyal", rebuffed=rebuffed) in ("wary", "annoyed") for _ in range(4000))
+    assert after[True] > 8 * after[False]

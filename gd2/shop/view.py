@@ -246,8 +246,7 @@ def _product_record(r: TrackRecord) -> str:
 
 def _customer(store: Store, checkout: Record, product: Record) -> list[str]:
     c, f = store.customers[checkout["customer_id"]], customer_figures(store, checkout)
-    out = [f"Account opened {c['account_opened'][:10]}, region {c['region']}, loyalty tier {c['loyalty_tier']}, "
-           f"marketing emails: {_yes(c['marketing_opt_in'])}, may be contacted by email: {_yes(c['contact_email_ok'])}"]  # fmt: skip
+    out = [f"Account opened {c['account_opened'][:10]}, region {c['region']}, signed up for marketing emails then: {_yes(c['marketing_opt_in'])}"]
     if not f["orders"]:
         return [*out, "No earlier orders"]
     out.append(f"Earlier orders: {f['orders']}, the latest {f['days_since_last_order']} days ago")

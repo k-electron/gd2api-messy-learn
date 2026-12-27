@@ -116,9 +116,9 @@ export function normalCanvas(height, w, h, strength) {
 const NORMALS = {
   weave: [256, 4, 1.6, (u, v) => { const a = Math.sin(u * 201.06) * 0.5 + 0.5, b = Math.sin(v * 201.06) * 0.5 + 0.5; return ((Math.floor(u * 32) + Math.floor(v * 32)) % 2 ? a : b) + 0.6 * fbm(u * 8, v * 8, 3, 3, 8); }],
   knit: [256, 6, 3.5, (u, v) => { const c = (u * 16) % 1, s = Math.abs(c - 0.5) * 2; return Math.abs(Math.sin((v * 16 + s * 0.6) * Math.PI)) * (1 - s * s * 0.7) + 0.3 * fbm(u * 12, v * 12, 5, 2, 12); }],
-  leather: [256, 7, 3.2, (u, v) => { const n = fbm(u * 24, v * 24, 9, 3, 24); return 1 - Math.abs(n - 0.5) * 3 + 0.3 * fbm(u * 6, v * 6, 2, 2, 6); }],
+  leather: [256, 3.2, 1.5, (u, v) => { const n = fbm(u * 24, v * 24, 9, 3, 24); return 1 - Math.abs(n - 0.5) * 3 + 0.3 * fbm(u * 6, v * 6, 2, 2, 6); }],
   fleece: [256, 7, 5, (u, v) => fbm(u * 30, v * 30, 21, 3, 30)],
-  plastic: [256, 6, 0.5, (u, v) => fbm(u * 60, v * 60, 31, 2, 60)],
+  plastic: [256, 3, 0.18, (u, v) => fbm(u * 60, v * 60, 31, 2, 60)],
   brushed: [256, 12, 0.6, (u, v) => fbm(u * 3, v * 128, 41, 2, 3, 128)],
   cardboard: [256, 20, 0.8, (u, v) => fbm(u * 40, v * 6, 51, 3, 40, 6) + 0.15 * Math.sin(u * 150.8)],
   hammered: [256, 14, 2, (u, v) => fbm(u * 9, v * 9, 61, 2, 9)],
@@ -156,11 +156,13 @@ export function mat(kind, color = '#888888', extra = {}) {
   m.userData = { kind, base: color };
   return m;
 }
+/** 1 for wood tones, 0 for painted colours: paint hides the grain. */
+const woody = (hex) => { const [r, g, b] = hexRgb(hex); return r >= g && g >= b && r - b > 25 && r - b < 130 && g - b > 8 ? 1 : 0; };
 export function woodGrain(hex) {
   const c = hexRgb(hex);
   return pixelTexture(`grain/${hex}`, 384, 45, 1, (u, v) => {
-    const bend = fbm(u * 3, v * 2, 5, 2, 3, 2) * 1.6, ring = Math.abs(Math.sin((v * 9 + bend * 2.2) * Math.PI));
-    const fine = fbm(u * 6, v * 90, 8, 3, 6, 90), k = 0.74 + 0.2 * ring + 0.24 * (fine - 0.3);
+    const bend = fbm(u * 2, v * 3, 5, 2, 2, 3) * 1.1, ring = Math.abs(Math.sin((v * 26 + bend * 5) * Math.PI)), dye = 0.35 + 0.65 * woody(hex);
+    const fine = fbm(u * 6, v * 90, 8, 3, 6, 90), k = 0.93 + dye * (-0.17 + 0.13 * ring + 0.24 * (fine - 0.3));
     return [c[0] * k, c[1] * k * 0.985, c[2] * k * 0.96, fine];
   });
 }
@@ -248,10 +250,10 @@ export function print(w, h, ppc, draw, { pos = null, rot = null, kind = 'paper',
   const out = mesh(new THREE.PlaneGeometry(w, h), m, pos, rot); out.castShadow = false; out.userData.print = true; return out;
 }
 /** Printed band round a cylinder; the middle of the drawing faces +z. */
-export function wrapLabel(r, h, arc, ppc, draw, pos, { r2 = r } = {}) {
+export function wrapLabel(r, h, arc, ppc, draw, pos, { r2 = r, alpha = false } = {}) {
   const t = texture(canvas(r * arc * ppc, h * ppc, draw));
   const g = new THREE.CylinderGeometry(r2 + 0.05, r + 0.05, h, 48, 1, true, -arc / 2, arc);
-  const m = mesh(g, mat('paper', '#ffffff', { map: t, side: THREE.DoubleSide }), pos); m.castShadow = false; m.userData.print = true; return m;
+  const m = mesh(g, mat('paper', '#ffffff', { map: t, side: THREE.DoubleSide, ...(alpha ? { transparent: true, alphaTest: 0.3 } : {}) }), pos); m.castShadow = false; m.userData.print = true; return m;
 }
 export function group(...items) { const g = new THREE.Group(); for (const i of items.flat()) if (i) g.add(i); return g; }
 export function put(obj, pos, rot = null, scale = null) {

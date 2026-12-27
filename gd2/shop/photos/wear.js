@@ -169,7 +169,7 @@ export const wear = {
     g.add(fold(40, 32, 9, 0, c.hex), put(fold(34, 27, 4.4, 9, lighter(c.hex, 0.12)), [0, 0, 0], [0, 0.05, 0]));
     g.add(box(9, 14, 28.2, mat('paper', '#f5f2ea'), [0, 6.8, 2.6], 0.3), print(9, 13, 40, (q, w, h) => { q.fillStyle = '#f5f2ea'; q.fillRect(0, 0, w, h); q.fillStyle = '#33322e'; words(q, c.label, w * 0.08, h * 0.12, w * 0.84, h * 0.12, { lines: 4 }); q.fillStyle = c.hex; q.fillRect(w * 0.08, h * 0.72, w * 0.84, h * 0.1); q.fillStyle = '#555'; words(q, 'QUEEN', w * 0.08, h * 0.85, w * 0.8, h * 0.08); }, { pos: [0, 6.8, 16.75] })); return g;
   },
-  pillow: (c) => cushion(c.R, c.hex, 62, 44, 17, has(c, 'velvet', 'plush') ? 'fleece' : 'fabric'),
+  pillow: (c) => cushion(c.R, c.hex, 60, 42, 24, has(c, 'velvet', 'plush') ? 'fleece' : 'fabric'),
   towel: (c) => garment(c, 60, 92, (g) => { const h = 90; fill(g, [[-28, 0], [0, 1, 28, 0], [29, h], [0, h - 1, -29, h]], c.hex); g.fillStyle = darker(c.hex, 0.16); for (const y of [7, 80]) { g.fillRect(-30, y, 60, 3.4); } g.fillStyle = lighter(c.hex, 0.35); g.fillRect(-30, 11.2, 60, 0.7); g.fillStyle = '#f2efe8'; g.fillRect(20, 1, 4, 3); }, { kind: 'fleece', thick: 1.1, hanger: 'bar', wrinkle: 1.2 }),
   mat: (c) => { // exercise mat, half unrolled
     const m = mat('rubber', c.hex), cap = (z, s) => print(12.6, 12.6, 30, (g, w) => { g.fillStyle = c.hex; g.beginPath(); g.arc(w / 2, w / 2, w * 0.49, 0, 7); g.fill(); g.strokeStyle = darker(c.hex, 0.5); g.lineWidth = w * 0.014; g.beginPath(); for (let a = 0; a < 44; a += 0.1) { const r = (w * 0.48 * a) / 44; g.lineTo(w / 2 + r * Math.cos(a), w / 2 + r * Math.sin(a)); } g.stroke(); }, { pos: [-24, 6.4, z], rot: [0, s > 0 ? 0 : Math.PI, 0], alpha: true });

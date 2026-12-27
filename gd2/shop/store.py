@@ -35,7 +35,7 @@ CHECKOUT_LINE = "sku size qty unit_price discount_pct"
 FIELDS = {
     "products": "sku title brand category subcategory price listed_on attributes details",
     "product_months": "sku month units_sold units_returned reasons returned_by_month",
-    "customers": "customer_id account_opened region loyalty_tier marketing_opt_in contact_email_ok",
+    "customers": "customer_id account_opened region marketing_opt_in",
     "orders": "order_id customer_id ordered_at gift_option ship_to lines",
     "returns": "order_id line_id opened_at returned_at reason via outcome",
     "conversations": "conversation_id customer_id agent_id channel topic_code started_at ended_at order_id line_id sku outcome messages",
@@ -151,18 +151,21 @@ class _Line:
 # --- loading ------------------------------------------------------------------------------------
 
 
-def load_store(path: Path = STORE_DIR) -> Store:
-    """Read and check a store directory. Raises ValueError on anything the spec does not list."""
+def load_store(path: Path = STORE_DIR, *, photos: bool = True) -> Store:
+    """Read and check a store directory. Raises ValueError on anything the spec does not list.
+
+    `photos=False` is for a store whose photos are not rendered yet. It serves the trained models, but not requests with photos.
+    """
     path = Path(path)
     if strangers := {p.name for p in path.iterdir() if p.name[0] != "."} - _FILE_NAMES:
         raise ValueError(f"{path}: unknown files {sorted(strangers)}")
-    photos = set()
-    if (path / "photos").exists():
-        photos = {p.name for p in (path / "photos").iterdir() if p.name[0] != "."}
+    files: set[str] | None = set() if photos else None
+    if photos and (path / "photos").exists():
+        files = {p.name for p in (path / "photos").iterdir() if p.name[0] != "."}
     collecting = gc.isenabled()
     gc.disable()  # millions of new objects and no garbage: collecting would double the time
     try:
-        return make_store({name: _read(path, name) for name in FIELDS}, photos, path / "photos")
+        return make_store({name: _read(path, name) for name in FIELDS}, files, path / "photos" if photos else None)
     finally:
         if collecting:
             gc.enable()
@@ -187,8 +190,8 @@ def _read(path: Path, name: str) -> list[Record]:
     return rows
 
 
-def make_store(tables: dict[str, list[Record]], photos: Iterable[str] = (), photo_dir: Path | None = None) -> Store:
-    """Check the rows of all tables, by table name, and put them together. `photos`: the file names there are."""
+def make_store(tables: dict[str, list[Record]], photos: Iterable[str] | None = (), photo_dir: Path | None = None) -> Store:
+    """Check the rows of all tables, by table name, and put them together. `photos`: the file names there are, or None to leave them unchecked."""
     for name, fields in FIELDS.items():
         want = frozenset(fields.split())
         may = want | frozenset(OPTIONAL.get(name, "").split())
@@ -214,7 +217,7 @@ def make_store(tables: dict[str, list[Record]], photos: Iterable[str] = (), phot
         _check_line(where, c["line"], _CHECKOUT_LINE, c["as_of"], products)
     lines = {(o["order_id"], x["line_id"]): x for o in orders.values() for x in o["lines"]}
     returns = _check_returns(tables["returns"], orders, lines)
-    _check_conversations(conversations.values(), customers, agents, orders, lines, products, set(photos))
+    _check_conversations(conversations.values(), customers, agents, orders, lines, products, None if photos is None else set(photos))
     past = [(r["order_id"], r["line_id"]) for r in tables["past"]]
     if missing := [key for key in past if key not in lines]:
         raise ValueError(f"past {missing[0]}: no such order line")
@@ -351,7 +354,7 @@ def _check_returns(rows: list[Record], orders: dict[str, Record], lines: dict[Li
 
 
 def _check_conversations(rows: Iterable[Record], customers: dict[str, Record], agents: dict[str, Record], orders: dict[str, Record],
-                         lines: dict[LineKey, Record], products: dict[str, Record], photos: set[str]) -> None:  # fmt: skip
+                         lines: dict[LineKey, Record], products: dict[str, Record], photos: set[str] | None) -> None:  # fmt: skip
     shown: set[str] = set()
     for c in rows:
         where = f"conversation {c['conversation_id']}"
@@ -375,7 +378,7 @@ def _check_conversations(rows: Iterable[Record], customers: dict[str, Record], a
         elif _base_sku(lines[key]["sku"], products) != sku:
             raise ValueError(f"{where}: sku is not that of its order line")
         _check_messages(where, c, shown)
-    if wrong := {f"{p}.jpg" for p in shown} ^ photos:
+    if photos is not None and (wrong := {f"{p}.jpg" for p in shown} ^ photos):
         raise ValueError(f"photos: {len(wrong)} files missing or in no conversation, such as {min(wrong)}")
 
 

@@ -63,6 +63,8 @@ def test_unknown_and_missing_files_are_errors(tmp_path):
     (tmp_path / "s" / "photos" / "ph51902.jpg").unlink()
     with pytest.raises(ValueError, match="ph51902"):
         st.load_store(tmp_path / "s")
+    with pytest.raises(ValueError, match="without photos"):
+        st.load_store(tmp_path / "s", photos=False).photo("ph51902")
 
 
 def test_a_text_may_hold_odd_line_ends(tmp_path, tables):
@@ -79,6 +81,7 @@ def first(table, **where):
 
 
 @pytest.mark.parametrize("pick, change, message", [
+    (first("customers"), {"loyalty_tier": "gold"}, "unknown fields"),  # it had no date, so it could tell the future
     (first("orders"), {"p_return": 0.3}, "unknown fields \\['p_return'\\]"),
     (first("orders"), {"customer_id": "nobody"}, "unknown customer"),
     (first("orders"), {"ship_to": "work"}, "unknown ship_to"),

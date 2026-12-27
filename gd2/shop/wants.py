@@ -51,14 +51,19 @@ AFTER_EVENT = {  # tags that matter to anyone for some months: event -> (months,
     "illness": (6, 0.4, ("mobility", "vitamins")),
     "limitation": (12, 0.4, ("mobility",)),
 }  # fmt: skip
-SUITS = [  # titles that name the size or age of an animal: (pattern, animal, what it is for)
-    (re.compile(r"Small Breed|Pet Bed, 24 in|\bSmall\b"), "dog", {"small"}),
-    (re.compile(r"\bMedium\b|21-55 lb"), "dog", {"medium"}),
-    (re.compile(r"Giant|Large Breed|\bXL\b|44 in|Extra Large"), "dog", {"large", "big", "giant", "very_big"}),
+SUITS = [  # titles that name the size of a dog: (pattern, sizes of dog it is for)
+    (re.compile(r"Small Breed|Pet Bed, 24 in|\bSmall\b"), {"small"}),
+    (re.compile(r"\bMedium\b|21-55 lb"), {"medium"}),
+    (re.compile(r"Giant|Large Breed|\bXL\b|44 in|Extra Large"), {"large", "big", "giant", "very_big"}),
 ]
 UNSUITED = 0.15
+SHARPNESS = 1.8  # demand goes with fit to this power
 PRICE_TILT = {"wealth": 1.0, "status": 1.8, "thrift": -1.6}  # demand goes with (price level) ** (sum of these)
 SPREAD = 0.5  # of popularity, log
+CATEGORY_DEMAND = {  # so that the baskets look like those of a general shop: clothes and home first, then groceries, beauty, electronics
+    "Clothing & Shoes": 1.25, "Home & Kitchen": 1.3, "Electronics": 1.2, "Grocery & Household": 1.0, "Beauty & Health": 1.0, "Books & Hobbies": 1.0,
+    "Baby & Kids": 0.8, "Garden, DIY & Car": 1.1, "Sports & Outdoors": 1.1, "Pets": 0.8,
+}  # fmt: skip
 LOYALTY, KNOWN_BRAND = 3.2, 0.3
 OWNED = 0.03  # demand for a thing that the household has and that still serves
 THINGS = [(re.compile(words), years) for words, years in (  # one per household, and the years it lasts
@@ -150,12 +155,17 @@ class Shelf:
                 new, old = self.index[p.sku], self.index[p.predecessor_sku]
                 for of in (self.fame, self.oversold):
                     of[new] = 0.7 * of[old] + 0.7 * of[new]
-        self.popularity = np.exp(SPREAD * self.fame)
+        self.popularity = np.exp(SPREAD * self.fame) * np.array([CATEGORY_DEMAND[p.category] for p in rows])
 
     @lru_cache(maxsize=None)  # noqa: B019 - one shelf per process
     def verdict(self, i: int, size: str | None) -> tuple[frozenset[str], frozenset[str]]:
         """(kinds the product clashes with, kinds it is safe for), by its listing."""
         return judge(self.products[i].listing, size, self.kinds)
+
+    @lru_cache(maxsize=None)  # noqa: B019
+    def suits(self, size: str) -> np.ndarray:
+        """1, or little where the title names another size of dog."""
+        return np.array([UNSUITED if any(rx.search(p.title) and size not in fine for rx, fine in SUITS) else 1.0 for p in self.products])
 
     def on_sale(self, day: date) -> np.ndarray:
         n = day.toordinal()
@@ -297,7 +307,7 @@ class Wants:
         for a in animals:
             tag = PETS.get(a["kind"])
             if tag in s.tag_index:
-                fit = np.where(s.pets, np.maximum(fit, 0.85 * s.tags[:, s.tag_index[tag]] * self._suits(a)), fit)
+                fit = np.where(s.pets, np.maximum(fit, 0.7 * s.tags[:, s.tag_index[tag]] * self._suits(a)), fit)
         whose = np.full(len(fit), -1)
         for n, child in enumerate(self.children(day)):
             theirs = self._child_fit(child, day)
@@ -306,9 +316,7 @@ class Wants:
         return fit, whose
 
     def _suits(self, animal: Mapping[str, Any]) -> np.ndarray:
-        size = str(animal.get("size") or "medium")
-        return np.array([UNSUITED if animal["kind"] == "dog" and any(rx.search(p.title) and size not in fine for rx, _, fine in SUITS) else 1.0
-                         for p in self.shelf.products]) if animal["kind"] == "dog" else 1.0  # fmt: skip
+        return self.shelf.suits(str(animal.get("size") or "medium")) if animal["kind"] == "dog" else np.ones(1)
 
     def children(self, day: date) -> list[Mapping[str, Any]]:
         """At home, or due within half a year."""
@@ -328,9 +336,9 @@ class Wants:
         return fit * need * np.where(s.boys if girl else s.girls, 0.0, 1.0)
 
     def base(self, day: date) -> np.ndarray:
-        """Demand whatever the season, before anything owned or known. Cubed, so that a strong interest counts for much more than a weak one."""
+        """Demand whatever the season, before anything owned or known. A strong interest counts for more than its share."""
         fit = self.fit(day)
-        return np.where(fit >= 0.1, fit**3, 0.0) * self.leaning
+        return np.where(fit >= 0.1, fit**SHARPNESS, 0.0) * self.leaning
 
 
 def size_table(person: Person) -> dict[str, str]:

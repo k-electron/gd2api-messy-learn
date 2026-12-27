@@ -718,3 +718,119 @@
 {"who": "customer", "act": "answer", "topic": "to/ask_detail/suits", "part": "whole", "detail": 2, "voices": ["anxious"], "channels": null, "moods": null, "text": "I guess it's more about me than about the thing"}
 {"who": "customer", "act": "answer", "topic": "to/ask_detail/suits", "part": "whole", "detail": 2, "voices": ["warm"], "channels": null, "moods": null, "text": "oh, it's just not made for the likes of me"}
 {"who": "customer", "act": "answer", "topic": "to/ask_detail/suits", "part": "whole", "detail": 2, "voices": ["second_language"], "channels": null, "moods": null, "text": "it is not good for my situation"}
+{"who": "customer", "act": "ack", "topic": "to/refuse", "part": "whole", "detail": 2, "voices": null, "channels": null, "moods": null, "text": "okay. not what I was hoping for"}
+{"who": "customer", "act": "ack", "topic": "to/refuse", "part": "whole", "detail": 1, "voices": null, "channels": ["chat"], "moods": null, "text": "oh. ok"}
+{"who": "customer", "act": "ack", "topic": "to/refuse", "part": "whole", "detail": 1, "voices": ["plain"], "channels": null, "moods": null, "text": "well, that's disappointing"}
+{"who": "customer", "act": "ack", "topic": "to/refuse", "part": "whole", "detail": 2, "voices": ["plain"], "channels": null, "moods": null, "text": "all right, I guess I'll have to live with that"}
+{"who": "customer", "act": "ack", "topic": "to/refuse", "part": "whole", "detail": 2, "voices": ["plain"], "channels": ["phone"], "moods": null, "text": "Oh. Okay. Well, that's, that's a shame."}
+{"who": "customer", "act": "ack", "topic": "to/refuse", "part": "whole", "detail": 1, "voices": ["terse"], "channels": null, "moods": null, "text": "so no"}
+{"who": "customer", "act": "ack", "topic": "to/refuse", "part": "whole", "detail": 1, "voices": ["terse"], "channels": null, "moods": null, "text": "figures"}
+{"who": "customer", "act": "ack", "topic": "to/refuse", "part": "whole", "detail": 2, "voices": ["blunt"], "channels": null, "moods": null, "text": "that's a bad answer, but at least it's an answer"}
+{"who": "customer", "act": "ack", "topic": "to/refuse", "part": "whole", "detail": 2, "voices": ["blunt"], "channels": null, "moods": null, "text": "so I'm stuck with it, got it"}
+{"who": "customer", "act": "ack", "topic": "to/refuse", "part": "whole", "detail": 1, "voices": ["blunt"], "channels": ["phone"], "moods": null, "text": "Great. Just great."}
+{"who": "customer", "act": "ack", "topic": "to/refuse", "part": "whole", "detail": 1, "voices": ["chatty"], "channels": ["chat"], "moods": null, "text": "welp"}
+{"who": "customer", "act": "ack", "topic": "to/refuse", "part": "whole", "detail": 2, "voices": ["chatty"], "channels": null, "moods": null, "text": "well, there goes that plan"}
+{"who": "customer", "act": "ack", "topic": "to/refuse", "part": "whole", "detail": 2, "voices": ["chatty"], "channels": ["phone"], "moods": null, "text": "Aw, man. Okay. Okay, I tried."}
+{"who": "customer", "act": "ack", "topic": "to/refuse", "part": "whole", "detail": 2, "voices": ["formal"], "channels": null, "moods": null, "text": "I am disappointed, but I take note of your answer"}
+{"who": "customer", "act": "ack", "topic": "to/refuse", "part": "whole", "detail": 1, "voices": ["formal"], "channels": null, "moods": null, "text": "that is regrettable"}
+{"who": "customer", "act": "ack", "topic": "to/refuse", "part": "whole", "detail": 2, "voices": ["anxious"], "channels": null, "moods": null, "text": "oh, okay, I was afraid you'd say that"}
+{"who": "customer", "act": "ack", "topic": "to/refuse", "part": "whole", "detail": 2, "voices": ["anxious"], "channels": null, "moods": null, "text": "okay, I should have written sooner, I know"}
+{"who": "customer", "act": "ack", "topic": "to/refuse", "part": "whole", "detail": 2, "voices": ["warm"], "channels": null, "moods": null, "text": "well, I had to ask"}
+{"who": "customer", "act": "ack", "topic": "to/refuse", "part": "whole", "detail": 2, "voices": ["warm"], "channels": null, "moods": null, "text": "that's a pity, but I know it's not you who makes the rules"}
+{"who": "customer", "act": "ack", "topic": "to/refuse", "part": "whole", "detail": 2, "voices": ["second_language"], "channels": null, "moods": null, "text": "okay, it is a pity for me"}
+{"who": "customer", "act": "ack", "topic": "to/refuse", "part": "whole", "detail": 2, "voices": ["second_language"], "channels": null, "moods": null, "text": "I understand, but I am sad about it"}
+{"who": "customer", "act": "thank", "topic": "to/refuse", "part": "whole", "detail": 1, "voices": null, "channels": null, "moods": null, "text": "thanks anyway"}
+{"who": "customer", "act": "thank", "topic": "to/refuse", "part": "whole", "detail": 1, "voices": null, "channels": ["chat"], "moods": null, "text": "ok thanks anyway"}
+{"who": "customer", "act": "thank", "topic": "to/refuse", "part": "whole", "detail": 1, "voices": ["plain"], "channels": null, "moods": null, "text": "well, thanks for checking"}
+{"who": "customer", "act": "thank", "topic": "to/refuse", "part": "whole", "detail": 2, "voices": ["plain"], "channels": null, "moods": null, "text": "all right, thanks for trying"}
+{"who": "customer", "act": "thank", "topic": "to/refuse", "part": "whole", "detail": 1, "voices": ["terse"], "channels": null, "moods": null, "text": "thanks for looking"}
+{"who": "customer", "act": "thank", "topic": "to/refuse", "part": "whole", "detail": 2, "voices": ["blunt"], "channels": null, "moods": null, "text": "thanks for nothing, I suppose. No, you tried"}
+{"who": "customer", "act": "thank", "topic": "to/refuse", "part": "whole", "detail": 2, "voices": ["blunt"], "channels": null, "moods": null, "text": "fine. thanks for a straight answer"}
+{"who": "customer", "act": "thank", "topic": "to/refuse", "part": "whole", "detail": 2, "voices": ["chatty"], "channels": null, "moods": null, "text": "well, thanks for letting me down gently"}
+{"who": "customer", "act": "thank", "topic": "to/refuse", "part": "whole", "detail": 2, "voices": ["formal"], "channels": null, "moods": null, "text": "thank you for your time nonetheless"}
+{"who": "customer", "act": "thank", "topic": "to/refuse", "part": "whole", "detail": 2, "voices": ["formal"], "channels": null, "moods": null, "text": "thank you for explaining the matter"}
+{"who": "customer", "act": "thank", "topic": "to/refuse", "part": "whole", "detail": 2, "voices": ["anxious"], "channels": null, "moods": null, "text": "thank you for looking, sorry for asking"}
+{"who": "customer", "act": "thank", "topic": "to/refuse", "part": "whole", "detail": 2, "voices": ["warm"], "channels": null, "moods": null, "text": "thank you for being nice about it"}
+{"who": "customer", "act": "thank", "topic": "to/refuse", "part": "whole", "detail": 2, "voices": ["warm"], "channels": null, "moods": null, "text": "well, thank you for trying, I mean that"}
+{"who": "customer", "act": "thank", "topic": "to/refuse", "part": "whole", "detail": 2, "voices": ["second_language"], "channels": null, "moods": null, "text": "thank you anyway for your time"}
+{"who": "customer", "act": "ack", "topic": "to/empathise", "part": "whole", "detail": 1, "voices": null, "channels": null, "moods": null, "text": "thanks"}
+{"who": "customer", "act": "ack", "topic": "to/empathise", "part": "whole", "detail": 2, "voices": null, "channels": null, "moods": null, "text": "thank you, I appreciate that"}
+{"who": "customer", "act": "ack", "topic": "to/empathise", "part": "whole", "detail": 1, "voices": null, "channels": ["chat"], "moods": null, "text": "ty"}
+{"who": "customer", "act": "ack", "topic": "to/empathise", "part": "whole", "detail": 2, "voices": ["plain"], "channels": null, "moods": null, "text": "yeah, it's been a bit of a letdown"}
+{"who": "customer", "act": "ack", "topic": "to/empathise", "part": "whole", "detail": 2, "voices": ["plain"], "channels": null, "moods": null, "text": "it's okay, I'd just like to get it sorted out"}
+{"who": "customer", "act": "ack", "topic": "to/empathise", "part": "whole", "detail": 1, "voices": ["plain"], "channels": ["phone"], "moods": null, "text": "Yeah. Yeah, thanks."}
+{"who": "customer", "act": "ack", "topic": "to/empathise", "part": "whole", "detail": 1, "voices": ["terse"], "channels": null, "moods": null, "text": "ok"}
+{"who": "customer", "act": "ack", "topic": "to/empathise", "part": "whole", "detail": 1, "voices": ["terse"], "channels": null, "moods": null, "text": "sure"}
+{"who": "customer", "act": "ack", "topic": "to/empathise", "part": "whole", "detail": 2, "voices": ["blunt"], "channels": null, "moods": null, "text": "sorry doesn't fix it, but okay"}
+{"who": "customer", "act": "ack", "topic": "to/empathise", "part": "whole", "detail": 2, "voices": ["blunt"], "channels": null, "moods": null, "text": "all right, so what now?"}
+{"who": "customer", "act": "ack", "topic": "to/empathise", "part": "whole", "detail": 1, "voices": ["chatty"], "channels": ["chat"], "moods": null, "text": "haha thanks, I'll survive"}
+{"who": "customer", "act": "ack", "topic": "to/empathise", "part": "whole", "detail": 1, "voices": ["chatty"], "channels": null, "moods": null, "text": "I'll live, I promise"}
+{"who": "customer", "act": "ack", "topic": "to/empathise", "part": "whole", "detail": 2, "voices": ["chatty"], "channels": ["phone"], "moods": null, "text": "Oh, it's fine, it's fine, worse things happen."}
+{"who": "customer", "act": "ack", "topic": "to/empathise", "part": "whole", "detail": 2, "voices": ["formal"], "channels": null, "moods": null, "text": "thank you, that is kind of you"}
+{"who": "customer", "act": "ack", "topic": "to/empathise", "part": "whole", "detail": 1, "voices": ["formal"], "channels": null, "moods": null, "text": "I appreciate your understanding"}
+{"who": "customer", "act": "ack", "topic": "to/empathise", "part": "whole", "detail": 2, "voices": ["anxious"], "channels": null, "moods": null, "text": "thank you, I thought maybe I was overreacting"}
+{"who": "customer", "act": "ack", "topic": "to/empathise", "part": "whole", "detail": 2, "voices": ["anxious"], "channels": null, "moods": null, "text": "oh, okay, thank you for not being mad"}
+{"who": "customer", "act": "ack", "topic": "to/empathise", "part": "whole", "detail": 2, "voices": ["warm"], "channels": null, "moods": null, "text": "aw, thank you, you're kind"}
+{"who": "customer", "act": "ack", "topic": "to/empathise", "part": "whole", "detail": 2, "voices": ["warm"], "channels": null, "moods": null, "text": "oh, it's not your fault, dear"}
+{"who": "customer", "act": "ack", "topic": "to/empathise", "part": "whole", "detail": 2, "voices": ["second_language"], "channels": null, "moods": null, "text": "thank you, it is okay"}
+{"who": "customer", "act": "ack", "topic": "to/empathise", "part": "whole", "detail": 2, "voices": ["second_language"], "channels": null, "moods": null, "text": "thank you for understanding me"}
+{"who": "customer", "act": "answer", "topic": "no_more", "part": "whole", "detail": 1, "voices": null, "channels": null, "moods": null, "text": "no, that's everything"}
+{"who": "customer", "act": "answer", "topic": "no_more", "part": "whole", "detail": 1, "voices": null, "channels": ["chat"], "moods": null, "text": "nope all good"}
+{"who": "customer", "act": "answer", "topic": "no_more", "part": "whole", "detail": 2, "voices": ["plain"], "channels": null, "moods": null, "text": "no, I think that's it"}
+{"who": "customer", "act": "answer", "topic": "no_more", "part": "whole", "detail": 2, "voices": ["plain"], "channels": ["phone"], "moods": null, "text": "No, that's, that's all I had."}
+{"who": "customer", "act": "answer", "topic": "no_more", "part": "whole", "detail": 1, "voices": ["terse"], "channels": null, "moods": null, "text": "no"}
+{"who": "customer", "act": "answer", "topic": "no_more", "part": "whole", "detail": 1, "voices": ["terse"], "channels": null, "moods": null, "text": "that's all"}
+{"who": "customer", "act": "answer", "topic": "no_more", "part": "whole", "detail": 1, "voices": ["blunt"], "channels": null, "moods": null, "text": "no, we're done"}
+{"who": "customer", "act": "answer", "topic": "no_more", "part": "whole", "detail": 2, "voices": ["blunt"], "channels": null, "moods": null, "text": "no. just get this one right"}
+{"who": "customer", "act": "answer", "topic": "no_more", "part": "whole", "detail": 2, "voices": ["chatty"], "channels": null, "moods": null, "text": "nope, you've cleared my whole list"}
+{"who": "customer", "act": "answer", "topic": "no_more", "part": "whole", "detail": 2, "voices": ["chatty"], "channels": ["phone"], "moods": null, "text": "Unless you do laundry, no, I'm good."}
+{"who": "customer", "act": "answer", "topic": "no_more", "part": "whole", "detail": 2, "voices": ["formal"], "channels": null, "moods": null, "text": "no, that will be all"}
+{"who": "customer", "act": "answer", "topic": "no_more", "part": "whole", "detail": 2, "voices": ["anxious"], "channels": null, "moods": null, "text": "no, I don't think so, that was all of it"}
+{"who": "customer", "act": "answer", "topic": "no_more", "part": "whole", "detail": 2, "voices": ["warm"], "channels": null, "moods": null, "text": "no, you've taken good care of me"}
+{"who": "customer", "act": "answer", "topic": "no_more", "part": "whole", "detail": 2, "voices": ["warm"], "channels": ["phone"], "moods": null, "text": "No, hon, that's all I needed."}
+{"who": "customer", "act": "answer", "topic": "no_more", "part": "whole", "detail": 1, "voices": ["second_language"], "channels": null, "moods": null, "text": "no, this is everything"}
+{"who": "customer", "act": "answer", "topic": "no_more", "part": "whole", "detail": 1, "voices": ["second_language"], "channels": null, "moods": null, "text": "no more questions"}
+{"who": "agent", "act": "confirm", "topic": "else", "part": "whole", "detail": 2, "voices": null, "channels": ["chat", "phone"], "moods": null, "text": "Anything else I can do for you?"}
+{"who": "agent", "act": "confirm", "topic": "else", "part": "whole", "detail": 1, "voices": null, "channels": ["chat", "phone"], "moods": null, "text": "Is there anything else?"}
+{"who": "agent", "act": "confirm", "topic": "else", "part": "whole", "detail": 2, "voices": ["warm"], "channels": ["chat", "phone"], "moods": null, "text": "Is there anything else on your mind while I've got you?"}
+{"who": "agent", "act": "confirm", "topic": "else", "part": "whole", "detail": 2, "voices": ["warm"], "channels": ["chat"], "moods": null, "text": "anything else I can help with?"}
+{"who": "agent", "act": "confirm", "topic": "else", "part": "whole", "detail": 1, "voices": ["brisk"], "channels": ["chat", "phone"], "moods": null, "text": "Anything else?"}
+{"who": "agent", "act": "confirm", "topic": "else", "part": "whole", "detail": 1, "voices": ["brisk"], "channels": ["chat"], "moods": null, "text": "that it?"}
+{"who": "agent", "act": "confirm", "topic": "else", "part": "whole", "detail": 2, "voices": ["scripted"], "channels": ["chat", "phone"], "moods": null, "text": "Is there anything else I can assist you with today?"}
+{"who": "agent", "act": "confirm", "topic": "else", "part": "whole", "detail": 2, "voices": ["expert"], "channels": ["chat", "phone"], "moods": null, "text": "Any other questions before you go?"}
+{"who": "agent", "act": "confirm", "topic": "else", "part": "whole", "detail": 2, "voices": ["weary"], "channels": ["chat", "phone"], "moods": null, "text": "Anything else, or is that it for today?"}
+{"who": "agent", "act": "confirm", "topic": "else", "part": "whole", "detail": 2, "voices": ["formal"], "channels": ["chat", "phone"], "moods": null, "text": "May I help you with anything further?"}
+{"who": "agent", "act": "offer_refund", "topic": "after_decline", "part": "whole", "detail": 2, "voices": null, "channels": null, "moods": null, "text": "No problem, then it's a refund. All right?"}
+{"who": "agent", "act": "offer_refund", "topic": "after_decline", "part": "whole", "detail": 2, "voices": ["warm"], "channels": null, "moods": null, "text": "That's completely fine. I'll just refund you, okay?"}
+{"who": "agent", "act": "offer_refund", "topic": "after_decline", "part": "whole", "detail": 1, "voices": ["brisk"], "channels": null, "moods": null, "text": "Okay, refund instead. Good?"}
+{"who": "agent", "act": "offer_refund", "topic": "after_decline", "part": "whole", "detail": 2, "voices": ["scripted"], "channels": null, "moods": null, "text": "I understand. I can process a full refund instead. Would that be acceptable?"}
+{"who": "agent", "act": "offer_refund", "topic": "after_decline", "part": "whole", "detail": 2, "voices": ["expert"], "channels": null, "moods": null, "text": "Fair enough. Then I'd just refund it, back to your card. Yes?"}
+{"who": "agent", "act": "offer_refund", "topic": "after_decline", "part": "whole", "detail": 2, "voices": ["weary"], "channels": null, "moods": null, "text": "I don't blame you. Refund, then?"}
+{"who": "agent", "act": "offer_refund", "topic": "after_decline", "part": "whole", "detail": 2, "voices": ["formal"], "channels": null, "moods": null, "text": "As you wish. I can arrange a full refund instead, if you agree."}
+{"who": "agent", "act": "offer_exchange", "topic": "after_decline", "part": "whole", "detail": 2, "voices": null, "channels": null, "moods": null, "text": "Sure, then let's swap it. Shall I send another one?"}
+{"who": "agent", "act": "offer_exchange", "topic": "after_decline", "part": "whole", "detail": 2, "voices": ["warm"], "channels": null, "moods": null, "text": "Of course. I'll send you another one, how's that?"}
+{"who": "agent", "act": "offer_exchange", "topic": "after_decline", "part": "whole", "detail": 2, "voices": ["brisk"], "channels": null, "moods": null, "text": "Okay, exchange. Want me to send it out?"}
+{"who": "agent", "act": "offer_exchange", "topic": "after_decline", "part": "whole", "detail": 2, "voices": ["scripted"], "channels": null, "moods": null, "text": "I understand. I can arrange a replacement instead. Would you like me to do that?"}
+{"who": "agent", "act": "offer_exchange", "topic": "after_decline", "part": "whole", "detail": 2, "voices": ["expert"], "channels": null, "moods": null, "text": "Then an exchange it is. Same item, no charge. Okay?"}
+{"who": "agent", "act": "offer_exchange", "topic": "after_decline", "part": "whole", "detail": 2, "voices": ["weary"], "channels": null, "moods": null, "text": "Okay, we can swap it. You want that?"}
+{"who": "agent", "act": "offer_exchange", "topic": "after_decline", "part": "whole", "detail": 2, "voices": ["formal"], "channels": null, "moods": null, "text": "Certainly. I can arrange an exchange instead, should you prefer it."}
+{"who": "agent", "act": "refuse", "topic": "again", "part": "whole", "detail": 2, "voices": null, "channels": null, "moods": null, "text": "I hear you, but the answer's the same. I'm sorry."}
+{"who": "agent", "act": "refuse", "topic": "again", "part": "whole", "detail": 2, "voices": ["warm"], "channels": null, "moods": null, "text": "I know, and I'd be upset too. I still can't do it, I'm sorry."}
+{"who": "agent", "act": "refuse", "topic": "again", "part": "whole", "detail": 2, "voices": ["warm"], "channels": null, "moods": null, "text": "I wish I had something better to tell you. It's still a no."}
+{"who": "agent", "act": "refuse", "topic": "again", "part": "whole", "detail": 2, "voices": ["brisk"], "channels": null, "moods": null, "text": "I get it. Still no."}
+{"who": "agent", "act": "refuse", "topic": "again", "part": "whole", "detail": 2, "voices": ["brisk"], "channels": null, "moods": null, "text": "I've looked at it twice. It doesn't change."}
+{"who": "agent", "act": "refuse", "topic": "again", "part": "whole", "detail": 2, "voices": ["scripted"], "channels": null, "moods": null, "text": "I understand your frustration. Unfortunately, our decision remains the same."}
+{"who": "agent", "act": "refuse", "topic": "again", "part": "whole", "detail": 2, "voices": ["scripted"], "channels": null, "moods": null, "text": "I do understand. I am still unable to process this request."}
+{"who": "agent", "act": "refuse", "topic": "again", "part": "whole", "detail": 2, "voices": ["expert"], "channels": null, "moods": null, "text": "I've gone through it again, and there's nothing in there I can use. I'm sorry."}
+{"who": "agent", "act": "refuse", "topic": "again", "part": "whole", "detail": 2, "voices": ["expert"], "channels": null, "moods": null, "text": "I follow your point. It just doesn't get me around the rule."}
+{"who": "agent", "act": "refuse", "topic": "again", "part": "whole", "detail": 2, "voices": ["weary"], "channels": null, "moods": null, "text": "I know. I'd say the same if I were you. It's still no."}
+{"who": "agent", "act": "refuse", "topic": "again", "part": "whole", "detail": 2, "voices": ["weary"], "channels": null, "moods": null, "text": "You're not the first one to tell me that, and you're not wrong. I still can't."}
+{"who": "agent", "act": "refuse", "topic": "again", "part": "whole", "detail": 2, "voices": ["formal"], "channels": null, "moods": null, "text": "I understand your position. Regrettably, I am unable to alter the decision."}
+{"who": "agent", "act": "refuse", "topic": "again", "part": "whole", "detail": 2, "voices": ["formal"], "channels": null, "moods": null, "text": "I have noted your objection, but the decision stands."}
+{"who": "agent", "act": "escalate", "topic": "answered", "part": "whole", "detail": 2, "voices": ["warm"], "channels": null, "moods": null, "text": "Let me ask my supervisor. I'd rather hear no from her than guess."}
+{"who": "agent", "act": "escalate", "topic": "answered", "part": "whole", "detail": 2, "voices": null, "channels": null, "moods": null, "text": "All right, I'll take it to my supervisor and ask."}
+{"who": "agent", "act": "escalate", "topic": "answered", "part": "whole", "detail": 2, "voices": ["brisk"], "channels": null, "moods": null, "text": "I'll ask my lead. That's the last stop."}
+{"who": "agent", "act": "escalate", "topic": "answered", "part": "whole", "detail": 2, "voices": ["scripted"], "channels": null, "moods": null, "text": "I will submit your case to my supervisor for a second review."}
+{"who": "agent", "act": "escalate", "topic": "answered", "part": "whole", "detail": 2, "voices": ["expert"], "channels": null, "moods": null, "text": "Let me put it to my supervisor. She has a bit more room than I do."}
+{"who": "agent", "act": "escalate", "topic": "answered", "part": "whole", "detail": 2, "voices": ["weary"], "channels": null, "moods": null, "text": "I'll ask upstairs. Don't get your hopes up."}
+{"who": "agent", "act": "escalate", "topic": "answered", "part": "whole", "detail": 2, "voices": ["formal"], "channels": null, "moods": null, "text": "I will put your request before my supervisor."}
