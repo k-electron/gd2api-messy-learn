@@ -145,7 +145,7 @@ const KINDS = {
 };
 export const envState = { map: null };
 export function mat(kind, color = '#888888', extra = {}) {
-  const { bump: b, env = 0.4, sheen = 0, ...rest } = KINDS[kind];
+  const { bump: b, env = 0.22, sheen = 0, ...rest } = KINDS[kind];
   const Type = sheen ? THREE.MeshPhysicalMaterial : THREE.MeshStandardMaterial;
   const m = new Type({ color, ...rest, ...extra });
   if (sheen) { m.sheen = sheen; m.sheenRoughness = 0.6; m.sheenColor = new THREE.Color(lighter(color, 0.4)); }

@@ -234,13 +234,22 @@ class Wants:
         self.loyal = math.exp(LOYALTY * (t["brand_loyal"] - KNOWN_BRAND))
         self.likes: dict[Any, set[str]] = {}
         self._fits: dict[int, np.ndarray] = {}
+        self._whose: dict[int, np.ndarray] = {}
 
     def fit(self, day: date) -> np.ndarray:
         """0 to 1: how well each product suits the household. Looked at anew every quarter."""
         key = month_index(day) // 3
         if key not in self._fits:
-            self._fits[key] = self._fit(month_start(key * 3 + 1))
+            self._fits[key], self._whose[key] = self._fit(month_start(key * 3 + 1))
         return self._fits[key]
+
+    def whose(self, day: date) -> np.ndarray:
+        """Which child each product would be for, counted as in `children` at the middle of the quarter; -1 for a grown-up."""
+        self.fit(day)
+        return self._whose[month_index(day) // 3]
+
+    def born(self, day: date, child: int) -> date:
+        return _day(self.children(month_start(month_index(day) // 3 * 3 + 1))[child]["born"])
 
     def _taste(self, day: date) -> np.ndarray:
         names = self.shelf.tag_index
@@ -275,7 +284,7 @@ class Wants:
         theirs = {"woman": "womens", "man": "mens"}.get(partner.get("gender") or partner.get("sex") or "", None)
         return own, theirs or ("mens" if own == {"womens"} else "womens")
 
-    def _fit(self, day: date) -> np.ndarray:
+    def _fit(self, day: date) -> tuple[np.ndarray, np.ndarray]:
         s = self.shelf
         fit = (s.tags * self._taste(day)).max(axis=1)
         own, partner = self._departments(day)
@@ -289,9 +298,12 @@ class Wants:
             tag = PETS.get(a["kind"])
             if tag in s.tag_index:
                 fit = np.where(s.pets, np.maximum(fit, 0.85 * s.tags[:, s.tag_index[tag]] * self._suits(a)), fit)
-        for child in self.children(day):
-            fit = np.maximum(fit, self._child_fit(child, day))
-        return fit
+        whose = np.full(len(fit), -1)
+        for n, child in enumerate(self.children(day)):
+            theirs = self._child_fit(child, day)
+            whose = np.where(theirs > fit, n, whose)
+            fit = np.maximum(fit, theirs)
+        return fit, whose
 
     def _suits(self, animal: Mapping[str, Any]) -> np.ndarray:
         size = str(animal.get("size") or "medium")

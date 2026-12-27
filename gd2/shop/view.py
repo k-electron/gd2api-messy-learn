@@ -12,7 +12,7 @@ import re
 from collections import Counter
 from collections.abc import Iterable
 from dataclasses import dataclass
-from functools import lru_cache
+from functools import cache
 from statistics import median, quantiles
 from typing import Any
 
@@ -291,7 +291,7 @@ def _order_header(order: Record) -> str:
     return f"{order['ordered_at'][:10]} order {order['order_id']}{more}"
 
 
-@lru_cache(maxsize=None)
+@cache
 def _description(store: Store, sku: str) -> str:
     """What an order line says about its product: the attributes only where the title does not say the same."""
     p = store.products[sku]

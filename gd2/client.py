@@ -16,7 +16,7 @@ import threading
 import time
 from dataclasses import dataclass
 from email.utils import parsedate_to_datetime
-from functools import lru_cache
+from functools import cache
 from pathlib import Path
 from typing import Any
 
@@ -228,7 +228,7 @@ def text_tokens(text: str) -> float:
     return total + OTHER * rest
 
 
-@lru_cache(maxsize=None)
+@cache
 def _photo_hash(path: Path, changed: int) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 

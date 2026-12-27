@@ -84,6 +84,8 @@ def first(table, **where):
     (first("orders"), {"ship_to": "work"}, "unknown ship_to"),
     (first("orders"), {"ordered_at": "2024-13-01"}, "bad date"),
     (first("orders"), {"ordered_at": "2024-04-06T10:15:00+00:00"}, "bad date"),
+    (first("orders"), {"ordered_at": "2022-01-08"}, "older than the customer"),
+    (first("products", sku=PAN), {"listed_on": "2024-04-07"}, "not on sale yet"),
     (first("orders"), {"lines": []}, "no lines"),
     (lambda t: t["orders"][0]["lines"][0], {"sku": "A-B-C-1"}, "unknown product"),
     (lambda t: t["orders"][0]["lines"][0], {"qty": 0}, "impossible"),

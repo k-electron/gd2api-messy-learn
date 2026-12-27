@@ -149,7 +149,7 @@ def test_only_a_huge_request_loses_its_oldest_order_lines(store):
     checkout = store.checkouts["k30517"]
     old = store.orders["o311204"]
     tables = {name: [json.loads(line) for line in (MINI / f"{name}.jsonl").read_text(encoding="utf-8").splitlines()] for name in st.FIELDS}
-    tables["orders"] += [old | {"order_id": f"x{n}", "ordered_at": f"2023-{n // 28 % 12 + 1:02}-{n % 28 + 1:02}T{n // 336:02}:00:00"} for n in range(600)]
+    tables["orders"] += [old | {"order_id": f"x{n}", "ordered_at": f"2023-{n // 28 % 10 + 3:02}-{n % 28 + 1:02}T{n // 280:02}:00:00"} for n in range(600)]
     big = st.make_store(tables, {"ph51902.jpg", "ph51977.jpg"}, MINI / "photos")
     items = {c: view.build(big, checkout, c) for c in view.CONDITIONS}
     size = estimate_tokens(items["messy"].request("m"))
@@ -158,7 +158,7 @@ def test_only_a_huge_request_loses_its_oldest_order_lines(store):
     assert 0 < drop < 1200 and items["messy"].meta["order_lines"] == 1205
     assert {i.meta["order_lines_left_out"] for i in items.values()} == {drop}  # the same in every condition
     text = text_of(items["messy"])
-    assert f"The oldest {drop} order lines, from 2023-01-01 to" in text
+    assert f"The oldest {drop} order lines, from 2023-03-01 to" in text
     assert text.count("\n- l") == 1205 - drop and "order o402266" in text
     assert section(items["messy"], "Earlier conversations") == section(request_of(store, "k30517"), "Earlier conversations")
     assert "of 1,205 returned" in section(items["tables"], "Customer")

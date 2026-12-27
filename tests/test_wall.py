@@ -140,12 +140,18 @@ LATE = "2027-01-02T10:00:00"
 MARK = "planted"
 
 
-def tables_of(store, customer_id):
-    """The rows of one customer, with all products."""
+def tables_of(store, checkout):
+    """The rows of one customer, with the products that a request about this order can touch."""
+    customer_id = checkout["customer_id"]
+    category = store.product(checkout["line"]["sku"])["category"]
+    skus = {p["sku"] for p in store.products.values() if p["category"] == category}
+    skus |= {s.product["sku"] for s in store.sales[customer_id]} | {store.base_sku(t["sku"]) for t in store.talks[customer_id]}
+    skus |= {p["sku"] for sku in skus for p in view.earlier_versions(store, store.products[sku])}
     orders = [o for o in store.orders.values() if o["customer_id"] == customer_id]
     ids = {o["order_id"] for o in orders}
     return {
-        "products": list(store.products.values()), "product_months": store.product_months, "customers": [store.customers[customer_id]],
+        "products": [p for p in store.products.values() if p["sku"] in skus],
+        "product_months": [m for m in store.product_months if m["sku"] in skus], "customers": [store.customers[customer_id]],
         "orders": orders, "returns": [r for r in store.returns.values() if r["order_id"] in ids],
         "conversations": list(store.talks[customer_id]), "agents": list(store.agents.values()),
         "checkouts": [c for c in store.checkouts.values() if c["customer_id"] == customer_id],
@@ -223,9 +229,9 @@ def with_other_future(t, as_of):
 def test_the_future_changes_no_request(world, change):
     store, orders = world
     for c in orders:
-        t = tables_of(store, c["customer_id"])
-        # The order itself and the test order of this customer are handed to `build`, so they need not be in the store.
-        base, changed = make(t, store), make(change(t, c["as_of"]) | {"checkouts": [], "past": []}, store)
+        t = tables_of(store, c)
+        # The order asked about is handed to `build`, so it need not be in the store.
+        base, changed = make(t | {"checkouts": [], "past": []}, store), make(change(t, c["as_of"]) | {"checkouts": [], "past": []}, store)
         want = [spoken(view.build(base, c, k)) for k in view.conditions_of(base, c)]
         assert [spoken(view.build(changed, c, k)) for k in view.conditions_of(changed, c)] == want, c["checkout_id"]
         assert not any(MARK in w for w in want)

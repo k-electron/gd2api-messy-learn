@@ -14,7 +14,7 @@ import gzip
 import json
 import re
 from collections import Counter
-from collections.abc import Iterable, Iterator
+from collections.abc import Iterable
 from dataclasses import dataclass, field
 from datetime import date, datetime
 from functools import cache, cached_property
@@ -211,7 +211,7 @@ def make_store(tables: dict[str, list[Record]], photos: Iterable[str] = (), phot
     for c in checkouts.values():
         where = f"checkout {c['checkout_id']}"
         _check_purchase(where, c, c["as_of"], customers)
-        _check_line(where, c["line"], _CHECKOUT_LINE, products)
+        _check_line(where, c["line"], _CHECKOUT_LINE, c["as_of"], products)
     lines = {(o["order_id"], x["line_id"]): x for o in orders.values() for x in o["lines"]}
     returns = _check_returns(tables["returns"], orders, lines)
     _check_conversations(conversations.values(), customers, agents, orders, lines, products, set(photos))
@@ -299,7 +299,8 @@ def _check_purchase(where: str, record: Record, at: str, customers: dict[str, Re
     _one_of(where, record, "ship_to", ("home", "other"))
     if not isinstance(record["gift_option"], bool):
         raise ValueError(f"{where}: gift_option must be true or false")
-    _stamp(where, at)
+    if _stamp(where, at)[:10] < customers[record["customer_id"]]["account_opened"][:10]:
+        raise ValueError(f"{where}: older than the customer's account")
 
 
 def _check_order(o: Record, customers: dict[str, Record], products: dict[str, Record]) -> None:
@@ -308,20 +309,22 @@ def _check_order(o: Record, customers: dict[str, Record], products: dict[str, Re
     if not o["lines"]:
         raise ValueError(f"{where}: no lines")
     for line in o["lines"]:
-        _check_line(where, line, _LINE, products)
+        _check_line(where, line, _LINE, o["ordered_at"], products)
     if len({line["line_id"] for line in o["lines"]}) < len(o["lines"]):
         raise ValueError(f"{where}: duplicate line_id")
 
 
-def _check_line(where: str, line: Any, fields: frozenset[str], products: dict[str, Record]) -> None:
+def _check_line(where: str, line: Any, fields: frozenset[str], at: str, products: dict[str, Record]) -> None:
     if not isinstance(line, dict) or line.keys() != fields:
         _check_fields(where, line, fields)
     try:
-        _base_sku(line["sku"], products)
+        product = products[_base_sku(line["sku"], products)]
     except ValueError as e:
         raise ValueError(f"{where}: {e}") from None
     if type(line["qty"]) is not int or line["qty"] < 1 or not line["unit_price"] >= 0 or not 0 <= line["discount_pct"] <= 100:
         raise ValueError(f"{where}: impossible quantity, price or discount")
+    if at[:10] < product["listed_on"][:10]:
+        raise ValueError(f"{where}: {line['sku']} was not on sale yet")
 
 
 def _check_returns(rows: list[Record], orders: dict[str, Record], lines: dict[LineKey, Record]) -> dict[LineKey, Record]:

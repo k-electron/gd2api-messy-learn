@@ -27,7 +27,7 @@ const SURFACES = {
   tiles: () => ({ ...pixelTexture('tiles', 1024, 90, 1.4, (u, v) => { const fu = (u * 3) % 1, fv = (v * 3) % 1, e = Math.min(fu, 1 - fu, fv, 1 - fv) * 30 < 0.35, a = fbm(u * 12, v * 12, 3, 4, 12), k = e ? 150 : 205 + 34 * (a - 0.5); return [k, k * 0.97, k * 0.91, e ? 0 : 2]; }), roughness: 0.28, env: 0.6 }),
   card: () => ({ ...pixelTexture('card', 768, 60, 0.7, (u, v) => { const a = fbm(u * 200, v * 14, 3, 3, 200, 14), k = 0.86 + 0.2 * a; return [190 * k, 150 * k, 104 * k, a]; }), roughness: 0.95, env: 0.1 }),
 };
-export const surfaceMat = (name) => { const { env, ...p } = SURFACES[name](); const m = new THREE.MeshStandardMaterial(p); m.envMap = envState.map; m.envMapIntensity = env; return m; };
+export const surfaceMat = (name) => { const { env, ...p } = SURFACES[name](); const m = new THREE.MeshStandardMaterial(p); m.envMap = envState.map; m.envMapIntensity = env * (p.roughness > 0.6 ? 0.3 : 0.6); return m; };
 function plane(w, d, material, pos, rot) {
   const g = new THREE.PlaneGeometry(w, d), uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * w, uv.getY(i) * d);
   const m = mesh(g, material, pos, rot); m.userData.room = true; return m;
@@ -128,7 +128,7 @@ export class Stage {
     if (this.flash) { this.key.intensity = 3.2; this.key.color.set('#f4f6ff'); this.sky.intensity = 0.7; }
     this.soft = this.flash ? 0.012 : this.mood === 'out' ? L.pick([0.02, 0.4]) : L.u(0.12, 0.3);
     for (const l of [this.key, this.sky]) { l.castShadow = true; l.shadow.mapSize.set(1024, 1024); l.shadow.radius = 1.6; l.shadow.bias = -0.0006; l.shadow.normalBias = 0.02; this.scene.add(l, l.target); }
-    this.fill = new THREE.HemisphereLight('#ffffff', '#8c7a66', 0.35); this.scene.add(this.fill);
+    this.fill = new THREE.HemisphereLight('#ffffff', '#8c7a66', 0.16); this.scene.add(this.fill);
     this.extra = [];
   }
 

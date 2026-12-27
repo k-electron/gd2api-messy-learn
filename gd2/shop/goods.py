@@ -62,8 +62,8 @@ QUANTITIES: dict[str, re.Pattern[str]] = {
     "in_long_side": re.compile(rf"{_N} in (?:wide|long in use)|{_N} x [\d.]+(?: x [\d.]+)? in\b", re.I),
     "inseam": re.compile(rf"{_N} in inseam|inseam {_N} in", re.I),
     "g_sugar": re.compile(rf"{_N} g (?:added )?sugar", re.I),
-    "head_cm": re.compile(rf"(?:to|-){_N} cm", re.I),
-    "dog_lb": re.compile(rf"dogs? (?:of |up to |over |from |about )*(?:{_N} (?:to|-) )?{_N} lb", re.I),
+    "head_cm": re.compile(rf"(?:to |-){_N} cm", re.I),
+    "dog_lb": re.compile(rf"dogs? (?:of |up to |over |from |about )*(?:{_N} ?(?:to|-) ?)?{_N} lb", re.I),
     "screen_in": re.compile(rf"{_N} in (?:screen|display)", re.I),
 }
 RULE_KEYS = {"in", "not_in", "says", "unless", "title", "not_title", "attr", "over", "under", "size", "any"}
