@@ -1,0 +1,169 @@
+# Spec: the messy shop
+
+The contract between the parts. Code and this file change in the same commit. Numbers marked *(aim)* are targets for the build.
+
+## The question
+
+A shop wants to know which new orders will come back. Four contestants rate the same orders:
+
+| Contestant | Sees tables | Sees conversations and photos | Trained on this shop |
+|---|---|---|---|
+| Regression | yes | no | yes |
+| GBM | yes | no | yes |
+| Google (`gemini-decision-2`) | yes | **yes** | no |
+| GBM + Google | yes | through Google | yes |
+
+The difference to `gd2api-learn`: most of what matters about a customer was said to a service agent, not stored in a column.
+
+**What this can show:** whether Google finds and uses what is in messy conversations, and how much that is worth beside a trained model.
+**What it cannot show:** how much real conversations are worth. We decide how much truth they hold, so that number is ours.
+
+Two references keep it fair. Neither is a contestant:
+
+- `gbm_text`: the GBM, plus features a competent team would take from the text (TF-IDF, reduced). It answers "could the GBM have read it too?"
+- `gbm_facts`: the GBM, plus the hidden fact "this order clashes with something the customer has told the shop". It is the most that a perfect text pipeline could bring.
+
+## The wall
+
+| Side | Directory | Holds |
+|---|---|---|
+| Source | `data/source/` | catalogue, population cells, service agents, circumstances, phrase bank |
+| Hidden | `data/hidden/` | people, life events, moods, dialogue acts, photo scenes, true odds, outcomes |
+| Store | `data/store/` | the shop's own records, conversations and photos. **The only side requests and models may be built from** |
+
+1. `view.py` reads `store/` only and works with the other two deleted.
+2. Nothing after an order's `as_of` appears: no later return, message, refund, or product figure.
+3. IDs, file names and photo metadata give nothing away. Unknown fields are an error.
+4. Labels are true by construction, never a model's opinion.
+5. The same source and seed give identical files.
+
+## Markov chains
+
+`markov.py` holds one `Chain` class used by all. A chain is a table of states and transition weights; a row can depend on covariates
+(age, channel, temperament, mood). Where a memoryless wait would be wrong, a state carries a drawn duration (semi-Markov).
+
+| # | Chain | Step | States | Depends on |
+|---|---|---|---|---|
+| 1 | **Life** (five chains side by side) | month | work, partnership, home, family, health | age, sex, income, and each other |
+| 2 | **Relationship** with the shop | order or contact, and silence | `trying regular loyal wary annoyed lapsed gone` | what just happened: kept, returned, refused, agent's handling |
+| 3 | **Shopping** | order line | product subcategory -> next subcategory | interests, season, life state |
+| 4 | **Case** | event | `opened info_asked photo_asked approved refused escalated replaced refunded closed` | policy, agent, evidence |
+| 5 | **Channel** | contact | `email chat phone` | age, urgency, last channel and how it went |
+| 6 | **Mood** (hidden) | message | `calm confused annoyed angry relieved` | temperament, last act of the agent |
+| 7 | **Dialogue** | message | speech acts, below | who speaks, channel, mood, agent's style, case state |
+
+`python -m gd2.shop.chains` estimates every matrix back from the generated data and compares it with the intended one.
+
+**Speech acts.** Customer: `greet state_problem give_detail give_circumstance send_photo answer ask_policy push_back accept decline thank vent
+goodbye`. Agent: `greet empathise ask_detail ask_photo ask_order explain_policy offer_refund offer_exchange offer_credit advise refuse
+escalate confirm close`.
+
+## People
+
+12,000 customers *(aim)*, about 250,000 order lines. Age, sex, household, income, region, home, education, disability and language are drawn together from US Census
+microdata (ACS PUMS), so that they hang together as they do in the country. Temperament, interests and shopping traits follow the old
+experiment's ranges, are drawn per person, and are kept nearly independent of demography: people differ within a group.
+
+- The life chains run from January 2021 to December 2026. The backstory is written from what they produced.
+- 60 service agents, each written as a person: background, time in the job, patience, strictness, typing habits, how well they listen.
+
+## Circumstances: what the tables do not hold
+
+A circumstance is a lasting fact about a person that makes some products a bad buy *for them*: wide feet, an induction hob, a third-floor
+walk-up, a wool allergy, a mother with arthritis for whom they buy, ordering two sizes to compare. `source/circumstances.jsonl`:
+
+```json
+{"id": "induction_hob", "group": "home", "rate": 0.12, "needs": {"...": "who can have it"},
+ "clash": {"...": "rule over what a listing shows"}, "safe": {"...": "rule: same kind of product, but fine"},
+ "effect": 1.8, "ends": {"event": "moved_home", "chance": 0.5}, "photo": "hob_symbol", "reason_codes": {"changed_mind": 0.5}}
+```
+
+- `clash` may only use what the **listing** shows, so that a careful reader of conversation and listing can tell.
+- `effect` is added to the log-odds of a return. Range 1.0 to 2.4, set before any live request and not changed afterwards.
+- Circumstances **end** (they move, the arm heals, the child grows). A later conversation can say so. An old complaint is then a false lead.
+- People who know a circumstance avoid clashing products, but not always.
+- About half of the customers' circumstances ever come up in a conversation. The rest stay unknown to everybody.
+
+## Conversations
+
+Every return opens a case, but only some lead to a conversation *(aim: 45%)*; the others use the self-service form and leave one reason code.
+There are also conversations without a return: advice, delivery, exchange, a refused return.
+
+- **Channels:** email threads (subject, quoted text, signature), chats (short lines, typos, timestamps), phone calls (automatic
+  transcript with speech recognition slips, fillers, `[inaudible]`).
+- **Detail** varies from "wrong size" to a page of life story. It depends on the person, not on whether the information matters.
+- **Who says what** comes from chain 7. **How it is said** comes from the phrase bank, the person's voice and the agent's habits.
+- Red herrings are common: weather, a holiday, a neighbour's dog. Many conversations hold nothing useful.
+- The reason code in the table is what the agent or the form ticked. It is coarse and sometimes wrong.
+
+`store/conversations.jsonl`: `conversation_id, customer_id, agent_id, channel, started_at, order_id, line_id, sku, case_outcome,
+messages[{at, from, text, photos[]}]`.
+
+## Photos
+
+Simulated, never of real people or brands. Each is rendered from a hidden scene: the product (its own shape, colour, size), what is wrong
+or what surrounds it, and an amateur's camera. A photo can
+
+1. repeat what the text says (the cracked base),
+2. be the **only** place that shows a circumstance ("see picture"),
+3. contradict the text (called broken, looks fine),
+4. show nothing useful (blurred, a parcel).
+
+## True odds
+
+Logistic, all weights in one table (`RETURN_ODDS`): base rate of the category, the person's habit, defect rate, how far the listing
+oversells, size misfit, price against means, gift, impulse, **clash with a circumstance**, **state of the relationship**. The outcome is one draw.
+
+## The test
+
+| Set | Orders | How drawn | Used for |
+|---|---|---|---|
+| **Everyday** | 3,000 *(aim)* | at random from the orders of customers with at least one earlier conversation | the main result |
+| **Twins** | 600 pairs *(aim)* | the same product, price and date for two customers, both with earlier conversations. For one it clashes with something they told the shop; for the other it does not, though many of those mention the same subject | can it read? |
+| **Past** | 6,000 *(aim)* | at random from settled orders of the 12 months before the test period, other customers than the test's, at most two each | GBM + Google learns how far to trust Google |
+
+One test order per customer. Test period: September to December 2026. No test customer's rows after `as_of` are used for training.
+
+## What Google is asked
+
+| Condition | Tables | Conversations | Photos | Orders |
+|---|---|---|---|---|
+| `tables` | yes | | | all test orders |
+| `messy` = **Google** | yes | yes | yes | all test orders, and Past |
+| `no_photos` | yes | yes | "[photo attached]" | test orders with a photo in view |
+
+Each earlier conversation is a tagged block: conversation ID, date, channel, order ID, product ID and title, outcome, then the messages in
+order, with photos where they were sent. The newest conversations that fit the budget are sent; the rest are counted in one line.
+Order history: the newest 40 lines. Average request *(aim)*: at most 6,500 tokens, so that the 8,000 requests a day of our cap also fit
+the cap on tokens. The whole run is about 16,000 requests, two to three days. Every answer is saved, and a run can be continued at any time.
+
+Questions: `returned` (yes/no), `return_risk` (score), `clash` (yes/no: has the customer told the shop something that makes this product a
+bad fit?).
+
+## Phrase bank
+
+`source/bank/*.jsonl`, one line per phrase. The engine in `talk.py` picks lines by act, topic, voice and detail, joins lead-in, core and
+tail, fills the slots, and then roughens the text (typos, speech recognition, signatures).
+
+```json
+{"who": "customer", "act": "give_circumstance", "topic": "induction_hob", "part": "core", "detail": 2, "voices": null, "channels": null,
+ "moods": null, "text": "we switched to an induction cooktop in the spring and half my old pans just sit there"}
+```
+
+- `part`: `core` (says it), `lead` (a clause to put before a core: "should have said this first:"), `tail` (after it), `whole` (a full message part).
+- `topic`: a circumstance ID (`<id>`, `<id>/ended`, `<id>/photo`), a return cause (`misfit_small misfit_large defect not_as_described
+  regret price late gift spare`), another topic (`refund_dispute advice delivery exchange`), a cause with a subcategory
+  (`defect/Cookware`), `red_herring`, or `any`.
+- `detail`: 1 terse, 2 normal, 3 long and personal. `voices`, `channels`, `moods`: lists, or null for all.
+- `voices` holds customer voices (`plain terse chatty formal blunt anxious warm second_language`) or, for agents, styles (`warm brisk
+  scripted expert weary formal`).
+- Slots: `{item} {brand} {subcat} {colour} {size} {size_other} {price} {order_id} {sku} {order_date} {days} {agent} {name} {relative}
+  {month} {city}`. A line with a slot that has no value for this case is not picked.
+- US English, as people in the US write and talk. No real brands, people, firms or addresses.
+
+## Order of work
+
+1. Goals and pass marks are fixed in `goals.md` before the first live request.
+2. The data is built, tested, and reviewed by independent readers who have not seen the hidden side.
+3. The trained models are fitted on past purchases only.
+4. The live run, then the scoring, once.
