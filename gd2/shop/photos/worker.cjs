@@ -9,7 +9,6 @@ const TYPES = { '.js': 'text/javascript', '.html': 'text/html' }, HOST = 'http:/
   const open = async () => {
     if (page) await page.close();
     page = await browser.newPage();
-    if (process.env.TUNE) await page.addInitScript(`window.tune = ${process.env.TUNE}`);
     page.on('pageerror', (e) => console.error(String(e))); page.on('console', (m) => { if (m.type() === 'error') console.error(m.text()); });
     await page.route('**/*', (route) => { // served from this directory only, nothing else is reachable
       const file = path.join(__dirname, path.normalize(new URL(route.request().url()).pathname));

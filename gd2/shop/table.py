@@ -243,10 +243,10 @@ def _order(store: Store, x: _Lines) -> dict[str, Array]:
         "marketing": [wants_mail[c] for c in x.customer_ids],
         "price": x.price, "list_price": listed, "discount_pct": x.discount, "qty": x.qty, "amount": x.price * x.qty, "below_list": 1 - x.price / np.maximum(listed, 0.01),
         "gift": x.gift, "ships_elsewhere": x.elsewhere, "gift_or_elsewhere": np.maximum(x.gift, x.elsewhere),
-        "month": when.month, "weekday": when.weekday, "hour": when.hour, "weekend": when.weekday >= 5, "year": when.year + (when.dayofyear - 1) / 365.25,
+        "month": when.month, "weekday": when.day_of_week, "hour": when.hour, "weekend": when.day_of_week >= 5, "year": when.year + (when.day_of_year - 1) / 365.25,
         "days_to_christmas": np.where((christmas >= 0) & (christmas <= 60), christmas, 99),
         "days_since_black_friday": np.clip(since_friday, -15, 15), "sale_days": (since_friday >= 0) & (since_friday <= 4),
-        "after_christmas": (christmas < 0) | (when.dayofyear <= 10),
+        "after_christmas": (christmas < 0) | (when.day_of_year <= 10),
     }  # fmt: skip
 
 

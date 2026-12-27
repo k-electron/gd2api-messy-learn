@@ -2,7 +2,7 @@
   "schema_version": 1,
   "diagram_type": "architecture",
   "meta": {
-    "parentHref": "index.html#sets",
+    "parentHref": "how.html#sets",
     "title": "Three sets of orders",
     "locale": "en",
     "output": "sets.html",
@@ -80,7 +80,7 @@
       "id": "past",
       "type": "database",
       "label": "Past",
-      "sublabel": "same shop",
+      "sublabel": "all settled",
       "pos": [
         220,
         224
@@ -192,7 +192,7 @@
   "boundaries": [
     {
       "kind": "security-group",
-      "label": "Tested, fall 2026",
+      "label": "Fall 2026",
       "wraps": [
         "daily",
         "twins"

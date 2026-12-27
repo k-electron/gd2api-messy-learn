@@ -61,3 +61,10 @@ between two contestants 4 times in 5. The result goes here.
 
 Settings of all trained models are chosen on past orders only. Effect sizes and rates of circumstances are set in `source/` before the first live request. The
 test orders are scored once, with the final settings.
+
+## Changes before the first live request
+
+**2026-12-27, denied returns.** The owner asked for conversations in which a customer wants to return something and is turned down by the policy. They are now a
+planned part of the shop (spec, *Conversations*). One more group is reported, without a verdict: test orders whose customer was denied a return before, and among
+them those who told the shop a fact in that conversation. The tables call such an item kept, so the trained models may read it as a good purchase.
+No mark has changed, and no test order had been sent.

@@ -2,7 +2,7 @@
   "schema_version": 1,
   "diagram_type": "architecture",
   "meta": {
-    "parentHref": "index.html#run",
+    "parentHref": "how.html#run",
     "title": "A run that may take days",
     "locale": "en",
     "output": "run.html",
@@ -65,7 +65,7 @@
       "id": "wait",
       "type": "messagebus",
       "label": "Wait",
-      "sublabel": "or till midnight",
+      "sublabel": "then go on",
       "pos": [
         224,
         206
@@ -167,8 +167,7 @@
     {
       "id": "room-wait",
       "from": "room",
-      "to": "wait",
-      "label": "no"
+      "to": "wait"
     },
     {
       "id": "wait-room",

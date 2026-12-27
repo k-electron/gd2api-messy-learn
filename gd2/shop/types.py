@@ -22,6 +22,7 @@ AGENT_STYLES = ("warm", "brisk", "scripted", "expert", "weary", "formal")
 CAUSES = ("misfit_small", "misfit_large", "defect", "not_as_described", "regret", "price", "late", "gift", "spare", "clash")
 # Conversations that are not about sending something back.
 OTHER_TOPICS = ("refund_dispute", "advice", "delivery", "exchange")
+DENIALS = ("window", "worn", "hygiene", "opened_food", "final_sale", "customer_damage", "incomplete")
 CASE_STATES = ("opened", "info_asked", "photo_asked", "approved", "refused", "escalated", "replaced", "refunded", "closed")
 
 
@@ -113,6 +114,7 @@ class Brief:
     tells: list[tuple[str, str]]  # (circumstance kind, "now" | "ended" | "photo"): must come up. "photo": only the picture shows it
     mood: str
     refundable: bool  # inside the window and allowed by policy
+    denial: str | None  # why the policy says no, one of DENIALS; None when refundable
     photo: Scene | None
     seed: str
 

@@ -26,6 +26,7 @@ SEED = "messy-1"
 FIRST_DAY, LAST_DAY = date(2021, 1, 1), date(2026, 12, 31)
 MONTHS = 72  # of the clock, from January 2021
 
+MADE_FOR = {"tall": "tall", "petite": "petite", "wide_feet": "wide", "narrow_feet": "narrow"}  # a word in the title of clothes that others leave alone
 STAPLES = {  # what anyone may buy, whatever their interests
     "cleaning": 0.32, "bedding": 0.24, "kitchen_appliances": 0.22, "phone": 0.27, "snacks": 0.24, "cooking": 0.24, "haircare": 0.22,
     "vitamins": 0.2, "skincare": 0.18, "outerwear": 0.27, "home_decor": 0.2, "stationery": 0.17, "furniture": 0.2, "tv": 0.18,
@@ -131,6 +132,8 @@ class Shelf:
         self.pets = of(lambda p: p.category == "Pets", bool)
         self.maternity = of(lambda p: p.subcategory == "Maternity", bool)
         self.size_kind = [_size_kind(p) for p in rows]
+        self.made_for = {k: of(lambda p, w=w: p.listing.attributes.get("department") is not None and w in p.title.lower().replace("-", " ").split(), bool)
+                         for k, w in MADE_FOR.items() if k in self.kinds}  # fmt: skip
         self.thing = of(lambda p: next((i for i, (words, _) in enumerate(THINGS) if words.search(p.title) and not p.consumable_days), -1), int)
         self.brand = [p.brand for p in rows]
         self.brand_id = {b: i for i, b in enumerate(sorted(set(self.brand)))}

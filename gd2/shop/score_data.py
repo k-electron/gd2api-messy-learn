@@ -238,7 +238,10 @@ def gather(run_dir: Path, past_run: Path | None = None, *, store_dir: Path | Non
 
     missing, estimates, combination = [], None, None
     if estimates_file.exists():
-        estimates = trained.load(estimates_file, store_dir)
+        try:
+            estimates = trained.load(estimates_file, store_dir)
+        except ValueError as e:
+            raise SystemExit(str(e)) from None
         estimates = shuffled(estimates) if mock else estimates
     else:
         missing.append(f"The trained models have made no estimates yet ({estimates_file.name}).")

@@ -209,7 +209,7 @@ WORK_MOVES: Table = {  # a month; only the pattern matters, `_balance` sets the 
     "disabled": {"part_time": 0.003, "full_time": 0.001, "at_home": 0.002, "retired": 0.004},
     "retired": {"part_time": 0.0018, "full_time": 0.0007},
 }
-UNEMPLOYED_MONTHS, STUDENT_MONTHS = 3.2, 30.0  # means of the drawn durations
+UNEMPLOYED_MONTHS, STUDENT_MONTHS = 3.6, 30.0  # means of the drawn durations
 
 
 def _work_stock(head: dict[str, Any], band: int) -> dict[int, dict[str, float]]:
@@ -234,6 +234,8 @@ def _work_chain(head: dict[str, Any]) -> Chain:
         stock = _work_stock(head, b)
         seed = {s: {to: p for to, p in row.items() if (to != "retired" or b >= 50) and (to != "student" or b <= 30)} for s, row in WORK_MOVES.items()}
         drift = {s: _drift(stock, b, s) for s in WORK}
+        if b in (55, 60):
+            drift["retired"] *= 0.8  # bad health and the peaks at 62 and 65 bring the rest
         moves = _balance(seed, stock[b], drift, {"unemployed": 1 / UNEMPLOYED_MONTHS, "student": 1 / STUDENT_MONTHS})
         tables[b] = _with_stay(moves, never_stay=("unemployed", "student"))
     rows, by_band = _by_band(tables)
@@ -287,7 +289,7 @@ def _home_chains(head: dict[str, Any]) -> tuple[Chain, Chain]:
     rows, by = _by_band(leads)
     destination = Chain("home", PLACES, rows, by={
         "band": by,
-        "couple": {True: {"*": {"sharing": -4.0, "with_family": -1.0, "owning": 0.35}}, False: {"*": {"owning": -0.45, "with_family": 0.3}}},
+        "couple": {True: {"*": {"sharing": -4.0, "with_family": -1.0, "owning": 0.35}}, False: {"*": {"owning": -0.45, "with_family": 0.3, "sharing": 0.45}}},
         "kids": {True: {"*": {"sharing": -1.5, "owning": 0.2}}},
         "means": {0: {"*": {"owning": -1.0, "with_family": 0.2}}, 2: {"*": {"owning": 0.7, "sharing": -0.4}}}})
     return move, destination
@@ -1255,7 +1257,7 @@ def _channels(rng: Random, age: float) -> dict[str, float]:
 
 def _opened(rng: Random, life: Life) -> date:
     """A quarter of the accounts are from the last 16 months. Some were opened when something in life changed."""
-    adult = max(date(2018, 1, 1), life.born.replace(year=life.born.year + 18, day=min(life.born.day, 28)))
+    adult = max(date(2018, 1, 1), date(life.born.year + 18, life.born.month, min(life.born.day, 28)) + timedelta(days=4))
     recent = date(2025, 7, 1)
     low, high = (max(adult, recent), date(2026, 10, 31)) if rng.random() < 0.24 or adult >= recent else (adult, recent - timedelta(days=1))
     reasons = [e.when for e in life.events if low <= e.when <= high and e.event in ("moved_home", "birth", "new_pet", "injury", "bought_home", "new_job")]

@@ -14,10 +14,11 @@ from __future__ import annotations
 import math
 from bisect import bisect_right
 from collections import Counter, defaultdict
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from itertools import accumulate
 from random import Random
-from typing import Any, Callable, Iterable, Mapping, Sequence
+from typing import Any
 
 Row = Mapping[str, float]
 Matrix = Mapping[str, Row]
@@ -155,7 +156,7 @@ class Chain:
             for to, effect in effects.get(start, {}).items():
                 logs[to] = logs.get(to, 0.0) + times * effect
 
-    def step(self, rng: Random, state: str, *, tally: "Tally | None" = None, **covariates: Any) -> str:
+    def step(self, rng: Random, state: str, *, tally: Tally | None = None, **covariates: Any) -> str:
         """Draw the next state. Rows without numbers and without `adjust` are kept, so that long runs are fast."""
         if state in self.absorbing:
             return state
@@ -174,7 +175,7 @@ class Chain:
         return chosen
 
     def walk(self, rng: Random, start: str, steps: int, covariates: Mapping[str, Any] | Callable[[int, str], Mapping[str, Any]] | None = None,
-             tally: "Tally | None" = None) -> list[str]:
+             tally: Tally | None = None) -> list[str]:
         """The states at times 0..steps, so `steps + 1` of them. Stops early in an absorbing state. `covariates` is a fixed mapping or a
         function of time and state. A state with a duration keeps its place for the drawn time, counted from its entry."""
         if start not in self.states:
@@ -219,14 +220,14 @@ class Tally:
         for target, p in probabilities.items():
             row[target] += p
 
-    def merge(self, other: "Tally") -> None:
+    def merge(self, other: Tally) -> None:
         for state, row in other.counts.items():
             self.counts[state].update(row)
         for state, row in other.expected.items():
             for to, value in row.items():
                 self.expected[state][to] += value
 
-    def compare(self, min_expected: float = 5.0) -> "Comparison":
+    def compare(self, min_expected: float = 5.0) -> Comparison:
         return _compare(self.counts, self.expected, min_expected)
 
 

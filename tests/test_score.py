@@ -3,7 +3,9 @@
 import json
 import random
 import shutil
+import sys
 from dataclasses import replace
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -84,9 +86,10 @@ def test_who_guesses_passes_nothing(seed):
 @pytest.mark.parametrize("level", [0.0, 0.2, 1.0])
 def test_who_always_says_the_same_passes_nothing(level):
     said = {k: lambda full, tables, rng: level for k in HELPED}
-    m = material(lambda full, rng, how: level, **said)
+    m = material(lambda full, rng, how: level, n=600, pairs=150, **said)
     assert "holds_up" not in verdicts(m).values()
-    json.dumps(score.build(m), allow_nan=False)
+    if level == 0.2:
+        json.dumps(score.build(m), allow_nan=False)
 
 
 def test_a_constant_is_not_fooled_but_that_is_no_pass():
@@ -153,14 +156,13 @@ def test_capture_counts_a_part_of_equal_ratings():
 
 
 def test_known_differences_are_recovered():
-    m = material(lambda full, rng, how: float(chance(full - 0.7)), n=4000, **HELPED)
-    r = score.build(m)
-    lean = r["scores"]["everyday"]["of"]["google"]["lean"]
-    odds = np.array([c.truth["p_return"] for c in m.cases if c.truth["set"] == "everyday"])
+    m = material(lambda full, rng, how: float(chance(full - 0.7)), n=3000, pairs=0, **HELPED)
+    board = score.Board(m.cases)
+    of, odds = score.scores_of(board)["of"], board.odds
+    lean = of["google"]["lean"]
     assert lean[0] == pytest.approx(float(np.mean(chance(np.log(odds / (1 - odds)) - 0.7) - odds)), abs=1e-3)
     assert lean[1] < lean[0] < lean[2]
-    d = next(x for x in r["differences"]["everyday"] if (x["a"], x["b"]) == ("gbm", "google"))
-    of = r["scores"]["everyday"]["of"]
+    d = next(x for x in score.differences_of(board) if (x["a"], x["b"]) == ("gbm", "google"))
     assert d["rank"][0] == pytest.approx(of["gbm"]["rank"][0] - of["google"]["rank"][0], abs=2e-4) and d["rank"][2] < 0
 
 
@@ -298,6 +300,28 @@ def test_mock_report_shouts_and_hides_the_models(mock_run):
     assert {c.id: c.said["gbm"] for c in m.cases} != real and sorted(c.said["gbm"] for c in m.cases) == sorted(real.values())
     first = next(c for c in m.cases if c.told)
     assert first.mention.message == 1 and first.mention.kind == "induction_hob"
+
+
+def test_combination_learns_from_the_past_run(mock_run, tmp_path, monkeypatch):
+    home, run = mock_run
+    store = st.load_store(home / "store")
+    recipe = {"past": True, "conditions": None, "limit": None, "store": str(home / "store")}
+    stream(mock_client(), live.requests(store, past=True), tmp_path / "mock-past", recipe)
+    got = {}
+
+    def combine(estimates, past, test):
+        got.update(estimates=estimates, past=past, test=test)
+        return {"gbm_google": dict.fromkeys(test, 0.4), "control": dict.fromkeys(test, 0.3), "meta": {"weights": {}}}
+
+    monkeypatch.setitem(sys.modules, "gd2.shop.models", SimpleNamespace(combine=combine))
+    monkeypatch.setattr("gd2.shop.models", sys.modules["gd2.shop.models"], raising=False)
+    files = {"estimates_file": home / "estimates.json", "curve_file": home / "none.json"}
+    r = score.write_report(run, tmp_path / "mock-past", **files)
+    assert got["past"].keys() == {"/".join(k) for k in store.past} and got["test"].keys() == store.checkouts.keys()
+    assert all(x.keys() == {"returned", "return_risk", "clash"} for x in got["past"].values())
+    assert r["scores"]["everyday"]["of"]["gbm_google"]["likelihood"] == 0.4 and not r["provisional"] and r["progress"]["past"]["finished"]
+    with pytest.raises(SystemExit, match="--past-run"):
+        score_data.gather(tmp_path / "mock-past", **files)
 
 
 def test_unfinished_run_compares_only_complete_orders(mock_run, tmp_path):

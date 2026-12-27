@@ -1,0 +1,236 @@
+"""How many orders the live run needs, worked out on the finished store before the first request.
+
+    python -m gd2.shop.power        prints the tables and a recommendation, writes data/models/power.json
+
+Two questions:
+
+1. **Everyday orders.** How many until a true difference of 0.01 in ranking score is found 4 times in 5? The standard error of a difference between
+   two contestants is taken from redrawn customers, once for the pairs we have (the GBM against the one that is told the facts, and so on) and once for
+   invented rivals that agree with the GBM to a chosen degree and rank exactly 0.01 better. The more two contestants agree, the fewer orders it takes.
+2. **Past orders.** How many until GBM + Google, with weights learned on them, ranks nearly as well as with the best weights there are? Google's answers
+   are invented here too, and what happened is drawn anew from the true odds each time.
+
+It reads the truth. It prints and saves only sizes, standard errors and agreement: no order, and no score of a contestant on the test set.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+
+from ..run import write_atomic
+from . import models
+from .curve import centred, rank_correlation, resamples
+from .estimates import ESTIMATES, MODELS_DIR, load
+from .models import facts_told, fit_logistic, logit, stack
+from .store import STORE_DIR
+from .table import Array
+
+EFFECT, POWER = 0.01, 0.8
+REACH = 1.959964 + 0.841621  # standard errors between zero and a true difference that is found 4 times in 5
+AGREEMENT = (0.5, 0.6, 0.7, 0.8, 0.85, 0.9, 0.95, 0.98, 0.99)
+EXPECTED = {"M1": 0.80, "M2": 0.95}  # how far the two may agree, on the careful side. In gd2api-learn: Google and GBM 0.91, GBM + Google and its control 0.99
+PAIRS = (("gbm", "gbm_facts"), ("gbm", "gbm_text"), ("gbm", "regression"), ("gbm", "product_rate"))
+FLOORS = {"everyday": 3_000, "past": 6_000}
+PAST = (500, 1_000, 2_000, 3_000, 4_000, 6_000, 8_000, 12_000, 16_000)
+REGRET = 0.002  # weights are stable when 19 samples in 20 cost less ranking score than this
+N_BOOT = 1_000
+
+
+@dataclass(frozen=True)
+class Orders:
+    keys: list[str]
+    customers: Array
+    odds: Array
+    p: dict[str, Array]  # by contestant
+
+
+def orders(estimates: Mapping[str, Any], truth: Path, which: str) -> Orders:
+    odds = {k: v for k, v in models.true_odds(truth).items() if v["set"] == which}
+    side = estimates["past" if which == "past" else "test"]
+    keys = sorted(odds)
+    return Orders(keys, np.array([odds[k]["person_id"] for k in keys]), np.array([odds[k]["p_return"] for k in keys]), {name: np.array([p[k] for k in keys]) for name, p in side.items()})
+
+
+def spearman(a: Array, b: Array) -> float:
+    return float(rank_correlation(a, b, np.ones((1, len(a))))[0])
+
+
+def needed(error: float, orders: int, effect: float = EFFECT) -> int:
+    """Orders for the wanted power, given the standard error with so many orders. It shrinks with the root of their number."""
+    return int(np.ceil(orders * (REACH * error / effect) ** 2))
+
+
+# --- invented rivals ------------------------------------------------------------------------------------
+
+
+def normal(values: Array) -> Array:
+    """The same order on a normal scale; ties share their place."""
+    from scipy.stats import norm, rankdata
+
+    return norm.ppf((rankdata(values) - 0.5) / len(values))
+
+
+def rival(ours: Array, odds: Array, agreement: float, better: float, rng: np.random.Generator) -> Array | None:
+    """Estimates (on a normal scale) with this rank correlation to `ours` that rank the orders `better` than `ours` do, on average. None if there are no such."""
+    u, t = normal(ours), normal(odds)
+    u, t = u / u.std(), t / t.std()
+    close = float(np.mean(u * t))
+    beyond = (t - close * u) / np.sqrt(max(1 - close**2, 1e-12))  # what the truth holds that `ours` does not know
+    noise = rng.standard_normal(len(u))
+    target, low, high = spearman(ours, odds) + better, -1.0, 1.0
+    for _ in range(18):
+        middle = (low + high) / 2
+        rest = 1 - agreement**2 - middle**2
+        if rest < 0 or spearman(agreement * u + middle * beyond + np.sqrt(rest) * noise, odds) > target:
+            low, high = (low, middle) if middle > 0 or rest >= 0 else (middle, high)
+        else:
+            low = middle
+    share = (low + high) / 2
+    made = agreement * u + share * beyond + np.sqrt(max(0.0, 1 - agreement**2 - share**2)) * noise
+    return made if abs(spearman(made, odds) - target) < 0.002 else None
+
+
+def errors(pool: Orders, a: Array, b: Array, counts: Array, target: Array) -> float:
+    """The standard error of the difference in ranking score. `target`: the centred ranks of the odds in each resample."""
+    return float(np.std(_fast(a, target, counts) - _fast(b, target, counts), ddof=1))
+
+
+def _fast(p: Array, target: Array, counts: Array) -> Array:
+    x = centred(p, counts)
+    return (counts * x * target).sum(axis=1) / np.sqrt((counts * x * x).sum(axis=1) * (counts * target * target).sum(axis=1))
+
+
+def everyday(pool: Orders, n_boot: int = N_BOOT, seed: int = models.SEED) -> dict[str, Any]:
+    counts = resamples(pool.customers, n_boot, seed, whole=False)
+    target, n, ours = centred(pool.odds, counts), len(pool.keys), pool.p["gbm"]
+    row = lambda agreement, error: {"agreement": round(agreement, 3), "standard_error": round(error, 5), "orders_needed": needed(error, n)}  # noqa: E731
+    pairs = [{"pair": f"{a} - {b}"} | row(spearman(pool.p[a], pool.p[b]), errors(pool, pool.p[a], pool.p[b], counts, target)) for a, b in PAIRS if a in pool.p and b in pool.p]
+    rivals = []
+    for agreement in AGREEMENT:
+        found = [errors(pool, made, ours, counts, target) for k in range(5) if (made := rival(ours, pool.odds, agreement, EFFECT, np.random.default_rng((seed, k)))) is not None]
+        if found:
+            rivals.append(row(agreement, float(np.mean(found))))
+    return {"orders": n, "pairs": pairs, "rivals": rivals}
+
+
+def at_agreement(rivals: Sequence[Mapping[str, float]], agreement: float) -> int:
+    """Orders needed at this agreement, read between the neighbours in the table."""
+    known = sorted((r["agreement"], r["orders_needed"]) for r in rivals)
+    return int(np.ceil(np.interp(agreement, *zip(*known))))
+
+
+def found_share(pool: Orders, size: int, agreement: float, tries: int = 200, n_boot: int = 300, seed: int = models.SEED) -> float:
+    """The check: play the experiment out. So many orders are drawn, a rival that is truly 0.01 better answers them, and customers are redrawn as in the
+    report. How often does the 95% interval exclude zero, on the right side?"""
+    hits = 0
+    for k in range(tries):
+        rng = np.random.default_rng((seed, k, size))
+        made = rival(pool.p["gbm"], pool.odds, agreement, EFFECT, rng)
+        if made is None:
+            return float("nan")
+        at = rng.integers(0, len(pool.keys), size)
+        counts = resamples(np.arange(size), n_boot, seed + k, whole=False)
+        target = centred(pool.odds[at], counts)
+        hits += np.quantile(_fast(made[at], target, counts) - _fast(pool.p["gbm"][at], target, counts), 0.025) > 0
+    return hits / tries
+
+
+# --- weights of the combination ---------------------------------------------------------------------------
+
+
+def invented_answers(pool: Orders, told: Array, agreement: float, rng: np.random.Generator) -> Array:
+    """Inputs of GBM + Google: the logit of the GBM, and a stand-in for `returned`, `return_risk` and `clash`."""
+    general = rival(pool.p["gbm"], pool.odds, agreement, 0.0, rng)
+    if general is None:
+        raise ValueError(f"no stand-in for Google agrees with the GBM to {agreement}")
+    risk = 0.97 * general + np.sqrt(1 - 0.97**2) * rng.standard_normal(len(general))
+    clash = np.where(told, rng.normal(1.0, 1.5, len(told)), rng.normal(-2.5, 1.2, len(told)))  # reads well, but not perfectly
+    return np.c_[logit(pool.p["gbm"]), 0.8 * general - 1.8, 0.6 + 0.5 * risk, clash]
+
+
+def weights(past: Orders, facts: Mapping[str, Sequence[float]], sizes: Sequence[int] = PAST, tries: int = 60, agreement: float = 0.85, seed: int = models.SEED) -> list[dict[str, Any]]:
+    """Learn on so many past orders, judge on all of them against weights learned from the odds themselves. Customers are drawn with replacement."""
+    told = np.array([facts[k][0] > 0 for k in past.keys])
+    names, whose = np.unique(past.customers, return_inverse=True)
+    of = [np.flatnonzero(whose == i) for i in range(len(names))]
+    lines = np.array([len(r) for r in of])
+    x = invented_answers(past, told, agreement, np.random.default_rng(seed))
+    best = spearman(fit_logistic(x, past.odds, 1.0).predict(x), past.odds)
+    alone = spearman(past.p["gbm"], past.odds)
+    out = []
+    for size in sizes:
+        lost, slopes = [], []
+        for k in range(tries):
+            rng = np.random.default_rng((seed, k, size))
+            order = rng.integers(0, len(names), 1 + int(1.5 * size / lines.mean()) + 20)
+            order = order[: 1 + int(np.searchsorted(np.cumsum(lines[order]), size))]
+            rows = np.concatenate([of[i] for i in order])
+            who = np.repeat(np.arange(len(order)), lines[order]).astype(str)
+            model, _ = stack(x[rows], rng.random(len(rows)) < past.odds[rows], who)
+            lost.append(best - spearman(model.predict(x), past.odds))
+            slopes.append(model.weights[1:] / model.sd)
+        spread = np.std(slopes, axis=0, ddof=1) * x.std(axis=0)
+        out.append({"past_orders": size, "lost_on_average": round(float(np.mean(lost)), 5), "lost_19_of_20": round(float(np.quantile(lost, 0.95)), 5),
+                    "weight_spread": round(float(spread.max()), 4), "worse_than_gbm_alone": round(float(np.mean(np.array(lost) > best - alone)), 3)})  # fmt: skip
+    return out
+
+
+# --- the answer -------------------------------------------------------------------------------------------
+
+
+def build(estimates: Mapping[str, Any], truth: Path = models.TRUTH, which: str = "everyday", tries: int = 200) -> dict[str, Any]:
+    pool, past = orders(estimates, truth, which), orders(estimates, truth, "past")
+    wanted = everyday(pool)
+    by_question = {q: at_agreement(wanted["rivals"], a) for q, a in EXPECTED.items()}
+    size = max(FLOORS["everyday"], int(np.ceil(max(by_question.values()) / 500) * 500))
+    stability = weights(past, facts_told(truth))
+    stable = next((r["past_orders"] for i, r in enumerate(stability) if all(s["lost_19_of_20"] <= REGRET for s in stability[i:])), None)
+    m1 = next(r for r in wanted["rivals"] if r["agreement"] == EXPECTED["M1"])
+    smallest = lambda n: round(REACH * m1["standard_error"] * (wanted["orders"] / n) ** 0.5, 4)  # noqa: E731
+    return {
+        "effect": EFFECT, "power": POWER, "drawn_from": which, "everyday": wanted, "expected_agreement": EXPECTED, "needed_by_question": by_question,
+        "found_when_played_out": {"orders": size, "agreement": EXPECTED["M1"], "share": found_share(pool, size, EXPECTED["M1"], tries)},
+        "smallest_difference_found": {str(n): smallest(n) for n in sorted({1_000, 2_000, 3_000, 4_000, 6_000, 8_000, 12_000, size})},
+        "past": stability, "recommendation": {"everyday": size, "past": None if stable is None else max(FLOORS["past"], stable)},
+    }  # fmt: skip
+
+
+def show(made: Mapping[str, Any]) -> str:
+    e = made["everyday"]
+    lines = [f"Standard errors from {e['orders']:,} orders ({made['drawn_from']}), customers redrawn. Needed: orders to find a true difference of {made['effect']} 4 times in 5.", "",
+             f"{'compared':<22}{'agreement':>10}{'std. error':>12}{'needed':>9}"]  # fmt: skip
+    row = lambda name, r: f"{name:<22}{r['agreement']:>10.3f}{r['standard_error']:>12.4f}{r['orders_needed']:>9,}"  # noqa: E731
+    lines += [row(r["pair"], r) for r in e["pairs"]] + [row("invented rival - gbm", r) for r in e["rivals"]]
+    lines += ["", "Smallest difference found 4 times in 5, by number of everyday orders: " + ", ".join(f"{int(n):,}: {d:.3f}" for n, d in made["smallest_difference_found"].items())]
+    p = made["found_when_played_out"]
+    lines += [f"Played out with {p['orders']:,} orders at agreement {p['agreement']}: found in {p['share']:.0%} of the tries.", "",
+              f"{'past orders':<14}{'lost, mean':>11}{'19 of 20':>10}{'weights move by':>17}{'worse than GBM':>16}"]  # fmt: skip
+    lines += [f"{r['past_orders']:<14,}{r['lost_on_average']:>11.4f}{r['lost_19_of_20']:>10.4f}{r['weight_spread']:>17.3f}{r['worse_than_gbm_alone']:>16.0%}" for r in made["past"]]
+    want = made["recommendation"]
+    past = f"{want['past']:,}" if want["past"] else f"more than {made['past'][-1]['past_orders']:,}"
+    return "\n".join([*lines, "", f"Recommendation: {want['everyday']:,} everyday orders and {past} past orders."])
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="How many everyday and past orders the live run needs. Run after gd2.shop.models, before the first request.")
+    parser.add_argument("--store", type=Path, default=STORE_DIR)
+    parser.add_argument("--truth", type=Path, default=models.TRUTH)
+    parser.add_argument("--estimates", type=Path, default=ESTIMATES)
+    parser.add_argument("--set", choices=("everyday", "past"), default="everyday", help="the orders that errors are taken from")
+    parser.add_argument("--out", type=Path, default=MODELS_DIR / "power.json")
+    args = parser.parse_args()
+    made = build(load(args.estimates, args.store), args.truth, args.set)
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    write_atomic(args.out, json.dumps(made, indent=1) + "\n")
+    print(show(made))
+
+
+if __name__ == "__main__":
+    main()

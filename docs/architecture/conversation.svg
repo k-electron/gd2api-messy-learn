@@ -1190,122 +1190,122 @@ opened. The complete license is preserved in
 
         <!-- Connection paths (before components for correct z-order) -->
         <g data-graph-role="automatic-crossover" style="--step:0">
-          <path data-graph-role="automatic-crossover-underlay" d="M 165.95 66 L 165.95 106" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="who" data-edge-to="agenda" data-edge-key="0" data-edge-id="who-agenda" data-composition-points="165.95,66;165.95,106" data-composition-crossover="halo" data-composition-independent="true" d="M 165.95 66 L 165.95 106" class="a-emphasis" data-animate="edge" style="--step: 0;" stroke-width="1.8" marker-start="url(#edge-port-emphasis)" marker-end="url(#arrowhead-emphasis)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 161.95 66 L 161.95 106" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="who" data-edge-to="agenda" data-edge-key="0" data-edge-id="who-agenda" data-composition-points="161.95,66;161.95,106" data-composition-crossover="halo" data-composition-independent="true" d="M 161.95 66 L 161.95 106" class="a-emphasis" data-animate="edge" style="--step: 0;" stroke-width="1.8" marker-start="url(#edge-port-emphasis)" marker-end="url(#arrowhead-emphasis)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:1">
-          <path data-graph-role="automatic-crossover-underlay" d="M 240 66 L 240 106" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="who" data-edge-to="case" data-edge-key="1" data-edge-id="who-case" data-composition-points="240,66;240,106" data-composition-crossover="halo" data-composition-independent="true" d="M 240 66 L 240 106" class="a-default" data-animate="edge" style="--step: 1;" stroke-width="1.5" marker-start="url(#edge-port-default)" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 224 66 L 224 106" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="who" data-edge-to="case" data-edge-key="1" data-edge-id="who-case" data-composition-points="224,66;224,106" data-composition-crossover="halo" data-composition-independent="true" d="M 224 66 L 224 106" class="a-default" data-animate="edge" style="--step: 1;" stroke-width="1.5" marker-start="url(#edge-port-default)" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:2">
-          <path data-graph-role="automatic-crossover-underlay" d="M 224 132 L 200 132" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="case" data-edge-to="agenda" data-edge-key="2" data-edge-id="case-agenda" data-composition-points="224,132;200,132" data-composition-crossover="halo" data-composition-independent="true" d="M 224 132 L 200 132" class="a-default" data-animate="edge" style="--step: 2;" stroke-width="1.5" marker-start="url(#edge-port-default)" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 208 132 L 184 132" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="case" data-edge-to="agenda" data-edge-key="2" data-edge-id="case-agenda" data-composition-points="208,132;184,132" data-composition-crossover="halo" data-composition-independent="true" d="M 208 132 L 184 132" class="a-default" data-animate="edge" style="--step: 2;" stroke-width="1.5" marker-start="url(#edge-port-default)" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:3">
-          <path data-graph-role="automatic-crossover-underlay" d="M 120 158 L 120 206" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="agenda" data-edge-to="act" data-edge-key="3" data-edge-id="agenda-act" data-composition-points="120,158;120,206" data-composition-crossover="halo" data-composition-independent="true" d="M 120 158 L 120 206" class="a-emphasis" data-animate="edge" style="--step: 3;" stroke-width="1.8" marker-start="url(#edge-port-emphasis)" marker-end="url(#arrowhead-emphasis)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 108 158 L 108 206" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="agenda" data-edge-to="act" data-edge-key="3" data-edge-id="agenda-act" data-composition-points="108,158;108,206" data-composition-crossover="halo" data-composition-independent="true" d="M 108 158 L 108 206" class="a-emphasis" data-animate="edge" style="--step: 3;" stroke-width="1.8" marker-start="url(#edge-port-emphasis)" marker-end="url(#arrowhead-emphasis)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:4">
-          <path data-graph-role="automatic-crossover-underlay" d="M 200 225 L 224 225" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="act" data-edge-to="mood" data-edge-key="4" data-edge-id="act-mood" data-composition-points="200,225;224,225" data-composition-crossover="halo" data-composition-independent="true" d="M 200 225 L 224 225" class="a-default" data-animate="edge" style="--step: 4;" stroke-width="1.5" marker-start="url(#edge-port-default)" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 184 225 L 208 225" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="act" data-edge-to="mood" data-edge-key="4" data-edge-id="act-mood" data-composition-points="184,225;208,225" data-composition-crossover="halo" data-composition-independent="true" d="M 184 225 L 208 225" class="a-default" data-animate="edge" style="--step: 4;" stroke-width="1.5" marker-start="url(#edge-port-default)" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:5">
-          <path data-graph-role="automatic-crossover-underlay" d="M 224 239 L 200 239" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="mood" data-edge-to="act" data-edge-key="5" data-edge-id="mood-act" data-composition-points="224,239;200,239" data-composition-crossover="halo" data-composition-independent="true" d="M 224 239 L 200 239" class="a-default" data-animate="edge" style="--step: 5;" stroke-width="1.5" marker-start="url(#edge-port-default)" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 208 239 L 184 239" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="mood" data-edge-to="act" data-edge-key="5" data-edge-id="mood-act" data-composition-points="208,239;184,239" data-composition-crossover="halo" data-composition-independent="true" d="M 208 239 L 184 239" class="a-default" data-animate="edge" style="--step: 5;" stroke-width="1.5" marker-start="url(#edge-port-default)" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:6">
-          <path data-graph-role="automatic-crossover-underlay" d="M 120 258 L 120 306" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="act" data-edge-to="phrase" data-edge-key="6" data-edge-id="act-phrase" data-composition-points="120,258;120,306" data-composition-crossover="halo" data-composition-independent="true" d="M 120 258 L 120 306" class="a-emphasis" data-animate="edge" style="--step: 6;" stroke-width="1.8" marker-start="url(#edge-port-emphasis)" marker-end="url(#arrowhead-emphasis)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 108 258 L 108 306" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="act" data-edge-to="phrase" data-edge-key="6" data-edge-id="act-phrase" data-composition-points="108,258;108,306" data-composition-crossover="halo" data-composition-independent="true" d="M 108 258 L 108 306" class="a-emphasis" data-animate="edge" style="--step: 6;" stroke-width="1.8" marker-start="url(#edge-port-emphasis)" marker-end="url(#arrowhead-emphasis)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:7">
-          <path data-graph-role="automatic-crossover-underlay" d="M 224 332 L 200 332" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="bank" data-edge-to="phrase" data-edge-key="7" data-edge-id="bank-phrase" data-composition-points="224,332;200,332" data-composition-crossover="halo" data-composition-independent="true" d="M 224 332 L 200 332" class="a-default" data-animate="edge" style="--step: 7;" stroke-width="1.5" marker-start="url(#edge-port-default)" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 208 332 L 184 332" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="bank" data-edge-to="phrase" data-edge-key="7" data-edge-id="bank-phrase" data-composition-points="208,332;184,332" data-composition-crossover="halo" data-composition-independent="true" d="M 208 332 L 184 332" class="a-default" data-animate="edge" style="--step: 7;" stroke-width="1.5" marker-start="url(#edge-port-default)" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:8">
-          <path data-graph-role="automatic-crossover-underlay" d="M 266 258 L 266 306" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="mood" data-edge-to="bank" data-edge-key="8" data-edge-id="mood-bank" data-composition-points="266,258;266,306" data-composition-crossover="halo" data-composition-independent="true" d="M 266 258 L 266 306" class="a-default" data-animate="edge" style="--step: 8;" stroke-width="1.5" marker-start="url(#edge-port-default)" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 258 258 L 258 306" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="mood" data-edge-to="bank" data-edge-key="8" data-edge-id="mood-bank" data-composition-points="258,258;258,306" data-composition-crossover="halo" data-composition-independent="true" d="M 258 258 L 258 306" class="a-default" data-animate="edge" style="--step: 8;" stroke-width="1.5" marker-start="url(#edge-port-default)" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:9">
-          <path data-graph-role="automatic-crossover-underlay" d="M 120 358 L 120 398" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="phrase" data-edge-to="noise" data-edge-key="9" data-edge-id="phrase-noise" data-composition-points="120,358;120,398" data-composition-crossover="halo" data-composition-independent="true" d="M 120 358 L 120 398" class="a-emphasis" data-animate="edge" style="--step: 9;" stroke-width="1.8" marker-start="url(#edge-port-emphasis)" marker-end="url(#arrowhead-emphasis)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 108 358 L 108 398" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="phrase" data-edge-to="noise" data-edge-key="9" data-edge-id="phrase-noise" data-composition-points="108,358;108,398" data-composition-crossover="halo" data-composition-independent="true" d="M 108 358 L 108 398" class="a-emphasis" data-animate="edge" style="--step: 9;" stroke-width="1.8" marker-start="url(#edge-port-emphasis)" marker-end="url(#arrowhead-emphasis)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:10">
-          <path data-graph-role="automatic-crossover-underlay" d="M 120 450 L 120 498" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="noise" data-edge-to="msg" data-edge-key="10" data-edge-id="noise-msg" data-composition-points="120,450;120,498" data-composition-crossover="halo" data-composition-independent="true" d="M 120 450 L 120 498" class="a-emphasis" data-animate="edge" style="--step: 10;" stroke-width="1.8" marker-start="url(#edge-port-emphasis)" marker-end="url(#arrowhead-emphasis)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 108 450 L 108 498" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="noise" data-edge-to="msg" data-edge-key="10" data-edge-id="noise-msg" data-composition-points="108,450;108,498" data-composition-crossover="halo" data-composition-independent="true" d="M 108 450 L 108 498" class="a-emphasis" data-animate="edge" style="--step: 10;" stroke-width="1.8" marker-start="url(#edge-port-emphasis)" marker-end="url(#arrowhead-emphasis)"/>
         </g>
-        <path data-edge-from="msg" data-edge-to="agenda" data-edge-label="next" data-edge-key="11" data-edge-id="msg-agenda" data-composition-points="40,524;16,524;16,132;40,132" d="M 40 524 L 27.52 524 Q 16 524 16 512.48 L 16 138 Q 16 132 22 132 L 40 132" class="a-dashed" data-animate="edge" style="--step: 11;" stroke-width="1.5" marker-start="url(#edge-port-dashed)" marker-end="url(#arrowhead-dashed)"/>
+        <path data-edge-from="msg" data-edge-to="agenda" data-edge-label="next" data-edge-key="11" data-edge-id="msg-agenda" data-composition-points="32,524;12,524;12,132;32,132" d="M 32 524 L 21.6 524 Q 12 524 12 514.4 L 12 137 Q 12 132 17 132 L 32 132" class="a-dashed" data-animate="edge" style="--step: 11;" stroke-width="1.5" marker-start="url(#edge-port-dashed)" marker-end="url(#arrowhead-dashed)"/>
 
         <!-- Components -->
         <g id="node-who" data-node-id="who" data-node-label="Customer and agent" tabindex="0" role="button" aria-label="Focus Customer and agent, what each wants, and what is still to say, Architecture component" aria-pressed="false" data-node-kind="database" data-node-sublabel="what each wants, and what is still to say" data-node-context="Architecture component" data-node-card="">
           <title>Customer and agent · what each wants, and what is still to say · Architecture component</title>
-          <rect x="40" y="14" width="268" height="52" rx="8" class="c-mask"/>
-          <rect x="40" y="14" width="268" height="52" rx="8" class="c-database" data-animate="node" style="--step: 0; --flow-node-name: archify-relay-node-0;" stroke-width="1.5"/>
-          <text data-node-label="" x="52" y="35.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="250">Customer and agent</text>
-          <text x="52" y="52" class="t-muted" font-size="9.9" text-anchor="start" data-card-width="250">what each wants, and what is still to say</text>
+          <rect x="32" y="14" width="276" height="52" rx="8" class="c-mask"/>
+          <rect x="32" y="14" width="276" height="52" rx="8" class="c-database" data-animate="node" style="--step: 0; --flow-node-name: archify-relay-node-0;" stroke-width="1.5"/>
+          <text data-node-label="" x="44" y="35.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="258">Customer and agent</text>
+          <text x="44" y="52" class="t-muted" font-size="10.3" text-anchor="start" data-card-width="258">what each wants, and what is still to say</text>
         </g>
 
         <g id="node-agenda" data-node-id="agenda" data-node-label="Agenda" tabindex="0" role="button" aria-label="Focus Agenda, what makes sense now, Architecture component" aria-pressed="false" data-node-kind="security" data-node-sublabel="what makes sense now" data-node-context="Architecture component" data-node-card="">
           <title>Agenda · what makes sense now · Architecture component</title>
-          <rect x="40" y="106" width="160" height="52" rx="8" class="c-mask"/>
-          <rect x="40" y="106" width="160" height="52" rx="8" class="c-security" data-animate="node" style="--step: 1; --flow-node-name: archify-relay-node-1;" stroke-width="1.5"/>
-          <text data-node-label="" x="52" y="127.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="142">Agenda</text>
-          <text x="52" y="144" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="142">what makes sense now</text>
+          <rect x="32" y="106" width="152" height="52" rx="8" class="c-mask"/>
+          <rect x="32" y="106" width="152" height="52" rx="8" class="c-security" data-animate="node" style="--step: 1; --flow-node-name: archify-relay-node-1;" stroke-width="1.5"/>
+          <text data-node-label="" x="44" y="127.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="134">Agenda</text>
+          <text x="44" y="144" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="134">what makes sense now</text>
         </g>
 
-        <g id="node-case" data-node-id="case" data-node-label="Case" tabindex="0" role="button" aria-label="Focus Case, ask, pay, no, Architecture component" aria-pressed="false" data-node-kind="backend" data-node-sublabel="ask, pay, no" data-node-context="Architecture component" data-node-card="">
-          <title>Case · ask, pay, no · Architecture component</title>
-          <rect x="224" y="106" width="84" height="52" rx="8" class="c-mask"/>
-          <rect x="224" y="106" width="84" height="52" rx="8" class="c-backend" data-animate="node" style="--step: 2; --flow-node-name: archify-relay-node-2;" stroke-width="1.5"/>
-          <text data-node-label="" x="236" y="127.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="66">Case</text>
-          <text x="236" y="144" class="t-muted" font-size="9" text-anchor="start" data-card-width="66">ask, pay, no</text>
+        <g id="node-case" data-node-id="case" data-node-label="Case" tabindex="0" role="button" aria-label="Focus Case, refund or not, Architecture component" aria-pressed="false" data-node-kind="backend" data-node-sublabel="refund or not" data-node-context="Architecture component" data-node-card="">
+          <title>Case · refund or not · Architecture component</title>
+          <rect x="208" y="106" width="100" height="52" rx="8" class="c-mask"/>
+          <rect x="208" y="106" width="100" height="52" rx="8" class="c-backend" data-animate="node" style="--step: 2; --flow-node-name: archify-relay-node-2;" stroke-width="1.5"/>
+          <text data-node-label="" x="220" y="127.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="82">Case</text>
+          <text x="220" y="144" class="t-muted" font-size="10.3" text-anchor="start" data-card-width="82">refund or not</text>
         </g>
 
         <g id="node-act" data-node-id="act" data-node-label="Dialogue chain" tabindex="0" role="button" aria-label="Focus Dialogue chain, draws the next step, Architecture component" aria-pressed="false" data-node-kind="backend" data-node-sublabel="draws the next step" data-node-context="Architecture component" data-node-card="">
           <title>Dialogue chain · draws the next step · Architecture component</title>
-          <rect x="40" y="206" width="160" height="52" rx="8" class="c-mask"/>
-          <rect x="40" y="206" width="160" height="52" rx="8" class="c-backend" data-animate="node" style="--step: 4; --flow-node-name: archify-relay-node-3;" stroke-width="1.5"/>
-          <text data-node-label="" x="52" y="227.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="142">Dialogue chain</text>
-          <text x="52" y="244" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="142">draws the next step</text>
+          <rect x="32" y="206" width="152" height="52" rx="8" class="c-mask"/>
+          <rect x="32" y="206" width="152" height="52" rx="8" class="c-backend" data-animate="node" style="--step: 4; --flow-node-name: archify-relay-node-3;" stroke-width="1.5"/>
+          <text data-node-label="" x="44" y="227.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="134">Dialogue chain</text>
+          <text x="44" y="244" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="134">draws the next step</text>
         </g>
 
         <g id="node-mood" data-node-id="mood" data-node-label="Mood" tabindex="0" role="button" aria-label="Focus Mood, calm, angry, Architecture component" aria-pressed="false" data-node-kind="backend" data-node-sublabel="calm, angry" data-node-context="Architecture component" data-node-card="">
           <title>Mood · calm, angry · Architecture component</title>
-          <rect x="224" y="206" width="84" height="52" rx="8" class="c-mask"/>
-          <rect x="224" y="206" width="84" height="52" rx="8" class="c-backend" data-animate="node" style="--step: 5; --flow-node-name: archify-relay-node-4;" stroke-width="1.5"/>
-          <text data-node-label="" x="236" y="227.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="66">Mood</text>
-          <text x="236" y="244" class="t-muted" font-size="9.8" text-anchor="start" data-card-width="66">calm, angry</text>
+          <rect x="208" y="206" width="100" height="52" rx="8" class="c-mask"/>
+          <rect x="208" y="206" width="100" height="52" rx="8" class="c-backend" data-animate="node" style="--step: 5; --flow-node-name: archify-relay-node-4;" stroke-width="1.5"/>
+          <text data-node-label="" x="220" y="227.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="82">Mood</text>
+          <text x="220" y="244" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="82">calm, angry</text>
         </g>
 
-        <g id="node-phrase" data-node-id="phrase" data-node-label="Pick the words" tabindex="0" role="button" aria-label="Focus Pick the words, by step, topic, voice, Architecture component" aria-pressed="false" data-node-kind="backend" data-node-sublabel="by step, topic, voice" data-node-context="Architecture component" data-node-card="">
-          <title>Pick the words · by step, topic, voice · Architecture component</title>
-          <rect x="40" y="306" width="160" height="52" rx="8" class="c-mask"/>
-          <rect x="40" y="306" width="160" height="52" rx="8" class="c-backend" data-animate="node" style="--step: 7; --flow-node-name: archify-relay-node-5;" stroke-width="1.5"/>
-          <text data-node-label="" x="52" y="327.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="142">Pick the words</text>
-          <text x="52" y="344" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="142">by step, topic, voice</text>
+        <g id="node-phrase" data-node-id="phrase" data-node-label="Pick the words" tabindex="0" role="button" aria-label="Focus Pick the words, by topic and voice, Architecture component" aria-pressed="false" data-node-kind="backend" data-node-sublabel="by topic and voice" data-node-context="Architecture component" data-node-card="">
+          <title>Pick the words · by topic and voice · Architecture component</title>
+          <rect x="32" y="306" width="152" height="52" rx="8" class="c-mask"/>
+          <rect x="32" y="306" width="152" height="52" rx="8" class="c-backend" data-animate="node" style="--step: 7; --flow-node-name: archify-relay-node-5;" stroke-width="1.5"/>
+          <text data-node-label="" x="44" y="327.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="134">Pick the words</text>
+          <text x="44" y="344" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="134">by topic and voice</text>
         </g>
 
         <g id="node-bank" data-node-id="bank" data-node-label="Phrases" tabindex="0" role="button" aria-label="Focus Phrases, a big list, Architecture component" aria-pressed="false" data-node-kind="database" data-node-sublabel="a big list" data-node-context="Architecture component" data-node-card="">
           <title>Phrases · a big list · Architecture component</title>
-          <rect x="224" y="306" width="84" height="52" rx="8" class="c-mask"/>
-          <rect x="224" y="306" width="84" height="52" rx="8" class="c-database" data-animate="node" style="--step: 7; --flow-node-name: archify-relay-node-6;" stroke-width="1.5"/>
-          <text data-node-label="" x="236" y="327.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="66">Phrases</text>
-          <text x="236" y="344" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="66">a big list</text>
+          <rect x="208" y="306" width="100" height="52" rx="8" class="c-mask"/>
+          <rect x="208" y="306" width="100" height="52" rx="8" class="c-database" data-animate="node" style="--step: 7; --flow-node-name: archify-relay-node-6;" stroke-width="1.5"/>
+          <text data-node-label="" x="220" y="327.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="82">Phrases</text>
+          <text x="220" y="344" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="82">a big list</text>
         </g>
 
         <g id="node-noise" data-node-id="noise" data-node-label="Make it messy" tabindex="0" role="button" aria-label="Focus Make it messy, typos, mishearings, Architecture component" aria-pressed="false" data-node-kind="backend" data-node-sublabel="typos, mishearings" data-node-context="Architecture component" data-node-card="">
           <title>Make it messy · typos, mishearings · Architecture component</title>
-          <rect x="40" y="398" width="160" height="52" rx="8" class="c-mask"/>
-          <rect x="40" y="398" width="160" height="52" rx="8" class="c-backend" data-animate="node" style="--step: 10; --flow-node-name: archify-relay-node-7;" stroke-width="1.5"/>
-          <text data-node-label="" x="52" y="419.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="142">Make it messy</text>
-          <text x="52" y="436" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="142">typos, mishearings</text>
+          <rect x="32" y="398" width="152" height="52" rx="8" class="c-mask"/>
+          <rect x="32" y="398" width="152" height="52" rx="8" class="c-backend" data-animate="node" style="--step: 10; --flow-node-name: archify-relay-node-7;" stroke-width="1.5"/>
+          <text data-node-label="" x="44" y="419.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="134">Make it messy</text>
+          <text x="44" y="436" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="134">typos, mishearings</text>
         </g>
 
         <g id="node-msg" data-node-id="msg" data-node-label="One message" tabindex="0" role="button" aria-label="Focus One message, stored by the shop, Architecture component" aria-pressed="false" data-node-kind="database" data-node-sublabel="stored by the shop" data-node-context="Architecture component" data-node-card="">
           <title>One message · stored by the shop · Architecture component</title>
-          <rect x="40" y="498" width="160" height="52" rx="8" class="c-mask"/>
-          <rect x="40" y="498" width="160" height="52" rx="8" class="c-database" data-animate="node" style="--step: 11; --flow-node-name: archify-relay-node-8;" stroke-width="1.5"/>
-          <text data-node-label="" x="52" y="519.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="142">One message</text>
-          <text x="52" y="536" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="142">stored by the shop</text>
+          <rect x="32" y="498" width="152" height="52" rx="8" class="c-mask"/>
+          <rect x="32" y="498" width="152" height="52" rx="8" class="c-database" data-animate="node" style="--step: 11; --flow-node-name: archify-relay-node-8;" stroke-width="1.5"/>
+          <text data-node-label="" x="44" y="519.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="134">One message</text>
+          <text x="44" y="536" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="134">stored by the shop</text>
         </g>
 
         <!-- Connection labels -->
@@ -1321,8 +1321,8 @@ opened. The complete license is preserved in
 
 
         <g data-edge-from="msg" data-edge-to="agenda" data-edge-label="next" data-edge-key="11" data-edge-id="msg-agenda">
-          <rect x="1" y="308" width="30" height="14" rx="7" class="c-mask c-pill c-pill-dashed"/>
-          <text x="16" y="318" class="t-edge-dashed" font-size="10" font-weight="500" text-anchor="middle">next</text>
+          <rect x="18" y="468" width="30" height="14" rx="7" class="c-mask c-pill c-pill-dashed"/>
+          <text x="33" y="478" class="t-edge-dashed" font-size="10" font-weight="500" text-anchor="middle">next</text>
         </g>
 
         <!-- Boundary labels (foreground masks keep routes out of titles) -->

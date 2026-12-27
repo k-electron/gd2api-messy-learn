@@ -80,21 +80,15 @@ def test_the_future_changes_nothing(tables, world):
     for r in late["product_months"]:
         if r["month"] >= "2026-10":
             r |= {"units_sold": 9000, "units_returned": 9000, "reasons": {"defective": 9000}, "returned_by_month": {r["month"]: 9000}}
-    for r in late["returns"]:  # what a case came to is unknown until it is decided
-        if r["opened_at"] >= now and r["outcome"] != "refused":
-            r["reason"] = "defective"
     after = table.build(st.make_store(late))
     rows = [i for i in range(len(before.keys)) if before.at[i] <= table.asked_at([now])[0]]
     assert len(rows) > 500 and any(before.is_test[rows])
     other = after.frame.iloc[[after.row_of[before.keys[i]] for i in rows]]
     changed = [c for c in before.frame if not np.array_equal(before.frame[c].to_numpy()[rows], other[c].to_numpy(), equal_nan=True)]
-    assert set(changed) <= _CODES
+    assert not changed
     later = [i for i in range(len(before.keys)) if before.at[i] > table.asked_at([now])[0] + 40 * table.DAY]
     moved = after.frame.iloc[[after.row_of[before.keys[i]] for i in later]]
     assert not np.array_equal(before.frame["returns"].to_numpy()[later], moved["returns"].to_numpy())  # and the plants would show
-
-
-_CODES: set[str] = set()
 
 
 def test_a_return_shows_from_the_moment_after(tables):

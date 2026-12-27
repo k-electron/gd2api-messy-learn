@@ -35,7 +35,7 @@ from .talk import converse
 from .types import Person, ServiceAgent
 from .wants import Shelf
 
-PEOPLE = 12_000
+PEOPLE = 16_000
 CHUNK = 60
 PACKED = {"product_months", "orders", "conversations"}
 COUNTED = ("shopping", "dialogue", "mood", "case")  # chains whose moves are counted against the odds they were drawn from
@@ -52,7 +52,9 @@ def load_agents(path: Path | None = None) -> list[ServiceAgent]:
 
 def make_world() -> World:
     bank = Bank.load()
-    world = World(Shelf(load_catalogue(), load_circumstances()), load_agents(), lambda b: converse(b, bank, Random(b.seed), world.tallies), bank.defects)
+    kinds = load_circumstances()
+    can_end = {k for k in kinds if bank.has("customer", "give_circumstance", f"{k}/ended")}
+    world = World(Shelf(load_catalogue(), kinds), load_agents(), lambda b: converse(b, bank, Random(b.seed), world.tallies), bank.defects, can_end)
     return world
 
 

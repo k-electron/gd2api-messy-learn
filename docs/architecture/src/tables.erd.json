@@ -1,0 +1,314 @@
+{
+  "schema_version": 1,
+  "diagram_type": "erd",
+  "meta": {
+    "title": "What the shop has on record",
+    "locale": "en",
+    "output": "tables.html",
+    "quality_profile": "showcase",
+    "legend": {
+      "mode": "hidden"
+    }
+  },
+  "layout": {
+    "mode": "grid",
+    "entityW": 240,
+    "gapX": 36,
+    "gapY": 36
+  },
+  "entities": [
+    {
+      "id": "product_months",
+      "label": "product_months",
+      "attributes": [
+        {
+          "name": "sku",
+          "key": [
+            "pk",
+            "fk"
+          ],
+          "references": "products.sku"
+        },
+        {
+          "name": "month",
+          "key": "pk"
+        },
+        {
+          "name": "units_sold"
+        },
+        {
+          "name": "units_returned"
+        },
+        {
+          "name": "reasons"
+        },
+        {
+          "name": "returned_by_month"
+        }
+      ],
+      "row": 0,
+      "col": 0
+    },
+    {
+      "id": "products",
+      "label": "products",
+      "attributes": [
+        {
+          "name": "sku",
+          "key": "pk"
+        },
+        {
+          "name": "title, brand"
+        },
+        {
+          "name": "category, subcategory"
+        },
+        {
+          "name": "price"
+        },
+        {
+          "name": "attributes, details"
+        },
+        {
+          "name": "listed_on, discontinued_on"
+        },
+        {
+          "name": "predecessor_sku",
+          "key": "fk",
+          "references": "products.sku"
+        }
+      ],
+      "row": 1,
+      "col": 0
+    },
+    {
+      "id": "agents",
+      "label": "agents",
+      "attributes": [
+        {
+          "name": "agent_id",
+          "key": "pk"
+        },
+        {
+          "name": "first_name"
+        },
+        {
+          "name": "team"
+        }
+      ],
+      "row": 2,
+      "col": 0
+    },
+    {
+      "id": "conversations",
+      "label": "conversations",
+      "attributes": [
+        {
+          "name": "conversation_id",
+          "key": "pk"
+        },
+        {
+          "name": "customer_id",
+          "key": "fk",
+          "references": "customers.customer_id"
+        },
+        {
+          "name": "agent_id",
+          "key": "fk",
+          "references": "agents.agent_id"
+        },
+        {
+          "name": "order_id, line_id",
+          "key": "fk",
+          "references": "orders.order_id"
+        },
+        {
+          "name": "sku",
+          "key": "fk",
+          "references": "products.sku"
+        },
+        {
+          "name": "channel"
+        },
+        {
+          "name": "topic_code"
+        },
+        {
+          "name": "started_at, ended_at"
+        },
+        {
+          "name": "outcome"
+        },
+        {
+          "name": "messages, photos"
+        }
+      ],
+      "row": 3,
+      "col": 0
+    },
+    {
+      "id": "returns",
+      "label": "returns",
+      "attributes": [
+        {
+          "name": "order_id",
+          "key": [
+            "pk",
+            "fk"
+          ],
+          "references": "orders.order_id"
+        },
+        {
+          "name": "line_id",
+          "key": "pk"
+        },
+        {
+          "name": "opened_at, returned_at"
+        },
+        {
+          "name": "reason"
+        },
+        {
+          "name": "via"
+        },
+        {
+          "name": "outcome"
+        }
+      ],
+      "row": 4,
+      "col": 0
+    },
+    {
+      "id": "orders",
+      "label": "orders",
+      "attributes": [
+        {
+          "name": "order_id",
+          "key": "pk"
+        },
+        {
+          "name": "customer_id",
+          "key": "fk",
+          "references": "customers.customer_id"
+        },
+        {
+          "name": "ordered_at"
+        },
+        {
+          "name": "gift_option, ship_to"
+        },
+        {
+          "name": "lines (sku, size, price)"
+        }
+      ],
+      "row": 5,
+      "col": 0
+    },
+    {
+      "id": "customers",
+      "label": "customers",
+      "attributes": [
+        {
+          "name": "customer_id",
+          "key": "pk"
+        },
+        {
+          "name": "account_opened"
+        },
+        {
+          "name": "region"
+        },
+        {
+          "name": "marketing_opt_in"
+        }
+      ],
+      "row": 6,
+      "col": 0
+    },
+    {
+      "id": "checkouts",
+      "label": "checkouts",
+      "attributes": [
+        {
+          "name": "checkout_id",
+          "key": "pk"
+        },
+        {
+          "name": "customer_id",
+          "key": "fk",
+          "references": "customers.customer_id"
+        },
+        {
+          "name": "as_of"
+        },
+        {
+          "name": "gift_option, ship_to"
+        },
+        {
+          "name": "line (sku, size, price)"
+        }
+      ],
+      "row": 7,
+      "col": 0
+    }
+  ],
+  "relationships": [
+    {
+      "id": "r1",
+      "from": "product_months",
+      "to": "products",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "fromOptional": true
+    },
+    {
+      "id": "r2",
+      "from": "conversations",
+      "to": "products",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "fromOptional": true
+    },
+    {
+      "id": "r3",
+      "from": "conversations",
+      "to": "agents",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "fromOptional": true
+    },
+    {
+      "id": "r4",
+      "from": "conversations",
+      "to": "orders",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "fromOptional": true,
+      "toOptional": true
+    },
+    {
+      "id": "r5",
+      "from": "returns",
+      "to": "orders",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "fromOptional": true
+    },
+    {
+      "id": "r6",
+      "from": "orders",
+      "to": "customers",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "fromOptional": true
+    },
+    {
+      "id": "r7",
+      "from": "checkouts",
+      "to": "customers",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "fromOptional": true
+    }
+  ]
+}

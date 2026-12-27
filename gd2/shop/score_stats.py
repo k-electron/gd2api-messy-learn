@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
+from functools import lru_cache
 from math import sqrt
 from typing import Any
 
@@ -50,16 +51,19 @@ class Stat:
         return 0 if ci is None else 1 if ci[0] > of else -1 if ci[1] < of else 0
 
 
+@lru_cache(maxsize=8)
+def _redraws(clusters: int, draws: int, seed: int) -> np.ndarray:
+    drawn = np.random.default_rng(seed).multinomial(clusters, np.full(clusters, 1 / clusters), size=draws) if draws else np.zeros((0, clusters))
+    return np.vstack([np.ones(clusters), drawn]).astype(np.uint16)
+
+
 class Sample:
     """How often each order is in each redraw. Row 0 is the sample itself."""
 
     def __init__(self, clusters: Sequence[Any] | np.ndarray, draws: int = DRAWS, seed: int = SEED) -> None:
         names, self.at = np.unique(np.asarray(clusters), return_inverse=True)
         self.n, self.clusters = len(self.at), len(names)
-        self.times = np.ones((1, self.clusters), dtype=np.uint16)
-        if self.clusters >= MIN_BOOTSTRAP_CLUSTERS:
-            drawn = np.random.default_rng(seed).multinomial(self.clusters, np.full(self.clusters, 1 / self.clusters), size=draws)
-            self.times = np.vstack([self.times, drawn.astype(np.uint16)])
+        self.times = _redraws(self.clusters, draws if self.clusters >= MIN_BOOTSTRAP_CLUSTERS else 0, seed)
 
     def each(self, measure: Callable[[np.ndarray], np.ndarray]) -> np.ndarray:
         """`measure` gets redraws x orders and gives one value (or one row) per redraw. In parts that fit into the processor's cache."""

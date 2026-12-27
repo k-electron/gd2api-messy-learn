@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg viewBox="0 0 320 372" role="img" lang="en" aria-labelledby="archify-diagram-title archify-diagram-description" data-animation="trace" data-preset="classic" data-parent-href="index.html#question" data-quality-profile="showcase" data-node-ui="" data-diagram-type="architecture" data-reader-fit="authored-height" style="--flow-cycle: 6.836s; width: 320px; height: 372px; min-width: 0px;" width="320" height="372" xmlns="http://www.w3.org/2000/svg"><style>
+<svg viewBox="0 0 320 372" role="img" lang="en" aria-labelledby="archify-diagram-title archify-diagram-description" data-animation="trace" data-preset="classic" data-parent-href="how.html#question" data-quality-profile="showcase" data-node-ui="" data-diagram-type="architecture" data-reader-fit="authored-height" style="--flow-cycle: 6.836s; width: 320px; height: 372px; min-width: 0px;" width="320" height="372" xmlns="http://www.w3.org/2000/svg"><style>
 /*
 JetBrains Mono variable WOFF2 subsets from Google Fonts service revision v24.
 These fixed bytes are shared by the viewer and its SVG/raster exports.
@@ -1175,11 +1175,11 @@ opened. The complete license is preserved in
           <text x="24" y="52" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="278">will it come back?</text>
         </g>
 
-        <g id="node-tables" data-node-id="tables" data-node-label="The shop's tables" tabindex="0" role="button" aria-label="Focus The shop's tables, orders, returns, products, Architecture component" aria-pressed="false" data-node-kind="database" data-node-sublabel="orders, returns, products" data-node-context="Architecture component" data-node-card="">
-          <title>The shop's tables · orders, returns, products · Architecture component</title>
+        <g id="node-tables" data-node-id="tables" data-node-label="The shop’s tables" tabindex="0" role="button" aria-label="Focus The shop’s tables, orders, returns, products, Architecture component" aria-pressed="false" data-node-kind="database" data-node-sublabel="orders, returns, products" data-node-context="Architecture component" data-node-card="">
+          <title>The shop’s tables · orders, returns, products · Architecture component</title>
           <rect x="12" y="108" width="186" height="52" rx="8" class="c-mask"/>
           <rect x="12" y="108" width="186" height="52" rx="8" class="c-database" data-animate="node" style="--step: 1; --flow-node-name: archify-relay-node-1;" stroke-width="1.5"/>
-          <text data-node-label="" x="24" y="129.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="168">The shop's tables</text>
+          <text data-node-label="" x="24" y="129.5" class="t-primary" font-size="11" font-weight="600" text-anchor="start" data-card-width="168">The shop’s tables</text>
           <text x="24" y="146" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="168">orders, returns, products</text>
         </g>
 

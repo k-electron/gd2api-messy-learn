@@ -1164,12 +1164,12 @@ opened. The complete license is preserved in
           <path data-edge-from="words" data-edge-to="text" data-edge-key="5" data-edge-id="words-text" data-composition-points="255,158;255,206" data-composition-crossover="halo" data-composition-independent="true" d="M 255 158 L 255 206" class="a-default" data-animate="edge" style="--step: 5;" stroke-width="1.5" marker-start="url(#edge-port-default)" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:6">
-          <path data-graph-role="automatic-crossover-underlay" d="M 153 258 L 153 316" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="gbm" data-edge-to="both" data-edge-key="6" data-edge-id="gbm-both" data-composition-points="153,258;153,316" data-composition-crossover="halo" data-composition-independent="true" d="M 153 258 L 153 316" class="a-emphasis" data-animate="edge" style="--step: 6;" stroke-width="1.8" marker-start="url(#edge-port-emphasis)" marker-end="url(#arrowhead-emphasis)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 172 258 L 172 316" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="gbm" data-edge-to="both" data-edge-key="6" data-edge-id="gbm-both" data-composition-points="172,258;172,316" data-composition-crossover="halo" data-composition-independent="true" d="M 172 258 L 172 316" class="a-emphasis" data-animate="edge" style="--step: 6;" stroke-width="1.8" marker-start="url(#edge-port-emphasis)" marker-end="url(#arrowhead-emphasis)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:7">
-          <path data-graph-role="automatic-crossover-underlay" d="M 104 342 L 128 342" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="google" data-edge-to="both" data-edge-key="7" data-edge-id="google-both" data-composition-points="104,342;128,342" data-composition-crossover="halo" data-composition-independent="true" d="M 104 342 L 128 342" class="a-emphasis" data-animate="edge" style="--step: 7;" stroke-width="1.8" marker-start="url(#edge-port-emphasis)" marker-end="url(#arrowhead-emphasis)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 130 342 L 156 342" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="google" data-edge-to="both" data-edge-key="7" data-edge-id="google-both" data-composition-points="130,342;156,342" data-composition-crossover="halo" data-composition-independent="true" d="M 130 342 L 156 342" class="a-emphasis" data-animate="edge" style="--step: 7;" stroke-width="1.8" marker-start="url(#edge-port-emphasis)" marker-end="url(#arrowhead-emphasis)"/>
         </g>
 
         <!-- Components -->
@@ -1221,20 +1221,20 @@ opened. The complete license is preserved in
           <text x="214" y="244" class="t-muted" font-size="10.3" text-anchor="start" data-card-width="88">for comparison</text>
         </g>
 
-        <g id="node-google" data-node-id="google" data-node-label="Google" tabindex="0" role="button" aria-label="Focus Google, never trained, Architecture component" aria-pressed="false" data-node-kind="external" data-node-sublabel="never trained" data-node-context="Architecture component" data-node-card="">
-          <title>Google · never trained · Architecture component</title>
-          <rect x="12" y="316" width="92" height="52" rx="8" class="c-mask"/>
-          <rect x="12" y="316" width="92" height="52" rx="8" class="c-external" data-animate="node" style="--step: 7; --flow-node-name: archify-relay-node-1;" stroke-width="1.5"/>
-          <text data-node-label="" x="24" y="337.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="74">Google</text>
-          <text x="24" y="354" class="t-muted" font-size="9.3" text-anchor="start" data-card-width="74">never trained</text>
+        <g id="node-google" data-node-id="google" data-node-label="Google" tabindex="0" role="button" aria-label="Focus Google, not trained here, Architecture component" aria-pressed="false" data-node-kind="external" data-node-sublabel="not trained here" data-node-context="Architecture component" data-node-card="">
+          <title>Google · not trained here · Architecture component</title>
+          <rect x="12" y="316" width="118" height="52" rx="8" class="c-mask"/>
+          <rect x="12" y="316" width="118" height="52" rx="8" class="c-external" data-animate="node" style="--step: 7; --flow-node-name: archify-relay-node-1;" stroke-width="1.5"/>
+          <text data-node-label="" x="24" y="337.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="100">Google</text>
+          <text x="24" y="354" class="t-muted" font-size="10.2" text-anchor="start" data-card-width="100">not trained here</text>
         </g>
 
-        <g id="node-both" data-node-id="both" data-node-label="GBM + Google" tabindex="0" role="button" aria-label="Focus GBM + Google, learns how far to trust each, Architecture component" aria-pressed="false" data-node-kind="backend" data-node-sublabel="learns how far to trust each" data-node-context="Architecture component" data-node-card="">
-          <title>GBM + Google · learns how far to trust each · Architecture component</title>
-          <rect x="128" y="316" width="180" height="52" rx="8" class="c-mask"/>
-          <rect x="128" y="316" width="180" height="52" rx="8" class="c-backend" data-animate="node" style="--step: 7; --flow-node-name: archify-relay-node-4;" stroke-width="1.5"/>
-          <text data-node-label="" x="140" y="337.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="162">GBM + Google</text>
-          <text x="140" y="354" class="t-muted" font-size="9.4" text-anchor="start" data-card-width="162">learns how far to trust each</text>
+        <g id="node-both" data-node-id="both" data-node-label="GBM + Google" tabindex="0" role="button" aria-label="Focus GBM + Google, how far to trust each, Architecture component" aria-pressed="false" data-node-kind="backend" data-node-sublabel="how far to trust each" data-node-context="Architecture component" data-node-card="">
+          <title>GBM + Google · how far to trust each · Architecture component</title>
+          <rect x="156" y="316" width="152" height="52" rx="8" class="c-mask"/>
+          <rect x="156" y="316" width="152" height="52" rx="8" class="c-backend" data-animate="node" style="--step: 7; --flow-node-name: archify-relay-node-4;" stroke-width="1.5"/>
+          <text data-node-label="" x="168" y="337.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="134">GBM + Google</text>
+          <text x="168" y="354" class="t-muted" font-size="10.4" text-anchor="start" data-card-width="134">how far to trust each</text>
         </g>
 
         <!-- Connection labels -->

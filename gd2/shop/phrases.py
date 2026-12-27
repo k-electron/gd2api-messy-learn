@@ -4,11 +4,12 @@ from __future__ import annotations
 
 import json
 import re
+from collections.abc import Callable, Collection, Iterable, Sequence
 from dataclasses import dataclass, field
 from itertools import accumulate
 from pathlib import Path
 from random import Random
-from typing import Any, Callable, Collection, Iterable, Sequence
+from typing import Any
 
 BANK = Path("data/source/bank")
 SLOT = re.compile(r"\{(\w+)\}")
@@ -27,7 +28,7 @@ class BankError(LookupError):
 # --- what a line takes for granted ------------------------------------------------------------------------------------
 # (topic pattern, fact, value, text pattern). The first value of a fact that matches counts. Customers' lines set a fact, agents' lines need it.
 
-_FACTS = [(re.compile(topic), fact, value, re.compile(text, re.I)) for topic, fact, value, text in (
+_FACTS = [(re.compile(topic), fact, value, re.compile(text, re.IGNORECASE)) for topic, fact, value, text in (
     (r".", "used", "no", r"never (used|opened)|\bunused|\bunopened|not used|haven't (touched|used)|hasn't been (opened|used)|still sealed|did not use it"
                          r"|tags are still on|haven't even broken the seal|put it right back|still closed|never cooked in it|as good as new"),
     (r".", "used", "yes", r"used once|\bused it\b|I've used|lasted|stopped working after|ordinary use|stopped day|couple of times|wore (it|them)"),
@@ -36,6 +37,10 @@ _FACTS = [(re.compile(topic), fact, value, re.compile(text, re.I)) for topic, fa
     (r"defect|any|to/", "noticed", "later", r"after about a week|\{days\} days|worked fine at first|acting up|day \{days\}|worse every day|first it was"),
     (r".", "box", "no", r"box is gone|threw out the box|breaks? down a box|no box"),
     (r".", "box", "yes", r"still have (the|all the) (box|packaging)|kept the (receipt and the )?box|back in the box|original packaging|have the box"),
+    (r"defect", "outside", "bad", r"\b(box|package|parcel|packaging)\b[^.]*\b(dent|crush|squash|split|wreck|boot print|open|torn|ripped|wet|stood on)|dent in one corner"
+                             r"|bottom of the truck"),
+    (r"defect", "outside", "fine", r"(box|package|packaging) (was|is|looked|showed) (just |perfectly )?(fine|good|okay|gorgeous|no damage|perfect)|I think the box was okay"),
+    (r"^delivery", "asked_around", "yes", r"neighbor|front desk|side door"),
     (r"^gift", "gift", "receiver", r"(gave|given) (me|to me)|from my friend|got it as a gift|not the one who paid|use for it, bless|returning it|already been unwrapped"),
     (r"^gift", "gift", "giver", r"for my|\bI (bought|got|gave|brought|should have|wrapped)|my \{relative\}|he's|she's|\bhe\b|\bshe\b|purchased as a gift|present"),
     (r"^delivery", "parcel", "address", r"change the address|change of address"),
@@ -63,11 +68,11 @@ _FACTS = [(re.compile(topic), fact, value, re.compile(text, re.I)) for topic, fa
     (r"^price", "cheaper", "else", r"other store|three stores|three other|buy it elsewhere|another store"),
     (r"^price", "cheaper", "here", r"your own|on sale|now listed|you lowered|your site|website|same page|\bsale\b|dropped|sale starts"),
 )]
-_FEATURES = [(need, re.compile(text, re.I)) for need, text in (
+_FEATURES = [(need, re.compile(text, re.IGNORECASE)) for need, text in (
     # Generic lines that only make sense for some goods. Problem lines carry their own `if`.
-    ("powered", r"\bplug|unplug|outlet|off and on|turn(s|ed)? (it )?on\b|from off|charging|\bbattery|firmware|sparks|serial number|only acts up|error code|out of the box\. I'm sorry it"),
+    ("powered", r"\bplug|stopped working|unplug|outlet|off and on|turn(s|ed)? (it )?on\b|from off|charging|\bbattery|firmware|sparks|serial number|only acts up|error code|out of the box\. I'm sorry it"),
     ("clothes", r"shoulders|\bwaist|tags off|tags on\b|the tags|through the wash|washed or worn|no face needed|the cut's|hot wash|garment|unworn|\bpetite\b|the label inside"),
-    ("hard", r"old one lasted|most durable|bells and whistles|held together with|durability"),
+    ("hard", r"measure twice|measure the spot|old one lasted|most durable|bells and whistles|held together with|durability"),
     ("cracked", r"cracked when"),
     ("shoes", r"\bsocks\b|\bshoes?\b|your foot|your toes"),
     ("hard", r"(all the|every|any) parts?\b|\bscrews?\b|\bbolts?\b|model number"),
@@ -76,10 +81,10 @@ _FEATURES = [(need, re.compile(text, re.I)) for need, text in (
 AGENT_NEVER = re.compile(  # lines that claim what this shop cannot know, or that no answer fits
     r"last four|size in between|What came back wasn't|have a signature|has a signature|was sent to the card you paid|went out in full|pending charge"
     r"|condition\. I'm sorry|this version|gray button|take a wide|your trip|I have \{city\}|as \{city\}|part you put in parentheses|you were looking forward"
-    r"|down to two|first while the first|the big one|For a first one|skip the standard questions|sorry this took a couple|two or three you like|for what you're describing", re.I)
+    r"|that's a good question|Glad that helps|down to two|first while the first|the big one|For a first one|skip the standard questions|sorry this took a couple|two or three you like|for what you're describing", re.IGNORECASE)
 
 
-PLANTS = [(kind, re.compile(text, re.I)) for kind, text in (
+PLANTS = [(kind, re.compile(text, re.IGNORECASE)) for kind, text in (
     # Words of an agent that would put a circumstance into the record. Such a line needs that the customer has just told that very thing.
     ("wide_feet", r"\b(extra[- ])?wide (feet|foot|width|fit)|\bwider (fit|width)"), ("narrow_feet", r"\bnarrow(er)? (feet|foot|width|fit)|heels? (slip|lift)"),
     ("tall", r"\b(you're|being|for) (so |very )?tall\b|long arms"), ("petite", r"\bpetite\b|you're short\b"), ("between_sizes", r"between (two )?sizes"),
@@ -120,7 +125,7 @@ def _facts(line: dict[str, Any]) -> dict[str, str]:
 
 # --- which question a line asks ----------------------------------------------------------------------------------------
 
-_QUESTIONS = {act: [(name, re.compile(text, re.I)) for name, text in table] for act, table in {
+_QUESTIONS = {act: [(name, re.compile(text, re.IGNORECASE)) for name, text in table] for act, table in {
     "ask_detail": (
         ("told", r"\{told\}"),
         ("kind", r"doesn't work, doesn't fit|broken, wrong|just not for you\?|whether it's broken"),
@@ -169,7 +174,7 @@ _QUESTIONS = {act: [(name, re.compile(text, re.I)) for name, text in table] for 
         ("two_boxes", r"two returns"),
         ("restocking", r"restocking"),
         ("shipping", r"pays shipping$|pay for the return ship|free return|at my expense|pay for the package|return is free|cost me to send"),
-        ("refund_time", r"how long does the refund|refund ordinarily|how long's that take"),
+        ("refund_time", r"how long does the refund|refund ordinarily|how long's that take|for the money"),
         ("method", r"store credit\?"),
         ("store", r"to a store"),
         ("label", r"drop it off somewhere|print (a|something)|without going to the post"),
@@ -307,8 +312,8 @@ def opening(text: str) -> str:
     return " ".join(re.findall(r"[a-z'{}]+", text.lower())[:2])
 
 
-_AWKWARD = re.compile(r"\b(a|an|this|that|another|one) \{(item|subcat)\}|\{item\}.*\b(it|it's|its)\b", re.I)
-_NUMBER = re.compile(r"\d|\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|dozen|twenty|thirty|forty|fifty|sixty|seventy|hundred|twice|once)\b", re.I)
+_AWKWARD = re.compile(r"\b(a|an|this|that|another|one) \{(item|subcat)\}|\{item\}.*\b(it|it's|its)\b", re.IGNORECASE)
+_NUMBER = re.compile(r"\d|\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|dozen|twenty|thirty|forty|fifty|sixty|seventy|hundred|twice|once)\b", re.IGNORECASE)
 
 
 def _line(number: int, raw: dict[str, Any]) -> Line:
@@ -356,7 +361,7 @@ class Bank:
         self.topics = {(who, act, topic) for who, act, topic, _ in self.index}
 
     @classmethod
-    def load(cls, directory: Path | str = BANK) -> "Bank":
+    def load(cls, directory: Path | str = BANK) -> Bank:
         files = sorted(Path(directory).glob("*.jsonl"))
         if not files:
             raise BankError(f"no phrase bank in {directory}")
@@ -393,7 +398,7 @@ class Bank:
 # --- the name of a product in ordinary speech ---------------------------------------------------------------------------
 
 _BOOKS = {"Fiction", "Nonfiction", "Business & Careers"}
-_WHOSE = re.compile(r"^(women's|men's|kids'|boys'|girls'|toddler|baby|infant|teen|adult|unisex)\s+", re.I)
+_WHOSE = re.compile(r"^(women's|men's|kids'|boys'|girls'|toddler|baby|infant|teen|adult|unisex)\s+", re.IGNORECASE)
 _KEEP = {"TV", "GPS", "LED", "USB", "HDMI", "USB-C", "PC", "UV", "SPF", "HEPA", "T-Shirt", "T-Shirts", "ARC", "BBQ", "RC"}
 _SINGULAR_S = ("ss", "us", "is", "lens", "gps", "canvas", "atlas", "series")
 _BUNDLE = {"set", "kit", "pack", "trio", "bundle", "assortment", "concentrate"}
@@ -405,6 +410,8 @@ def spoken_name(product: dict[str, Any]) -> str:
     title = product.get("title") or ""
     if product.get("subcategory") in _BOOKS:
         return "book"
+    if product.get("subcategory") == "Games & Puzzles" and re.search(r"\bGame\b", title):
+        return "game"
     name = re.split(r",| with | - |:|\(| for ", title)[0]
     name = _WHOSE.sub("", _WHOSE.sub("", name.strip()))
     words = name.split()
@@ -436,8 +443,8 @@ _VERBS = {"is": "are", "was": "were", "has": "have", "isn't": "aren't", "wasn't"
           "weighs": "weigh", "takes": "take", "says": "say", "stays": "stay", "wants": "want"}
 _AGREE = re.compile(r"\{(item|subcat)\}(( (?:just|still|really|only|never|also|already|itself))? )(" + "|".join(sorted(_VERBS, key=len, reverse=True)) + r")(?![\w'])")
 _CONTRACT = re.compile(r"\{(item|subcat)\}'s (?=(?:a|an|the|not|too|so|just|been|never|still|way|really|only|already|gone|got|in|on)\b)")
-_DETERMINER = re.compile(r"\b(a|an|this|that) ((?:[a-z]+ )?)\{(item|subcat)\}", re.I)
-_SIZE = re.compile(r"\b(a) \{(size|size_other)\}", re.I)
+_DETERMINER = re.compile(r"\b(a|an|this|that) ((?:[a-z]+ )?)\{(item|subcat)\}", re.IGNORECASE)
+_SIZE = re.compile(r"\b(a) \{(size|size_other)\}", re.IGNORECASE)
 _PLURAL_DETERMINER = {"this": "these", "that": "those", "a": "some", "an": "some"}
 
 
@@ -492,15 +499,6 @@ def attach(first: str, second: str) -> str:
     if first[-1] in ",:;-" or first.endswith((" that", " but", " and", " that is")) or len(second) < 2:
         return f"{first} {lower_first(second)}"
     return f"{first}, {lower_first(second)}"
-
-
-def sentences(parts: Iterable[str], tidy: bool = True) -> str:
-    """Several things said one after the other."""
-    done = []
-    for part in parts:
-        if part := part.strip():
-            done.append(upper_first(close_sentence(part)) if tidy else part)
-    return " ".join(done)
 
 
 def words(text: str) -> int:

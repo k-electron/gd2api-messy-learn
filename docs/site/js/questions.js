@@ -19,7 +19,7 @@ export const QUESTIONS = [
     text: 'Pairs in which nobody wrote the fact down and only a picture gives it away. We ask with the photos and without, and count how many more pairs come out right.',
     zones: [['bad', 'no gain', 50], ['good', 'more pairs right', 50]], ticks: [[50, 'no difference']] },
   { id: '7', title: 'Is it fooled by old news and other people’s problems?',
-    text: 'The back that has healed, the brother’s stove. How much riskier does Google rate such an order than its twin, whose customer said nothing of the kind? It is measured in log-odds, where 0.3 turns odds of 20% into about 25%.',
+    text: 'The back that has healed, the brother’s stove. How much riskier does Google rate such an order than comparable ones whose customers said nothing of the kind? It is measured in log-odds, where 0.3 turns a chance of 20% into about 25%.',
     zones: [['good', 'hardly', 50], ['bad', 'fooled', 50]], ticks: [[0, '0', 'l'], [50, '0.3']] },
   { id: '8', title: 'Could the GBM have read the text too?',
     text: 'Google against a GBM that also gets word counts from the conversations, as a competent team would build it.',

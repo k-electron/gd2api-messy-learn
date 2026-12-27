@@ -2,7 +2,7 @@
   "schema_version": 1,
   "diagram_type": "architecture",
   "meta": {
-    "parentHref": "index.html#acts",
+    "parentHref": "how.html#acts",
     "title": "Who says what, and what follows",
     "locale": "en",
     "output": "acts.html",
@@ -194,17 +194,23 @@
     {
       "id": "tell-explain",
       "from": "tell",
-      "to": "explain"
+      "to": "explain",
+      "fromSide": "bottom",
+      "toSide": "top"
     },
     {
       "id": "explain-push",
       "from": "explain",
-      "to": "push"
+      "to": "push",
+      "fromSide": "left",
+      "toSide": "right"
     },
     {
       "id": "push-explain",
       "from": "push",
-      "to": "explain"
+      "to": "explain",
+      "fromSide": "right",
+      "toSide": "left"
     },
     {
       "id": "explain-offer",
@@ -217,7 +223,9 @@
     {
       "id": "push-offer",
       "from": "push",
-      "to": "offer"
+      "to": "offer",
+      "fromSide": "bottom",
+      "toSide": "top"
     },
     {
       "id": "offer-accept",
@@ -231,7 +239,9 @@
       "id": "accept-confirm",
       "from": "accept",
       "to": "confirm",
-      "variant": "emphasis"
+      "variant": "emphasis",
+      "fromSide": "bottom",
+      "toSide": "top"
     },
     {
       "id": "confirm-thank",

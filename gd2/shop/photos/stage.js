@@ -103,7 +103,7 @@ function environment(renderer, kind) {
 export const VIEW = { long: 1024, short: 768 };
 let gl = null, rts = null;
 export function renderer() {
-  if (!gl) { gl = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: false }); gl.shadowMap.enabled = true; gl.shadowMap.type = THREE[window.tune?.sh ?? 'PCFShadowMap']; gl.toneMapping = THREE.NoToneMapping; gl.setPixelRatio(1); }
+  if (!gl) { gl = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: false }); gl.shadowMap.enabled = true; gl.shadowMap.type = THREE.BasicShadowMap; gl.toneMapping = THREE.NoToneMapping; gl.setPixelRatio(1); }
   return gl;
 }
 
@@ -127,7 +127,7 @@ export class Stage {
     this.key = new THREE.DirectionalLight(tone[0], this.mood === 'out' ? 3.4 : 2.5); this.sky = new THREE.DirectionalLight(tone[1], this.mood === 'out' ? 1.5 : 2.1);
     if (this.flash) { this.key.intensity = 3.2; this.key.color.set('#f4f6ff'); this.sky.intensity = 0.7; }
     this.soft = this.flash ? 0.012 : this.mood === 'out' ? L.pick([0.02, 0.4]) : L.u(0.12, 0.3);
-    for (const l of [this.key, this.sky]) { l.castShadow = true; l.shadow.mapSize.set(window.tune?.map ?? 1024, window.tune?.map ?? 1024); l.shadow.radius = 1.6; l.shadow.bias = -0.0006; l.shadow.normalBias = 0.02; this.scene.add(l, l.target); }
+    for (const l of [this.key, this.sky]) { l.castShadow = true; l.shadow.mapSize.set(1024, 1024); l.shadow.bias = -0.0006; l.shadow.normalBias = 0.02; this.scene.add(l, l.target); }
     this.fill = new THREE.HemisphereLight('#ffffff', '#8c7a66', 0.16); this.scene.add(this.fill);
     this.extra = [];
   }
@@ -200,7 +200,7 @@ export class Stage {
   }
 
   /** Everything after the lens: exposure, white balance, noise, sharpening, thumb. Returns a canvas. */
-  shoot({ samples = window.tune?.n ?? 20, blur = null, defocus = 0, thumb = null, haze = 0 } = {}) {
+  shoot({ samples = 14, blur = null, defocus = 0, thumb = null } = {}) {
     const q = this.quality, P = this.R.sub('phone'), { w, h } = this;
     const shake = blur ?? (q < 0.5 ? P.u(0.5, 1) * (0.5 - q) * 12 : P.u(0, 0.8));
     const lin = this.expose(samples, { blur: shake, defocus });
@@ -210,11 +210,13 @@ export class Stage {
     const mean = Math.exp(sum / weight), aim = 0.2 * (mean < 0.12 ? 0.8 : mean > 0.4 ? 1.35 : 1) * mix(0.62, 1.08, clamp(q * 1.3)) * P.u(0.9, 1.12), gain = Math.min(aim / mean, 6);
     const warm = (this.mood === 'evening' ? P.u(-0.02, 0.09) : P.u(-0.08, 0.05)) + (1 - q) * P.u(-0.02, 0.06), green = P.u(-0.025, 0.03);
     const wb = [gain * (1 + warm), gain * (1 + green), gain * (1 - warm * 1.15)], vig = P.u(0.12, 0.3);
-    const out = new Float32Array(w * h * 3), curve = (v) => { const x = v * 1.05; const f = (x * (2.51 * x + 0.12)) / (x * (2.43 * x + 0.59) + 0.14); return Math.pow(clamp(f), 1 / 2.12); };
+    const out = new Float32Array(w * h * 3), lut = new Float32Array(4097);
+    for (let i = 0; i <= 4096; i++) { const x = (i / 4096) * 8 * 1.05; lut[i] = Math.pow(clamp((x * (2.51 * x + 0.12)) / (x * (2.43 * x + 0.59) + 0.14)), 1 / 2.12); }
+    const curve = (v) => { const t = v * 512; if (t >= 4096) return lut[4096]; const i = t | 0; return lut[i] + (lut[i + 1] - lut[i]) * (t - i); };
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
       const i = ((h - 1 - y) * w + x) * 4, o = (y * w + x) * 3, dx = (x / w - 0.5) * 2, dy = (y / h - 0.5) * 2, v = 1 - vig * (dx * dx + dy * dy) * 0.5;
-      const p = [0, 1, 2].map((c) => curve((lin[i + c] * v + haze) * wb[c])), l = 0.3 * p[0] + 0.59 * p[1] + 0.11 * p[2];
-      for (let c = 0; c < 3; c++) out[o + c] = l + (p[c] - l) * 0.84;
+      const r = curve(lin[i] * v * wb[0]), g = curve(lin[i + 1] * v * wb[1]), b = curve(lin[i + 2] * v * wb[2]), l = 0.3 * r + 0.59 * g + 0.11 * b;
+      out[o] = l + (r - l) * 0.84; out[o + 1] = l + (g - l) * 0.84; out[o + 2] = l + (b - l) * 0.84;
     }
     // Noise first, then the phone's own smoothing and sharpening.
     const amp = mix(0.045, 0.009, clamp(q * 1.1)) * (this.mood === 'evening' ? 1.4 : 1), N = this.R.sub('noise'), cw = Math.ceil(w / 3), chroma = new Float32Array(cw * Math.ceil(h / 3) * 2);

@@ -1137,28 +1137,28 @@ opened. The complete license is preserved in
         </g>
 
         <!-- Components -->
-        <g id="node-scene" data-node-id="scene" data-node-label="Hidden scene" tabindex="0" role="button" aria-label="Focus Hidden scene, a product, and what is wrong with it, Architecture component" aria-pressed="false" data-node-kind="database" data-node-sublabel="a product, and what is wrong with it" data-node-context="Architecture component" data-node-card="">
-          <title>Hidden scene · a product, and what is wrong with it · Architecture component</title>
+        <g id="node-scene" data-node-id="scene" data-node-label="Hidden scene" tabindex="0" role="button" aria-label="Focus Hidden scene, a product and its flaw, or a home, Architecture component" aria-pressed="false" data-node-kind="database" data-node-sublabel="a product and its flaw, or a home" data-node-context="Architecture component" data-node-card="">
+          <title>Hidden scene · a product and its flaw, or a home · Architecture component</title>
           <rect x="12" y="14" width="296" height="52" rx="8" class="c-mask"/>
           <rect x="12" y="14" width="296" height="52" rx="8" class="c-database" data-animate="node" style="--step: 0; --flow-node-name: archify-relay-node-0;" stroke-width="1.5"/>
           <text data-node-label="" x="24" y="35.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="278">Hidden scene</text>
-          <text x="24" y="52" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="278">a product, and what is wrong with it</text>
+          <text x="24" y="52" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="278">a product and its flaw, or a home</text>
         </g>
 
-        <g id="node-render" data-node-id="render" data-node-label="3D drawing" tabindex="0" role="button" aria-label="Focus 3D drawing, with a hasty phone camera, Architecture component" aria-pressed="false" data-node-kind="backend" data-node-sublabel="with a hasty phone camera" data-node-context="Architecture component" data-node-card="">
-          <title>3D drawing · with a hasty phone camera · Architecture component</title>
+        <g id="node-render" data-node-id="render" data-node-label="Drawn in 3D" tabindex="0" role="button" aria-label="Focus Drawn in 3D, with a hasty phone camera, Architecture component" aria-pressed="false" data-node-kind="backend" data-node-sublabel="with a hasty phone camera" data-node-context="Architecture component" data-node-card="">
+          <title>Drawn in 3D · with a hasty phone camera · Architecture component</title>
           <rect x="12" y="106" width="296" height="52" rx="8" class="c-mask"/>
           <rect x="12" y="106" width="296" height="52" rx="8" class="c-backend" data-animate="node" style="--step: 1; --flow-node-name: archify-relay-node-1;" stroke-width="1.5"/>
-          <text data-node-label="" x="24" y="127.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="278">3D drawing</text>
+          <text data-node-label="" x="24" y="127.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="278">Drawn in 3D</text>
           <text x="24" y="144" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="278">with a hasty phone camera</text>
         </g>
 
-        <g id="node-photo" data-node-id="photo" data-node-label="Photo" tabindex="0" role="button" aria-label="Focus Photo, in the chat, Architecture component" aria-pressed="false" data-node-kind="database" data-node-sublabel="in the chat" data-node-context="Architecture component" data-node-card="">
-          <title>Photo · in the chat · Architecture component</title>
+        <g id="node-photo" data-node-id="photo" data-node-label="Photo" tabindex="0" role="button" aria-label="Focus Photo, to the shop, Architecture component" aria-pressed="false" data-node-kind="database" data-node-sublabel="to the shop" data-node-context="Architecture component" data-node-card="">
+          <title>Photo · to the shop · Architecture component</title>
           <rect x="12" y="206" width="92" height="298" rx="8" class="c-mask"/>
           <rect x="12" y="206" width="92" height="298" rx="8" class="c-database" data-animate="node" style="--step: 2; --flow-node-name: archify-relay-node-2;" stroke-width="1.5"/>
           <text data-node-label="" x="24" y="350.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="74">Photo</text>
-          <text x="24" y="367" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="74">in the chat</text>
+          <text x="24" y="367" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="74">to the shop</text>
         </g>
 
         <g id="node-same" data-node-id="same" data-node-label="Repeats the words" tabindex="0" role="button" aria-label="Focus Repeats the words, “it cracked”, and it did, Architecture component" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="“it cracked”, and it did" data-node-context="Architecture component" data-node-card="">

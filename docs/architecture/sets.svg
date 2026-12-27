@@ -1125,9 +1125,9 @@ opened. The complete license is preserved in
         <rect width="100%" height="100%" fill="url(#grid)"/>
 
         <!-- Boundaries (behind everything) -->
-        <rect data-graph-role="structural-frame" data-composition-frame-kind="security-group" data-composition-frame-id="0" data-composition-frame-label="Tested, fall 2026" x="10" y="200" width="198" height="96" rx="8" class="c-security-group" stroke-width="1"/>
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="security-group" data-composition-frame-id="0" data-composition-frame-label="Fall 2026" x="6" y="200" width="200" height="96" rx="8" class="c-security-group" stroke-width="1"/>
 
-        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="1" data-composition-frame-label="Settled" x="212" y="200" width="100" height="96" rx="12" class="c-region" stroke-width="1"/>
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="1" data-composition-frame-label="Year before" x="212" y="200" width="104" height="96" rx="12" class="c-region" stroke-width="1"/>
 
         <!-- Connection paths (before components for correct z-order) -->
         <g data-graph-role="automatic-crossover" style="--step:0">
@@ -1139,24 +1139,24 @@ opened. The complete license is preserved in
           <path data-edge-from="split" data-edge-to="daily" data-edge-key="1" data-edge-id="split-daily" data-composition-points="86,158;86,224" data-composition-crossover="halo" data-composition-independent="true" d="M 86 158 L 86 224" class="a-emphasis" data-animate="edge" style="--step: 1;" stroke-width="1.8" marker-start="url(#edge-port-emphasis)" marker-end="url(#arrowhead-emphasis)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:2">
-          <path data-graph-role="automatic-crossover-underlay" d="M 188 158 L 188 179 Q 188 191 176 191 L 170 191 Q 158 191 158 203 L 158 224" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="split" data-edge-to="twins" data-edge-key="2" data-edge-id="split-twins" data-composition-points="188,158;188,191;158,191;158,224" data-composition-crossover="halo" data-composition-independent="true" d="M 188 158 L 188 179 Q 188 191 176 191 L 170 191 Q 158 191 158 203 L 158 224" class="a-default" data-animate="edge" style="--step: 2;" stroke-width="1.5" marker-start="url(#edge-port-default)" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 154 158 L 154 224" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="split" data-edge-to="twins" data-edge-key="2" data-edge-id="split-twins" data-composition-points="154,158;154,224" data-composition-crossover="halo" data-composition-independent="true" d="M 154 158 L 154 224" class="a-default" data-animate="edge" style="--step: 2;" stroke-width="1.5" marker-start="url(#edge-port-default)" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:3">
           <path data-graph-role="automatic-crossover-underlay" d="M 236 158 L 236 224" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
           <path data-edge-from="split" data-edge-to="past" data-edge-key="3" data-edge-id="split-past" data-composition-points="236,158;236,224" data-composition-crossover="halo" data-composition-independent="true" d="M 236 158 L 236 224" class="a-default" data-animate="edge" style="--step: 3;" stroke-width="1.5" marker-start="url(#edge-port-default)" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:4">
-          <path data-graph-role="automatic-crossover-underlay" d="M 60 276 L 60 342" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="daily" data-edge-to="main" data-edge-key="4" data-edge-id="daily-main" data-composition-points="60,276;60,342" data-composition-crossover="halo" data-composition-independent="true" d="M 60 276 L 60 342" class="a-emphasis" data-animate="edge" style="--step: 4;" stroke-width="1.8" marker-start="url(#edge-port-emphasis)" marker-end="url(#arrowhead-emphasis)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 58 276 L 58 342" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="daily" data-edge-to="main" data-edge-key="4" data-edge-id="daily-main" data-composition-points="58,276;58,342" data-composition-crossover="halo" data-composition-independent="true" d="M 58 276 L 58 342" class="a-emphasis" data-animate="edge" style="--step: 4;" stroke-width="1.8" marker-start="url(#edge-port-emphasis)" marker-end="url(#arrowhead-emphasis)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:5">
-          <path data-graph-role="automatic-crossover-underlay" d="M 158 276 L 158 342" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="twins" data-edge-to="read" data-edge-key="5" data-edge-id="twins-read" data-composition-points="158,276;158,342" data-composition-crossover="halo" data-composition-independent="true" d="M 158 276 L 158 342" class="a-default" data-animate="edge" style="--step: 5;" stroke-width="1.5" marker-start="url(#edge-port-default)" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 154 276 L 154 342" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="twins" data-edge-to="read" data-edge-key="5" data-edge-id="twins-read" data-composition-points="154,276;154,342" data-composition-crossover="halo" data-composition-independent="true" d="M 154 276 L 154 342" class="a-default" data-animate="edge" style="--step: 5;" stroke-width="1.5" marker-start="url(#edge-port-default)" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:6">
-          <path data-graph-role="automatic-crossover-underlay" d="M 262 276 L 262 342" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="past" data-edge-to="learn" data-edge-key="6" data-edge-id="past-learn" data-composition-points="262,276;262,342" data-composition-crossover="halo" data-composition-independent="true" d="M 262 276 L 262 342" class="a-default" data-animate="edge" style="--step: 6;" stroke-width="1.5" marker-start="url(#edge-port-default)" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 264 276 L 264 342" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="past" data-edge-to="learn" data-edge-key="6" data-edge-id="past-learn" data-composition-points="264,276;264,342" data-composition-crossover="halo" data-composition-independent="true" d="M 264 276 L 264 342" class="a-default" data-animate="edge" style="--step: 6;" stroke-width="1.5" marker-start="url(#edge-port-default)" marker-end="url(#arrowhead)"/>
         </g>
 
         <!-- Components -->
@@ -1176,52 +1176,52 @@ opened. The complete license is preserved in
           <text x="24" y="144" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="278">nobody is in two sets</text>
         </g>
 
-        <g id="node-daily" data-node-id="daily" data-node-label="Everyday" tabindex="0" role="button" aria-label="Focus Everyday, as they come, Tested, fall 2026" aria-pressed="false" data-node-kind="database" data-node-sublabel="as they come" data-node-context="Tested, fall 2026" data-node-card="">
-          <title>Everyday · as they come · Tested, fall 2026</title>
-          <rect x="18" y="224" width="84" height="52" rx="8" class="c-mask"/>
-          <rect x="18" y="224" width="84" height="52" rx="8" class="c-database" data-animate="node" style="--step: 2; --flow-node-name: archify-relay-node-2;" stroke-width="1.5"/>
-          <text data-node-label="" x="30" y="245.5" class="t-primary" font-size="13.1" font-weight="600" text-anchor="start" data-card-width="66">Everyday</text>
-          <text x="30" y="262" class="t-muted" font-size="9" text-anchor="start" data-card-width="66">as they come</text>
+        <g id="node-daily" data-node-id="daily" data-node-label="Everyday" tabindex="0" role="button" aria-label="Focus Everyday, as they come, Fall 2026" aria-pressed="false" data-node-kind="database" data-node-sublabel="as they come" data-node-context="Fall 2026" data-node-card="">
+          <title>Everyday · as they come · Fall 2026</title>
+          <rect x="14" y="224" width="88" height="52" rx="8" class="c-mask"/>
+          <rect x="14" y="224" width="88" height="52" rx="8" class="c-database" data-animate="node" style="--step: 2; --flow-node-name: archify-relay-node-2;" stroke-width="1.5"/>
+          <text data-node-label="" x="26" y="245.5" class="t-primary" font-size="13.9" font-weight="600" text-anchor="start" data-card-width="70">Everyday</text>
+          <text x="26" y="262" class="t-muted" font-size="9.5" text-anchor="start" data-card-width="70">as they come</text>
         </g>
 
-        <g id="node-twins" data-node-id="twins" data-node-label="Twins" tabindex="0" role="button" aria-label="Focus Twins, two people, Tested, fall 2026" aria-pressed="false" data-node-kind="database" data-node-sublabel="two people" data-node-context="Tested, fall 2026" data-node-card="">
-          <title>Twins · two people · Tested, fall 2026</title>
-          <rect x="116" y="224" width="84" height="52" rx="8" class="c-mask"/>
-          <rect x="116" y="224" width="84" height="52" rx="8" class="c-database" data-animate="node" style="--step: 3; --flow-node-name: archify-relay-node-3;" stroke-width="1.5"/>
-          <text data-node-label="" x="128" y="245.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="66">Twins</text>
-          <text x="128" y="262" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="66">two people</text>
+        <g id="node-twins" data-node-id="twins" data-node-label="Twins" tabindex="0" role="button" aria-label="Focus Twins, two people, Fall 2026" aria-pressed="false" data-node-kind="database" data-node-sublabel="two people" data-node-context="Fall 2026" data-node-card="">
+          <title>Twins · two people · Fall 2026</title>
+          <rect x="110" y="224" width="88" height="52" rx="8" class="c-mask"/>
+          <rect x="110" y="224" width="88" height="52" rx="8" class="c-database" data-animate="node" style="--step: 3; --flow-node-name: archify-relay-node-3;" stroke-width="1.5"/>
+          <text data-node-label="" x="122" y="245.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="70">Twins</text>
+          <text x="122" y="262" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="70">two people</text>
         </g>
 
-        <g id="node-past" data-node-id="past" data-node-label="Past" tabindex="0" role="button" aria-label="Focus Past, a year before, Settled" aria-pressed="false" data-node-kind="database" data-node-sublabel="a year before" data-node-context="Settled" data-node-card="">
-          <title>Past · a year before · Settled</title>
-          <rect x="220" y="224" width="84" height="52" rx="8" class="c-mask"/>
-          <rect x="220" y="224" width="84" height="52" rx="8" class="c-database" data-animate="node" style="--step: 4; --flow-node-name: archify-relay-node-4;" stroke-width="1.5"/>
-          <text data-node-label="" x="232" y="245.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="66">Past</text>
-          <text x="232" y="262" class="t-muted" font-size="8.3" text-anchor="start" data-card-width="66">a year before</text>
+        <g id="node-past" data-node-id="past" data-node-label="Past" tabindex="0" role="button" aria-label="Focus Past, all settled, Year before" aria-pressed="false" data-node-kind="database" data-node-sublabel="all settled" data-node-context="Year before" data-node-card="">
+          <title>Past · all settled · Year before</title>
+          <rect x="220" y="224" width="88" height="52" rx="8" class="c-mask"/>
+          <rect x="220" y="224" width="88" height="52" rx="8" class="c-database" data-animate="node" style="--step: 4; --flow-node-name: archify-relay-node-4;" stroke-width="1.5"/>
+          <text data-node-label="" x="232" y="245.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="70">Past</text>
+          <text x="232" y="262" class="t-muted" font-size="10.4" text-anchor="start" data-card-width="70">all settled</text>
         </g>
 
         <g id="node-main" data-node-id="main" data-node-label="Who wins?" tabindex="0" role="button" aria-label="Focus Who wins?, main result, Architecture component" aria-pressed="false" data-node-kind="backend" data-node-sublabel="main result" data-node-context="Architecture component" data-node-card="">
           <title>Who wins? · main result · Architecture component</title>
-          <rect x="18" y="342" width="84" height="52" rx="8" class="c-mask"/>
-          <rect x="18" y="342" width="84" height="52" rx="8" class="c-backend" data-animate="node" style="--step: 5; --flow-node-name: archify-relay-node-5;" stroke-width="1.5"/>
-          <text data-node-label="" x="30" y="363.5" class="t-primary" font-size="11.5" font-weight="600" text-anchor="start" data-card-width="66">Who wins?</text>
-          <text x="30" y="380" class="t-muted" font-size="9.8" text-anchor="start" data-card-width="66">main result</text>
+          <rect x="14" y="342" width="88" height="52" rx="8" class="c-mask"/>
+          <rect x="14" y="342" width="88" height="52" rx="8" class="c-backend" data-animate="node" style="--step: 5; --flow-node-name: archify-relay-node-5;" stroke-width="1.5"/>
+          <text data-node-label="" x="26" y="363.5" class="t-primary" font-size="12.3" font-weight="600" text-anchor="start" data-card-width="70">Who wins?</text>
+          <text x="26" y="380" class="t-muted" font-size="10.4" text-anchor="start" data-card-width="70">main result</text>
         </g>
 
         <g id="node-read" data-node-id="read" data-node-label="Can it read?" tabindex="0" role="button" aria-label="Focus Can it read?, same order, Architecture component" aria-pressed="false" data-node-kind="backend" data-node-sublabel="same order" data-node-context="Architecture component" data-node-card="">
           <title>Can it read? · same order · Architecture component</title>
-          <rect x="116" y="342" width="84" height="52" rx="8" class="c-mask"/>
-          <rect x="116" y="342" width="84" height="52" rx="8" class="c-backend" data-animate="node" style="--step: 6; --flow-node-name: archify-relay-node-6;" stroke-width="1.5"/>
-          <text data-node-label="" x="128" y="363.5" class="t-primary" font-size="9" font-weight="600" text-anchor="start" data-card-width="66">Can it read?</text>
-          <text x="128" y="380" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="66">same order</text>
+          <rect x="110" y="342" width="88" height="52" rx="8" class="c-mask"/>
+          <rect x="110" y="342" width="88" height="52" rx="8" class="c-backend" data-animate="node" style="--step: 6; --flow-node-name: archify-relay-node-6;" stroke-width="1.5"/>
+          <text data-node-label="" x="122" y="363.5" class="t-primary" font-size="9.5" font-weight="600" text-anchor="start" data-card-width="70">Can it read?</text>
+          <text x="122" y="380" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="70">same order</text>
         </g>
 
-        <g id="node-learn" data-node-id="learn" data-node-label="GBM+Google" tabindex="0" role="button" aria-label="Focus GBM+Google, learns here, Architecture component" aria-pressed="false" data-node-kind="backend" data-node-sublabel="learns here" data-node-context="Architecture component" data-node-card="">
-          <title>GBM+Google · learns here · Architecture component</title>
-          <rect x="220" y="342" width="84" height="52" rx="8" class="c-mask"/>
-          <rect x="220" y="342" width="84" height="52" rx="8" class="c-backend" data-animate="node" style="--step: 7; --flow-node-name: archify-relay-node-7;" stroke-width="1.5"/>
-          <text data-node-label="" x="232" y="363.5" class="t-primary" font-size="9.9" font-weight="600" text-anchor="start" data-card-width="66">GBM+Google</text>
-          <text x="232" y="380" class="t-muted" font-size="9.8" text-anchor="start" data-card-width="66">learns here</text>
+        <g id="node-learn" data-node-id="learn" data-node-label="How to mix?" tabindex="0" role="button" aria-label="Focus How to mix?, GBM + Google, Architecture component" aria-pressed="false" data-node-kind="backend" data-node-sublabel="GBM + Google" data-node-context="Architecture component" data-node-card="">
+          <title>How to mix? · GBM + Google · Architecture component</title>
+          <rect x="220" y="342" width="88" height="52" rx="8" class="c-mask"/>
+          <rect x="220" y="342" width="88" height="52" rx="8" class="c-backend" data-animate="node" style="--step: 7; --flow-node-name: archify-relay-node-7;" stroke-width="1.5"/>
+          <text data-node-label="" x="232" y="363.5" class="t-primary" font-size="10.3" font-weight="600" text-anchor="start" data-card-width="70">How to mix?</text>
+          <text x="232" y="380" class="t-muted" font-size="9.5" text-anchor="start" data-card-width="70">GBM + Google</text>
         </g>
 
         <!-- Connection labels -->
@@ -1234,14 +1234,14 @@ opened. The complete license is preserved in
 
 
         <!-- Boundary labels (foreground masks keep routes out of titles) -->
-        <g data-graph-role="structural-frame-label" data-composition-frame-id="0" data-composition-frame-kind="security-group" data-composition-frame-label="Tested, fall 2026">
-          <rect data-graph-role="structural-frame-label-mask" x="14" y="204" width="101.8" height="16" rx="3" class="c-mask"/>
-          <text data-boundary-label="" x="18" y="217" class="t-security" font-size="9" font-weight="600">Tested, fall 2026</text>
+        <g data-graph-role="structural-frame-label" data-composition-frame-id="0" data-composition-frame-kind="security-group" data-composition-frame-label="Fall 2026">
+          <rect data-graph-role="structural-frame-label-mask" x="10" y="204" width="58.6" height="16" rx="3" class="c-mask"/>
+          <text data-boundary-label="" x="14" y="217" class="t-security" font-size="9" font-weight="600">Fall 2026</text>
         </g>
 
-        <g data-graph-role="structural-frame-label" data-composition-frame-id="1" data-composition-frame-kind="region" data-composition-frame-label="Settled">
-          <rect data-graph-role="structural-frame-label-mask" x="244" y="204" width="47.8" height="16" rx="3" class="c-mask"/>
-          <text data-boundary-label="" x="248" y="217" class="t-cloud" font-size="9" font-weight="600">Settled</text>
+        <g data-graph-role="structural-frame-label" data-composition-frame-id="1" data-composition-frame-kind="region" data-composition-frame-label="Year before">
+          <rect data-graph-role="structural-frame-label-mask" x="242.6" y="204" width="69.4" height="16" rx="3" class="c-mask"/>
+          <text data-boundary-label="" x="246.6" y="217" class="t-cloud" font-size="9" font-weight="600">Year before</text>
         </g>
 
         <!-- Legend -->

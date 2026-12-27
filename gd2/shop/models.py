@@ -1,0 +1,522 @@
+"""The trained contestants and the reference lines: regression, GBM, GBM with words, GBM told the facts, and GBM + Google.
+
+    python -m gd2.shop.models               train on the store, write data/models/estimates.json
+    python -m gd2.shop.models --look SET    compare the saved estimates with the truth (SET: past, everyday, twin)
+
+Everything that learns, learns from lines whose outcome the shop knew before the first test order. Only two functions read `data/hidden/`:
+`facts_told`, for the reference line `gbm_facts`, and `true_odds`, for scoring. Training calls neither of them.
+
+Importing this file needs no ML library; everything but `answers` needs the extra `ml`.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import time
+from collections.abc import Mapping, Sequence
+from dataclasses import asdict, dataclass, replace
+from importlib.metadata import version
+from pathlib import Path
+from typing import TYPE_CHECKING, Any
+
+from ..run import answered, load_run, write_atomic
+from ..schema import DATA_DIR
+from .estimates import ESTIMATES, load, store_hash
+from .store import STORE_DIR, Store, load_store
+
+try:
+    import numpy as np
+except ImportError:  # reports only read files
+    np = None  # type: ignore[assignment]
+if TYPE_CHECKING:
+    import pandas as pd
+
+    from .table import Array, Table
+    from .words import Words
+
+TRUTH = DATA_DIR / "hidden" / "truth.jsonl"
+SEED = 1
+FOLDS = 5  # for estimates of past lines from copies that never saw the customer
+BAG = 3  # boosters that share the final settings and are averaged
+WINDOWS = 4  # stretches of the last year on which settings are judged
+WINDOW_DAYS = 90
+MOST_TREES, PATIENCE = 3000, 100
+CLIP = 0.001  # chances are moved this far from 0 and 1 before taking the logit
+RIDGES = (3.0, 30.0, 100.0, 300.0, 1000.0, 3000.0)
+STACK_RIDGES = (0.3, 1.0, 3.0, 10.0, 30.0, 100.0)
+CONTESTANTS = ("regression", "gbm", "gbm_text", "gbm_facts", "product_rate")
+
+
+def logit(p: Any) -> Array:
+    p = np.clip(np.asarray(p, dtype=float), CLIP, 1 - CLIP)
+    return np.log(p / (1 - p))
+
+
+def sigmoid(z: Array) -> Array:
+    return 1 / (1 + np.exp(-np.clip(z, -35, 35)))
+
+
+def log_loss(p: Array, hit: Array) -> float:
+    p = np.clip(p, 1e-6, 1 - 1e-6)
+    return float(-np.log(np.where(hit, p, 1 - p)).mean())
+
+
+# --- logistic regression ----------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class Logistic:
+    mean: Array
+    sd: Array
+    weights: Array  # per standard deviation, the intercept first
+
+    def predict(self, x: Array) -> Array:
+        return sigmoid(np.concatenate([self.weights[0] + standard(x[i : i + 20_000], self.mean, self.sd) @ self.weights[1:] for i in range(0, max(1, len(x)), 20_000)]))
+
+
+def standard(x: Array, mean: Array, sd: Array) -> Array:
+    """Values beyond 6 standard deviations are pulled in: a straight line should not follow them."""
+    return np.clip((np.asarray(x, dtype=float) - mean) / sd, -6, 6)
+
+
+def fit_logistic(x: Array, hit: Array, ridge: float, start: Array | None = None, steps: int = 25) -> Logistic:
+    """Newton's method, with a penalty on standardised weights and none on the intercept."""
+    x, hit = np.asarray(x), np.asarray(hit, dtype=float)
+    mean, sd = x.mean(axis=0, dtype=float), x.std(axis=0, dtype=float)
+    sd = np.where(sd < 1e-9, 1.0, sd)
+    width = x.shape[1] + 1
+    penalty = np.full(width, float(ridge))
+    penalty[0] = 1e-6
+    weights = np.zeros(width) if start is None else start.copy()
+    for _ in range(steps):
+        gradient, curvature = -penalty * weights, np.diag(penalty)
+        for i in range(0, len(x), 20_000):
+            z = np.concatenate([np.ones((len(x[i : i + 20_000]), 1)), standard(x[i : i + 20_000], mean, sd)], axis=1)
+            p = sigmoid(z @ weights)
+            gradient += z.T @ (hit[i : i + 20_000] - p)
+            curvature += (z.T * (p * (1 - p))) @ z
+        step = np.linalg.solve(curvature, gradient)
+        weights = weights + step
+        if np.abs(step).max() < 1e-5:
+            break
+    return Logistic(mean, sd, weights)
+
+
+class Design:
+    """The table in the form that a regression needs: a column for each code, long-tailed amounts on a log scale, gaps filled with the
+    average and marked. What to do with a column is decided on the rows that are learned from."""
+
+    def __init__(self, frame: pd.DataFrame, rows: Array) -> None:
+        from .table import KINDS
+
+        known = frame.iloc[rows]
+        self.kinds, self.amounts, seen = {}, [], set()
+        for name in frame.columns:
+            values = known[name].to_numpy()
+            if name in KINDS:
+                level, count = np.unique(values, return_counts=True)
+                self.kinds[name] = level[count >= max(20, len(rows) // 2000)]
+                continue
+            there = ~np.isnan(values)
+            if not there.any() or np.ptp(values[there]) == 0 and there.all():
+                continue
+            low, high = values[there].min(), values[there].max()
+            long = low >= 0 and high > 10
+            gaps = (~there).tobytes()
+            marked = not there.all() and gaps not in seen
+            seen.add(gaps)
+            self.amounts.append((name, long, float((np.log1p(values[there]) if long else values[there]).mean(dtype=float)), marked))
+
+    def __call__(self, frame: pd.DataFrame, rows: Array) -> Array:
+        columns = []
+        for name, long, mean, marked in self.amounts:
+            values = frame[name].to_numpy()[rows]
+            gap = np.isnan(values)
+            columns.append(np.where(gap, mean, np.log1p(np.maximum(values, 0)) if long else values).astype(np.float32))
+            if marked:
+                columns.append(gap.astype(np.float32))
+        for name, levels in self.kinds.items():
+            values = frame[name].to_numpy()[rows]
+            columns += [(values == level).astype(np.float32) for level in levels]
+        return np.stack(columns, axis=1) if columns else np.zeros((len(rows), 0), np.float32)
+
+
+def regression(frame: pd.DataFrame, rows: Array, hit: Array, asked: Array, ridge: float) -> Array:
+    design = Design(frame, rows)
+    return fit_logistic(design(frame, rows), hit, ridge).predict(design(frame, asked))
+
+
+# --- boosted trees ------------------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class Settings:
+    """Named as in LightGBM, except `codes`: whether names (category, brand and the like) are offered as such, beside their figures."""
+
+    num_leaves: int = 15
+    min_data_in_leaf: int = 100
+    feature_fraction: float = 0.2  # columns drawn for each tree
+    lambda_l2: float = 10.0
+    learning_rate: float = 0.04
+    bagging_fraction: float = 0.7
+    codes: bool = True
+    trees: int = MOST_TREES
+
+
+GRID = tuple(Settings(leaves, rows, columns, l2, codes=codes) for leaves, rows, columns, l2, codes in (
+    (4, 100, 0.2, 10, True), (8, 100, 0.2, 10, True), (15, 100, 0.2, 10, True), (31, 100, 0.2, 10, True), (63, 200, 0.2, 30, True),
+    (8, 100, 0.05, 10, True), (15, 100, 0.05, 10, True), (31, 200, 0.05, 30, True), (8, 100, 0.6, 10, True), (15, 300, 0.6, 100, True),
+    (15, 500, 0.2, 100, True), (31, 1000, 0.1, 100, True), (8, 100, 0.2, 10, False), (15, 100, 0.2, 10, False), (31, 300, 0.1, 30, False),
+))  # fmt: skip
+
+
+def boosted(frame: pd.DataFrame, rows: Array, hit: Array, settings: Settings, watch: tuple[Array, Array] | None = None, seed: int = SEED, threads: int = 0) -> Any:
+    """A LightGBM booster, the same for the same input. With `watch` (rows, outcomes) it stops 100 trees after the lowest log loss there
+    and keeps the losses in `.losses`."""
+    import lightgbm
+
+    from .table import KINDS
+
+    params = {k: v for k, v in asdict(settings).items() if k not in ("trees", "codes")}
+    params |= {"objective": "binary", "metric": "binary_logloss", "bagging_freq": 1, "seed": seed, "deterministic": True, "force_row_wise": True,
+               "num_threads": threads, "verbosity": -1, "cat_smooth": 50, "cat_l2": 30, "min_data_per_group": 100, "max_bin": 127}  # fmt: skip
+    names = columns_for(frame, settings)
+    kinds = [names.index(k) for k in KINDS if k in names]
+    make = lambda r, y, **more: lightgbm.Dataset(frame[names].to_numpy(np.float32)[r], np.asarray(y, dtype=float), categorical_feature=kinds, **more)  # noqa: E731
+    data = make(rows, hit)
+    if watch is None:
+        return lightgbm.train(params, data, settings.trees)
+    losses: dict[str, Any] = {}
+    model = lightgbm.train(params, data, settings.trees, valid_sets=[make(*watch, reference=data)],
+                           callbacks=[lightgbm.early_stopping(PATIENCE, verbose=False), lightgbm.record_evaluation(losses)])  # fmt: skip
+    model.losses = losses["valid_0"]["binary_logloss"]
+    return model
+
+
+def columns_for(frame: pd.DataFrame, settings: Settings) -> list[str]:
+    from .table import KINDS
+
+    return [c for c in frame.columns if settings.codes or c not in KINDS]
+
+
+def estimate(models: Sequence[Any], frame: pd.DataFrame, rows: Array, settings: Settings) -> Array:
+    """The average of the boosters, on the logit scale."""
+    x = frame[columns_for(frame, settings)].to_numpy(np.float32)[rows]
+    return sigmoid(np.mean([m.predict(x, raw_score=True, num_iteration=settings.trees) for m in models], axis=0))
+
+
+# --- choosing settings on the past --------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class Window:
+    """Settings are judged on `asked`: the lines that one group of customers ordered in some months. `rows` is what the shop could learn
+    from when those months began, without these customers."""
+
+    rows: Array
+    hit: Array
+    asked: Array
+    truth: Array
+
+
+def windows(table: Table, count: int = WINDOWS, days: int = WINDOW_DAYS) -> list[Window]:
+    """The last year of settled lines in equal stretches, each with another group of customers."""
+    from .table import DAY, SETTLED
+    from .words import customer_folds
+
+    group = customer_folds(table.customers, count, seed=2)
+    end = table.cutoff - SETTLED * DAY
+    out = []
+    for i in range(count):
+        start = end - (count - i) * days * DAY
+        rows, hit = table.settled(start)
+        keep = group[rows] != i
+        later, truth = table.settled(since=start)
+        here = (table.at[later] < start + days * DAY) & (group[later] == i)
+        out.append(Window(rows[keep], hit[keep], later[here], truth[here]))
+    return out
+
+
+def choose_settings(frames: Sequence[pd.DataFrame], parts: Sequence[Window], grid: Sequence[Settings] = GRID, threads: int = 0) -> tuple[Settings, list[dict[str, Any]], Array]:
+    """The settings and number of trees with the lowest log loss over all windows, everything tried, and the winner's estimates."""
+    tried, best = [], None
+    for settings in grid:
+        models = [boosted(f, w.rows, w.hit, settings, (w.asked, w.truth), threads=threads) for f, w in zip(frames, parts)]
+        longest = max(len(m.losses) for m in models)
+        curves = np.array([np.r_[m.losses, np.full(longest - len(m.losses), m.losses[-1])] for m in models])
+        mean = np.average(curves, axis=0, weights=[len(w.asked) for w in parts])
+        done = replace(settings, trees=int(mean.argmin()) + 1)
+        tried.append(asdict(done) | {"log_loss": round(float(mean.min()), 6)})
+        if best is None or mean.min() < best[0]:
+            best = mean.min(), done, models
+    _, settings, models = best
+    return settings, tried, np.concatenate([estimate([m], f, w.asked, settings) for m, f, w in zip(models, frames, parts)])
+
+
+def choose_ridge(frame: pd.DataFrame, parts: Sequence[Window], ridges: Sequence[float] = RIDGES) -> tuple[float, list[dict[str, Any]], Array]:
+    found: dict[float, list[Array]] = {r: [] for r in ridges}
+    for w in parts:
+        design, start = Design(frame, w.rows), None
+        known, asked = design(frame, w.rows), design(frame, w.asked)
+        for ridge in sorted(ridges, reverse=True):
+            model = fit_logistic(known, w.hit, ridge, start)
+            start = model.weights
+            found[ridge].append(model.predict(asked))
+    truth = np.concatenate([w.truth for w in parts])
+    tried = [{"ridge": r, "log_loss": round(log_loss(np.concatenate(found[r]), truth), 6)} for r in ridges]
+    best = min(tried, key=lambda t: t["log_loss"])["ridge"]
+    return best, tried, np.concatenate(found[best])
+
+
+@dataclass(frozen=True)
+class Calibration:
+    """Learned on the windows, a year of orders that the models had not seen: chance = sigmoid(shift + slope * logit)."""
+
+    shift: float
+    slope: float
+
+    def __call__(self, p: Array) -> Array:
+        return sigmoid(self.shift + self.slope * logit(p))
+
+
+def calibrate(p: Array, hit: Array) -> Calibration:
+    m = fit_logistic(logit(p)[:, None], hit, 1e-6)
+    slope = float(m.weights[1] / m.sd[0])
+    return Calibration(float(m.weights[0] - slope * m.mean[0]), slope)
+
+
+# --- training -----------------------------------------------------------------------------------------
+
+
+def build(store_dir: Path = STORE_DIR, grid: Sequence[Settings] = GRID, ridges: Sequence[float] = RIDGES, bag: int = BAG, threads: int = 0, say=lambda *a: None) -> dict[str, Any]:  # noqa: ANN001
+    """Everything in estimates.json but `gbm_facts`. Reads the store only."""
+    import pandas as pd
+
+    from . import table as tables
+    from .words import Words, customer_folds
+
+    began = time.time()
+    tell = lambda text: say(f"{time.time() - began:6.0f} s  {text}")  # noqa: E731
+    store = load_store(store_dir)
+    table = tables.build(store)
+    frame, (rows, hit), test = table.frame, table.settled(), table.test
+    past = np.array([table.row_of["/".join(k)] for k in store.past], dtype=int)
+    if set(table.customers[past]) & set(table.customers[test]):
+        raise ValueError("a customer is in both the test and the past set")
+    if not np.isin(past, rows).all():
+        raise ValueError("a past line was not settled before the first test order")
+    tell(f"table: {frame.shape[1]} columns, {len(rows):,} settled lines, {hit.mean():.1%} came back")
+    words = Words(store, table)
+    tell("words read")
+
+    parts = windows(table)
+    truth = np.concatenate([w.truth for w in parts])
+    ridge, ridges_tried, by_line = choose_ridge(frame, parts, ridges)
+    tell(f"regression: penalty {ridge:g}")
+    settings, tried, by_gbm = choose_settings([frame] * len(parts), parts, grid, threads)
+    tell(f"gbm: {settings}")
+    # The words get the same settings, a finer draw of columns and a simpler and a richer neighbour. The rows of each frame are its own.
+    told = [_with_words(frame, words, w.rows, w.hit, w.asked) for w in parts]
+    near = tuple(dict.fromkeys([replace(settings, trees=MOST_TREES), replace(settings, trees=MOST_TREES, feature_fraction=settings.feature_fraction * 2 if settings.feature_fraction < 0.5 else 1.0),
+                                replace(settings, trees=MOST_TREES, num_leaves=max(2, settings.num_leaves // 2)), replace(settings, trees=MOST_TREES, num_leaves=2 * settings.num_leaves + 1)]))  # fmt: skip
+    text_settings, text_tried, by_text = choose_settings([f for f, _ in told], [w for _, w in told], near, threads)
+    tell(f"gbm_text: {text_settings}")
+    judged = {"regression": by_line, "gbm": by_gbm, "gbm_text": by_text}
+    fixes = {name: calibrate(p, truth) for name, p in judged.items()}
+
+    def fit(rows: Array, hit: Array, asked: Array) -> dict[str, Array]:
+        """All three, learned from `rows`, for `asked`."""
+        models = [boosted(frame, rows, hit, settings, seed=SEED + i, threads=threads) for i in range(bag)]
+        joined, w = _with_words(frame, words, rows, hit, asked)
+        readers = [boosted(joined, w.rows, w.hit, text_settings, seed=SEED + i, threads=threads) for i in range(bag)]
+        gain.append(_importance(models, columns_for(frame, settings)) | {"text: " + k: v for k, v in _importance(readers, columns_for(joined, text_settings)).items()})
+        return {"regression": regression(frame, rows, hit, asked, ridge), "gbm": estimate(models, frame, asked, settings), "gbm_text": estimate(readers, joined, w.asked, text_settings)}
+
+    gain: list[dict[str, float]] = []
+    final = fit(rows, hit, test)
+    tell("final models")
+    held_out = {name: np.zeros(len(past)) for name in final}
+    fold = dict(zip(table.customers, customer_folds(table.customers, FOLDS)))
+    fold_of_rows, fold_of_past = (np.array([fold[c] for c in table.customers[r]]) for r in (rows, past))
+    for k in range(FOLDS):
+        mine = fold_of_past == k
+        if mine.any():
+            for name, p in fit(rows[fold_of_rows != k], hit[fold_of_rows != k], past[mine]).items():
+                held_out[name][mine] = p
+        tell(f"copy {k + 1} of {FOLDS}")
+    came_back = dict(zip(rows, hit))
+    keys = lambda at, p: {table.keys[i]: round(float(v), 6) for i, v in zip(at, p)}  # noqa: E731
+    rate = frame["product_rate"].to_numpy()
+    return {
+        "meta": {
+            "store_hash": store_hash(store_dir), "seed": SEED, "cutoff": str(np.datetime64(table.cutoff, "s")), "learned_lines": len(rows), "learned_returns": int(hit.sum()),
+            "columns": frame.shape[1], "text_columns": told[0][0].shape[1] - frame.shape[1],
+            "made_with": {k: version(k) for k in ("lightgbm", "numpy", "pandas", "scikit-learn")},
+            "settings": {"regression": {"ridge": ridge}, "gbm": asdict(settings) | {"bag": bag}, "gbm_text": asdict(text_settings) | {"bag": bag}},
+            "validation": {
+                "windows": [{"learned": len(w.rows), "judged": len(w.asked), "returns": int(w.truth.sum())} for w in parts],
+                "models": {name: {"log_loss": round(log_loss(p, truth), 6), "log_loss_calibrated": round(log_loss(fixes[name](p), truth), 6), "auroc": round(auroc(p, truth), 5)} for name, p in judged.items()}
+                | {"product_rate": {"log_loss": round(log_loss(np.concatenate([rate[w.asked] for w in parts]), truth), 6), "auroc": round(auroc(np.concatenate([rate[w.asked] for w in parts]), truth), 5)}},
+                "tried": {"regression": ridges_tried, "gbm": tried, "gbm_text": text_tried},
+            },
+            "calibration": {name: asdict(c) for name, c in fixes.items()}, "importance": gain[0],
+        },
+        "test": {name: keys(test, fixes[name](p)) for name, p in final.items()} | {"product_rate": keys(test, rate[test])},
+        "past": {name: keys(past, fixes[name](p)) for name, p in held_out.items()} | {"product_rate": keys(past, rate[past])},
+        "past_returned": [table.keys[i] for i in past if came_back[i]],
+        "past_customer": {table.keys[i]: str(table.customers[i]) for i in past},
+    }  # fmt: skip
+
+
+def _with_words(frame: pd.DataFrame, words: Words, rows: Array, hit: Array, asked: Array) -> tuple[pd.DataFrame, Window]:
+    """A smaller table with the text columns, for `rows` and then `asked`, and where they are in it."""
+    import pandas as pd
+
+    both = np.r_[rows, asked]
+    joined = pd.concat([frame.iloc[both].reset_index(drop=True), words.columns(rows, hit, asked)], axis=1)
+    return joined, Window(np.arange(len(rows)), hit, np.arange(len(rows), len(both)), np.zeros(0, bool))
+
+
+def _importance(models: Sequence[Any], names: list[str], most: int = 40) -> dict[str, float]:
+    gain = np.mean([m.feature_importance("gain") for m in models], axis=0)
+    share = gain / max(gain.sum(), 1e-9)
+    return {names[i]: round(float(share[i]), 4) for i in np.argsort(-share, kind="stable")[:most]}
+
+
+def auroc(p: Array, hit: Array) -> float:
+    from scipy.stats import rankdata
+
+    hit = np.asarray(hit, dtype=bool)
+    n = hit.sum()
+    return float((rankdata(p)[hit].sum() - n * (n + 1) / 2) / (n * (len(hit) - n)))
+
+
+# --- with Google's answers ------------------------------------------------------------------------------
+
+Answers = Mapping[str, Mapping[str, float]]
+
+
+def answers(run_dir: Path, condition: str = "messy") -> dict[str, dict[str, float]]:
+    """{checkout_id or "order_id/line_id": {"returned", "return_risk", "clash"}}, without failed requests."""
+    out = {}
+    for item_id, result in load_run(run_dir)[1].items():
+        name, _, key = item_id.partition(":")
+        if name == condition and answered(result):
+            given = result.response["answers"]
+            out[key] = {q: float(a["noul"] if "noul" in a else a["score"]) for q, a in given.items()}
+    return out
+
+
+def combine(estimates: Mapping[str, Any], past_answers: Answers, test_answers: Answers) -> dict[str, Any]:
+    """GBM + Google, and the same formula without Google: two penalised logistic regressions, learned on the past lines that Google answered.
+    Inputs are the logit of the GBM's estimate (for past lines from a copy that never saw the customer), the logits of Google's `returned`
+    and `clash`, and its `return_risk`."""
+    known, asked = sorted(past_answers), sorted(test_answers)
+    past, test = estimates["past"]["gbm"], estimates["test"]["gbm"]
+    if unknown := [k for k in known if k not in past] + [k for k in asked if k not in test]:
+        raise ValueError(f"no estimate of the GBM for {len(unknown)} answered orders, such as {unknown[0]}")
+    returned = set(estimates["past_returned"])
+    hit = np.array([k in returned for k in known])
+    customers = [estimates["past_customer"][k] for k in known]
+    questions = [q for q in ("returned", "return_risk", "clash") if all(q in a for a in (*past_answers.values(), *test_answers.values()))]
+    scale = lambda q, v: v if q == "return_risk" else float(logit(v))  # noqa: E731
+    row = lambda p, a: [float(logit(p)), *(scale(q, a[q]) for q in questions)]  # noqa: E731
+    x, z = np.array([row(past[k], past_answers[k]) for k in known]), np.array([row(test[k], test_answers[k]) for k in asked]).reshape(len(asked), 1 + len(questions))
+    out: dict[str, Any] = {"meta": {"learned_lines": len(known), "learned_returns": int(hit.sum()), "inputs": ["gbm", *questions]}}
+    for name, width in (("gbm_google", x.shape[1]), ("control", 1)):
+        model, ridge = stack(x[:, :width], hit, customers)
+        out[name] = {k: round(float(p), 6) for k, p in zip(asked, model.predict(z[:, :width]))}
+        out["meta"][name] = {"penalty": ridge, "weights": [round(float(w), 5) for w in model.weights], "mean": model.mean.round(5).tolist(), "sd": model.sd.round(5).tolist()}
+    return out
+
+
+def stack(x: Array, hit: Array, customers: Sequence[str]) -> tuple[Logistic, float]:
+    """The regression with the penalty that does best on customers left out."""
+    from .words import customer_folds
+
+    fold = customer_folds(customers, FOLDS)
+    loss = {}
+    for ridge in STACK_RIDGES:
+        guess = np.zeros(len(hit))
+        for k in range(FOLDS):
+            if (fold == k).any():
+                guess[fold == k] = fit_logistic(x[fold != k], hit[fold != k], ridge).predict(x[fold == k])
+        loss[ridge] = log_loss(guess, hit)
+    best = min(loss, key=lambda r: (loss[r], r))
+    return fit_logistic(x, hit, best), best
+
+
+# --- the hidden side: a reference line and the scoring ---------------------------------------------------
+
+
+def facts_told(truth: Path = TRUTH) -> dict[str, tuple[float, float, float, float]]:
+    """HIDDEN. Per order: does the listing clash with something this customer had told the shop, with how many such things, with something that has
+    ended since, or with what was somebody else's problem? Only for `gbm_facts`."""
+    out = {}
+    for r in map(json.loads, truth.read_text(encoding="utf-8").splitlines()):
+        clash = len(set(r["clash"]) & set(r["told"]))
+        out[r["id"]] = float(clash > 0), float(max(0, clash - 1)), float(bool(r["ended"])), float(bool(r["near_miss"]))
+    return out
+
+
+def add_facts(estimates: dict[str, Any], truth: Path = TRUTH) -> dict[str, Any]:
+    """Adds `gbm_facts`: what a perfect reader of the conversations could add to the GBM. Learned like GBM + Google, on the past lines, since
+    the facts are on record only for past and test orders."""
+    from .words import customer_folds
+
+    facts, past, test = facts_told(truth), estimates["past"]["gbm"], estimates["test"]["gbm"]
+    known, asked = sorted(past), sorted(test)
+    if missing := (past.keys() | test.keys()) - facts.keys():
+        raise ValueError(f"{truth} says nothing about {len(missing)} orders, such as {min(missing)}")
+    returned = set(estimates["past_returned"])
+    hit, customers = np.array([k in returned for k in known]), [estimates["past_customer"][k] for k in known]
+    x, z = (np.array([[float(logit(p[k])), *facts[k]] for k in keys]) for keys, p in ((known, past), (asked, test)))
+    model, ridge = stack(x, hit, customers)
+    fold, held_out = customer_folds(customers, FOLDS), np.zeros(len(known))
+    for k in range(FOLDS):
+        held_out[fold == k] = fit_logistic(x[fold != k], hit[fold != k], ridge).predict(x[fold == k])
+    estimates["test"]["gbm_facts"] = {k: round(float(p), 6) for k, p in zip(asked, model.predict(z))}
+    estimates["past"]["gbm_facts"] = {k: round(float(p), 6) for k, p in zip(known, held_out)}
+    estimates["meta"]["settings"]["gbm_facts"] = {"ridge": ridge, "weights": [round(float(w), 5) for w in model.weights], "inputs": ["gbm", "clash", "more clashes", "ended", "near miss"]}
+    return estimates
+
+
+def true_odds(truth: Path = TRUTH) -> dict[str, dict[str, Any]]:
+    """HIDDEN. {id: {"set", "p_return", "returned", "person_id"}}. Only for scoring."""
+    return {r["id"]: {k: r[k] for k in ("set", "p_return", "returned", "person_id")} for r in map(json.loads, truth.read_text(encoding="utf-8").splitlines())}
+
+
+def evaluate(estimates: Mapping[str, Any], which: str = "past", truth: Path = TRUTH) -> dict[str, dict[str, float]]:
+    """Log loss, AUROC and rank correlation with the true odds for each model on one set. The test sets are meant to be scored once, by the report."""
+    from scipy.stats import spearmanr
+
+    odds = {k: v for k, v in true_odds(truth).items() if v["set"] == which}
+    side = estimates["past" if which == "past" else "test"]
+    out = {}
+    for name in [c for c in CONTESTANTS if c in side]:
+        p, hit, true = (np.array([f(k) for k in sorted(odds)]) for f in (side[name].__getitem__, lambda k: odds[k]["returned"], lambda k: odds[k]["p_return"]))
+        out[name] = {"log_loss": log_loss(p, hit), "auroc": auroc(p, hit), "rank": float(spearmanr(p, true)[0]), "mean": float(p.mean()), "came_back": float(hit.mean())}
+    return out
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Train the shop's models on past orders and save their estimates. Needs pip install -e '.[ml]'")
+    parser.add_argument("--store", type=Path, default=STORE_DIR)
+    parser.add_argument("--truth", type=Path, default=TRUTH)
+    parser.add_argument("--out", type=Path, default=ESTIMATES)
+    parser.add_argument("--look", choices=("past", "everyday", "twin"), help="only compare saved estimates with the truth")
+    args = parser.parse_args()
+    if args.look:
+        for name, scores in evaluate(load(args.out, args.store), args.look, args.truth).items():
+            print(f"{name:<13}", *(f"{k} {v:.4f}" for k, v in scores.items()), sep="  ")
+        return
+    made = add_facts(build(args.store, say=lambda text: print(text, flush=True)), args.truth)
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    write_atomic(args.out, json.dumps(made, indent=1) + "\n")
+    meta = made["meta"]
+    print(args.out, json.dumps({k: meta[k] for k in ("settings", "calibration")} | meta["validation"]["models"], indent=1), sep="\n")
+
+
+if __name__ == "__main__":
+    main()

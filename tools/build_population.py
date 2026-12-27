@@ -336,7 +336,7 @@ def fit(cells: list[dict]) -> list[float]:
         full = weight0 * np.concatenate([w, np.ones(len(young))])
         for (f, k), (_mine, there) in masks.items():
             now = full[there].sum() / full[of_age[k.split("|")[0]]].sum()
-            factors[f, k] = float(np.clip(factors[f, k] * (max(wanted[f][k], 1e-4) / max(now, 1e-4)) ** 0.15, 0.6, 1.7))
+            factors[f, k] = float(np.clip(factors[f, k] * (max(wanted[f][k], 1e-4) / max(now, 1e-4)) ** 0.15, 0.75, 1.33))
     w /= np.average(w, weights=base)
     size = (base * w).sum() ** 2 / ((base * w) ** 2).sum() / (base.sum() ** 2 / (base**2).sum())
     print(f"fitted weights from {w.min():.2f} to {w.max():.2f}, effective sample {size:.0%}")

@@ -464,12 +464,14 @@ def clash_of(cases: Sequence[Case]) -> dict[str, Record]:
 
 
 def orders_of(cases: Sequence[Case]) -> Record:
-    """One row per order for scatter plots, without any ID."""
-    names = [k for k in (*ORDER, "google_no_photos") if cases and all(k in c.said for c in cases)]
+    """One row per order for scatter plots, without any ID. Likelihoods in thousandths."""
+    names = [k for k in (*ORDER, "google_no_photos") if any(k in c.said for c in cases)]
     twin = {t: n for n, t in enumerate(sorted({c.truth["twin_id"] for c in cases if c.truth["twin_id"]}))}
-    rows = [[twin.get(c.truth["twin_id"]), c.truth["told_how"], int(bool(c.truth["clash"])), int(c.lead), int(c.truth["returned"]),
-             None if c.clash is None else round(c.clash, 3), *(round(c.said[k], 3) for k in names)] for c in cases]  # fmt: skip
-    return {"columns": ["pair", "told_how", "clash", "false_lead", "returned", "says_clash", *names], "rows": sorted(rows, key=lambda r: (r[0] is not None, r[0] or 0, r[-1]))}
+    small = lambda p: None if p is None else round(1000 * p)  # noqa: E731
+    rows = [[twin.get(c.truth["twin_id"]), c.truth["told_how"], int(bool(c.truth["clash"])), int(c.lead), int(c.truth["returned"]), small(c.clash),
+             *(small(c.said.get(k)) for k in names)] for c in cases]  # fmt: skip
+    at = names.index("true_odds") - len(names) if names else 0
+    return {"columns": ["pair", "told_how", "clash", "false_lead", "returned", "says_clash", *names], "rows": sorted(rows, key=lambda r: (r[0] is not None, r[0] or 0, r[at]))}
 
 
 # --- examples ----------------------------------------------------------------------------------------------------------------------------

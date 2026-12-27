@@ -88,12 +88,18 @@ walk-up, a wool allergy, a mother with arthritis for whom they buy, ordering two
 ## Conversations
 
 Every return opens a case, but only some lead to a conversation *(aim: 40%; no public figure exists, research.md)*; the others use the self-service form and leave one reason code.
-There are also conversations without a return: advice, delivery, exchange, a refused return.
+There are also conversations without a return: advice, delivery, exchange, and **denied returns**.
 
 - **Channels:** email threads (subject, quoted text, signature), chats (short lines, typos, timestamps), phone calls (automatic
   transcript with speech recognition slips, fillers, `[inaudible]`).
 - **Detail** varies from "wrong size" to a page of life story. It depends on the person, not on whether the information matters.
 - **Who says what** comes from chain 7. **How it is said** comes from the phrase bank, the person's voice and the agent's habits.
+- **Denied returns.** A customer wants to send something back and the agent says no, by policy: outside the 30 days (`window`), worn or used (`worn`),
+  opened personal care (`hygiene`), opened food (`opened_food`), clearance sold as final (`final_sale`), damage the customer caused (`customer_damage`), parts or
+  packaging missing (`incomplete`). *(aim: one in eight conversations about sending something back; our judgement.)* Some customers accept it, some argue, some get an exception, a
+  credit or a supervisor, depending on both people. **The tables then count the item as kept**, with no more than "refused" beside it, while the conversation says that the customer
+  was unhappy with it and why. What they say about themselves is as true as in any other conversation, and a circumstance learned this way raises the odds of the next
+  clash just the same. A denial also moves the relationship, and it teaches some customers to ask sooner or to stop asking.
 - Red herrings are common: weather, a holiday, a neighbour's dog. Many conversations hold nothing useful.
 - The reason code in the table is what the agent or the form ticked. It is coarse and sometimes wrong.
 
@@ -114,6 +120,8 @@ or what surrounds it, and an amateur's camera. A photo can
 
 Logistic, all weights in one table (`RETURN_ODDS`): base rate of the category, the person's habit, defect rate, how far the listing
 oversells, size misfit, price against means, gift, impulse, **clash with a circumstance**, **state of the relationship**. The outcome is one draw.
+`p_return` is the chance of a **completed** return: the customer wants to send it back, asks in time, and the shop accepts. What the policy excludes, and the listing says so (final sale,
+opened food, personal care), comes back less often.
 About 15% of order lines come back *(aim)*: online retail reports 19% by value, and a general store sells many goods that rarely do.
 
 ## The test
@@ -167,7 +175,7 @@ JSONL in `store/`, gzipped where large, exactly these fields:
 - **past**: `order_id, line_id`: the settled lines that Google rates too.
 
 `hidden/truth.jsonl`, one line per test and past order: `id` (the checkout's, or `order_id/line_id`), `set` (`everyday|twin|past`), `person_id, p_return, returned, cause, clash[]` (kinds),
-`told[]` (kinds the customer had told by then), `told_how` (`text|photo|both|null`), `ended[]`, `near_miss[]`, `relationship, twin_id, terms{}`.
+`told[]` (kinds the customer had told by then), `told_how` (`text|photo|both|null`), `told_in_denied` (a circumstance was told in a denied return), `ended[]`, `near_miss[]`, `relationship, twin_id, terms{}`.
 
 The trained models get everything tabular, contacts included: number of conversations, channel, topic code, outcome, reason codes, refusals,
 days since the last contact, message and photo counts. Only words and pictures are Google's alone.

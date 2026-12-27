@@ -2,7 +2,7 @@
   "schema_version": 1,
   "diagram_type": "architecture",
   "meta": {
-    "parentHref": "index.html#request",
+    "parentHref": "how.html#request",
     "title": "What Google is sent",
     "locale": "en",
     "output": "request.html",
@@ -125,7 +125,7 @@
       "id": "answer",
       "type": "database",
       "label": "Answers",
-      "sublabel": "a likelihood for each",
+      "sublabel": "likelihoods, and a risk score",
       "pos": [
         18,
         632

@@ -20,9 +20,14 @@ def plain(x: Number, digits: int = 3, sign: bool = False) -> str:
     return show(x[0]) if x[1] is None else f"{show(x[0])} ({show(x[1])} to {show(x[2])})"
 
 
-def percent(x: Number, sign: bool = False) -> str:
-    return plain(x and [None if v is None else 100 * v for v in x], 1, sign).replace(" (", "% (").replace(" to ", "% to ").replace(")", "%)") + (
-        "%" if x and x[1] is None else "")  # fmt: skip
+def percent(x: Number) -> str:
+    if x is None:
+        return "-"
+    return f"{x[0]:.1%}" if x[1] is None else f"{x[0]:.1%} ({x[1]:.1%} to {x[2]:.1%})"
+
+
+def points(x: Number, sign: bool = False) -> str:
+    return plain(x and [None if v is None else 100 * v for v in x], 1, sign)
 
 
 def table(header: Sequence[str], rows: Iterable[Sequence[Any]]) -> list[str]:
@@ -50,7 +55,9 @@ def markdown(r: Record) -> str:
 
 
 def _part(x: Record) -> str:
-    text = percent(x["value"], " minus " in x["what"]) if x["measure"] in ("right", "gap", "lean") else plain(x["value"], 3, " minus " in x["what"])
+    more = " minus " in x["what"]
+    text = (percent(x["value"]) if x["measure"] == "right" and not more else plain(x["value"], 3, more) if x["measure"] in ("rank", "log_odds")
+            else f"{points(x['value'], more or x['measure'] == 'lean')} points")  # fmt: skip
     return f"{x['what']}, {x['on']}: {MEASURE[x['measure']]} {text}, n = {x['n']:,}"
 
 
@@ -67,7 +74,7 @@ def _verdicts(r: Record) -> list[str]:
             ends.append(f"With products redrawn instead of customers: {VERDICT[v['products_redrawn']['verdict']].strip('*')}.")
         if v.get("with_doubt_about_the_weights"):
             ends.append(f"With doubt about the formula's weights: {plain(v['with_doubt_about_the_weights'], 3, True)}.")
-        known = VERDICT[v["verdict"]] + (", so far" if v["provisional"] and v["verdict"] != "waiting" else "")
+        known = ("MOCK: " if r["mock"] else "") + VERDICT[v["verdict"]] + (", so far" if v["provisional"] and v["verdict"] != "waiting" else "")
         rows.append([v["id"], v["question"], known, "<br>".join([*map(_part, v["parts"]), *ends])])
     return out + table(["#", "Question", "Verdict", "Numbers"], rows)
 
@@ -80,8 +87,8 @@ def _scores(r: Record, names: Record) -> list[str]:
         if not s["n"]:
             continue
         out += [f"{percent(s['came_back'])} came back. Saying that of every order would give a log loss of {plain(s['log_loss_of_guessing'])}.", ""]
-        out += table(["", "Ranking score", "AUROC", "Log loss", "Calibration gap", "Too high (+) or low (-)"],
-                     ([names[k], plain(x["rank"]), plain(x["auroc"]), plain(x["log_loss"]), percent(x["gap"]), percent(x["lean"], True)] for k, x in s["of"].items()))  # fmt: skip
+        out += table(["", "Ranking score", "AUROC", "Log loss", "Calibration gap, points", "Too high (+) or low (-), points"],
+                     ([names[k], plain(x["rank"]), plain(x["auroc"]), plain(x["log_loss"]), points(x["gap"]), points(x["lean"], True)] for k, x in s["of"].items()))  # fmt: skip
         main = [d for d in r["differences"][key] if {d["a"], d["b"]} <= set(r["contestants"])]
         out += table(["Difference", "Ranking score", "AUROC", "Log loss"],
                      ([f"{names[d['a']]} minus {names[d['b']]}", plain(d["rank"], 3, True), plain(d["auroc"], 3, True), plain(d["log_loss"], 3, True)] for d in main))  # fmt: skip
@@ -117,8 +124,8 @@ def _evidence(r: Record) -> list[str]:
     e = r["photos"]["everyday"]
     out += ["### What the photos add", "", f"Everyday orders with a photo in view{few(e)}, {e['n']:,}: ranking score {plain(e['rank'])} with photos, "
             f"{plain(e['rank_no_photos'])} without, difference {plain(e['difference'], 3, True)}.", ""]  # fmt: skip
-    out += table(["Twins", "Pairs", "Right with photos", "Right without", "Difference"],
-                 ([x["title"] + few(x), f"{x['pairs']:,}", percent(x["right"]), percent(x["right_no_photos"]), percent(x["difference"], True)] for x in r["photos"]["told"]))  # fmt: skip
+    out += table(["Twins", "Pairs", "Right with photos", "Right without", "Difference, points"],
+                 ([x["title"] + few(x), f"{x['pairs']:,}", percent(x["right"]), percent(x["right_no_photos"]), points(x["difference"], True)] for x in r["photos"]["told"]))  # fmt: skip
     leads = r["false_leads"]
     out += ["### False leads", "", "How much riskier orders with a false lead are rated than others with the same true odds, in log-odds:", ""]
     name = {"any": "any", "ended": "over since", "near_miss": "no problem with this product"}

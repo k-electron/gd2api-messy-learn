@@ -181,7 +181,7 @@ def first_name(rng: Random, sex: str, year: int, group: str = "white", language:
             name = _weighted(rng, SPECIAL[special][year >= 1975][sex == "man"].split(), 12)
         else:
             name = _weighted(rng, _cohort(table, year + rng.randint(-6, 6)), 22)
-        if not taken or name not in taken:
+        if not taken or not any(name[:3] == t[:3] for t in taken):  # nobody lives with a Sofia and a Sophia
             break
     if taken is not None:
         taken.add(name)
@@ -243,7 +243,7 @@ JOBS: dict[str, dict[int, str]] = {
 }
 
 WHERE: dict[tuple[str, str], str] = {
-    ("Northeast", "urban"): "in a row house neighborhood in a big Northeastern city|in an old mill city in New England|a few subway stops from downtown in a Northeastern city|in a small Pennsylvania-style steel city|in a port city in the Northeast",
+    ("Northeast", "urban"): "in a row house neighborhood in a big Northeastern city|in an old mill city in New England|a few subway stops from downtown in a Northeastern city|in an old steel city in the Northeast|in a port city in the Northeast",
     ("Northeast", "suburban"): "in a commuter suburb in the Northeast|in a suburb in New England|on a cul-de-sac in the Northeast|in an older suburb with a train station, in the Northeast|in the suburbs near the Northeast coast",
     ("Northeast", "rural"): "in a small New England town|down a gravel road in the rural Northeast|in dairy country in the Northeast|in the woods in northern New England",
     ("Midwest", "urban"): "in a brick two-flat neighborhood in a big Midwestern city|in a river city in the Midwest|in a Great Lakes city|near the university in a Midwestern college city|in an old factory city in the Midwest",
@@ -263,11 +263,13 @@ HOME_WORDS = {"detached": "house", "attached": "townhouse", "mobile_home": "mobi
 ALOFT = {"small_building": "in a small building", "apartment_block": "in a garden complex", "large_building": "in a big building"}
 
 
-def job_title(person_id: str, code: str | None, schooling: int) -> str | None:
+def job_title(person_id: str, code: str | None, schooling: int, age: int = 40) -> str | None:
     """The same person keeps the same title for the same group."""
     if code not in JOBS:
         return None
     rows = JOBS[code]
+    if code == "MGR" and age < 28:
+        schooling = min(schooling, 1)
     level = max((k for k in rows if k <= schooling), default=min(rows))
     lower = [k for k in rows if k < level]
     rng = Random(f"{person_id}|{code}")
@@ -474,7 +476,7 @@ class Teller:
         self.children = sorted((m for m in self.home if m["relation"] == "child"), key=lambda m: m["born"])
         self.pets = [x for x in person.pets if x["until"] is None and x["name"]]
         self.work = person.states["work"][-1]
-        self.told: set[str] = set()
+        self.married = person.states["partnership"][-1] == "married"
         self.place = rng.choice(WHERE[self.d["region"], self.d["setting"]].split("|"))
 
     # wording
@@ -500,7 +502,7 @@ class Teller:
         return ({"woman": "wife", "man": "husband"}[m["sex"]] if married else self.rng.choice(({"woman": "girlfriend", "man": "boyfriend"}[m["sex"]], "partner"))) + " " + m["name"]
 
     def title(self, code: str | None) -> str | None:
-        return job_title(self.p.person_id, code, {"no high school diploma": 0, "high school": 1, "some college": 2, "bachelor's degree": 3, "graduate degree": 4}[self.d["education"]])
+        return job_title(self.p.person_id, code, {"no high school diploma": 0, "high school": 1, "some college": 2, "bachelor's degree": 3, "graduate degree": 4}[self.d["education"]], self.age)
 
     def roof(self) -> str:
         kind, beds = self.d["home_type"], self.d["bedrooms"]
@@ -509,8 +511,7 @@ class Teller:
             return "a studio"
         size = {1: "one-bedroom ", 2: "two-bedroom ", 3: "three-bedroom ", 4: "four-bedroom ", 5: "five-bedroom "}.get(beds, "") if self.rng.random() < 0.6 else ""
         old = "old " if self.d["built"] <= 1940 and self.rng.random() < 0.6 else "new " if self.d["built"] >= 2020 and self.rng.random() < 0.6 and not size else ""
-        words = f"{old}{size}{word}"
-        text = ("an " if words[0] in "aeio" else "a ") + words
+        text = _a(f"{old}{size}{word}")
         return text + (f" {ALOFT[kind]}" if kind in ALOFT and self.rng.random() < 0.35 else "")
 
     # sentences
@@ -522,11 +523,11 @@ class Teller:
             study = "in graduate school" if self.d["education"] in ("bachelor's degree", "graduate degree") else "still in high school" if self.d["education"] in ("no high school diploma",) and self.age < 20 else "in college"
             options = [f"{{N}} is {age} and {study}, {place}", f"At {age}, {{N}} is {study} and lives {place}"]
         elif self.work in ("full_time", "part_time") and title:
-            part = "part-time " if self.work == "part_time" else ""
-            a = _a(title)
-            options = [f"{{N}}, {age}, works {part}as {a} {place}", f"{{N}} is {age} and lives {place}, where {{s}} work[s] {part}as {a}",
-                       f"At {age}, {{N}} is {a if not part else _a('part-time ' + title)} {place}", f"{{N}} is {_a(age + '-year-old ' + title)} {place}" + (", part-time" if part else ""),
-                       f"{{N}} lives {place}, is {age}, and works {part}as {a}"]
+            part, a = ("part-time ", _a("part-time " + title)) if self.work == "part_time" else ("", _a(title))
+            options = [f"{{N}}, {age}, works {part}as {_a(title)} {place}", f"{{N}} is {age} and lives {place}, where {{s}} work[s] {part}as {_a(title)}",
+                       f"At {age}, {{N}} is {a} {place}", f"{{N}} is {_a(age + '-year-old ' + part + title)} {place}",
+                       f"{{N}} lives {place}, is {age}, and works {part}as {_a(title)}", f"{{N}} works {part}as {_a(title)} {place} and is {age}",
+                       f"{self.place[0].upper() + self.place[1:]}, {{N}}, {age}, earns a living as {a}"]
         elif self.work in ("full_time", "part_time"):
             options = [f"{{N}} is {age}, works{' part-time' if self.work == 'part_time' else ''}, and lives {place}"]
         elif self.work == "retired":
@@ -546,36 +547,71 @@ class Teller:
         return self.say(rng.choice(options))
 
     def household(self) -> str:
+        """Who else is there, and in what kind of home."""
         rng, d, roof = self.rng, self.d, self.roof()
-        married = self.p.states["partnership"][-1] == "married"
-        company, others = [], [m for m in self.home if m["relation"] not in ("partner", "child")]
-        if self.partner:
-            company.append("{p} " + self.spouse(self.partner, married))
-        if self.children:
-            company.append(self.brood(self.children))
+        others = [m for m in self.home if m["relation"] not in ("partner", "child")]
+        mates = [m for m in others if m["relation"] == "housemate"]
         parents = [m for m in others if m["relation"] == "parent"]
-        if len(parents) == 2:
-            company.append("{p} parents")
-        elif parents:
-            company.append("{p} " + {"woman": "mother", "man": "father"}[parents[0]["sex"]])
-        for relation, one, many in (("sibling", "a sibling", "{n} siblings"), ("grandchild", "a grandchild", "{n} grandchildren"), ("grandparent", "a grandparent", "both grandparents"),
-                                    ("housemate", "a roommate", "{n} roommates"), ("relative", "a relative", "{n} relatives")):
-            count = sum(m["relation"] == relation for m in others)
-            if count:
-                company.append(one if count == 1 else many.replace("{n}", _number(count)))
-        if d["place"] == "owning":
-            verb = rng.choice(("own[s]", "own[s]", "[has|have]"))
-        elif d["place"] == "with_family":
-            verb = rng.choice(("live[s] in", "stay[s] in"))
-        else:
-            verb = "rent[s]" if d["place"] == "renting" else "share[s]"
+        kids = [c for c in self.children if _age(c["born"], self.TODAY) < 18]
+        verb = {"owning": rng.choice(("own[s]", "own[s]", "[has|have]")), "renting": "rent[s]", "sharing": "share[s]", "with_family": "live[s] in"}[d["place"]]
+        company = self.company(others)
         if not company:
-            return self.say(rng.choice((f"{{X}} live[s] alone in {roof}", f"{{X}} {verb} {roof} and live[s] there alone", f"{{X}} [has|have] {roof} to {{o}}self")))
+            return self.say(rng.choice((f"{{X}} live[s] alone in {roof}", f"{{X}} {verb} {roof} and live[s] there alone", f"{{X}} [has|have] {roof} to {{o}}self", f"It is just {{o}}, in {roof}")))
         together = _and(company)
-        if d["place"] == "sharing" and any(m["relation"] == "housemate" for m in others):
-            return self.say(f"{{X}} share[s] {roof} with {together}")
-        return self.say(rng.choice((f"{{X}} live[s] with {together} in {roof}", f"{{X}} {verb} {roof}, home also to {together}" if verb != "share[s]" else f"{{X}} live[s] in {roof} with {together}",
-                                    f"At home, in {roof}, there [is|are]".replace("[is|are]", "is" if len(company) == 1 and not (self.children and len(self.children) > 1) else "are") + f" also {together}")))
+        options = [f"{{X}} live[s] with {together} in {roof}", f"{{X}} share[s] {roof} with {together}"]
+        if self.partner:
+            spouse, name = self.spouse(self.partner, self.married), self.partner["name"]
+            their = {"owning": "own", "renting": "rent"}.get(d["place"], "live in")
+            if not others and not self.children:
+                options = [f"{{S}} and {{p}} {spouse} {their} {roof}", f"{{X}} live[s] with {{p}} {spouse} in {roof}", f"It is just {{o}} and {{p}} {spouse}, in {roof}"]
+            elif not others and kids and len(kids) == len(self.children) <= 4:
+                named = self.listed(kids)
+                options = [f"{{S}} and {{p}} {spouse} are raising {named} in {roof}", f"{{X}} [has|have] {_number(len(kids))} {'kid' if len(kids) == 1 else 'kids'} with {{p}} {spouse}: {named}; they {their} {roof}",
+                           f"There are {_number(len(kids) + 2)} of them in {roof}: {{o}}, {{p}} {spouse}, and {named}"]
+            elif len(company) > 2:
+                options.append(f"It is a full house: besides {name}, who is {{p}} {spouse.split(' ')[0]}, there {'is' if len(company) == 2 else 'are'} {_and(company[1:])}")
+        elif kids and not others and len(kids) == len(self.children) <= 4:
+            named = self.listed(kids)
+            options = [f"{{X}} [is|are] raising {named} on {{p}} own in {roof}", f"{{X}} live[s] in {roof} with {named}", f"It is {{o}} and {{p}} {'kid' if len(kids) == 1 else 'kids'}, {named}, in {roof}"]
+        elif parents and len(parents) == len(others) and not self.children:
+            both = "parents" if len(parents) == 2 else {"woman": "mother", "man": "father"}[parents[0]["sex"]]
+            options = [f"{{X}} live[s] with {{p}} {both} in {roof}", f"{{X}} [has|have] a room at {{p}} {both + ('s' if both == 'parents' else '')}'{'' if both == 'parents' else 's'} place, {roof}".replace("parentss'", "parents'"),
+                       f"Home is {{p}} {both}{'' if both == 'parents' else ''}{chr(39) if both == 'parents' else chr(39) + 's'} place, {roof}"]
+            if self.age < 32:
+                options.append(f"{{X}} still live[s] with {{p}} {both}, in {roof}")
+        elif mates and len(mates) == len(others) and not self.children:
+            who = f"a roommate named {mates[0]['name']}" if len(mates) == 1 else f"{_number(len(mates))} roommates"
+            options = [f"{{X}} share[s] {roof} with {who}", f"{{X}} split[s] the {'mortgage' if d['place'] == 'owning' else 'rent'} on {roof} with {who}"]
+        return self.say(rng.choice(options))
+
+    def company(self, others: list[Mapping[str, Any]]) -> list[str]:
+        out = []
+        if self.partner:
+            out.append("{p} " + self.spouse(self.partner, self.married))
+        if self.children:
+            out.append(self.brood(self.children))
+        parents = [m for m in others if m["relation"] == "parent"]
+        if parents:
+            out.append("{p} parents" if len(parents) == 2 else "{p} " + {"woman": "mother", "man": "father"}[parents[0]["sex"]])
+        words = {"sibling": ("sister", "brother", "siblings"), "grandchild": ("granddaughter", "grandson", "grandchildren"), "grandparent": ("grandmother", "grandfather", "grandparents"),
+                 "housemate": ("roommate", "roommate", "roommates"), "relative": ("relative", "relative", "relatives")}
+        for relation, (woman, man, many) in words.items():
+            group = [m for m in others if m["relation"] == relation]
+            if len(group) == 1 and relation == "relative":
+                out.append(f"a relative, {group[0]['name']}," if len(others) > 1 else f"a relative named {group[0]['name']}")
+            elif len(group) == 1:
+                out.append(("a " if relation == "housemate" else "{p} ") + (woman if group[0]["sex"] == "woman" else man) + (" named " if relation == "housemate" else " ") + group[0]["name"])
+            elif group:
+                out.append((f"{_number(len(group))} " if relation in ("housemate", "relative") else "{p} " + _number(len(group)) + " ") + many)
+        return out
+
+    def listed(self, kids: list[Mapping[str, Any]]) -> str:
+        """Names with ages; the ages of babies as when they were born."""
+        ages = [_age(c["born"], self.TODAY) for c in kids]
+        if len(kids) == 1:
+            word = {"woman": "daughter", "man": "son"}[kids[0]["sex"]]
+            return "{p} " + (f"{ages[0]}-year-old" if ages[0] else "baby") + f" {word} {kids[0]['name']}"
+        return _and([f"{c['name']} ({a or 'a baby'})" for c, a in zip(kids, ages)])
 
     def brood(self, children: list[Mapping[str, Any]]) -> str:
         ages = [_age(c["born"], self.TODAY) for c in children]
@@ -594,6 +630,7 @@ class Teller:
         out: list[tuple[float, str]] = []
         p, rng, seen = self.p, self.rng, set()
         final = p.states["partnership"][-1]
+        babies = {c["name"] for c in self.children if _age(c["born"], self.TODAY) == 0}
         for e in reversed(p.life):
             if e.event in seen or e.when > self.TODAY:
                 continue
@@ -610,12 +647,11 @@ class Teller:
                     word = {"woman": "wife", "man": "husband"}[spouse["sex"]] if spouse else "spouse"
                     weight, options = 4.0, [f"{{P}} {word} {note} died {w}", f"{{X}} lost {{p}} {word} {note} {w} and [is|are] still getting used to the quiet"]
                 case "married" if final == "married":
-                    weight, options = 2.2, [f"{{X}} and {note} got married {w}", f"{{X}} married {note} {w}"]
+                    weight, options = 2.2, [f"{{X}} and {note} got married {w}", f"{{X}} married {note} {w}", f"The wedding, {w}, was {_a(rng.choice(('small', 'big', 'courthouse', 'backyard')))} one"]
                 case "moved_in_together" if self.partner and self.partner["name"] == note and final == "partnered":
-                    weight, options = 1.8, [f"{{X}} moved in with {note} {w}", f"{note} moved in {w}"]
-                case "birth" if any(c["name"] == note for c in self.children):
-                    child = next(c for c in self.children if c["name"] == note)
-                    weight, options = 2.5, [f"{note} was born {w}", f"{{P}} {'daughter' if child['sex'] == 'woman' else 'son'} {note} arrived {w} and rearranged everything"]
+                    weight, options = 1.8, [f"{{X}} and {note} moved in together {w}", f"{note} moved in {w}"]
+                case "birth" if any(c["name"] == note for c in self.children) and note not in babies:
+                    weight, options = 2.5, [f"{note} was born {w}", f"{note} arrived {w} and rearranged everything"]
                 case "bought_home":
                     first = note == "first home"
                     weight = 2.5
@@ -625,8 +661,10 @@ class Teller:
                     weight = 2.0 if note == "other_region" else 1.0
                     options = [f"{{X}} moved {far} {w}" if note in ("near", "same_state") else f"{{X}} moved here {far} {w}"]
                 case "job_loss":
-                    again = "new_job" in seen
-                    weight, options = 2.0, [f"{{X}} lost {{p}} job {w}" + (" and took a while to find the next one" if again else ""), f"A layoff {w} " + ("cost {o} a few hard months" if again else "changed the budget at home")]
+                    after = next((x.when for x in p.life if x.event == "new_job" and x.when > e.when), None)
+                    again, slow = after is not None, after is None or (after - e.when).days > 150
+                    how = " and took a while to find the next one" if again and slow else " and had another within weeks" if again and (after - e.when).days < 60 else " and [is|are] still looking" if self.work == "unemployed" else ""
+                    weight, options = 2.0, [f"{{X}} lost {{p}} job {w}{how}", f"A layoff {w} " + ("cost {o} a few hard months" if again and slow else "changed the budget at home")]
                 case "new_job" if self.work in ("full_time", "part_time"):
                     title = self.title(note)
                     if title and note == self.d["occupation"]:
@@ -639,9 +677,9 @@ class Teller:
                 case "graduated":
                     weight, options = 1.2, [f"{{X}} finished high school {w}"]
                 case "child_left_home":
-                    weight, options = 1.3, [f"{note} moved out {w}", f"{{P}} {self.child_word(note)} {note} left home {w}"]
+                    weight, options = 1.3, [f"{{P}} {self.child_word(note)} {note} moved out {w}", f"{{P}} {self.child_word(note)} {note} left home {w}"]
                 case "child_returned" if any(c["name"] == note for c in self.children):
-                    weight, options = 1.8, [f"{note} moved back home {w}", f"{{P}} {self.child_word(note)} {note} is back in {{p}} old room since {w[3:]}" if w.startswith("in ") else f"{note} came back home {w}"]
+                    weight, options = 1.8, [f"{note} moved back in {w}", f"{{P}} {self.child_word(note)} {note} is back in {{p}} old room since {w[3:]}" if w.startswith("in ") else f"{note} came back home {w}"]
                 case "grandchild":
                     weight, options = 1.6, [f"{{X}} became a grandparent again {w}, to {note}" if sum(m["relation"] == "grandchild" for m in self.d["family"]) > 1 else f"{{P}} first grandchild, {note}, was born {w}"]
                 case "bereavement" if note in ("mother", "father"):
@@ -714,8 +752,10 @@ class Teller:
         pace = self.p.orders_per_year
         if pace >= 30:
             out.append(self.say(self.rng.choice(("The delivery drivers know {o} by name", "Hardly a week goes by without a box on the step", "{X} order[s] nearly everything online, down to the dish soap"))))
-        elif pace <= 2.5:
-            out.append(self.say(self.rng.choice(("{X} order[s] online only when the stores nearby have let {o} down", "A box at the door is a rare event", "{X} order[s] maybe twice a year"))))
+        elif pace <= 2.5 and self.rng.random() < 0.6:
+            out.append(self.say(self.rng.choice((
+                "{X} order[s] online only when the stores nearby have let {o} down", "A box at the door is a rare event", "{X} order[s] maybe twice a year", "{X} would rather go to a store and hold the thing first",
+                "{X} forget[s] the password between one order and the next", "Online shopping is a last resort for {o}"))))
         for trait, x in stand_out[:2]:
             middle = typical.get(trait, 0.47)
             if abs(x - middle) > 0.2:
@@ -732,8 +772,15 @@ class Teller:
     def animals(self) -> str | None:
         if not self.pets:
             return None
-        named = [f"a {x['size'] + ' ' if x['size'] in ('small', 'large') and self.rng.random() < 0.5 else ''}{x['kind']} named {x['name']}" for x in self.pets[:3]]
-        return self.say(self.rng.choice((f"{{X}} [has|have] {_and(named)}", f"There [is|are] also".replace("[is|are]", "is" if len(named) == 1 else "are") + f" {_and(named)}")))
+        by_kind: dict[str, list[str]] = {}
+        for x in self.pets:
+            by_kind.setdefault(x["kind"], []).append(x["name"])
+        named = [(f"a {kind} named {them[0]}" if len(them) == 1 else f"{_number(len(them))} {kind}s, {_and(them)}") for kind, them in by_kind.items()]
+        if len(self.pets) == 1:
+            x, kind = self.pets[0], self.pets[0]["kind"]
+            size = {"small": "small ", "giant": "enormous "}.get(x["size"] or "", "")
+            return self.say(self.rng.choice((f"{{X}} [has|have] a {size}{kind} named {x['name']}", f"There is also {x['name']}, a {size}{kind}", f"The {kind}, {x['name']}, runs the place", f"{x['name']} the {kind} gets the best seat")))
+        return self.say(self.rng.choice((f"{{X}} [has|have] {'; '.join(named)}", f"The animals: {'; '.join(named)}")))
 
     def trouble(self) -> str | None:
         """One circumstance, now and then two; now and then one that has ended."""
@@ -772,7 +819,7 @@ class Teller:
             rng.shuffle(middle)
         target = rng.choices((3, 4, 5, 6), (1, 3, 4, 3))[0]
         parts = [self.opener(), *body]
-        names = [x["name"] for x in self.pets]
+        names = [x["name"] for x in self.pets]  # introduced once
         for text in middle:
             if len(parts) >= target - min(1, len(tail)):
                 break

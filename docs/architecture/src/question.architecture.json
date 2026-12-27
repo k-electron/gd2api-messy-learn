@@ -2,7 +2,7 @@
   "schema_version": 1,
   "diagram_type": "architecture",
   "meta": {
-    "parentHref": "index.html#question",
+    "parentHref": "how.html#question",
     "title": "Who gets to see what",
     "locale": "en",
     "output": "question.html",
@@ -34,7 +34,7 @@
     {
       "id": "tables",
       "type": "database",
-      "label": "The shop's tables",
+      "label": "The shop’s tables",
       "sublabel": "orders, returns, products",
       "pos": [
         12,

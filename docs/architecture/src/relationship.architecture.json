@@ -2,7 +2,7 @@
   "schema_version": 1,
   "diagram_type": "architecture",
   "meta": {
-    "parentHref": "index.html#relationship",
+    "parentHref": "how.html#relationship",
     "title": "A customer and the shop",
     "locale": "en",
     "output": "relationship.html",
@@ -35,7 +35,7 @@
       "id": "lapsed",
       "type": "external",
       "label": "Lapsed",
-      "sublabel": "quiet for now",
+      "sublabel": "from any state",
       "pos": [
         192,
         14
@@ -185,12 +185,6 @@
       "to": "gone",
       "fromSide": "right",
       "toSide": "left"
-    },
-    {
-      "id": "wary-lapsed",
-      "from": "wary",
-      "to": "lapsed",
-      "variant": "dashed"
     }
   ]
 }

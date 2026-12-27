@@ -35,9 +35,8 @@ TEST = (date(2026, 9, 1), date(2027, 1, 1))  # the test period, end not included
 PAST = (date(2025, 9, 1), date(2026, 9, 1))
 SETTLED = timedelta(days=45)  # after so long an order is kept or back, whatever the day of the week
 SIZES = {"everyday": 6000, "twin": 1500, "past": 12000}  # what a full build tries for; twins in pairs
-SHARES = {"past": 0.34, "twin": 0.24}  # of customers, at random; the rest are for everyday orders
+SHARES = {"past": 0.36, "twin": 0.15}  # of customers, at random; the rest are for everyday orders
 SAME_PRODUCT = 8  # pairs about one product
-PHOTO_ONLY = 0.34  # of the clashing twins, those told by a picture alone, as far as there are any
 SAME_SUBJECT = 0.5  # of the other twins, those who told something on the same subject
 SIMILAR = 2.0  # twins have orders and conversations within this factor of each other
 TWIN_DAYS = (date(2026, 9, 5), date(2026, 12, 20))

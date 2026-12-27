@@ -56,7 +56,7 @@ def fake_world():
     from gd2.shop.shopping import World
     from gd2.shop.wants import Shelf
 
-    return World(Shelf(load_catalogue(), load_circumstances()), load_agents(), fake_converse, lambda product, cause: ["crack"])
+    return World(Shelf(load_catalogue(), load_circumstances()), load_agents(), fake_converse, lambda product, cause: ["crack"], load_circumstances())
 
 
 @lru_cache(maxsize=1)
