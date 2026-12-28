@@ -15,7 +15,9 @@ const scale = ({ zones, ticks }, marks = '') => `<div class="scale" aria-hidden=
   ${marks}<div class="zones">${zones.map(([kind, label, width]) => `<i class="${kind}" style="width:${width}%">${label}</i>`).join('')}</div>
   <div class="ticks">${ticks.map(([at, label, side = '']) => `<span class="${side}" style="left:${at}%">${label}</span>`).join('')}</div></div>`;
 
-const rankText = (x) => signed(x), pairText = (x) => signed(x, points);
+const three = (x) => x.toFixed(3).replace(/^-(?=0\.000$)/, '').replace('-', '−');
+const rankText = (x) => signed(+x.toFixed(3), three),  // leads of a hundredth matter here, so two places would hide them
+  pairText = (x) => signed(x, points);
 /** Where a value stands on the scale of its card, 0 to 100. The marks between the zones lie where questions.js puts them. */
 const SCALE = {
   around: (zero, reach) => (x) => 50 + ((x - zero) / reach) * 50,
@@ -52,7 +54,17 @@ function finding(q, v, r) {
   const guess = v.mark_met === 1 && v.verdict === 'undecided' && !v.too_few ? ` The mark is met, but it isn’t clear yet that ${q.id === '8' ? 'the GBM' : 'Google'} does better than guessing here.` : '';
   return say + guess + (v.too_few || (v.verdict === 'waiting' && p.n < 30) ? ` That rests on ${few(v.parts)}, too few for a verdict.` : '') + (!['M1', '4', '6'].includes(q.id) && v.note ? ` ${v.note}` : '');
 }
-/** What stands beside the main figure of questions 4 and 6 and decides nothing. */
+/** What stands beside the main figure of questions 1, 4 and 6 and decides nothing. */
+function lead(v, r) {
+  const t = v.against_tables, c = v.could_find, out = [];
+  if (has(t?.value)) out.push(`Against the GBM on tables only, without the columns from the conversations, the difference is ${rankText(t.value[0])}${span(t.value, rankText)}. This has no say in the verdict. We show it because those columns didn’t clearly help the GBM on past orders.${t.note ? ` ${esc(t.note)}` : ''}`);
+  if (v.verdict === 'undecided' && !v.too_few && c) {
+    const often = Math.abs(c.power - 0.8) < 1e-9 ? 'four times out of five' : `${pc(c.power)} of the time`, alike = `${c.agreement > 0.99 ? three(c.agreement) : two(c.agreement)}, where 1 would mean the same line`;
+    out.push(c.difference == null ? `How small a lead this test could have noticed, we can’t say. That depends on how alike Google and the GBM line up the orders. Here it is ${alike}, and that is less than our calculation from before the run covers.`
+      : `How small a lead could this test have noticed? With all everyday orders, a true difference of ${c.difference.toFixed(3)} shows up ${often}, and a smaller one less often. That depends on how alike Google and the GBM line up the orders, which is ${alike}.${c.outside === 'above' ? ' Our calculation from before the run doesn’t go up that far, so the real figure is a little smaller.' : ''}${r.scores.everyday.n < 0.99 * c.orders ? ` Only ${num(r.scores.everyday.n)} of ${num(c.orders)} orders count so far, so for now it takes a larger lead.` : ''}`);
+  }
+  return out;
+}
 const both = (x) => `${pc(x.right.google[0])}${has(x.right.gbm) ? `, and the GBM ${pc(x.right.gbm[0])}` : ''}`;
 function partners(v) {
   const row = (k) => (v.by_partner ?? []).find((x) => x.key === k && !x.few && has(x.right.google)), [fine, over, other] = ['harmless', 'ended', 'other_person'].map(row), out = [];
@@ -77,7 +89,7 @@ function pictures(v) {
   if (a?.pairs && !a.few && has(a.right) && has(a.right_no_photos)) out.push(`Counting also the hard pairs in which only one customer had sent such a photo, there are ${num(a.pairs)}, and Google gets ${pc(a.right[0])} with the photos and ${pc(a.right_no_photos[0])} without.${has(a.noticing) ? ` Just picking whoever had sent one would be right in ${pc(a.noticing[0])} of these.` : ''}`);
   return out;
 }
-const beside = (q, v) => (q.id === '4' ? partners(v) : q.id === '6' ? pictures(v) : []);
+const beside = (q, v, r) => (q.id === 'M1' ? lead(v, r) : q.id === '4' ? partners(v) : q.id === '6' ? pictures(v) : []);
 /** How little reading can add to the main result: as measured on this run's orders, or on the first version of the shop while there are too few. */
 function noted(q, r) {
   const c = r?.verdicts.find((v) => v.id === q.id)?.ceiling;
@@ -87,7 +99,7 @@ function noted(q, r) {
 }
 function questions(r) {
   $('#qs').innerHTML = QUESTIONS.map((q, i) => {
-    const v = r?.verdicts.find((x) => x.id === q.id), measured = v?.parts.length, more = measured ? beside(q, v) : [];
+    const v = r?.verdicts.find((x) => x.id === q.id), measured = v?.parts.length, more = measured ? beside(q, v, r) : [];
     return `<article class="card q ${v ? v.verdict : ''}" id="q${i + 1}"><div class="no"><span>Question ${i + 1}${q.main ? ', main result' : ''}</span>${v ? `<span>${r.mock ? '<span class="chip warn">MOCK</span> ' : ''}${chip(v)}</span>` : ''}</div>
       <h3>${q.title}</h3>${measured ? `<p class="now">${finding(q, v, r)}</p>` : ''}${more.map((x) => `<p>${x}</p>`).join('')}<p>${q.text}</p>${q.note ? `<p class="small">${noted(q, r)}</p>` : ''}${scale(q, measured ? marksOf(q, v) : '')}${measured && q.id === '6' ? '<p class="small key"><i class="dot"></i> with the photos <i class="dot hollow"></i> without</p>' : ''}</article>`;
   }).join('');
@@ -103,7 +115,7 @@ function top(r) {
   const past = p.past && !p.past.finished ? ` GBM + Google has learned from ${num(p.past.answered)} of ${num(p.past.past_orders)} past orders.` : '';
   banner.innerHTML = `${r.mock ? '<b>MOCK</b> The answers are made up, and the ratings of the trained models are shuffled. This is a test of the page, and no figure on it is a finding. ' : ''}${r.provisional ? `<b>PROVISIONAL</b> ${num(p.scored)} of ${num(p.test_orders)} test orders are answered so far, and only those count here.${past}
     <span class="bar" role="img" aria-label="${pc(done)} of the test orders"><i style="width:${done * 100}%"></i></span>` : ''}<small>Computed ${new Date(r.made * 1000).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })}.${r.provisional ? ' This page updates itself.' : ''}</small>`;
-  const title = { holds_up: 'Google sorts the orders better than a model trained on this shop', falls_short: 'Google doesn’t beat a model trained on this shop', undecided: 'Google and the trained GBM are too close to call', waiting: 'The answers are coming in' }[one.verdict];
+  const title = { holds_up: one.against_tables?.note ? 'Google sorts the orders better than our GBM, but not clearly better than the GBM on tables only' : 'Google sorts the orders better than a model trained on this shop', falls_short: 'Google doesn’t beat a model trained on this shop', undecided: 'Google and the trained GBM are too close to call', waiting: 'The answers are coming in' }[one.verdict];
   $('#title').textContent = r.mock ? 'Made-up answers, to test this page' : soon ? 'The answers are coming in' : r.provisional ? `So far: ${title}` : title;
   const helps = { holds_up: 'Together they do better: the GBM gains when Google’s rating is added.', falls_short: 'Adding Google’s rating doesn’t help the GBM, or too little to matter.', undecided: 'Whether the GBM gains from Google is undecided.', waiting: '' }[two_.verdict];
   const scores = has(of.google?.rank) && has(of.gbm?.rank) ? `On ${num(day.n)} everyday orders${day.customers ? ` of ${num(day.customers)} customers` : ''}, Google scores ${two(of.google.rank[0])} and the GBM ${two(of.gbm.rank[0])}. A score of 1 would be the perfect order from safe to risky, and 0 is a guess. ${worth && worth < day.n ? `Orders of one customer are alike, so all of them together tell as much as ${num(worth)} unrelated orders would. ` : ''}` : '';
