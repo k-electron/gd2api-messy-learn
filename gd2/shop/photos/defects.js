@@ -20,7 +20,7 @@ export function spot(st, obj, R, { size = 0.3, want = null, prints = true } = {}
   for (let i = 0; i < 90; i++) {
     const x = mix(x0, x1, R.r()), y = mix(y0, y1, R.r()), h = shoot(x, y); if (!h) continue;
     const n = h.face.normal.clone().transformDirection(h.object.matrixWorld); if (n.dot(rayer.ray.direction) > 0) n.negate();
-    const facing = -n.dot(rayer.ray.direction); if (facing < 0.3) continue;
+    const facing = -n.dot(rayer.ray.direction); if (facing < (st.spec?.family === 'table' ? 0.12 : 0.3) || (st.spec?.family === 'table' && n.y < 0.8)) continue; // on a table only the top counts
     const px = reach / (h.distance * st.tv); let level = 0;
     for (let k = 0; k < 6; k++) { const q = shoot(x + (px * Math.cos(k * 1.047)) / cam.aspect, y + px * Math.sin(k * 1.047)); if (!q) continue; const m = q.face.normal.clone().transformDirection(q.object.matrixWorld), off = Math.abs(q.point.clone().sub(h.point).dot(n)); level += off < reach * 0.55 ? 0.5 + 0.5 * Math.abs(m.dot(n)) : 0; }
     const mid = 1 - 0.35 * Math.hypot(x, y), near = want ? 1 / (1 + h.point.distanceTo(want) / reach) ** 2 : 1, s = (level / 6) ** 2 * (0.4 + facing) * mid * near * (h.object.userData.print ? 0.75 : 1);
@@ -33,6 +33,12 @@ export const facing = (n) => { const x = Math.abs(n.y) > 0.93 ? V(1, 0, 0).addSc
 /** Colour that is really there: the material's own or, for painted cloth, the product colour. */
 const under = (h, spec) => { const m = h.object.material; return m.map && !m.userData.grain ? spec.hex : m.vertexColors ? spec.hex : m.userData.base ?? spec.hex; };
 
+/** Drops the faces that turn away from the projection, where a mark would smear into long streaks. */
+function frontOnly(g, n) {
+  const old = g.attributes, nor = old.normal, keep = []; if (!nor) return g; for (let i = 0; i < nor.count; i += 3) if (nor.getX(i) * n.x + nor.getY(i) * n.y + nor.getZ(i) * n.z > 0.3) keep.push(i, i + 1, i + 2);
+  if (keep.length === nor.count) return g; const out = new THREE.BufferGeometry(); for (const [name, a] of Object.entries(old)) { const data = new Float32Array(keep.length * a.itemSize); keep.forEach((k, i) => { for (let c = 0; c < a.itemSize; c++) data[i * a.itemSize + c] = a.array[k * a.itemSize + c]; }); out.setAttribute(name, new THREE.BufferAttribute(data, a.itemSize)); } return out;
+}
+
 export function stick(obj, h, w, tall, el, { kind = 'matte', roll = 0, normal = null, extra = {}, depth = null } = {}) {
   const t = texture(el), eye = new THREE.Object3D(); eye.position.copy(h.point); eye.quaternion.copy(facing(h.normal)); eye.rotateZ(roll);
   const m = mat(kind, '#ffffff', { map: t, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6, ...(normal ? { normalMap: texture(normal, { srgb: false }), bumpScale: 1 } : {}), ...extra });
@@ -40,7 +46,7 @@ export function stick(obj, h, w, tall, el, { kind = 'matte', roll = 0, normal = 
   const size = V(w, tall, depth ?? Math.max(w, tall) * 0.8), out = group(), near = new THREE.Sphere(h.point, Math.hypot(w, tall) / 2);
   for (const target of meshes(obj)) {
     if (!new THREE.Box3().setFromObject(target).intersectsSphere(near) || (target.material.userData?.kind === 'glass' && target !== h.object)) continue;
-    const g = new DecalGeometry(target, h.point, eye.rotation, size); if (!g.attributes.position.count) continue;
+    const g = frontOnly(new DecalGeometry(target, h.point, eye.rotation, size), h.normal); if (!g.attributes.position.count) continue;
     const d = mesh(g, m); d.castShadow = false; d.userData.mark = true; d.renderOrder = 3; out.add(d);
   }
   return out;
@@ -184,6 +190,11 @@ export function strands(p, h, R, hex, wire) {
 /** The thinnest long tube of the product, for frayed cables. */
 function wireOf(p) { let best = null; for (const m of meshes(p)) { const q = m.geometry.parameters; if (m.geometry.type === 'TubeGeometry' && q.path.getLength() > 14 * q.radius * 2) { const s = q.path.getLength() / q.radius; if (!best || s > best.s) best = { s, m, path: q.path, r: q.radius }; } } return best; }
 
+/** Where a mark matters most: the lit screen, the table top, the dial. */
+function face(p, spec, e) {
+  if (spec.family === 'screen') { const lit = meshes(p).find((m) => m.userData.print && m.material.emissiveMap); if (lit) return new THREE.Box3().setFromObject(lit, true).getCenter(V()); }
+  return ['table', 'watch'].includes(spec.family) ? e.getCenter(V()).setY(e.max.y) : null;
+}
 /** The middle of a crib's front rail; the general search would pick the mattress behind the bars. */
 function topRail(p, e) {
   const mid = e.getCenter(V()); let h = null;
@@ -195,8 +206,8 @@ export function applyDefect(st, p, kind, R) {
   const spec = st.spec, soft = SOFT.has(spec.family), big = Math.max(...size(p).toArray());
   const mark = (el, k, ratio = 1, o = {}) => { const h = o.at ?? spot(st, p, R, { size: k * 1.1, ...o }); if (!h) throw new Error(`no visible place for ${kind} on ${spec.family}`); const w = h.reach * 2.1; st.behind(stick(p, h, w, w * ratio, typeof el === 'function' ? el(h) : el, o)); if (!st.lastMark) { st.lastMark = h.point.clone(); st.markSize = h.reach; } return h; };
   switch (kind) {
-    case 'crack': { const e = new THREE.Box3().setFromObject(p, true), rail = spec.family === 'crib' ? topRail(p, e) : null, glassy = ['screen', 'gadget', 'aquarium', 'watch'].includes(spec.family), h = mark((q) => drawCrack(R, glassy ? '#101010' : under(q, spec), glassy), 0.62, 1, { roll: R.u(-0.8, 0.8), kind: 'matte', at: rail }); if (!glassy && !rail) for (let i = 0; i < 3; i++) { const r = h.reach * R.u(0.07, 0.17), s = blob([{ box: [0, 0, 0], s: [r, r * 0.3, r * 0.8], r: r * 0.08, rot: [0, R.u(0, 3), R.u(-0.2, 0.2)] }], mat('ceramic', under(h, spec)), { res: 14 }), b = new THREE.Box3().setFromObject(p, true); st.add(put(s, [h.point.x + R.u(-0.8, 0.8) * h.reach, r * 0.35, b.max.z + h.reach * R.u(0.15, 0.6)])); } break; }
-    case 'scratch': mark((q) => drawScratch(R, under(q, spec)), 0.62, 1, { roll: R.u(-0.7, 0.7) }); break;
+    case 'crack': { const e = new THREE.Box3().setFromObject(p, true), rail = spec.family === 'crib' ? topRail(p, e) : null, glassy = ['screen', 'gadget', 'aquarium', 'watch'].includes(spec.family), h = mark((q) => drawCrack(R, glassy ? '#101010' : under(q, spec), glassy), 0.62, 1, { roll: R.u(-0.8, 0.8), kind: 'matte', at: rail, want: face(p, spec, e) }); if (!glassy && !rail) for (let i = 0; i < 3; i++) { const r = h.reach * R.u(0.07, 0.17), s = blob([{ box: [0, 0, 0], s: [r, r * 0.3, r * 0.8], r: r * 0.08, rot: [0, R.u(0, 3), R.u(-0.2, 0.2)] }], mat('ceramic', under(h, spec)), { res: 14 }), b = new THREE.Box3().setFromObject(p, true); st.add(put(s, [h.point.x + R.u(-0.8, 0.8) * h.reach, r * 0.35, b.max.z + h.reach * R.u(0.15, 0.6)])); } break; }
+    case 'scratch': { const e = new THREE.Box3().setFromObject(p, true); mark((q) => drawScratch(R, under(q, spec)), 0.62, 1, { roll: R.u(-0.7, 0.7), want: face(p, spec, e) }); break; }
     case 'stain': mark((q) => drawStain(R, under(q, spec)), 0.6, 1, { roll: R.u(0, 6), kind: soft ? 'fabric' : 'gloss' }); break;
     case 'tear': { const h = mark((q) => drawTear(R, under(q, spec), soft), 0.6, 0.5, { roll: R.u(-0.6, 0.6) }); if (soft) st.behind(strands(p, { ...h, reach: h.reach * 0.6 }, R, spec.hex)); break; }
     case 'mold': for (const k of [0.62, 0.4, 0.34]) mark(drawMold(R), k, 1, { roll: R.u(0, 6) }); break;

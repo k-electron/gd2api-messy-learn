@@ -128,13 +128,17 @@ class Words:
         words = pd.DataFrame(out, dtype=np.float32)
         return pd.concat([words, said], axis=1) if "said" in parts else words
 
+    def width(self, parts: Sequence[str] = PARTS) -> int:
+        """How many columns `columns` gives."""
+        return (len(self.plain) + 6 if "words" in parts else 0) + (self.said.shape[1] if "said" in parts else 0)
+
     def _groups(self, rows: Array) -> tuple[Array, list[slice]]:
         """For each row a 1 for its subcategory, its category and every common word in its listing."""
         category = codes([p["category"] for p in self.products])
         subcategory = codes(category, [p["subcategory"] for p in self.products])
         parts = [np.eye(subcategory.max() + 1)[subcategory], np.eye(category.max() + 1)[category], self.listed]
         ends = np.cumsum([0, *(p.shape[1] for p in parts)])
-        return np.concatenate(parts, axis=1)[self.product[rows]].astype(np.float32), [slice(a, b) for a, b in zip(ends, ends[1:])]
+        return np.concatenate(parts, axis=1).astype(np.float32)[self.product[rows]], [slice(a, b) for a, b in zip(ends, ends[1:])]
 
     def _telling(self, rows: Array, surplus: Array, weight: Array, fold: Array, both: Array) -> dict[str, Array]:
         from scipy.sparse import csr_matrix
@@ -153,10 +157,10 @@ class Words:
             extra, known = (t - sums[k][i] if k < FOLDS else t for i, t in enumerate(total))
             effect = np.where(np.abs(extra) > TELLING * np.sqrt(np.maximum(known, 1e-9)), extra / (known + 1), 0)
             by_document = np.asarray(self.present @ effect.astype(np.float32))
-            here = np.flatnonzero(whose == k)
-            points = by_document[documents[here]] * groups[here]
-            for i, part in enumerate(parts):
-                scores[here, i] = np.c_[points[:, part].sum(axis=1), points[:, part].max(axis=1), points[:, part].min(axis=1)]
+            for here in _chunks(np.flatnonzero(whose == k)):
+                points = by_document[documents[here]] * groups[here]
+                for i, part in enumerate(parts):
+                    scores[here, i] = np.c_[points[:, part].sum(axis=1), points[:, part].max(axis=1), points[:, part].min(axis=1)]
         out = {f"text_telling_{name}": scores[:, i, 0] for i, name in enumerate(("subcategory", "category", "listing"))}
         return out | {"text_telling_listing_max": scores[:, 2, 1], "text_telling_listing_min": scores[:, 2, 2]}
 

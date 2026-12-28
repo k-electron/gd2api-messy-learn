@@ -3,9 +3,16 @@ import json
 
 import pytest
 from fake_shop import fake_people, fake_world
+from PIL import Image
 
 from gd2.shop import build
 from gd2.shop.store import known_sales, known_talks, make_store
+
+
+def draw(scenes, folder, workers=1, resume=False):
+    folder.mkdir(exist_ok=True)
+    for s in scenes:
+        Image.new("RGB", (8, 8), s.params["hex"]).save(folder / f"{s.photo_id}.jpg")
 
 
 @pytest.fixture(scope="module")
@@ -14,7 +21,12 @@ def built(tmp_path_factory):
     build._start, start = (lambda: None), build._start
     people = fake_people(150, fake_world().shelf.kinds, seed=11)
     out = [tmp_path_factory.mktemp(name) for name in ("one", "two")]
-    results = [build.build(people, path, processes=1, sizes={"everyday": 30, "twin": 8, "past": 30}, say=lambda _: None) for path in out]
+    (out[1] / "store" / "photos").mkdir(parents=True)
+    (out[1] / "store" / "photos" / "STRANGER1.jpg").write_bytes(b"of a shop that is gone")
+    render = build.camera.render
+    build.camera.render = draw
+    results = [build.build(people, path, processes=1, photos=True, sizes={"everyday": 30, "twin": 8, "past": 30}, say=lambda _: None) for path in out]
+    build.camera.render = render
     yield out, results[0]
     build._world, build._start = was, start
 
@@ -57,7 +69,7 @@ def test_truth_covers_exactly_the_test_and_past_orders(built):
 def test_nothing_hidden_in_the_store(built):
     (one, _), result = built
     people = {h.person.person_id for h in result["histories"].values()}
-    text = "".join(gzip.decompress(p.read_bytes()).decode() if p.suffix == ".gz" else p.read_text() for p in (one / "store").iterdir())
+    text = "".join(gzip.decompress(p.read_bytes()).decode() if p.suffix == ".gz" else p.read_text() for p in (one / "store").glob("*.jsonl*"))
     assert not any(f'"{p}"' in text for p in people)
     for word in ("p_return", "twin", "everyday", "satisfaction", "defect_rate"):
         assert f'"{word}"' not in text

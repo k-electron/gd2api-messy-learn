@@ -9,7 +9,7 @@ import { special } from './cases.js';
 
 export function phone(R, family, room, more = {}) {
   const flat = FLAT.has(family), big = ['floor', 'driveway', 'deck'].includes(room) && !flat;
-  return { az: R.u(-38, 38), el: flat ? R.u(46, 74) : big ? R.u(16, 34) : R.u(20, 42), roll: R.n() * 4, fov: R.u(54, 66), fill: R.u(0.92, 1.14), portrait: R.chance(0.35), shift: [R.u(-0.1, 0.1), R.u(-0.08, 0.08)], ...more };
+  return { az: R.u(-38, 38), el: flat ? R.u(46, 74) : family === 'table' ? R.u(26, 38) : big ? R.u(16, 34) : R.u(20, 42), roll: R.n() * 4, fov: R.u(54, 66), fill: R.u(0.92, 1.14), portrait: R.chance(0.35), shift: [R.u(-0.1, 0.1), R.u(-0.08, 0.08)], ...more };
 }
 const extent = (o) => Math.max(...size(o).toArray());
 /** Household things at the edge of small scenes, behind the product. */

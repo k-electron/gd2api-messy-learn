@@ -25,7 +25,7 @@ export function shoe(c, { boot = false, style = null, flip = 1, bulge = 0, shaft
   const under = extrude(outline, h - 0.8, mat(look === 'sneaker' ? 'matte' : 'rubber', sole), { bevel: 0.4, smooth: true, pos: [0, h / 2, 0], rot: [Math.PI / 2, 0, 0] }); g.add(under);
   const kind = look === 'sneaker' ? (R.chance(0.5) ? 'fabric' : 'leather') : look === 'slipper' ? 'fleece' : 'leather';
   if (look === 'sandal') {
-    for (const [x, w, y] of [[5.5, 9.6, 5], [-1, 8.4, 6.4]]) g.add(tube([[x, h - 0.4, -w / 2], [x + 0.4, y - 0.6, -w / 2 + 1.2], [x + 0.6, y, 0], [x + 0.4, y - 0.6, w / 2 - 1.2], [x, h - 0.4, w / 2]], 0.9, mat('leather', hex)));
+    for (const [x, w, y] of [[5.5, 9.6, 5], [-1, 8.4, 6.4]]) { const strap = tube([[x, h - 0.4, -w / 2], [x + 0.4, y - 0.6, -w / 2 + 1.2], [x + 0.6, y, 0], [x + 0.4, y - 0.6, w / 2 - 1.2], [x, h - 0.4, w / 2]], 0.9, mat('leather', hex)); g.add(strap); c.part(strap, { sock: [x, h - 0.1, w / 2 - 0.4], dir: [0, 1, 0], r: 0.6 }); }
     g.add(tube([[-6, h, -3.6], [-11, 6, -3.2], [-13, 6.6, 0], [-11, 6, 3.2], [-6, h, 3.6]], 0.6, mat('leather', hex))); return g;
   }
   const y0 = h - 0.6, tall = shaft ?? (boot ? 25 : 0);

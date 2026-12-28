@@ -130,7 +130,7 @@ def test_words_find_the_term_that_goes_with_a_kind_of_product(shop):
     cookware = sorted(set(kinds)).index("Home & KitchenCookware")
     assert "induction" in " ".join(w.terms(rows, back, cookware, 25))
     columns = w.columns(rows, back, t.test)
-    assert len(columns) == len(rows) + len(t.test)
+    assert columns.shape == (len(rows) + len(t.test), w.width())
     fact = columns["text_telling_listing"].to_numpy()[: len(rows)]
     assert fact[back].mean() > fact[~back].mean()  # on rows judged by a copy that did not see the customer
 

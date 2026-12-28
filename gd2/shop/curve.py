@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import time
 from collections import Counter
 from collections.abc import Callable, Mapping, Sequence
@@ -41,6 +42,7 @@ MODELS = ("regression", "gbm", "gbm_tables")
 GRID = tuple(Settings(leaves, rows, 0.2, 10.0, 0.05, codes=codes, trees=1500) for leaves, rows, codes in
              ((2, 5, False), (4, 5, False), (4, 20, False), (8, 20, False), (8, 100, True), (15, 100, True), (31, 100, True)))  # fmt: skip
 N_BOOT = 1000
+AT_ONCE = 250_000  # lines that are learned from side by side, all samples together
 CLOSE = 0.002  # an interval that ends this near zero could have fallen on either side with other random numbers
 CACHE = ROOT / ".gd2" / "curve"
 
@@ -119,7 +121,8 @@ def learn_all(store_dir: Path, cache: Path = CACHE, sizes: Sequence[int] = SIZES
         half.replace(path(job))
         say(f"{job[0]:,} lines, sample {job[1] + 1}: {time.time() - began:.0f} s")
 
-    models.side_by_side(work, todo, workers=workers)
+    for size in dict.fromkeys(size for size, _ in todo):  # a sample of 200,000 lines takes some 2 GB, so few of the large ones run side by side
+        models.side_by_side(work, [job for job in todo if job[0] == size], workers=max(1, min(workers or os.cpu_count(), AT_ONCE // size)))
     out: dict[int, list[dict[str, Any]]] = {}
     for job in jobs:
         with np.load(path(job)) as saved:

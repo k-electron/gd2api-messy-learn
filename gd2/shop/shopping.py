@@ -203,7 +203,7 @@ RELATIONSHIP_CHAIN = Chain(
 )
 NEW, OLD = {"trying": 0.42, "regular": 0.48, "loyal": 0.10}, {"regular": 0.62, "loyal": 0.29, "wary": 0.04, "lapsed": 0.05}
 HERE = (3.1, 6.75, 0.65)  # orders a year here = first * (orders_per_year / second) ** third: `orders_per_year` counts all shops of this kind, and
-# those who order most spread it over more of them. About 250,000 lines in all (spec)
+# those who order most spread it over more of them. About 280,000 lines in all (spec)
 PACE = {"trying": 0.55, "regular": 1.0, "loyal": 1.55, "wary": 0.5, "annoyed": 0.25, "lapsed": 0.03, "gone": 0.0}  # of the person's own pace
 CONTACT = {"trying": 1.1, "regular": 1.0, "loyal": 0.95, "wary": 1.25, "annoyed": 1.45}  # how readily they write rather than click
 

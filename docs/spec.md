@@ -78,7 +78,7 @@ hold escalate confirm close`.
 
 ## People
 
-12,000 customers *(aim)*, about 250,000 order lines. Age, sex, household, income, region, home, education, disability and language are drawn together from US Census
+16,000 customers, about 280,000 order lines *(first planned: 12,000 and 250,000. In trials 12,000 people gave about 2,700 everyday and 5,800 past orders, short of the floors below)*. Age, sex, household, income, region, home, education, disability and language are drawn together from US Census
 microdata (ACS PUMS), so that they hang together as they do in the country. Temperament, interests and shopping traits follow the old
 experiment's ranges, are drawn per person, and are kept nearly independent of demography: people differ within a group.
 

@@ -34,3 +34,30 @@ does not fit 24.3% (25-35), changed mind 25.1% (15-25).
 - People are a little readier to send things back (`return_habit`, middle -1.00 to -0.84 on the logistic scale; the spread between people is unchanged).
 - They are late, and hand in worn things, slightly less often. The population itself was also rebuilt in this round (births and ages closer to the census).
 - After it: returns 14.4% by line and 17.7% by value, attempts 15.1%, denied 5.0%.
+
+**Round 5**, seeds 108 and 109, 6,000 people each. Out: none, in either. The shop had changed first: approved returns that are never sent came in as a new outcome, and the band
+for attempts moved to 14.5-19% with them (spec.md).
+- Nothing was tuned to reach 4-8%. The chance follows from the person (undecided, impatient), the price, the size of the parcel and the reason. It was set once and gave 5.4 and 5.6%.
+- Against the accessories of round 4, the readiness to return was first lowered to -0.92. That trial was stopped before it gave numbers, when the new outcome was asked for, and the
+  value went back to -0.84: parcels never sent lower every category by about 5% anyway. Accessories came to 10.8 and 10.1%.
+- About one parcel in seven now takes one to four weeks, so that a request that stays open does not give away that nothing will come.
+
+| Measured | Band | Round 4, seed 105 | Round 5, seed 108 | Round 5, seed 109 |
+|---|---|---|---|---|
+| Completed returns, share of order lines | 13-17% | 14.4 | 13.8 | 13.7 |
+| Completed returns, share of sales value | 16-20% | 17.7 | 17.1 | 16.9 |
+| Attempts, share of order lines | 14.5-19% | 15.1 | 15.4 | 15.2 |
+| Approved but never sent | 4-8% | - | 5.4 | 5.6 |
+| Denied, share of attempts | 4-6% | 5.0 | 4.9 | 4.9 |
+| Denied: too late / cannot go back / condition | 28-42 / 23-37 / 28-42% | 35.0 / 32.4 / 32.6 | 35.1 / 30.5 / 34.4 | 33.9 / 35.4 / 30.7 |
+| Clothing / electronics / accessories | 22-28 / 10-14 / 8-12% | 27.2 / 12.8 / **12.2** | 26.5 / 12.4 / 10.8 | 26.5 / 11.9 / 10.1 |
+| Home / beauty / pets, toys, grocery | 8-12 / 3.5-6.5 / 3-8% | 11.4 / 5.5 / 5.8 | 10.6 / 5.0 / 6.1 | 10.0 / 5.1 / 5.7 |
+| Heaviest 10% of returners | 20-30% | 26.3 | 28.1 | 28.4 |
+
+**No change after a small sample.** The website's trial shop (720 people) had three rates out: denied for lateness 42.2%, for condition 22.9%, beauty 7.1%. The first two rest on 83
+denials, where one standard error is about 5 points. Rounds with 6,000 people have about 750 denials and all three inside. Nothing was changed.
+
+## Size of the shop
+
+The plan was 12,000 people. At the rates of round 5 that gives about 2,700 everyday and 5,800 past orders, below the floors of 3,000 and 6,000 in spec.md, so the shop has 16,000.
+This was decided from the counts of orders, before the final shop was built.
