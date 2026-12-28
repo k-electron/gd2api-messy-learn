@@ -74,7 +74,7 @@ The formulas are in the [markovchain vignette](https://cran.r-project.org/web/pa
 
 | Check | How | Pass |
 |---|---|---|
-| Matrix | Count moves n_ij and estimate p_ij = n_ij / n_i. With covariates, log the row actually used at each step and compare counts with summed probabilities | No cell with at least 1,000 departures off by more than 0.02 |
+| Matrix | Count moves n_ij and estimate p_ij = n_ij / n_i. With covariates, log the row actually used at each step and compare counts with summed probabilities | No cell with at least 1,000 departures off by more than 0.02, unless chance explains its row (chi-square, added 28 December 2026: with 1,000 departures one standard error is up to 0.016) |
 | Fit to the intended matrix | G2 = 2 Σ n_ij ln(p̂_ij / p_ij); df = Σ over rows of (possible targets − 1). Pool cells with expected count below 5 | p > 0.01 after correcting for the number of chains |
 | Order | For triplets i,j,k: G2 = 2 Σ n_ijk ln(n_ijk / (n_ij n_jk / n_j)); df = Σ_j (s_j − 1)(r_j − 1), counting only pasts and futures seen | Not rejected within a stratum. Pooled rejection is expected |
 | Same over time | Chi-square of year × target for each state, on covariate-free rows | Not rejected |

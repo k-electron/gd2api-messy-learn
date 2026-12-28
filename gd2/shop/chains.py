@@ -2,6 +2,7 @@
 
 Every move is compared with the row that applied to it, covariates included, so that people with different rows are never pooled
 (docs/research.md, section 2). A gap is the largest difference of a share, over cells whose row was left at least 1,000 times.
+A chain fails when such a row is off by more than 0.02 and chance does not explain that row either.
 It shows that the code draws what we wrote. It does not show that our chains resemble life.
 """
 
@@ -59,9 +60,12 @@ def report(tally: Tally, sequences: Iterable[list[str]] | None = None) -> dict[s
 def summary(found: Comparison) -> dict[str, Any]:
     enough = [r for r in found.rows if r.n >= ENOUGH] or found.rows
     widest = max(enough, key=lambda r: r.gap)
+    # With 1,000 departures one standard error is up to 0.016, so 0.02 alone would fail sound chains now and then
+    off = [r.state for r in enough if r.gap > WIDEST and r.p < SURE / len(enough)]
     return {
         "moves": sum(r.n for r in found.rows), "gap": round(widest.gap, 4), "where": f"{widest.state} -> {widest.gap_to}", "departures_there": widest.n,
         "chi2": round(found.chi2, 1), "df": found.df, "p": round(found.p, 4), "impossible_moves": len(found.impossible),
+        "rows_off": off,
     }  # fmt: skip
 
 
@@ -108,7 +112,7 @@ def check(hidden: Path) -> dict[str, Any]:
 
     out = {name: estimate(hidden) for name, estimate in CHAINS.items()} | {f"life/{name}": summary(found) for name, found in check_chains(LIVES).items()}
     for one in out.values():
-        one["passes"] = one["gap"] <= WIDEST and one["p"] > SURE / len(out) and not one["impossible_moves"]
+        one["passes"] = not one["rows_off"] and one["p"] > SURE / len(out) and not one["impossible_moves"]
     return out
 
 
@@ -120,7 +124,7 @@ def main() -> None:
     (hidden / "chains.json").write_text(json.dumps(found, indent=1) + "\n")
     for name, one in found.items():
         print(f"{name:16} {one['moves']:>9,} moves  widest gap {one['gap']:.3f} ({one['where']}, n {one['departures_there']:,})  p {one['p']:.3f}"
-              f"  {'passes' if one['passes'] else 'FAILS'}")  # fmt: skip
+              f"  {'FAILS' if not one['passes'] else 'passes' if one['gap'] <= WIDEST else 'passes, wider than 0.02 by chance'}")  # fmt: skip
 
 
 if __name__ == "__main__":

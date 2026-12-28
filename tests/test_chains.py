@@ -45,3 +45,19 @@ def test_chains_of_a_small_shop_agree(hidden):
         found = chains.CHAINS[name](hidden)
         assert found["moves"] > 200 and not found["impossible_moves"]
         assert found["p"] > 1e-4, (name, found["where"])
+
+
+def test_a_row_fails_when_it_is_off_by_more_than_chance_explains():
+    from gd2.shop.markov import Tally
+
+    def off(n, seen, want):
+        tally = Tally()
+        tally.counts["a"].update({"b": round(n * seen), "c": n - round(n * seen)})
+        tally.expected["a"].update({"b": n * want, "c": n * (1 - want)})
+        found = chains.summary(tally.compare())
+        return found["gap"] > chains.WIDEST, found["rows_off"]
+
+    assert off(1143, 0.2513, 0.231) == (True, [])  # as wide as chance makes it with so few
+    assert off(1143, 0.29, 0.231) == (True, ["a"])
+    assert off(20_000, 0.2513, 0.231) == (True, ["a"])  # the same gap with many moves is no chance
+    assert off(20_000, 0.24, 0.231) == (False, [])
