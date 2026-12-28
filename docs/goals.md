@@ -177,3 +177,11 @@ twin orders. No mark changes.
 - **The conversation columns don't clearly help the GBM on this shop.** On past orders `gbm` is 0.0025 [0.0010, 0.0041] *below* `gbm_tables` in ranking score, and not clearly different in log loss or AUROC. `gbm` stays the contestant,
   because that was fixed before. **M1 will therefore be shown against `gbm_tables` too, right next to it,** and a Google lead over `gbm` that isn't also a lead over `gbm_tables` will be described as such.
 - **Pairs:** the 1,081 hard pairs show a lead of 4.3 points over 50% and of 6.0 over another contestant; the 195 photo-only pairs show 10.0 and 14.2.
+
+**2026-12-28, after the leak check on the real photos** ([reviews/leaks-v3.md](reviews/leaks-v3.md), "Real photos"). The pilot on past orders was running; no everyday or twin order had been sent. Nothing stops the run.
+
+- **Question 6, how to read it.** The mark stays. On the 179 pairs, picture statistics such as colour and contrast get 58% to 61% without any understanding, and the two outward signs 70%. Somebody who learned from the hidden answers how to weigh
+  signs and statistics would get 78%. Google never sees those answers, so 70% stays the line above which we say that it understood the pictures, and the 78% is shown next to it.
+- **A flaw in our shop:** in 269 of 2,044 circumstance photos (13%) the customer's words describe another view than the picture, for example "the hem when I stand up" with a photo of sleeves. The circumstance shown is still the right one, and the
+  flaw favours neither side of a pair (49.7% +-3.7). It touches 48 of the 179 pairs. The store stays as it is, because new wording would void every check made on it. Question 6 is also shown without these 48 pairs; the verdict stays on all 179.
+- **What question 6 can't show:** the pictures are rendered scenes that follow few patterns. A good result means that Google recognises these scenes, not that it would do as well on real customers' photos.

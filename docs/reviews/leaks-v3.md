@@ -132,3 +132,66 @@ Learned on the answers, whole customers left out. The true chance has an AUROC o
 - The figures on tellings use hidden labels to find the relevant one. A contestant has to find it first, so they are upper bounds for a shortcut.
 
 Scripts: `/tmp/claude-0/s/207698560576/scratchpad/v3check/att/` (b10 to b19 are new).
+
+## Real photos
+
+Added 2026-12-28, when the 5,307 real photos were rendered. **They do not stop the live run.** No live requests. Outcomes were used only for order lines placed before the test period and for past orders. On test orders only the
+known clash was used, never what happened. Customers, or whole pairs, were kept apart in learning and judging. Intervals redraw customers. 67 statistics per photo: file size, shape, compression, brightness, contrast, colour averages
+on a 3 x 3 grid, detail, share of skin tones.
+
+### Files
+- All 5,307 photos named in conversations exist, open, and are used once. No two are identical. No file holds EXIF, a comment or a colour profile. Only the bytes are sent, not the file name or the time.
+- Time of writing and place in the folder pick the clash side in 50.3% ± 7.3 of the 179 pairs.
+
+### Do simple picture statistics tell the answer?
+
+| Question | n (yes) | Tables alone | Pictures alone | Pictures add to tables |
+|---|---|---|---|---|
+| line in question returned, or not (kept, refused, never sent) | 2,803 (2,385) | 0.752 [0.723, 0.780] | 0.669 [0.638, 0.699] | +0.009 [-0.011, 0.030] |
+| request refused | 2,662 (162) | 0.780 [0.743, 0.817] | 0.530 [0.488, 0.587] | -0.027 [-0.049, -0.003] |
+| approved but never sent | 2,500 (115) | 0.567 [0.508, 0.615] | 0.511 [0.461, 0.571] | -0.023 [-0.084, 0.038] |
+| later past order returned | 1,896 (272) | 0.662 [0.631, 0.697] | 0.480 [0.441, 0.520] | -0.031 [-0.054, -0.005] |
+| order clashes with something told (everyday and past) | 7,916 (209) | 0.754 [0.718, 0.789] | 0.573 [0.530, 0.620] | -0.053 [-0.082, -0.021] |
+
+AUROC. "Tables" are a few columns such as category, price and earlier returns, not a contestant. The 0.669 is no leak: the talk itself says whether something is broken or did not fit, and pictures of the one look different from
+pictures of the other. A minus means that the added columns were only noise.
+
+### Hard photo-only pairs (179, both customers sent a photo of a circumstance)
+
+| Known | Right |
+|---|---|
+| statistics of the photo that shows the circumstance | 58.4% ± 6.4 |
+| average statistics of all photos sent | 61.1% ± 6.4 |
+| file size, shape, compression, brightness and colour only | 56.5% ± 6.7 |
+| the two outward signs (same category, shorter message), as a fixed rule | 69.8% ± 6.7 |
+| the two signs, learned | 71.1% ± 6.6 |
+| the two signs and the picture statistics, learned | 78.0% ± 5.8 |
+
+- With the sides swapped at random, the first two rows come out as high in 3 and 1 of 100 trials. So there is probably a little in it: which circumstances turn up on which side is not quite even. **Disclose.**
+- All learned rows were learned on the answers. No contestant gets these. As a yardstick for question 6, use **about 70%, at most 78%**, not 50%.
+- All 383 hard pairs with photos on both sides: 53.3% ± 5.0 to 55.4% ± 5.0. Bytes alone: 54.8% ± 5.0.
+- The clash side's photo is of slightly poorer quality (darker, more blurred): better in only 43.3% ± 4.2 of all 526 pairs with photos on both sides, 44.7% ± 6.1 of those with two circumstance photos. The choice of twins never looks at
+  quality, so I take it for chance. **Disclose.**
+
+### The scenes are cut from few patterns. **Disclose.**
+Plain statistics name what a circumstance photo shows in 91.7% ± 1.2 of 2,023 cases (23 subjects; the commonest makes up 10.7%). They were taught with the hidden labels, which no contestant has. But it means that each subject is always
+drawn much alike. A good result in question 6 shows that Google recognises these drawn scenes. It says little about real customers' photos.
+
+### Looked at by eye: 24 photos
+12 from six hard photo-only pairs and 12 others, drawn with seed 20261228, plus the 6 most extreme ones by contrast, brightness and detail.
+
+- **No picture gives the answer in words.** No caption, file name, ID or outcome.
+- **Print does state some circumstances outright. Disclose.** The lease page reads "No nails, screws or drilling in any wall". Others are strong hints: "85% WOOL" beside a rash, "You are invited to the wedding" beside a price tag,
+  "Warming Joint Gel" beside swollen hands. The lease is on 89 of 2,044 circumstance photos, but on the clash side of only 6 of the 179 pairs. There, reading print is enough. In question 6 "sees" includes "reads".
+- **None is broken.** The emptiest ones (a bare floor, a thumb on the lens) are the photos meant to be useless.
+- **In 269 of 2,044 circumstance photos (13%), the customer's words describe another picture. Fix cheaply, or disclose.** The fact shown is still the right one.
+  - "The hem when I stand up straight", but the picture shows sleeves over the hands: 127 of 217. Example: `PAE28R6GE3H`, for a short-sleeved shirt.
+  - "Me with my arm out", but it shows trouser legs that are too short: 27 of 174. Example: `PKSGY5BZCPE`.
+  - "Me with one on", but the thing lies on a bed: all 115.
+  - It favours neither side (49.7% ± 3.7) and touches 48 of the 179 pairs. It makes question 6 a little harder for Google and looks careless to a reader.
+  - The remedy is in the words, not the photos. But changing sentences changes the store, and with it every check made on it. I would leave it and say so.
+- Smaller things: the wool label also lies beside a down parka (`P82E9FJZJ9W`). "The elastic is unraveling" goes with a frayed shirt hem (`PNTXXDGFFPF`). Plaid boxers are plain orange (`P799CB4ZDDB`).
+
+**Not covered:** how often Google or a person recognises each subject. The disagreements were counted by rule for three subjects; there may be more in others.
+
+Scripts: `/tmp/claude-0/s/207698560576/scratchpad/v3check/real/` (p1 to p8, sheet).
