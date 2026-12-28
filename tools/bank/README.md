@@ -6,5 +6,6 @@ Sources of four phrase files, in a compact notation that the scripts expand:
 
 Change the text files, not the expanded ones. The other files in `data/source/bank/` are written by hand.
 
-Two more sources of `advice.jsonl`: `advice_ends.txt` holds the closing sentence of an answer per question and fact (the first `[pattern]` that fits the
-quoted fact wins; the last section that names a question wins), and `advice_not.txt` holds facts that must not be quoted for a question.
+Three more sources of `advice.jsonl`: `advice_ends.txt` holds the closing sentence of an answer per question and fact (the first `[pattern]` that fits the
+quoted fact wins; the last section that names a question wins), and `advice_not.txt` holds facts that must not be quoted for a question. `advice_fit.txt` names the products
+(accessories, refills, cases) that a question must not be asked about.

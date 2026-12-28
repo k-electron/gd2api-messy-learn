@@ -70,14 +70,14 @@ tool/paint | Furnace Filters; Assorted Screws; Picture Hanging
 tool/stuck | Manual Staple
 bird/safe | Parakeet Seed
 pet/switch pet/amount | Covered Litter; Low-Rim; Open Litter; Self-Cleaning; Top-Entry
-cat/up | Feather Wand; Cardboard
+cat/up | Cardboard
 fish/size | Driftwood; Freshwater Test; Tropical Flakes
 fish/heavy | Driftwood
 fish/start | Driftwood; Freshwater Test; Submersible
 fish/food | Filter Cartridges
 cyc/click | Smart Indoor
 swim/fog | Latex Swim
-swim/set | Kickboard; Latex Swim
+swim/set | Latex Swim
 run/pocket | Big-Head; Under-Desk
 str2/weight | Doorway Pull-Up; Lifting Belt; Magnetic Rowing; Under-Desk; Fabric Resistance; Resistance Bands
 str2/build | Neoprene Dumbbells

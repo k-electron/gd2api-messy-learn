@@ -219,7 +219,7 @@ fit: tool|thermometer|rub|charcoal
 ? t|{item} what's included
 ? f|What does the {item} include?
 ? e|What is in the {item}?
-= (stainless|probes|jars|20 lb|smoky|oak)
+= (stainless|14 pieces|probes|jars|20 lb|smoky|oak)
 *
 
 @ Grills & Outdoor Cooking ; gril/app

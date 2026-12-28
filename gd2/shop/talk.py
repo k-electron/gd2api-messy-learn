@@ -487,7 +487,7 @@ class _Conversation:
         rng.shuffle(asides)
         self.asides = asides
         facts = self.facts
-        facts["own_doing"] = "yes" if b.denial in ("customer_damage", "incomplete") else "no"  # then nothing was missing from the start
+        facts["own_doing"] = "yes" if b.denial in ("customer_damage", "incomplete") and self.customer.defect != "missing_part" else "no"  # then nothing was missing from the start
         self.want = "swap" if topic == "exchange" else "refund"
         if topic in ("misfit_small", "misfit_large", "defect", "not_as_described") and rng.random() < (.25 if topic == "not_as_described" else .32):
             self.want = "swap"
