@@ -52,7 +52,8 @@ export const kitchen = {
     const m = mat(has(c, 'glass') ? 'glass' : has(c, 'steel', 'stainless') ? 'metal' : 'enamel', c.hex), black = mat('matte', '#242426');
     const lid = group(lathe([[6.1, 20.6], [5, 21.8], [0.1, 22.3]], black), ball(1.1, black, [0, 22.9, 0]));
     const handle = tube([[-6.4, 18.8, 0], [-11, 20, 0], [-13.4, 16, 0], [-12.6, 9, 0], [-8.3, 6, 0]], 1.05, black); c.part(handle, { sock: [-8.3, 7, 0], dir: [-1, 0, 0], r: 1 });
-    const g = group(cyl(8.6, 9, 2.2, black, [0, 1.1, 0]), lathe([[0.1, 2.3], [8.5, 2.4], [9, 4], [8.6, 10], [7, 17], [6.2, 20.6]], m), lid, handle, blob([{ cap: [[5.4, 13, 0], [10.8, 19, 0]], r: 2.6, r2: 1.3 }, { ell: [11.6, 20.2, 0], s: [1.6, 1.1, 0.9], sub: true, k: 0.2 }], m, { res: 36 }), cord([-8, 1, -4]));
+    const g = group(cyl(8.6, 9, 2.2, black, [0, 1.1, 0]), lathe([[0.1, 2.3], [8.5, 2.4], [9, 4], [8.6, 10], [7, 17], [6.2, 20.6]], m), lid, handle, blob([{ cap: [[5.4, 13, 0], [10.8, 19, 0]], r: 2.6, r2: 1.3 }, { ell: [11.6, 20.2, 0], s: [1.6, 1.1, 0.9], sub: true, k: 0.2 }], m, { res: 36 }));
+    if (!has(c, 'stove', 'teapot', 'whistling')) g.add(cord([-8, 1, -4]));
     return group(put(g, null, [0, 0.35, 0]));
   },
   coffee_machine: (c) => {

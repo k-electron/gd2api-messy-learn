@@ -47,10 +47,12 @@ function finding(q, v, r) {
   const guess = v.mark_met === 1 && v.verdict === 'undecided' && !v.too_few ? ` The mark is met, but it isn’t clear yet that ${q.id === '8' ? 'the GBM' : 'Google'} does better than guessing here.` : '';
   return say + guess + (v.too_few ? ` That is based on ${num(Math.min(...v.parts.map((y) => y.n)))} only, too few for a verdict.` : '') + (q.id !== 'M1' && v.note ? ` ${v.note}` : '');
 }
-/** How little reading can add to the main result: the note of the question, and the share in this run as soon as there are enough orders. */
+/** How little reading can add to the main result: as measured on this run's orders, or on the first version of the shop while there are too few. */
 function noted(q, r) {
-  const told = r?.groups.find((g) => g.key === 'clash_told'), n = r?.scores.everyday.n;
-  return `${q.note}${told && n >= 30 ? ` In this test it is ${pc(told.n / n, 1)} of the orders.` : ''}`;
+  const c = r?.verdicts.find((v) => v.id === q.id)?.ceiling;
+  if (!has(c?.adds) || r.scores.everyday.n < 30) return q.note;
+  const small = c.adds[0] < 0.03;
+  return `${small ? 'Reading can’t add much here. ' : ''}${num(c.told)} of these orders (${pc(c.share[0], 1)}) clash with something the customer had told, and knowing them all perfectly would raise the score by ${c.adds[0].toFixed(3)} at most${span(c.adds, (x) => x.toFixed(3))}.${small ? ` ${q.after}` : ''}`;
 }
 function questions(r) {
   $('#qs').innerHTML = QUESTIONS.map((q, i) => {

@@ -288,6 +288,7 @@ class _Conversation:
         self.problem = self.photo_sent = self.photo_asked = self.closed = False
         self.order_known = b.order.get("order_id") is None
         self.asked: set[str] = set()
+        self.passed: set[str] = set()  # questions there were no words for
         self.count: dict[str, int] = {}
         self.spoken = 0
         self.first_problem: Line | None = None
@@ -518,6 +519,9 @@ class _Conversation:
                 del own[act[2:]]
                 if act[2:] == self.goal and self.speaker == "agent" and (act[2:].startswith("ask_") or "try" in self.goal_with):
                     self.curious = self.curious and "try" in self.goal_with  # nothing left that fits: decide instead
+                    if self.goal_with.get("again"):
+                        self.pending = self.goal_with["again"]
+                        self.passed |= set(self.goal_with["topics"])
                     self._decide()
                     break
             else:
@@ -813,7 +817,7 @@ class _Conversation:
         """The way to a yes: the condition is known, date and condition are held against the policy where the customer can hear it, and it is
         clear whether they want the money or another one."""
         rng, topic, known, email = self.rng, self.topic, self.known, self.email
-        if topic not in FAULTS and "used" not in known and not (email and rng.random() < .75):
+        if topic not in FAULTS and "used" not in known and "condition" not in self.passed and not (email and rng.random() < .75):
             self.goal, self.goal_with = "ask_detail", {"topics": ["condition"], "again": "approved"}
             return
         if not self.checked_case:
@@ -821,7 +825,7 @@ class _Conversation:
             self.queue.append(("confirm", {"topics": ["check"]}))
         swappable = topic == "exchange" or topic in FAULTS or topic.startswith("misfit") and "size_other" in self.customer.slots
         wanted = known.get("want") or ("swap" if topic == "exchange" else None)
-        if wanted is None and swappable and not email and rng.random() < .55:
+        if wanted is None and swappable and not email and "want" not in self.passed and rng.random() < .55:
             self.goal, self.goal_with = "ask_detail", {"topics": ["want"], "again": "approved"}
         elif wanted == "swap" or wanted is None and swappable and self.want == "swap" and rng.random() < .7:
             if wanted and (topic != "exchange" or rng.random() < .6):

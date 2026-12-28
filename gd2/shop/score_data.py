@@ -289,7 +289,7 @@ def gather(run_dir: Path, past_run: Path | None = None, *, store_dir: Path | Non
 
     truth = {t["id"]: t for t in read_rows(hidden_dir / "truth.jsonl") if t["set"] != "past"}
     if any(t["set"] == "twin" and not t["told_how"] and not t.get("partner") for t in truth.values()):
-        missing.append("The truth does not say what the other twin told, so questions 4 and 7 cannot be asked.")
+        missing.append("The truth does not say what the other twin told, so questions 4, 6 and 7 cannot be asked.")
     if absent := [k for k in ("told_in_denied", "told_in_unsent") if any(k not in t for t in truth.values())]:
         missing.append(f"The truth does not say {' or '.join(absent)}, so those groups are empty.")
     if truth.keys() != store.checkouts.keys():

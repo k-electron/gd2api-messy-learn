@@ -457,7 +457,7 @@ class Setting:
             return None
         for entry in self.listing:
             if found := line.listing.search(entry):
-                return {k: v[0].lower() + v[1:] if v[1:2].islower() else v for k, v in {"detail": entry, **found.groupdict()}.items() if v}
+                return {k: v for k, v in {"detail": entry, **found.groupdict()}.items() if v}
         return None
 
     def weight(self, line: Line) -> tuple[float, bool]:
@@ -479,11 +479,15 @@ class Setting:
     def say(self, line: Line) -> str:
         """Fill the line and remember it."""
         self.used.add(line.number)
-        slots = self.slots | (self.match(line) or {})
+        listed = self.match(line) or {}
+        slots = self.slots | listed
         text = _CHOICE.sub(lambda m: self.rng.choice(m[1].split("|")), line.text)
         text = re.sub(r" +(?=[ ,.?!]|$)", "", text).strip()
         if self.voice in ("formal", "scripted", "second_language") and not (line.voices and self.voice in line.voices):
             text = foreign(text, self.rng) if self.voice == "second_language" else spell_out(text)
+        for name, value in listed.items():  # quoted as it stands, otherwise fitted into the sentence
+            if value[1:2].islower():
+                text = re.sub(r"(?<![\"“])(?<=\S )\{" + name + r"\}", lambda _, v=value: lower_first(v), text)
         self.openings.append(opening(text))
         return fill(text, slots)
 

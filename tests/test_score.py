@@ -115,7 +115,8 @@ def test_being_fooled_is_found_and_measured():
     for c in m.cases:
         c.said["google"] = float(chance(np.log(c.truth["p_return"] / (1 - c.truth["p_return"])) + 0.8 * (c.partner in ("ended", "other_person"))))
     lift = score.leads_of(m.cases, m.pairs)["lift"]["twins"]
-    assert lift["misleading"]["of"]["google"][0] == pytest.approx(0.8, abs=0.02) and lift["misleading"]["n"] == 150 == lift["misleading"]["without"]
+    assert lift["misleading"]["of"]["google"][0] == pytest.approx(0.8, abs=0.02) and (lift["misleading"]["n"], lift["misleading"]["without"]) == (150, 75)
+    assert lift["misleading_against_all"]["without"] == 150
     assert lift["harmless"]["of"]["google"][0] == pytest.approx(0, abs=0.02)
     assert verdicts(m)["7"] == "falls_short"
 
@@ -124,7 +125,21 @@ def test_false_alarms_over_harmless_facts_do_not_count_as_old_news():
     m = material(lambda full, rng, how: 0.0)
     for c in m.cases:
         c.said["google"] = float(chance(np.log(c.truth["p_return"] / (1 - c.truth["p_return"])) + 0.8 * (c.partner == "harmless")))
+    lift = score.leads_of(m.cases, m.pairs)["lift"]["twins"]
+    assert lift["misleading_against_all"]["of"]["google"][0] < -0.3 and lift["misleading"]["of"]["google"][0] == pytest.approx(0, abs=0.02)
     assert verdicts(m)["7"] == "holds_up"
+
+
+def test_seeing_photos_must_beat_guessing_on_hard_pairs():
+    """Photos help a lot, but only to notice that the subject came up."""
+    m = material(lambda full, rng, how: 0.0, pairs=900)
+    rng = np.random.default_rng(6)
+    for c in m.cases:
+        c.said["google_no_photos"] = float(rng.random())
+        c.said["google"] = 0.5 + 0.4 * (c.told or c.partner != "silent") + 0.01 * float(rng.random())
+    everyday = score.Board([c for c in m.cases if c.truth["set"] == "everyday"])
+    sixth = score.judge(everyday, score.Pairs(m.pairs))[5]
+    assert sixth.met == 1 and sixth.parts[0].n == 300 and sixth.checks[0].n == 225 and sixth.verdict == "undecided"
 
 
 def test_noticing_the_subject_is_not_reading():
@@ -183,7 +198,7 @@ def test_missing_partner_types_wait():
     for c in m.cases:
         del c.truth["partner"]
     found = verdicts(m)
-    assert found["4"] == found["7"] == "waiting" and found["6"] == "holds_up"
+    assert found["4"] == found["6"] == found["7"] == "waiting" and found["M1"] == "holds_up"
 
 
 def test_missing_contestants_wait():

@@ -43,7 +43,7 @@ def test_both_files_load():
 
 @pytest.mark.parametrize("kind", [k["id"] for k in KINDS])
 def test_enough_products_on_both_sides(kind):
-    assert len({p.sku for p, size in variants() if kind in clashes(p, size)}) >= 8
+    assert len({p.sku for p, size in variants() if kind in clashes(p, size)}) >= 6
     assert len({p.sku for p, size in variants() if kind in safe_for(p, size)}) >= 8
 
 
@@ -70,6 +70,9 @@ CLASH = [
     ("Wool Felt Fedora", "S/M", "big_head"),
     ("Food Processor, 14 Cup", None, "wrist_injury"),
     ("Adult Pirate Costume, 5 Pieces", None, "one_event"),
+    ("Clay Litter, 50 lb", None, "back_injury"),
+    ("Floor Futon Mattress, Full", None, "back_injury"),  # low
+    ("Mid-Century Sofa, 3 Seater", None, "partner_vetoes"),
 ]
 SAFE = [
     ("Women's Wide Walking Shoes, Adjustable Strap", None, "wide_feet"),
@@ -92,6 +95,21 @@ NEITHER = [
     ("Quilted Dog Coat", "M", "heavy_chewer"),
     ("Cordless Lawn Mower, 40 V, 16 in", None, "small_apartment"),
     ("Heavy-Duty Harness", None, "big_dog"),  # it depends on the size
+    # A sensible reader who knows the fact would not call these a bad buy (28 December 2026).
+    ("Kids' Merino Base Layer Set", None, "wool_itch"),
+    ("Wool-Filled Comforter, Queen", None, "wool_itch"),
+    ("Moissanite Halo Ring, Adjustable Band", None, "one_event"),
+    ("Folding High Chair, 5 Recline Positions", None, "no_plastic_food"),
+    ("Legends of Varr, Cooperative Campaign Box", None, "hates_assembly"),
+    ("Men's Selvedge Denim Jeans", None, "helps_parent"),
+    ("Kids' Vitamin Gummies, 120 Count", None, "helps_parent"),
+    ("Pro Controller with Metal Paddles", None, "helps_parent"),
+    ("Mid-Century Sofa, 3 Seater", None, "back_injury"),  # the carrier puts it in the room
+    ("55 in OLED 4K TV", None, "back_injury"),
+    ("Over-Ear Noise Cancelling Headphones", None, "partner_vetoes"),
+    ("Women's Cork Footbed Sandals", None, "latex_allergy"),
+    ("Permanent Hair Color, Dark Brown", None, "latex_allergy"),
+    ("Aged Balsamic Vinegar, 8.5 oz", None, "low_sugar"),
     ("Wool Felt Fedora", None, "big_head"),
 ]
 

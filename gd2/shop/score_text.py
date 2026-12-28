@@ -137,9 +137,9 @@ def _evidence(r: Record) -> list[str]:
     out += table(["Twins", "Pairs", "Right with photos", "Right without", "Difference, points"],
                  ([x["title"] + few(x), f"{x['pairs']:,}", percent(x["right"]), percent(x["right_no_photos"]), points(x["difference"], True)] for x in r["photos"]["told"]))  # fmt: skip
     leads = r["false_leads"]
-    out += ["### False leads", "", "How much riskier orders with a false lead are rated than others with the same true odds, in log-odds:", ""]
-    name = {"any": "any", "ended": "over", "near_miss": "no problem with this product", "misleading": "over or somebody else's, against all others",
-            "misleading_or_silent": "over or somebody else's, against those who told nothing", "other_person": "somebody else's", "harmless": "no problem with this product"}  # fmt: skip
+    out += ["### False leads", "", "How much riskier orders with a false lead are rated than orders of customers who told nothing on the subject, at the same true odds, in log-odds:", ""]
+    name = {"any": "any", "ended": "over", "near_miss": "no problem with this product", "misleading": "over or somebody else's",
+            "misleading_against_all": "over or somebody else's, against all others", "other_person": "somebody else's", "harmless": "no problem with this product"}  # fmt: skip
     out += table(["", "False leads", "Others", "Google", "GBM", "GBM, tables only"], ([f"{where}, {name[k]}", x["n"], x["without"], *(plain(x["of"].get(k), 2, True) for k in ("google", "gbm", "gbm_tables"))]
                                                                   for where, rows in leads["lift"].items() for k, x in rows.items()))  # fmt: skip
     return out

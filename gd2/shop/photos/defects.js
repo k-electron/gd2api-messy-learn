@@ -181,7 +181,7 @@ function curl(p, R) {
 function bend(p, R, family) {
   if (['book', 'stationery', 'board_game'].includes(family) && size(p).y < 0.4 * size(p).x) return curl(p, R);
   const paper = family === 'stationery';
-  const d = size(p), tall = d.y > 1.25 * Math.max(d.x, d.z), along = tall ? 'y' : d.x >= d.z ? 'x' : 'z', b = new THREE.Box3().setFromObject(p, true), L = d[along], at = b.min[along] + L * (paper ? 0.3 : 0.56), ang = tall ? (family === 'shelf' ? 0.32 : 0.55) : paper ? 0.75 : 0.5, s = tall ? R.sign() : 1, up = tall ? 'x' : 'y', base = tall ? (b.min.x + b.max.x) / 2 : b.min.y, w = L * 0.1;
+  const d = size(p), tall = family === 'stroller' || d.y > 0.95 * Math.max(d.x, d.z), along = tall ? 'y' : d.x >= d.z ? 'x' : 'z', b = new THREE.Box3().setFromObject(p, true), L = d[along], at = b.min[along] + L * (paper ? 0.3 : 0.56), ang = tall ? (family === 'shelf' ? 0.32 : 0.55) : paper ? 0.75 : 0.5, s = tall ? R.sign() : 1, up = tall ? 'x' : 'y', base = tall ? (b.min.x + b.max.x) / 2 : b.min.y, w = L * 0.1;
   p.updateWorldMatrix(true, true); const inv = p.matrixWorld.clone(), back = inv.clone().invert();
   deform(p, (v) => { v.applyMatrix4(inv); const t = v[along] - at; if (t > -w) { const k = clamp((t + w) / (2 * w)), a = ang * k * s, u = v[up] - base; v[along] = at + (t < 0 ? t : t * Math.cos(a)) - u * Math.sin(a) * k; v[up] = base + u * Math.cos(a) + Math.max(0, t) * Math.sin(a); } v.applyMatrix4(back); });
   ground(p);
@@ -251,7 +251,7 @@ export function applyDefect(st, p, kind, R) {
     case 'stain': mark((q) => drawStain(R, under(q, spec)), 0.6, 1, { roll: R.u(0, 6), kind: soft ? 'fabric' : 'gloss' }); break;
     case 'tear': { const h = mark((q) => drawTear(R, under(q, spec), soft), 0.6, 0.5, { roll: R.u(-0.6, 0.6) }); if (soft) st.behind(strands(p, { ...h, reach: h.reach * 0.6 }, R, spec.hex)); break; }
     case 'mold': for (const k of [0.62, 0.4, 0.34]) mark(drawMold(R), k, 1, { roll: R.u(0, 6) }); break;
-    case 'dent': { const h = spot(st, p, R, { size: 0.62 }) ?? spot(st, p, R, { size: 0.4 }); st.lastMark = h.point.clone(); st.markSize = h.reach; pushIn(p, h, R); break; }
+    case 'dent': { const h = spot(st, p, R, { size: spec.family === 'blender' ? 0.32 : 0.62 }) ?? spot(st, p, R, { size: 0.4 }); st.lastMark = h.point.clone(); st.markSize = h.reach; pushIn(p, h, R); break; }
     case 'peeling': {
       const h = mark((q) => drawPeel(R, under(q, spec)), 0.62, 1, { roll: R.u(0, 6) }), hex = under(h, spec), eye = new THREE.Object3D(); eye.position.copy(h.point); eye.lookAt(h.point.clone().add(h.normal));
       for (let i = 0; i < 4; i++) { const w = h.reach * R.u(0.45, 0.75), l = h.reach * R.u(0.5, 0.8), g = new THREE.PlaneGeometry(w, l, 8, 14), q = g.attributes.position; for (let k = 0; k < q.count; k++) { const t = q.getY(k) / l + 0.5, a = t * 2.5, rad = l / 2.5, taper = 1 - 0.55 * t * t + 0.1 * Math.sin(q.getX(k) * 9 / w); q.setXYZ(k, q.getX(k) * taper, Math.sin(a) * rad, (1 - Math.cos(a)) * rad); } g.computeVertexNormals(); const f = mesh(g, mat(h.object.material.userData.kind ?? 'plastic', hex, { side: THREE.DoubleSide })), hold = group(put(f, [0, -h.reach * 0.78, 0.02 * h.reach])); hold.rotation.z = i * 1.57 + R.u(-0.4, 0.4); const o = group(hold); o.position.copy(eye.position); o.quaternion.copy(eye.quaternion); o.userData.mark = true; st.behind(o); } break;

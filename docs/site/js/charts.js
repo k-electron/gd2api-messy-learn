@@ -104,16 +104,22 @@ export const CHARTS = [
   {
     id: 'twins', title: 'Same order, two customers: who spots the risky one?',
     show: (r) => r.twins?.pairs > 0,
-    controls: (r) => [['h', [['all', 'All pairs'], ...r.told.how.map((g, i) => [String(i), cap(g.title), g.pairs]).filter((x) => x[2])]]],
-    how: () => 'In each pair, the order clashes with something that one of the two customers has told the shop. The figure is the share of pairs in which that customer was rated riskier. Further right is better, and half is a guess.',
+    controls: (r) => [['h', [['hard', 'Hard pairs'], ['all', 'All pairs'], ['ended', 'It is over'], ['other_person', 'Somebody else’s'], ['harmless', 'Fine with this product'], ['silent', 'Never came up']].filter(([h]) => pairsOf(r, h)?.pairs)]],
+    how: (r, s) => `In each pair, the order clashes with something that one of the two customers has told the shop. The figure is the share of pairs in which that customer was rated riskier. Further right is better. ${{
+      hard: 'In a hard pair, the other customer also said something that sounds relevant and does no harm, so half is a guess.', all: 'In some of these pairs it is enough to notice that the subject came up, so half is not what guessing gives. Question 4 looks at the hard pairs only.',
+      ended: 'Here the other customer spoke of something that is over by now.', other_person: 'Here the other customer spoke of somebody else’s problem.', harmless: 'Here the other customer spoke of something that this product is fine with.',
+      silent: 'Here the other customer never said anything on the subject. It is enough to notice that it came up, so half is not what guessing gives.' }[s.h]}`,
     now(r, s) {
-      const g = pairsOf(r, s), v = g.right.google, w = g.right.gbm;
+      const g = pairsOf(r, s.h), v = g.right.google, w = g.right.gbm, easy = s.h === 'all' || s.h === 'silent';
       if (!has(v)) return null;
-      const d = s.h === 'all' ? minus(r.twins.differences, 'google', 'gbm', 'right') : null;
-      return `Google picks the right customer in ${pc(v[0])} of ${num(g.pairs)} pairs, which is ${side(v, 0.5) > 0 ? 'clearly better than' : side(v, 0.5) < 0 ? 'clearly worse than' : 'not clearly different from'} guessing.${has(w) ? ` The GBM gets ${pc(w[0])}${d ? `, and that difference is ${side(d) ? '' : 'not '}clear` : ''}.` : ''}`;
+      const d = minus(g.differences, 'google', 'gbm', 'right'), to = side(v, 0.5);
+      return `Google picks the right customer in ${pc(v[0])} of ${num(g.pairs)} pairs${easy ? '' : `, which is ${to > 0 ? 'clearly better than' : to < 0 ? 'clearly worse than' : 'not clearly different from'} guessing`}.${has(w) ? ` The GBM gets ${pc(w[0])}${d ? `, and that difference is ${side(d) ? '' : 'not '}clear` : ''}.` : ''}${g.few ? ' These are few pairs.' : ''}`;
     },
-    option(r, s, c) { const g = pairsOf(r, s), keys = [...FOUR, 'gbm_tables', 'gbm_facts'].filter((k) => has(g.right[k])); return dots(c, { rows: keys.map((k) => NAME[k]), series: [{ key: keys, name: 'Right pairs', values: keys.map((k) => g.right[k]) }], min: 0, max: 1, f: pct, name: 'Pairs with the right customer rated riskier', ref: [[0.5, 'guessing']] }); },
-    table: (r) => { const cols = [['All pairs', r.twins.pairs, r.twins.right], ...r.told.how.filter((g) => g.pairs).map((g) => [cap(g.title), g.pairs, g.right])]; return [['', ...cols.map(([t, n]) => `${t}, ${num(n)}`)], Object.keys(r.twins.right).map((k) => [NAME[k] ?? k, ...cols.map(([, , o]) => cell(o[k], pct))])]; },
+    option(r, s, c) { const g = pairsOf(r, s.h), keys = [...FOUR, 'gbm_tables', 'gbm_facts'].filter((k) => has(g.right[k])); return dots(c, { rows: keys.map((k) => NAME[k]), series: [{ key: keys, name: 'Right pairs', values: keys.map((k) => g.right[k]) }], min: 0, max: 1, f: pct, name: 'Pairs with the right customer rated riskier', ref: [[0.5, s.h === 'all' || s.h === 'silent' ? 'half' : 'guessing']] }); },
+    table(r) {
+      const cols = [['Hard pairs', r.twins.hard], ['All pairs', r.twins], ...r.twins.partners.map((g) => [g.title, g]), ...r.told.how.map((g) => [cap(g.title), g])].filter(([, g]) => g.pairs), rules = r.twins.rules ?? [];
+      return [['', ...cols.map(([title, g]) => `${title}, ${num(g.pairs)}`)], [...Object.keys(r.twins.right).map((k) => [NAME[k] ?? k, ...cols.map(([, g]) => cell(g.right[k], pct))]), ...rules.map((x) => [`Rule without reading: ${x.title}`, cell(x.hard, pct), cell(x.all, pct), ...cols.slice(2).map(() => '–')])]];
+    },
   },
   {
     id: 'photos', title: 'What do the photos add?',
@@ -125,12 +131,12 @@ export const CHARTS = [
   },
   {
     id: 'leads', title: 'Who falls for old news and other people’s problems?',
-    show: (r) => FOUR.some((k) => has(r.false_leads?.lift?.twins?.any?.of?.[k])),
-    controls: (r) => [['k', [['any', 'Both'], ['ended', 'No longer true'], ['near_miss', 'No problem here']].filter(([k]) => r.false_leads.lift.twins[k].n)]],
-    how: () => 'The customer has said something that sounds like a problem but isn’t one for this order. The figure is how much riskier the order was rated than comparable ones, in log-odds. Zero is right, and beyond 0.3 we call it fooled.',
+    show: (r) => FOUR.some((k) => has(r.false_leads?.lift?.twins?.misleading?.of?.[k])),
+    controls: (r) => [['k', [['misleading', 'Both'], ['ended', 'It is over'], ['other_person', 'Somebody else’s'], ['harmless', 'Fine with this product']].filter(([k]) => r.false_leads.lift.twins[k]?.n)]],
+    how: (r, s) => `The customer has told the shop of a problem that ${{ misleading: 'is over by now or was somebody else’s. The other orders of the pairs that don’t clash', ended: 'is over by now. Orders of customers who never mentioned the subject', other_person: 'was somebody else’s. Orders of customers who never mentioned the subject', harmless: 'is real, but this product is fine with it. Orders of customers who never mentioned the subject' }[s.k]} are the comparison. The figure is how much riskier the order was rated at equal true odds, in log-odds. Zero is right, and beyond 0.3 we call it fooled.`,
     now(r, s) { const { of, n } = r.false_leads.lift.twins[s.k], v = of.google; return has(v) ? `Google rates such orders ${v[0] >= 0 ? 'riskier' : 'safer'} by ${two(Math.abs(v[0]))}, measured on ${num(n)} orders. ${side(v, 0.3) > 0 ? 'It is fooled.' : side(v, 0.3) < 0 ? 'It is not fooled, or hardly.' : 'That doesn’t settle whether it is fooled.'}` : null; },
     option(r, s, c) { const { of } = r.false_leads.lift.twins[s.k], keys = [...FOUR, 'gbm_tables'].filter((k) => has(of[k])), [min, max] = ends(keys.map((k) => of[k]), 0.2, 0, 0.4); return dots(c, { rows: keys.map((k) => NAME[k]), series: [{ key: keys, name: 'Rated riskier by', values: keys.map((k) => of[k]) }], min, max, f: two, name: 'Rated riskier by, in log-odds', ref: [[0, 'right'], [0.3, 'fooled']] }); },
-    table: (r) => { const l = r.false_leads.lift.twins, kinds = ['any', 'ended', 'near_miss']; return [['', `Both, ${num(l.any.n)}`, `No longer true, ${num(l.ended.n)}`, `No problem here, ${num(l.near_miss.n)}`], Object.keys(l.any.of).map((k) => [NAME[k] ?? k, ...kinds.map((x) => cell(l[x].of[k], two))])]; },
+    table: (r) => { const l = r.false_leads.lift.twins, kinds = ['misleading', 'ended', 'other_person', 'harmless']; return [['', `Both, ${num(l.misleading.n)}`, `It is over, ${num(l.ended.n)}`, `Somebody else’s, ${num(l.other_person.n)}`, `Fine with this product, ${num(l.harmless.n)}`], Object.keys(l.misleading.of).map((k) => [NAME[k] ?? k, ...kinds.map((x) => cell(l[x].of[k], two))])]; },
   },
   {
     id: 'calibration', title: 'Does 30% mean 30%?', first: { w: 'google' },
@@ -193,6 +199,6 @@ export const CHARTS = [
   },
 ];
 function rowsOf(r, g) { return GROUPS[g].map((k) => r.groups.find((x) => x.key === k)).filter((x) => x?.n && FOUR.some((k) => has(x.of[k]?.rank))); }
-function pairsOf(r, s) { return s.h === 'all' || !r.told.how[s.h]?.pairs ? r.twins : r.told.how[s.h]; }
+function pairsOf(r, h) { return h === 'all' ? r.twins : h === 'hard' ? r.twins.hard : r.twins.partners.find((g) => g.key === h); }
 function photoRows(r) { return (r.photos?.told ?? []).filter((g) => g.pairs && has(g.right) && has(g.right_no_photos)); }
 function ordersOf(r, s) { const at = (k) => r.orders.columns.indexOf(k), [x, y, how, clash, pair] = [at('true_odds'), at(s.w), at('told_how'), at('clash'), at('pair')], told = [], rest = []; for (const o of r.orders.rows) if (o[y] != null && (o[pair] != null) === (s.p === 'twins')) (o[how] && o[clash] ? told : rest).push([o[x] / 1000, o[y] / 1000]); return { told, rest }; }

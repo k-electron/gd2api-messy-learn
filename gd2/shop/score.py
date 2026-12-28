@@ -243,16 +243,19 @@ def judge(everyday: Board, twins: Pairs, by: Callable[[Case], str] | None = None
         if not shown.has("google", "google_no_photos"):
             return Verdict("6", None)
         on = "twins told by photo only"
-        own, more = right(shown, on, "google"), right(shown, on, "google", "google_no_photos")
+        hard = Pairs(hard_pairs(shown.pairs), by=by)
+        if not len(hard):
+            return Verdict("6", None)
+        own, more = right(hard, f"hard {on}", "google"), right(shown, on, "google", "google_no_photos")
         met = mark_photos(more.stat)
         note = "The gain is too small to matter." if met < 0 < more.stat.side() else ""
         return Verdict("6", met, [more], [own], note)
 
     def fooled() -> Verdict:
-        others = [b for _, b in twins.pairs]
         misled = lambda c: c.partner in MISLEADING  # noqa: E731
+        others = [b for _, b in twins.pairs if misled(b) or b.partner == "silent"]
         leads = [c for c in others if misled(c)]
-        lift = lead_lift(others, misled, "google", by=by) if all(c.partner for c in others) else None
+        lift = lead_lift(others, misled, "google", by=by)
         if lift is None or lift.value is None:
             return Verdict("7", None)
         board = Board(leads, by=by)
@@ -521,7 +524,7 @@ def leads_of(cases: Sequence[Case], pairs: Sequence[tuple[Case, Case]]) -> Recor
     misled = lambda c: c.partner in MISLEADING  # noqa: E731
     rules = {"any": lambda c: c.lead, "ended": lambda c: bool(c.truth["ended"]), "near_miss": lambda c: bool(c.truth["near_miss"])}
     return {
-        "lift": {"twins": {"misleading": lift(twins, misled, lambda c: c.partner is not None), "misleading_or_silent": lift(twins, misled, silent)}
+        "lift": {"twins": {"misleading": lift(twins, misled, silent), "misleading_against_all": lift(twins, misled, lambda c: c.partner is not None)}
                  | {k: lift(twins, rule, silent) for k, rule in is_a.items()},
                  "everyday": {k: lift(calm, rule, lambda c: not c.lead) for k, rule in rules.items()}},
         "false_alarms": {k: {"n": len(part), "share": number(_yes(part))} for k, part in

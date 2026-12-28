@@ -171,8 +171,8 @@ def test_a_small_bank_is_enough_for_a_conversation():
 
 
 def test_an_act_without_any_line_is_an_error():
-    short = [x for x in small_bank() if not x["act"].startswith("offer_")]
-    with pytest.raises(BankError, match="no line for agent 'offer_"):
+    short = [x for x in small_bank() if x["act"] != "close"]
+    with pytest.raises(BankError, match="no line for agent 'close'"):
         for i in range(20):
             rng = random.Random(i)
             converse(small_brief(rng, i), Bank(short), rng)
@@ -261,7 +261,7 @@ def test_conversations_make_sense():
         if "refuse" in acts and talk.outcome in ("approved", "refunded"):
             assert "escalate" in acts[acts.index("refuse"):]
         if talk.outcome == "approved" and brief.channel != "email":
-            assert "accept" in acts and acts.index("accept") < len(acts) - 1 - acts[::-1].index("confirm")
+            assert "confirm" in acts and ("accept" not in acts or acts.index("accept") < len(acts) - 1 - acts[::-1].index("confirm"))
         for before, after in zip(talk.messages, talk.messages[1:], strict=False):
             if before.who == "agent" and "ask_order" in before.act.split("+")[-1:]:
                 assert after.who == "customer" and "answer" in after.act, (brief.conversation_id, before.text, after.text)

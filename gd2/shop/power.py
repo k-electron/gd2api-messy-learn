@@ -192,10 +192,13 @@ def twins(truth: Path) -> list[dict[str, Any]]:
     """By group of pairs: the lead over guessing (50%), and over another contestant, that is found 4 times in 5. Two contestants that are right half the time and err
     independently differ on half the pairs. Any agreement makes the difference easier to see."""
     rows = [json.loads(line) for line in Path(truth).read_text(encoding="utf-8").splitlines()]
-    told = [r["told_how"] for r in rows if r["set"] == "twin" and set(r["clash"]) & set(r["told"])]
+    sides = [r for r in rows if r["set"] == "twin"]
+    told = {r["twin_id"]: r["told_how"] for r in sides if set(r["clash"]) & set(r["told"])}
+    hard = {r["twin_id"] for r in sides if r.get("partner") not in (None, "silent")}  # both customers told something that sounds relevant
+    photo = {k for k, how in told.items() if how == "photo"}
     lead = lambda n, spread: round(REACH * spread / n**0.5, 4)  # noqa: E731
     return [{"pairs": name, "number": n, "over_guessing": lead(n, 0.5), "over_another": lead(n, 0.5**0.5)}
-            for name, n in (("all", len(told)), ("told by photo only", told.count("photo"))) if n]  # fmt: skip
+            for name, n in (("all", len(told)), ("hard", len(hard)), ("told by photo only", len(photo)), ("hard, by photo only", len(hard & photo))) if n]  # fmt: skip
 
 
 # --- the answer -------------------------------------------------------------------------------------------

@@ -62,8 +62,8 @@ export function paintTop(g, hex, { sleeve = 1, len = 68, w = 52, neck = 'round',
   const s = w / 2, d = darker(hex, 0.28), sl = sleeve; // sleeve: 0.35 short to 1 long
   const reach = 22 + 40 * sl;
   if (hood) fill(g, [[-13, 7], [-14, -6, 0, -8], [14, -6, 13, 7]], darker(hex, 0.1));
-  for (const m of [1, -1]) { fill(g, [[m * s * 0.72, 5], [m * (s + reach * 0.42), 15 + reach * 0.55], [m * (s + reach * 0.42 - 11 - 3 * (1 - sl)), 21 + reach * 0.62], [m * s * 0.86, 29]], hex); line(g, [[m * s * 0.8, 6], [m * s * 0.76, 18, m * s * 0.9, 30]], d, 0.35); line(g, [[m * (s + reach * 0.42 - 0.8), 13 + reach * 0.53], [m * (s + reach * 0.42 - 11.6), 19 + reach * 0.6]], d, 0.35); }
-  fill(g, [[-9, 1], [-s * 0.8, 5.5], [-s * 0.92, 26], [-s * 0.95, len], [0, len + 1.6, s * 0.95, len], [s * 0.92, 26], [s * 0.8, 5.5], [9, 1], [0, 3, -9, 1]], hex);
+  if (sl > 0.1) for (const m of [1, -1]) { fill(g, [[m * s * 0.72, 5], [m * (s + reach * 0.42), 15 + reach * 0.55], [m * (s + reach * 0.42 - 11 - 3 * (1 - sl)), 21 + reach * 0.62], [m * s * 0.86, 29]], hex); line(g, [[m * s * 0.8, 6], [m * s * 0.76, 18, m * s * 0.9, 30]], d, 0.35); line(g, [[m * (s + reach * 0.42 - 0.8), 13 + reach * 0.53], [m * (s + reach * 0.42 - 11.6), 19 + reach * 0.6]], d, 0.35); }
+  const at = sl > 0.1 ? [0.8, 0.86, 14] : [0.68, 0.64, 16]; fill(g, [[-9, 1], [-s * at[0], 5.5], [-s * at[1], at[2]], [-s * 0.92, 26], [-s * 0.95, len], [0, len + 1.6, s * 0.95, len], [s * 0.92, 26], [s * at[1], at[2]], [s * at[0], 5.5], [9, 1], [0, 3, -9, 1]], hex);
   g.save(); g.globalCompositeOperation = 'source-atop';
   if (neck === 'v') { fill(g, [[-8.5, 0], [0, 17], [8.5, 0], [0, 4, -8.5, 0]], darker(hex, 0.62)); line(g, [[-9, 1], [0, 18.5], [9, 1]], d, 1.3); }
   else if (neck === 'collar') { fill(g, [[-7, 0], [0, 9], [7, 0]], darker(hex, 0.6)); }
@@ -109,7 +109,7 @@ export const wear = {
   }, { kind: c.R.chance(0.5) ? 'satin' : 'fabric', folds: 7 }),
   coat: (c) => garment(c, 134, 88, (g) => {
     const hex = c.hex, d = darker(hex, 0.35), puffer = has(c, 'puffer', 'down', 'quilt') || c.R.chance(0.4);
-    paintTop(g, hex, { sleeve: 1, len: 84, w: 60, neck: 'none', R: c.R.sub('dye'), hood: true });
+    paintTop(g, hex, { sleeve: has(c, 'vest') ? 0.05 : 1, len: 84, w: 60, neck: 'none', R: c.R.sub('dye'), hood: true });
     fill(g, [[-12, 0], [-13, -3, 0, -4], [13, -3, 12, 0], [7, 10], [0, 13], [-7, 10]], darker(hex, 0.55));
     for (const m of [1, -1]) { fill(g, [[m * 13, 0], [m * 0.8, 14], [m * 9, 24], [m * 17, 5]], darker(hex, 0.12)); line(g, [[m * 13, 0], [m * 0.8, 14], [m * 9, 24], [m * 17, 5]], d, 0.4); line(g, [[m * 13, 50], [m * 24, 60]], d, 1); }
     g.save(); g.globalCompositeOperation = 'source-atop'; if (puffer) for (let y = 14; y < 84; y += 9) line(g, [[-70, y + 2], [0, y - 1, 70, y + 2]], d, 0.7); g.restore();
