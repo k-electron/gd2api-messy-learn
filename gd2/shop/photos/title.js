@@ -31,7 +31,7 @@ const MISFIT = {
   cage: /hard-sided/i,
   building_set: /stacking cups/i,
   board_game: /clock|teasers/i,
-  appliance_box: /flat iron|can opener|sewing|die-cutting|jar opener|refrigerator|grinder|food processor|heater|ice maker|multi-styler/i, backpack: /carrier|vest/i, bag: /packing cubes/i, baking_tin: /banneton|stoneware/i, bed_linen: /mattress|sleeping bag/i,
+  appliance_box: /flat iron|can opener|sewing|die-cutting|jar opener|refrigerator|grinder|food processor|heater|ice maker|multi-styler/i, backpack: /carrier|vest/i, bag: /packing cubes|sling|belt bag/i, baking_tin: /banneton|stoneware/i, bed_linen: /mattress|sleeping bag/i,
   bike_part: /trainer|exerciser/i, blender: /immersion|stand mixer/i, bottle: /antiperspirant|cleaning starter|diffuser/i, cable: /antenna/i, camera: /prime lens|security|dash cam/i, cat_tree: /pads|shelves/i, chair: /kneeler|patio|recliner|high chair|camp/i,
   controller: /grip/i, decor: /balloon|wallpaper|ornament|nativity|vanity/i, dog_bed: /cot bed/i, dog_toy: /chews\b|rope|tug|ring|plush/i, dumbbell: /kettlebell/i,
   gadget: /charging stand|car charger|wall charger|mount\b|face mask|lens kit|fountain|grip|hearing|robot|outlets|smart plugs|chime|jump starter|console|sterilizer|deadbolt|meter kit|alarm|thermometer|trackers|phone with/i,

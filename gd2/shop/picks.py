@@ -6,6 +6,7 @@ draw does not miss those whom the twins would have used up. In what order a run 
 
 from __future__ import annotations
 
+import math
 from collections import Counter
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
@@ -39,7 +40,8 @@ SAME_PRODUCT = 8  # pairs about one product
 SIMILAR = 2.0  # twins have orders and conversations within this factor of each other
 HARD = 0.8  # share of the pairs whose partner told something that sounds relevant too, if there are enough of them; the spec asks for 0.6
 HARMLESS = 0.65  # how often such a partner is first sought among those for whom it is true and harmless, and not somebody else's problem
-KIND_TELLS = 0.585  # how well the kind of circumstance alone may tell the sides of the hard pairs apart (AUROC); pairs are dropped until it is so
+KIND_TELLS = 0.56  # how well the kind of circumstance alone may tell the sides of the hard pairs apart (AUROC); pairs are dropped until it is so,
+LOPSIDED = 0.75  # and until no kind (of 8 or more) is on one side more often than this
 TRIED, LOOKED_AT = 25, 40  # products per customer, and candidates checked in detail
 TWIN_DAYS = (date(2026, 9, 5), date(2026, 12, 20))
 
@@ -156,9 +158,9 @@ class Look:
 
     photos: np.ndarray  # 0, 1, 2, 3 or more
     refused: np.ndarray  # 0, 1, 2 or more
-    size: np.ndarray  # per customer: logs of orders, conversations, letters written, days since the last order, each divided by its usual spread
+    size: np.ndarray  # per customer: logs of orders, conversations, letters written, days since the last order, lines bought, each divided by its usual spread
     bought: np.ndarray  # lines by subcategory, up to 3
-    asked: np.ndarray  # whether they talked about something in the subcategory
+    asked: np.ndarray  # whether they talked about something in the subcategory, or sent something back
 
 
 class _Crowd:
@@ -187,6 +189,8 @@ class _Crowd:
         self.lines = table([(n, _days(o.at), int(s.sub[y.i])) for n, x in enumerate(sides) for o in x.h.orders for y in o.lines], 3)
         self.talks = table([(n, _days(t["ended_at"]), sub_of[t["sku"]], sum(len(m["photos"]) for m in t["messages"]),
                              sum(len(m["text"]) for m in t["messages"] if m["from"] == "customer")) for n, x in enumerate(sides) for t in x.h.talks], 5)  # fmt: skip
+        sold = [{(o.order_id, y.line_id): int(s.sub[y.i]) for o in x.h.orders for y in o.lines} for x in sides]
+        self.back = table([(n, _days(r["opened_at"]), sold[n][r["order_id"], r["line_id"]]) for n, x in enumerate(sides) for r in x.h.returns], 3)
         self.noes = table([(n, _days(r["opened_at"])) for n, x in enumerate(sides) for r in x.h.returns if r["outcome"] == "refused"], 2)
 
     def look(self, day: date) -> Look:
@@ -196,11 +200,12 @@ class _Crowd:
         seen = self.orders[self.orders[:, 1] < now]
         np.maximum.at(last, seen[:, 0].astype(int), seen[:, 1])
         grid = {}
-        for name, rows in (("bought", self.lines), ("asked", self.talks)):
+        for name, rows in (("bought", self.lines), ("asked", np.concatenate([self.talks[:, :3], self.back]))):
             grid[name] = np.zeros((n, len(self.shelf.subs)))
             then = rows[rows[:, 1] < now]
             np.add.at(grid[name], (then[:, 0].astype(int), then[:, 2].astype(int)), 1)
-        size = np.stack([np.log1p(by(self.orders)) / 0.8, np.log1p(by(self.talks)) / 0.5, np.log1p(by(self.talks, 4)) / 0.9, np.log1p(now - last) / 1.0], 1)
+        size = np.stack([np.log1p(by(self.orders)) / 0.8, np.log1p(by(self.talks)) / 0.5, np.log1p(by(self.talks, 4)) / 0.9, np.log1p(now - last) / 1.0,
+                         np.log1p(by(self.lines)) / 0.9], 1)  # fmt: skip
         return Look(np.minimum(3, by(self.talks, 3)), np.minimum(2, by(self.noes)), size, np.minimum(3, grid["bought"]), np.minimum(1, grid["asked"]))
 
 
@@ -217,6 +222,7 @@ class Match:
     sizes: tuple[str | None, str | None]
     day: date
     partner: str
+    shown: bool  # told by a photo alone
     clash: tuple[str, ...]
     theirs: tuple[str, ...]  # the partner's kinds that sound relevant
 
@@ -235,12 +241,12 @@ def twins(histories: Iterable[History], world: World, most: int) -> list[tuple[P
     rng.shuffle(queue)
     queue.sort(key=lambda x: not showed_only(x.h))  # the rarest choose first
     first = {id(x): rng.random() < HARMLESS for x in queue}
-    maker.go(queue, "ended", int(HARD * most))
+    maker.go(queue, "ended")
     for turn in (True, False):
-        maker.go([x for x in queue if first[id(x)]], "harmless" if turn else "other_person", int(HARD * most))
-        maker.go([x for x in queue if not first[id(x)]], "other_person" if turn else "harmless", int(HARD * most))
-    maker.even_out()
-    maker.go(queue, "silent", min(most, int(len(maker.found) / HARD)))
+        maker.go([x for x in queue if first[id(x)]], "harmless" if turn else "other_person")
+        maker.go([x for x in queue if not first[id(x)]], "other_person" if turn else "harmless")
+    maker.even_out(int(HARD * most))
+    maker.go(queue, "silent", int(len(maker.found) / HARD))
     found = [_place(rng, m, world) for m in maker.found]
     rng.shuffle(found)
     return found
@@ -257,7 +263,7 @@ class _Maker:
         self.looks: dict[date, Look] = {}
         self.days = [TWIN_DAYS[0] + timedelta(days=n) for n in range((TWIN_DAYS[1] - TWIN_DAYS[0]).days + 1)]
 
-    def go(self, queue: list[Side], what: str, most: int) -> None:
+    def go(self, queue: list[Side], what: str, most: float = math.inf) -> None:
         for a in queue:
             if len(self.found) >= most:
                 return
@@ -322,21 +328,25 @@ class _Maker:
             tilt = np.mean([self.lean[k] for k in clash]) - (np.mean([self.lean[k] for k in heard]) if heard else 0)
             cost = costs[r, c] + (0.0 if what == "silent" else 0.35 * float(np.clip(tilt, -12, 12)))
             if best is None or cost < best[0]:
-                best = cost, Match(a, b, i, (size, theirs), day, partner, tuple(sorted(clash)), tuple(heard)), more[r, c]
+                best = cost, Match(a, b, i, (size, theirs), day, partner, bool(shown), tuple(sorted(clash)), tuple(heard)), more[r, c]
         if best is None:
             return None
         drift += best[2]
         return best[1]
 
-    def even_out(self) -> None:
-        """Drops hard pairs of lopsided kinds until the kind alone says little."""
+    def even_out(self, most: int) -> None:
+        """Drops hard pairs of lopsided kinds until the kind alone says little, and further until there are no more than `most`."""
         while len(self.found) > 30:
             sides = Counter(m.clash[0] for m in self.found), Counter(m.theirs[0] for m in self.found)
-            if kind_tells(*sides) <= KIND_TELLS:
-                return
             share = {k: sides[0][k] / (sides[0][k] + sides[1][k]) for k in sides[0] | sides[1]}
-            worst = max(range(len(self.found)), key=lambda n: share[self.found[n].clash[0]] - share[self.found[n].theirs[0]])
-            gone = self.found.pop(worst)
+            tilted = {k for k, x in share.items() if abs(x - 0.5) > LOPSIDED - 0.5 and sides[0][k] + sides[1][k] >= 8}
+            even = not tilted and kind_tells(*sides) <= KIND_TELLS
+            if even and len(self.found) <= most:
+                return
+            can = [n for n, m in enumerate(self.found) if not tilted or m.clash[0] in tilted or m.theirs[0] in tilted]
+            if even:  # only too many: the rare ones stay
+                can = [n for n in can if not self.found[n].shown and self.found[n].partner != "ended"] or can
+            gone = self.found.pop(max(can, key=lambda n: share[self.found[n].clash[0]] - share[self.found[n].theirs[0]]))
             self.used[[self.number[id(gone.a)], self.number[id(gone.b)]]] = False
             self.count[gone.i] -= 1
 
@@ -355,7 +365,7 @@ def _costs(look: Look, n: int, rows: np.ndarray, subs: np.ndarray, drift: np.nda
     near = np.stack([look.bought[n, subs] - look.bought[np.ix_(rows, subs)], look.asked[n, subs] - look.asked[np.ix_(rows, subs)]], axis=2)
     apart = np.concatenate([apart, near], axis=2)
     more = np.sign(np.where(abs(apart) < 1e-9, 0, apart))
-    return abs(apart) @ np.array([0.7, 0.8, 0.7, 0.2, 0.6, 1.0]) + more @ np.clip(0.08 * drift, -0.8, 0.8), more
+    return abs(apart) @ np.array([0.5, 0.8, 0.7, 0.2, 0.5, 0.6, 1.0]) + more @ np.clip(0.08 * drift, -0.8, 0.8), more
 
 
 def _similar(values: np.ndarray, value: float) -> np.ndarray:

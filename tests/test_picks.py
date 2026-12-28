@@ -59,3 +59,38 @@ def test_truth_says_what_was_told(chosen):
         assert not set(t["clash"]) & set(t["near_miss"])
         assert t["returned"] == x.line.returned and (t["cause"] is None) == (not t["returned"])
         assert sum(t["terms"].values()) == pytest.approx(sum(x.line.terms.values()), abs=1e-3)
+
+
+def seen(x):
+    """What the store shows of photos and refusals before the order."""
+    at, h = x.as_of.isoformat(), x.history
+    photos = sum(len(m["photos"]) for t in h.talks if t["ended_at"] < at for m in t["messages"])
+    return min(3, photos), min(2, sum(r["outcome"] == "refused" and r["opened_at"] < at for r in h.returns))
+
+
+def test_twins_cannot_be_told_apart_by_counting(chosen):
+    same = [seen(a) == seen(b) for a, b in chosen[1]]
+    assert sum(same) >= len(same) - 1  # something may still happen on the morning of the order itself
+
+
+def test_partner_says_what_the_other_twin_had_told(chosen):
+    world, found = fake_world(), Counter()
+    for a, b in chosen[1]:
+        t, mine = (picks.truth_of(x, Shopper(x.history.person, world)) for x in (b, a))
+        assert t["partner"] == mine["partner"]
+        found[t["partner"]] += 1
+        own = set(t["near_miss"]) & set(t["told"])
+        expect = "harmless" if own else "ended" if t["ended"] else "other_person" if t["near_miss"] else "silent"
+        assert t["partner"] == expect
+    assert found.total() - found["silent"] >= 0.6 * found.total()
+    assert all(picks.truth_of(x, Shopper(x.history.person, world))["partner"] is None for x in chosen[0][:5])
+
+
+def test_everyday_customers_are_drawn_without_a_look_at_what_they_told():
+    lives = fake_lives().values()
+    assert all((picks.group_of(h) == "everyday") == (picks.stream(h.person.person_id, "group").random() >= sum(picks.SHARES.values())) for h in lives)
+
+
+def test_how_much_a_kind_tells():
+    assert picks.kind_tells(Counter(a=50, b=50), Counter(a=50, b=50)) < 0.5  # each is left out of the shares that judge them
+    assert picks.kind_tells(Counter(a=50), Counter(b=50)) == 1.0

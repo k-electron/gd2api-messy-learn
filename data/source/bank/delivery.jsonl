@@ -1527,7 +1527,7 @@
 {"who": "customer", "act": "reply", "topic": "delivery", "path": "stuck", "part": "whole", "detail": 1, "text": "No, I have heard nothing from them.", "voices": ["formal"], "answers": "reply", "sets": {"reply": "none"}}
 {"who": "customer", "act": "reply", "topic": "delivery", "path": "stuck", "part": "whole", "detail": 1, "text": "No, they don't write to me.", "voices": ["second_language"], "answers": "reply", "sets": {"reply": "none"}}
 {"who": "agent", "act": "ask_back", "topic": "delivery", "path": "split", "part": "whole", "detail": 2, "text": "Does it say \"1 of 2\" or something like that on the label?", "asks": "reply"}
-{"who": "agent", "act": "ask_back", "topic": "delivery", "path": "split", "part": "whole", "detail": 1, "text": "What came, all of it except that one?", "asks": "reply"}
+{"who": "agent", "act": "ask_back", "topic": "delivery", "path": "split", "part": "whole", "detail": 2, "text": "Could you check the label for me, is there a little \"1 of 2\" on it?", "asks": "reply"}
 {"who": "agent", "act": "ask_back", "topic": "delivery", "path": "split", "part": "whole", "detail": 1, "text": "Is there a \"1 of 2\" on the box?", "voices": ["brisk"], "asks": "reply"}
 {"who": "agent", "act": "ask_back", "topic": "delivery", "path": "split", "part": "whole", "detail": 2, "text": "May I ask whether the label shows a number such as \"1 of 2\"?", "voices": ["scripted"], "asks": "reply"}
 {"who": "agent", "act": "ask_back", "topic": "delivery", "path": "split", "part": "whole", "detail": 2, "text": "Would you look whether the label says \"1 of 2\"?", "voices": ["formal"], "asks": "reply"}

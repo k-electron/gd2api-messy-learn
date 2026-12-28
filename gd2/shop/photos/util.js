@@ -390,7 +390,7 @@ export function cloth(w, h, draw, { thick = 1.5, wrinkle = 0.8, seed = 1, kind =
   const m = mat(kind, '#ffffff', { map: texture(el), alphaTest: 0.5, side: THREE.DoubleSide, ...(b ? { normalMap: b } : {}) });
   if (m.sheenColor) m.sheen = 0.08;
   const out = mesh(geo, m);
-  out.userData.solid = (q) => raw[clamp(Math.floor((1 - q.y) * n), 0, n - 1) * n + clamp(Math.floor(q.x * n), 0, n - 1)] > 0.95;
+  out.userData.span = [W, H]; out.userData.solid = (q) => raw[clamp(Math.floor((1 - q.y) * n), 0, n - 1) * n + clamp(Math.floor(q.x * n), 0, n - 1)] > 0.95;
   return out;
 }
 

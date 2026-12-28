@@ -195,3 +195,10 @@ def test_briefs_agree_with_the_parcel_and_with_themselves():
     assert len(paths) >= 9 and 0.05 < torn[True] / torn.total() < 0.25
     for h in lives:
         assert not any(o.delivered is None and any(x.asked for x in o.lines) for o in h.orders)
+
+
+def test_region_is_that_of_the_day_the_account_was_opened():
+    world, person = fake_world(), fake_people(1, fake_world().shelf.kinds, seed=2)[0]
+    before, after = person.account_opened.replace(year=2005), person.account_opened.replace(year=2026, month=12)
+    person.demography |= {"region": "West", "homes": [{"from": before, "region": "Midwest"}, {"from": after, "region": "West"}]}
+    assert Shopper(person, world).h.customer["region"] == "Midwest"

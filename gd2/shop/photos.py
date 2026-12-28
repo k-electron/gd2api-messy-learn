@@ -116,44 +116,60 @@ def _save(jpeg: bytes, path: Path, quality: float) -> None:
     tmp.replace(path)
 
 
-def _browser(todo: queue.Queue, out_dir: Path, errors: list[str], draft: bool) -> None:
-    """Feeds one headless Chromium until no scene is left."""
-    proc = subprocess.Popen(["node", str(HERE / "worker.cjs")], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True,
+def _start_browser() -> subprocess.Popen:
+    return subprocess.Popen(["node", str(HERE / "worker.cjs")], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True,
                             env={**os.environ, "NODE_PATH": _node_path() or ""})
+
+
+def _stop_browser(proc: subprocess.Popen) -> None:
     try:
-        while True:
+        proc.stdin.close()
+        proc.wait(20)
+    except (BrokenPipeError, subprocess.TimeoutExpired):
+        proc.kill()
+
+
+def _ask(proc: subprocess.Popen, spec: dict) -> dict | None:
+    """The worker's answer, or None when the browser died."""
+    try:
+        proc.stdin.write(json.dumps(spec) + "\n")
+        proc.stdin.flush()
+        line = proc.stdout.readline()
+    except BrokenPipeError:
+        line = ""
+    return json.loads(line) if line.endswith("\n") else None
+
+
+def _browser(todo: queue.Queue, out_dir: Path, errors: list[str], draft: bool) -> None:
+    """Feeds one headless Chromium until no scene is left. A browser that dies is replaced; three deaths in a row end the work."""
+    proc, deaths = _start_browser(), 0
+    try:
+        while deaths < 3:
             try:
                 scene = todo.get_nowait()
             except queue.Empty:
                 break
-            try:
-                proc.stdin.write(json.dumps(_spec(scene, draft)) + "\n")
-                proc.stdin.flush()
-                line = proc.stdout.readline()
-            except BrokenPipeError:
-                line = ""
-            if not line:
+            answer = _ask(proc, _spec(scene, draft))
+            if answer is None:
                 errors.append(f"{scene.photo_id}: the browser stopped")
-                break
-            answer = json.loads(line)
+                _stop_browser(proc)
+                proc, deaths = _start_browser(), deaths + 1
+                continue
+            deaths = 0
             if "error" in answer:
                 errors.append(f"{scene.photo_id}: {answer['error']}")
             else:
                 _save(base64.b64decode(answer["jpeg"]), out_dir / f"{scene.photo_id}.jpg", scene.quality)
     finally:
-        try:
-            proc.stdin.close()
-            proc.wait(20)
-        except (BrokenPipeError, subprocess.TimeoutExpired):
-            proc.kill()
+        _stop_browser(proc)
 
 
 def render(scenes: Iterable[Scene], out_dir: str | Path, workers: int = 3, resume: bool = False, draft: bool = False) -> list[Path]:
     """Writes `<photo_id>.jpg` for every scene and returns the paths in the order of the scenes.
 
     The same scene gives the same bytes, whatever else is in the list. With `resume`, files that exist are kept, so a long run can be
-    continued; use it only when the scenes have not changed. `draft` is a quick, rough pass
-    to see that everything can be drawn. Raises RuntimeError after the run if any photo failed."""
+    continued; use it only when the scenes have not changed. `draft` is a quick, rough pass to see that everything can be drawn.
+    A photo that fails does not stop the others: after the run a RuntimeError names every failed photo, one per line."""
     scenes, out_dir = list(scenes), Path(out_dir)
     for scene in scenes:
         validate(scene)
@@ -174,7 +190,7 @@ def render(scenes: Iterable[Scene], out_dir: str | Path, workers: int = 3, resum
     for t in crew:
         t.join()
     if errors or not todo.empty():
-        raise RuntimeError(f"{len(errors)} photos failed, {todo.qsize()} not tried: " + "; ".join(errors[:5]))
+        raise RuntimeError(f"{len(errors)} photos failed, {todo.qsize()} not tried:\n" + "\n".join(errors))
     return paths
 
 

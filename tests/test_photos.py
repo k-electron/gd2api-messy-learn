@@ -91,3 +91,26 @@ def test_files_hold_pixels_only(pictures):
             assert im.format == "JPEG" and sorted(im.size) == [768, 1024]
             assert not im.getexif() and set(im.info) <= {"jfif", "jfif_version", "jfif_unit", "jfif_density", "progressive", "progression"}
         assert path.stat().st_size <= photos.MAX_BYTES and b"\xff\xfe" not in path.read_bytes()[:200]
+
+
+def test_a_failure_is_named_and_the_rest_goes_on(tmp_path, monkeypatch):
+    if not photos.available():
+        pytest.skip("no Chromium here")
+    ask, asked = photos._ask, []
+
+    def flaky(proc, spec):
+        asked.append(spec["photo_id"])
+        if spec["photo_id"] == "BAD1":
+            proc.kill()
+            return None
+        return {"error": "no such shape"} if spec["photo_id"] == "BAD2" else ask(proc, spec)
+
+    monkeypatch.setattr(photos, "_ask", flaky)
+    scenes = [scene(photo_id=n) for n in ("BAD1", "BAD2", "GOOD1", "GOOD2")]
+    with pytest.raises(RuntimeError, match="2 photos failed, 0 not tried:\nBAD1: the browser stopped\nBAD2: no such shape"):
+        photos.render(scenes, tmp_path, workers=1, draft=True)
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["GOOD1.jpg", "GOOD2.jpg"]
+    asked.clear()
+    with pytest.raises(RuntimeError):
+        photos.render(scenes, tmp_path, workers=1, draft=True, resume=True)
+    assert asked == ["BAD1", "BAD2"]

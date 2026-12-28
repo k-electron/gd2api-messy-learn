@@ -36,7 +36,18 @@ const under = (h, spec) => { const m = h.object.material; return m.map && !m.use
 /** Drops the faces that turn away from the projection, where a mark would smear into long streaks. */
 function frontOnly(g, n) {
   const old = g.attributes, nor = old.normal, keep = []; if (!nor) return g; for (let i = 0; i < nor.count; i += 3) if (nor.getX(i) * n.x + nor.getY(i) * n.y + nor.getZ(i) * n.z > 0.3) keep.push(i, i + 1, i + 2);
-  if (keep.length === nor.count) return g; const out = new THREE.BufferGeometry(); for (const [name, a] of Object.entries(old)) { const data = new Float32Array(keep.length * a.itemSize); keep.forEach((k, i) => { for (let c = 0; c < a.itemSize; c++) data[i * a.itemSize + c] = a.array[k * a.itemSize + c]; }); out.setAttribute(name, new THREE.BufferAttribute(data, a.itemSize)); } return out;
+  return pick(g, keep);
+}
+function pick(g, keep) {
+  const old = g.attributes; if (keep.length === old.position.count) return g; const out = new THREE.BufferGeometry(); for (const [name, a] of Object.entries(old)) { const data = new Float32Array(keep.length * a.itemSize); keep.forEach((k, i) => { for (let c = 0; c < a.itemSize; c++) data[i * a.itemSize + c] = a.array[k * a.itemSize + c]; }); out.setAttribute(name, new THREE.BufferAttribute(data, a.itemSize)); } return out;
+}
+
+/** Drops the faces that lie beside the cloth, on the clear part of its sheet, so that no mark hangs in the air. */
+function onCloth(g, target) {
+  const { span, solid } = target.userData, p = g.attributes.position; if (!span || !p.count) return g;
+  const back = target.matrixWorld.clone().invert(), v = V(), keep = [];
+  for (let i = 0; i < p.count; i += 3) { v.set(0, 0, 0); for (let k = 0; k < 3; k++) v.add(V().fromBufferAttribute(p, i + k)); v.multiplyScalar(1 / 3).applyMatrix4(back); if (solid({ x: v.x / span[0] + 0.5, y: 0.5 - v.z / span[1] })) keep.push(i, i + 1, i + 2); }
+  return pick(g, keep);
 }
 
 export function stick(obj, h, w, tall, el, { kind = 'matte', roll = 0, normal = null, extra = {}, depth = null, only = false, wrap = false } = {}) {
@@ -46,7 +57,7 @@ export function stick(obj, h, w, tall, el, { kind = 'matte', roll = 0, normal = 
   const size = V(w, tall, depth ?? Math.max(w, tall) * 0.8), out = group(), near = new THREE.Sphere(h.point, Math.hypot(w, tall) / 2);
   for (const target of meshes(obj)) {
     if (!new THREE.Box3().setFromObject(target).intersectsSphere(near) || ((only || target.material.userData?.kind === 'glass') && target !== h.object)) continue;
-    const raw = new DecalGeometry(target, h.point, eye.rotation, size), g = wrap ? raw : frontOnly(raw, h.normal); if (!g.attributes.position.count) continue;
+    const raw = new DecalGeometry(target, h.point, eye.rotation, size), g = onCloth(wrap ? raw : frontOnly(raw, h.normal), target); if (!g.attributes.position.count) continue;
     const d = mesh(g, m); d.castShadow = false; d.userData.mark = true; d.renderOrder = 3; out.add(d);
   }
   return out;
