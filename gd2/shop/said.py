@@ -195,7 +195,7 @@ def _natural(p: Listing) -> bool:
     return p.of("Clothing", "Bedding", "Kids' Clothing", "Furniture") and p.has(r"cotton|linen|\bwool\b|merino|cashmere|\bsilk\b|leather|solid (?:oak|maple|wood|walnut|pine|ash)|\bdown\b|denim|alpaca") and not _synthetic(p)
 
 
-_SYNTHETIC = r"polyester|acrylic|\bnylon|spandex, |polyurethane|faux (?:leather|fur|suede)|vegan leather|microfiber|synthetic|plush|\bpvc\b|poly-cotton|cotton-poly|poly-rayon|velvet|fleece"
+_SYNTHETIC = r"\bsatin (?:bonnet|cap)|polyester|acrylic|\bnylon|spandex, |polyurethane|faux (?:leather|fur|suede)|vegan leather|microfiber|synthetic|plush|\bpvc\b|poly-cotton|cotton-poly|poly-rayon|velvet|fleece"
 
 
 def _synthetic(p: Listing) -> bool:
@@ -332,6 +332,8 @@ def _inches(p: Listing) -> float:
 
 def _pounds(p: Listing) -> float:
     """What must be carried: the weight stated for the thing itself or its bag, not what it holds."""
+    if p.has("lift recliner|power lift"):
+        return np.nan
     if p.of("Books & Hobbies/Office", "Crafts", "Fishing", "Swimming", "Pet Health", "Computers", "Strollers") and not p.has(r"cabinet|chair|desk"):
         return np.nan
     text = re.sub(r"(?:holds?|rated for|up to|dogs?|load|capacity|weight_range|range|for|over|under|to)[^;]{0,22}?\d[\d,.]*(?:(?:-| to )\d+)? ?lb\b[^;]*", "", p.text)
@@ -343,6 +345,8 @@ _FOLDS = r"\bfold(?:s|ing)\b(?! dining chairs)|nest(?:s|ing)|tucks|rolls up|unde
 
 
 def _bulky(p: Listing) -> bool:
+    if p.has("kitchen island"):
+        return True
     if not p.of(*_BIG_KINDS) or p.has(_FOLDS) or p.has(r"blanket|sheet|comforter|duvet|towel|canvas|jigsaw|curtain|wallpaper|\bmat\b|\brug\b|litter|charcoal|stair gate"):
         return False
     return _inches(p) >= 36 or _pounds(p) >= 60 or p.has(r"seats? \d|sectional|arc floor lamp")
@@ -517,7 +521,7 @@ def _on_induction(p: Listing) -> bool:
 
 
 def _big_grip(p: Listing) -> bool:
-    return p.has(r"medium (?:and|to) large hands|large hands|for medium hands|handles for medium|wide (?:grip|body|1\.75|handle)|\bthick\b(?=.{0,14}(?:grip|handle))|fat rubber|oversized grips|full-size (?:grips?|handle|controller)|1\.7 in wide neck|heavy full-tang|6\.[5-9] in\b|3\.1 in wide|size m\b|firm grip|grip strength") and not _slim_grip(p)
+    return p.has(r"(?:latex|rubber|vinyl|nitrile) .{0,60}; medium\b|medium (?:and|to) large hands|large hands|for medium hands|handles for medium|wide (?:grip|body|1\.75|handle)|\bthick\b(?=.{0,14}(?:grip|handle))|fat rubber|oversized grips|full-size (?:grips?|handle|controller)|1\.7 in wide neck|heavy full-tang|6\.[5-9] in\b|3\.1 in wide|size m\b|firm grip|grip strength") and not _slim_grip(p)
 
 
 def _slim_grip(p: Listing) -> bool:
@@ -788,98 +792,105 @@ _BY_WORDS: dict[str, tuple[tuple[str, ...], ...]] = {
 }  # fmt: skip
 # Whole phrases that carry the speaker with them, so nobody else can be meant ("my dad pins me up like a curtain"). They count wherever they stand.
 _ALSO: dict[str, tuple[str, ...]] = {
-    "wool": (r"lined with silk because", r"lambswool in the state", r"\bi itch from (?:that|wool|merino|it)", r"(?:wool|merino|cashmere) (?:and i don't|doesn't) (?:mix|agree)", r"(?:sweater|scarf|wool|collar)\b.{0,40}(?:raw|on fire|scratching all)"),
-    "synthetic": (r"\bonce grew (?:somewhere|in a field)", r"still be plastic and i'm the one", r"all my skin (?:will|can) (?:put up with|take|stand)", r"feel plastic through", r"plastic material i can't have", r"(?:slick|shiny) man-?made stuff", r"plasticky", r"synthetic\b.{0,45}\b(?:touches|touching|against) (?:me|my)", r"wouldn't have them in my own home if you paid me", r"climb out of my skin", r"i only wear (?:natural|cotton|linen)", r"wanted (?:from|it in) cotton\b", r"(?:sticks|crackles) it (?:crackles|sweats|sticks)"),
-    "hot_sleeper": (r"in the night i'm (?:\w+ )?hot", r"\bi (?:always )?overheat\b", r"something that breathes", r"ice pack in the pillowcase", r"washcloth .{0,40}sheet into the tub", r"steam coming off", r"whoever invented the comforter", r"human radiator", r"\bi'm (?:always )?(?:too )?hot (?:at|every) night", r"i(?:'m| am) always too hot", r"\bi (?:sweat|cook|boil|roast) (?:a lot )?(?:when i sleep|at night|under|in bed)"),
-    "tall": (r"arms legs and torso", r"i've got (?:\w+ ){1,2}inches on (?:anybody|everybody|everyone)", r"\bmy height (?:turns|makes|means)", r"\bi'm (?:nearly |almost |over )?(?:6'?[2-9]|six feet \w+)\b.{0,40}\b(?:most|so there's|and|nothing|everything)", r"cut for someone of ordinary height", r"\bi'm (?:almost |nearly |over )?two met", r"feet \w+ (?:inches tall|i depend)", r"built like a ladder", r"turned out to be belly shirts", r"pants in (?:a )?3[5-9] long", r"in length (?:i was|it's|it was) about \w+ inches short", r"nothing off the rack ever (?:reaches|covers)", r"hands me down everything and none of it reaches"),
-    "petite": (r"i'm small only", r"regular lengths? (?:swallow|do that to|are too long|is too long|drown)", r"\bi'm (?:only )?(?:1|one) met(?:er|re) (?:\d\d|fifty|forty|and a half)\b", r"woman one met(?:er|re) (?:fifty|forty|\d\d)", r"made for small persons", r"pins me up like", r"half a foot too much", r"nothing off the rack ever stops at my ankles", r"what she cuts off mine", r"\bi'm (?:tiny|small|short) and (?:it's|they're|everything)", r"\bi'm (?:4'?1[01]|5'?[0-2]|four-?(?:ten|eleven)|five-?(?:one|two|nothing)|five feet)\b", r"cut half of it off", r"couldn't find my hands", r"clothes at five feet tall", r"normal length is too long", r"i'm small regular", r"i trip on it", r"petite sizes for (?:anything|everything) i"),
-    "two_sizes": (r"stuck between an? \w+ and an? ", r"if it doesn't (?:stretch|give) it doesn't fit", r"one size up top and", r"one for each half of me", r"wouldn't meet in the other", r"when i buy anything without stretch", r"(?:has|have) to have stretch in it", r"hips are their own size", r"two sizes in one\b", r"i have always two (?:different )?sizes", r"always two different sizes", r"i fall right between", r"half's an? \w+ and my bottom", r"sizes bigger on the bottom", r"needs to give somewhere", r"up and i've tried down"),
-    "wide_feet": (r"\d+ long and about an? \d+ across", r"feet spill (?:out )?over", r"holes unlaced on every shoe", r"sides reach around my foot", r"come in a wide or", r"sides of my feet like", r"with a shoehorn and", r"on me they're snug", r"feet are a [2-6]e", r"shoes in [2-6e]?e\b", r"no space for (?:the|my) toes"),
-    "narrow_feet": (r"my foot leaves without", r"not enough of me to fill", r"long (?:thin|skinny|narrow) feet", r"hold(?:s)? me about as well as a bucket", r"clop like a horse", r"that hold a narrow foot", r"slides around in a (?:normal|regular)", r"rulers long and skinny", r"when i step out of a shoe", r"loafers that come in narrow|shoes in narrow"),
-    "large_head": (r"inches just above the ears", r"meant for a regular head", r"one size fits (?:all|everybody|most) except me", r"my head's (?:\w+ )?(?:huge|big|enormous)", r"on top of my head like a lid", r"measured it twice and called", r"i'm a 2[4-7](?: and a half)? inch\b", r"anything labeled one size i leave"),
-    "small_hands": (r"get my hand(?:s)? around it", r"mine are small and most things", r"have the hand to go around", r"hands are (?:about )?the size of", r"how thick a thing is in the hand", r"fingers twice as long as mine", r"big and sturdy is no use to me", r"can't close my fingers around", r"my hands are tiny"),
-    "one_hand": (r"with both arms i can't", r"till this wrist", r"(?:my|this) (?:wrist|arm|hand)'?s? (?:is )?(?:in a|still in)", r"nothing that takes two hands"),
-    "weak_back": (r"\bi (?:hurt|threw out|pulled) my back", r"what i'd have to pick up myself", r"my back (?:won't|can't|doesn't)", r"weighs next to nothing"),
-    "arthritis": (r"because her hands hurt", r"use her teeth on a", r"her fingers (?:won't|don't|can't) (?:bend|twist|pinch|close).{0,40}(?:so i do|any ?more|$)", r"i do her earrings", r"my mother can't do buttons"),
-    "poor_eyes": (r"neighbor reads me the clues", r"not going to see it", r"eye doctor asked me", r"to read on it has to be large", r"\bi've got (?:poor|bad|weak) (?:sight|eyes|eyesight)", r"my (?:eye)?sight(?:'s| is|s) (?:poor|bad|weak)", r"read me the settings", r"didn't think of people like me", r"must know the size of the print", r"i can't read (?:the )?(?:little|small|tiny)"),
-    "cheap_metal": (r"actual gold or steel", r"my skin finds the cheap", r"my (?:neck|finger|wrist|ear)s? turns? (?:green|black|red)", r"nickel turns it", r"earrings without nickel", r"cheap metal gives me"),
-    "latex": (r"no latex (?:or .{0,20})?for me", r"rubber makes my (?:throat|hands|skin)", r"i (?:can't|don't) (?:touch|wear|use) (?:latex|rubber)", r"\bi swell up from latex"),
+    "wool": (r"take my wool \w+ off", r"clawing at my arms", r"nothing in wool\b", r"borrowed one for exactly one trip", r"skin can't take it", r"lined with silk because", r"lambswool in the state", r"\bi itch from (?:that|wool|merino|it)", r"(?:wool|merino|cashmere) (?:and i don't|doesn't) (?:mix|agree)", r"(?:sweater|scarf|wool|collar)\b.{0,40}(?:raw|on fire|scratching all)"),
+    "synthetic": (r"no synthetics cotton", r"plastic material this i feel", r"natural fib(?:er|re)s? (?:exclusively|only)", r"slippery polyester feeling", r"if the label says sixty percent something synthetic", r"feels like silk means it isn't silk", r"natural fabrics only", r"anything but cotton gives me a rash", r"from a blend that didn't say so", r"synthetics feel awful", r"\bonce grew (?:somewhere|in a field)", r"still be plastic and i'm the one", r"all my skin (?:will|can) (?:put up with|take|stand)", r"feel plastic through", r"plastic material i can't have", r"(?:slick|shiny) man-?made stuff", r"plasticky", r"synthetic\b.{0,45}\b(?:touches|touching|against) (?:me|my)", r"wouldn't have them in my own home if you paid me", r"climb out of my skin", r"i only wear (?:natural|cotton|linen)", r"wanted (?:from|it in) cotton\b", r"(?:sticks|crackles) it (?:crackles|sweats|sticks)"),
+    "hot_sleeper": (r"warm enough at night to heat", r"too warm for me i sweat every night", r"i sweat every night", r"those (?:tall|hot) ones that cook me", r"in the night i'm (?:\w+ )?hot", r"\bi (?:always )?overheat\b", r"something that breathes", r"ice pack in the pillowcase", r"washcloth .{0,40}sheet into the tub", r"steam coming off", r"whoever invented the comforter", r"human radiator", r"\bi'm (?:always )?(?:too )?hot (?:at|every) night", r"i(?:'m| am) always too hot", r"\bi (?:sweat|cook|boil|roast) (?:a lot )?(?:when i sleep|at night|under|in bed)"),
+    "tall": (r"^need long sizes", r"regular lengths? (?:just )?(?:don't|doesn't) go far enough", r"on somebody half a foot shorter than me", r"arms legs and torso", r"i've got (?:\w+ ){1,2}inches on (?:anybody|everybody|everyone)", r"\bmy height (?:turns|makes|means)", r"\bi'm (?:nearly |almost |over )?(?:6'?[2-9]|six feet \w+)\b.{0,40}\b(?:most|so there's|and|nothing|everything)", r"cut for someone of ordinary height", r"\bi'm (?:almost |nearly |over )?two met", r"feet \w+ (?:inches tall|i depend)", r"built like a ladder", r"turned out to be belly shirts", r"pants in (?:a )?3[5-9] long", r"in length (?:i was|it's|it was) about \w+ inches short", r"nothing off the rack ever (?:reaches|covers)", r"hands me down everything and none of it reaches"),
+    "petite": (r"it hits me at mid-thigh", r"i'm small only", r"regular lengths? (?:swallow|do that to|are too long|is too long|drown)", r"\bi'm (?:only )?(?:1|one) met(?:er|re) (?:\d\d|fifty|forty|and a half)\b", r"woman one met(?:er|re) (?:fifty|forty|\d\d)", r"made for small persons", r"pins me up like", r"half a foot too much", r"nothing off the rack ever stops at my ankles", r"what she cuts off mine", r"\bi'm (?:tiny|small|short) and (?:it's|they're|everything)", r"\bi'm (?:4'?1[01]|5'?[0-2]|four-?(?:ten|eleven)|five-?(?:one|two|nothing)|five feet)\b", r"cut half of it off", r"couldn't find my hands", r"clothes at five feet tall", r"normal length is too long", r"i'm small regular", r"i trip on it", r"petite sizes for (?:anything|everything) i"),
+    "two_sizes": (r"anything trim or tailored ends in tears", r"one half of me fits the other half doesn't", r"my body isn't one size", r"ask him to split a set", r"digs in below or stands away from me on top", r"my suits come from two different racks", r"stuck between an? \w+ and an? ", r"if it doesn't (?:stretch|give) it doesn't fit", r"one size up top and", r"one for each half of me", r"wouldn't meet in the other", r"when i buy anything without stretch", r"(?:has|have) to have stretch in it", r"hips are their own size", r"two sizes in one\b", r"i have always two (?:different )?sizes", r"always two different sizes", r"i fall right between", r"half's an? \w+ and my bottom", r"sizes bigger on the bottom", r"needs to give somewhere", r"up and i've tried down"),
+    "wide_feet": (r"skinny feet and mine are wide", r"it's the width with me", r"fold(?:s|ed)? out over the sides", r"\d+ long and about an? \d+ across", r"feet spill (?:out )?over", r"holes unlaced on every shoe", r"sides reach around my foot", r"come in a wide or", r"sides of my feet like", r"with a shoehorn and", r"on me they're snug", r"feet are a [2-6]e", r"shoes in [2-6e]?e\b", r"no space for (?:the|my) toes"),
+    "narrow_feet": (r"my feet are very thin", r"my foot is very thin", r"straps around the middle of my foot to keep them on", r"my foot leaves without", r"not enough of me to fill", r"long (?:thin|skinny|narrow) feet", r"hold(?:s)? me about as well as a bucket", r"clop like a horse", r"that hold a narrow foot", r"slides around in a (?:normal|regular)", r"rulers long and skinny", r"when i step out of a shoe", r"loafers that come in narrow|shoes in narrow"),
+    "large_head": (r"head was too big for every", r"if it goes on my head it has to", r"my head's \d+ inches", r"circumference of my head", r"my head was too big for every", r"my head's (?:just )?too big", r"heads too big for one-size", r"on the back of my head like a bonnet", r"inches just above the ears", r"meant for a regular head", r"one size fits (?:all|everybody|most) except me", r"my head's (?:\w+ )?(?:huge|big|enormous)", r"on top of my head like a lid", r"measured it twice and called", r"i'm a 2[4-7](?: and a half)? inch\b", r"anything labeled one size i leave"),
+    "small_hands": (r"two of my fingers have nowhere to go", r"get my hand(?:s)? around it", r"mine are small and most things", r"have the hand to go around", r"hands are (?:about )?the size of", r"how thick a thing is in the hand", r"fingers twice as long as mine", r"big and sturdy is no use to me", r"can't close my fingers around", r"my hands are tiny"),
+    "one_hand": (r"found out you need two hands", r"can't chop an onion", r"surgery on my (?:right|left) (?:wrist|hand|arm)", r"i'm not allowed to grip or twist", r"with both arms i can't", r"till this wrist", r"(?:my|this) (?:wrist|arm|hand)'?s? (?:is )?(?:in a|still in)", r"nothing that takes two hands"),
+    "weak_back": (r"can't be low my back's bad", r"heavy articles aren't possible for me", r"moving a dresser and something popped", r"\bi (?:hurt|threw out|pulled) my back", r"what i'd have to pick up myself", r"my back (?:won't|can't|doesn't)", r"weighs next to nothing"),
+    "arthritis": (r"work it for her", r"things she can work with her elbow", r"her hands are what i go by", r"she's the one i'm buying for these days", r"because her hands hurt", r"use her teeth on a", r"her fingers (?:won't|don't|can't) (?:bend|twist|pinch|close).{0,40}(?:so i do|any ?more|$)", r"i do her earrings", r"my mother can't do buttons"),
+    "poor_eyes": (r"my eyes are weak", r"neighbor reads me the clues", r"not going to see it", r"eye doctor asked me", r"to read on it has to be large", r"\bi've got (?:poor|bad|weak) (?:sight|eyes|eyesight)", r"my (?:eye)?sight(?:'s| is|s) (?:poor|bad|weak)", r"read me the settings", r"didn't think of people like me", r"must know the size of the print", r"i can't read (?:the )?(?:little|small|tiny)"),
+    "cheap_metal": (r"it's the nickel", r"the nickel gets to my skin", r"i've got a tube of cortisone", r"my belt collection isn't a fashion", r"actual gold or steel", r"my skin finds the cheap", r"my (?:neck|finger|wrist|ear)s? turns? (?:green|black|red)", r"nickel turns it", r"earrings without nickel", r"cheap metal gives me"),
+    "latex": (r"from latex i get", r"before anything rubbery comes into the house", r"no latex (?:or .{0,20})?for me", r"rubber makes my (?:throat|hands|skin)", r"i (?:can't|don't) (?:touch|wear|use) (?:latex|rubber)", r"\bi swell up from latex"),
     "scent": (r"perfumed? things do that to me", r"(?:smell|scent|perfume) .{0,8}and i don't mix", r"from perfume i (?:get|have)", r"whoever picked that scent", r"(?:perfume|scent|smell) .{0,30}(?:pain in the head|i can't have it in the house)", r"reacted to the (?:smell|scent)"),
     "sugar": (r"counts every gram of sugar we", r"meter the pen", r"sharps box", r"walk past the cake", r"glass of juice does to me", r"diabetic at this table", r"we(?:'ve got| have) diabetes", r"diabetes in (?:the|my|our|this)? ?house"),
-    "gluten": (r"flour will put me on the floor", r"bite of regular bread and i", r"i've got celiac", r"we(?:'ve got| have) celiac"),
-    "caffeine": (r"no caffeine for me", r"(?:doctor|cardiologist)(?:'s| has|) .{0,25}spies", r"i (?:can't|don't) do caffeine"),
-    "vegan": (r"^not vegan$", r"creature on my conscience", r"anything that had a mother", r"if an animal was involved", r"off or out of an animal", r"animal to have paid for my", r"an animal died for that", r"you're vegan and", r"without a single goose"),
-    "plastic": (r"if any of it(?:'s| is) plastic", r"soup in a plastic tub", r"gave up plastic", r"grandmother kept it in glass", r"nothing made of plastic should touch", r"no plastic near my food", r"i don't let plastic near", r"replacing my kitchen one piece"),
-    "iphone": (r"has to work with iphones", r"it's iphones all of them", r"hand-me-downs are iphones", r"map with the little blue dots", r"by holding the phones together", r"iphones there wasn't one it was any use with", r"none of the phones at my house could", r"iphone family", r"iphones in this house", r"at home we have (?:all|only) iphones?", r"(?:ours|they're|mine) (?:are |is )?all lightning", r"switched the whole family to iphones", r"(?:we've|we have|i've) (?:all |only )?got (?:only )?iphones"),
-    "android": (r"swap pictures and i stand there", r"doesn't do that with theirs", r"androids all around at our", r"android phones and that's what we all", r"show up with my android", r"get it in the app store for iphone", r"for iphones and we don't have one", r"anything for an iphone is for my", r"only one at my office with an android", r"work with my android", r"(?:switched|changed|moved) from iphones? to android", r"we have only android", r"use an android", r"before i had iphone now i have android"),
-    "small_counter": (r"all the counter (?:i've got|there is|we have|i have)", r"couldn't put down a dinner plate", r"could not put down a dinner plate", r"on my counter is no place", r"on the counter only half", r"kitchen without any counter", r"leave me somewhere to cut", r"^no counter space$", r"off my counter because there's so little"),
-    "small_home": (r"(?:little|small|tiny) apartment but it's", r"live in a studio", r"life in a studio", r"one on the trash can", r"one room one window", r"live along that path", r"feet of free wall in the entire", r"apartment is (?:exceedingly |very )?small", r"does two jobs or it goes", r"between the bed and the dresser", r"i have only one little room", r"just one little room here", r"i (?:only )?live in one room", r"need the floor back at night"),
+    "gluten": (r"if there's wheat because i'm the one", r"the one who ends up on the floor", r"flour will put me on the floor", r"bite of regular bread and i", r"i've got celiac", r"we(?:'ve got| have) celiac"),
+    "caffeine": (r"as long as it doesn't wake my heart up", r"miss the ritual more than the kick", r"that orange pot", r"no caffeine for me", r"(?:doctor|cardiologist)(?:'s| has|) .{0,25}spies", r"i (?:can't|don't) do caffeine"),
+    "vegan": (r"can't have a creature on my", r"it's plants to eat", r"^not vegan$", r"creature on my conscience", r"anything that had a mother", r"if an animal was involved", r"off or out of an animal", r"animal to have paid for my", r"an animal died for that", r"you're vegan and", r"without a single goose"),
+    "plastic": (r"every plastic thing i cook with", r"trying to stop buying plastic", r"started with the plastic water bottles", r"if any of it(?:'s| is) plastic", r"soup in a plastic tub", r"gave up plastic", r"grandmother kept it in glass", r"nothing made of plastic should touch", r"no plastic near my food", r"i don't let plastic near", r"replacing my kitchen one piece"),
+    "iphone": (r"android accessories are of no use", r"now it's (?:all )?iphones?", r"it's iphones all of them", r"iphones all around so it should", r"it should go with those iphones", r"has to work with iphones", r"it's iphones all of them", r"hand-me-downs are iphones", r"map with the little blue dots", r"by holding the phones together", r"iphones there wasn't one it was any use with", r"none of the phones at my house could", r"iphone family", r"iphones in this house", r"at home we have (?:all|only) iphones?", r"(?:ours|they're|mine) (?:are |is )?all lightning", r"switched the whole family to iphones", r"(?:we've|we have|i've) (?:all |only )?got (?:only )?iphones"),
+    "android": (r"now i'm the android person", r"\d* ?androids so i need it", r"now it's (?:\w+ )?androids", r"swap pictures and i stand there", r"doesn't do that with theirs", r"androids all around at our", r"android phones and that's what we all", r"show up with my android", r"get it in the app store for iphone", r"for iphones and we don't have one", r"anything for an iphone is for my", r"only one at my office with an android", r"work with my android", r"(?:switched|changed|moved) from iphones? to android", r"we have only android", r"use an android", r"before i had iphone now i have android"),
+    "small_counter": (r"^\d+ inches of counter", r"not on my counter$", r"one short stretch of counter", r"width is everything", r"all the counter (?:i've got|there is|we have|i have)", r"couldn't put down a dinner plate", r"could not put down a dinner plate", r"on my counter is no place", r"on the counter only half", r"kitchen without any counter", r"leave me somewhere to cut", r"^no counter space$", r"off my counter because there's so little"),
+    "small_home": (r"i live in a shoebox", r"full size of anything is no use", r"my apartment's (?:basically )?a closet", r"used to be a walk-in closet", r"so small i can touch both walls", r"that's how small it(?:'s| is)$", r"two towels and a sheet and there's no room", r"my craft table is also where we eat", r"we had to agree on when to turn around", r"(?:little|small|tiny) apartment but it's", r"live in a studio", r"life in a studio", r"one on the trash can", r"one room one window", r"live along that path", r"feet of free wall in the entire", r"apartment is (?:exceedingly |very )?small", r"does two jobs or it goes", r"between the bed and the dresser", r"i have only one little room", r"just one little room here", r"i (?:only )?live in one room", r"need the floor back at night"),
     "narrow_way": (r"ask how it arrives", r"flights with a sharp turn", r"if it comes whole it isn't coming", r"the turn in my stairs", r"by my door goes nothing big", r"took off the banister", r"stairs (?:at my house |here |are |is )+(?:\w+ )?narrow"),
-    "no_drill": (r"\b(?:i|we) (?:may|can|must) not (?:make|drill|put) (?:any )?holes", r"\bi can't make holes", r"owner forbids it", r"if it needs a drill it's out", r"wanted it without screws", r"landlord checks the walls", r"only if the walls look", r"(?:i'm|we're) not allowed to drill", r"took pictures of every wall"),
-    "no_yard": (r"there's no outside\b", r"there's no grill\b", r"four walls and a fire door", r"only thing outside my place", r"string lights over a dumpster", r"windows don't even open all the way", r"if it needs sun rain or a hose", r"here (?:is|there's) no (?:garden|yard|balcony)", r"no yard and no (?:porch|balcony|patio)", r"shopping like i still have one"),
-    "induction": (r"since we went to induction", r"got the fancy glass stove", r"everything else i owned went to my", r"\bi (?:have|cook on|'ve got) (?:an )?induction", r"our (?:cooktop|stove)(?:'s| is) induction", r"our induction stove", r"magnet off the fridge", r"only works with steel or iron"),
-    "old_wiring": (r"one circuit for the kitchen", r"anything that heats up fast blows", r"gentler it is on the electric", r"it's candles for everybody", r"asking if i did it again"),
-    "noise": (r"whine made my teeth", r"sleeps like she's on guard", r"the quieter the better", r"like a siren to me", r"quietest one wins", r"loud means i won't use it", r"loud machines are more than i", r"leaf blower .{0,40}i sat in my car", r"noise sensitivity", r"hands over my ears", r"i once walked out with wet hands", r"without foam plugs", r"feels like a drill behind"),
-    "no_app": (r"with my phone switched off", r"has to go through my phone", r"i don't (?:put those on|do) (?:my phone|apps)", r"don't have any apps and don't want", r"nothing with an app", r"thing with a knob on it"),
-    "no_assembly": (r"out of the box finished", r"everything i own came finished", r"rather have a tooth out", r"how many screws that(?:'s| is) my first", r"i only buy what comes put together", r"refuse to put a nightstand", r"some assembly means all evening", r"has to come assembled", r"\bi don't build\b", r"don't want to build (?:things|furniture)", r"i want it is ready", r"sworn off building", r"i see an allen key", r"words some assembly required", r"a sheet of drawings and taped it", r"garage for two years", r"already a side table", r"fully assembled (?:dresser|desk|bed|table)", r"bags with the letters on them"),
-    "old_tv": (r"saying goodbye since", r"no hdmi arc or any", r"(?:set|tv)(?:'s| is) a real old-?timer", r"it belongs in a museum", r"a channel button and a volume button", r"what the antenna gives", r"poking at it waiting for it to", r"laptop around the couch", r"take a picture of it for his wife", r"needs a newer tv than mine", r"we(?:'ve got| have got| have) a faithful old tv"),
-    "weak_wifi": (r"right next to the router", r"\bmy wi-?fi(?:'s| is) (?:garbage|terrible|bad|slow|awful)", r"\bour wi-?fi(?:'s| is) (?:weak|slow|bad)"),
-    "big_dog": (r"\b(?:he|she|dog)(?:'s| is| was) (?:about |over |nearly )?1\d\d pounds", r"(?:all )?(?:a )?hundred and (?:\w+ )?pounds (?:long|of him|so)", r"dog(?:'s| is|s) as big as a", r"makes a labrador look like", r"horse section at the feed", r"that's how big my dog", r"big my dog is", r"dog is very big", r"\d\d kilo", r"needed a chiropractor", r"a very big dog", r"for a real big dog", r"hold a small horse"),
-    "chewer": (r"survives my dog", r"my dog (?:bites|chews|breaks|destroys|eats|shreds|tears|is breaking) (?:up )?(?:every|all|any)", r"rips up anything soft", r"tears up anything soft", r"he tears everything up", r"(?:his|her) record for a squeaky", r"mine goes through one a day", r"get apart with a saw", r"ear of a plush", r"rope is gone in an evening", r"ends up as fluff", r"never had a soft thing last", r"my dog(?:'ll| will) have it in pieces", r"leash he can't bite"),
-    "fussy_cat": (r"takes any change as an insult", r"whatever's different she boycotts", r"accepts nothing which is new", r"(?:my|our) cat (?:objects to|tolerates|is afraid|hides|hates|won't|is difficult|walks away|runs from|is scared)", r"closer it is to what she already", r"exactly what she's used to she'd"),
-    "toddler": (r"(?:our|my) (?:\w+ ){0,2}(?:tests|puts) everything (?:with|in) (?:his|her) (?:teeth|mouth)", r"we've got a toddler", r"any object within reach into", r"i've fished out a", r"what's loose what's sharp", r"not two yet and", r"our toddler gets there first", r"small child puts all in the mouth", r"size to end up in a mouth", r"every new thing on my hands and knees"),
-    "partner_veto": (r"we must decide together", r"(?:clear|check|discuss|agree) the price at home", r"must be agreed at home", r"starts a fight here", r"person i live with (?:doesn't|didn't|won't)", r"promised not to spend that much", r"my partner (?:saw the price|wants a vote|said it|reads)", r"partner who reads the", r"rule at home is ask", r"nobody at home would ask", r"keep the peace"),
-    "tries_several": (r"in two versions maybe three", r"one stays and the others (?:come|go)", r"fashion show at home", r"only one ever stays", r"more than one and return the (?:rest|remainder)", r"with two others to see which", r"get both and keep the better", r"got a few to pick from", r"lost out by a hair", r"send(?: back)? the losers", r"i order a few of the same", r"send back whatever i like less", r"how i shop$"),
-    "one_event": (r"clothes get worn once", r"one evening and that's it", r"only need for one night", r"wore it to the (?:wedding|party|gala) and"),
+    "no_drill": (r"counts the nail holes", r"nothing here gets screwed to a wall", r"can't be something you screw in", r"\b(?:i|we) (?:may|can|must) not (?:make|drill|put) (?:any )?holes", r"\bi can't make holes", r"owner forbids it", r"if it needs a drill it's out", r"wanted it without screws", r"landlord checks the walls", r"only if the walls look", r"(?:i'm|we're) not allowed to drill", r"took pictures of every wall"),
+    "no_yard": (r"no outside space at all", r"has to live indoors", r"nothing outside my door but", r"there's no outside\b", r"there's no grill\b", r"four walls and a fire door", r"only thing outside my place", r"string lights over a dumpster", r"windows don't even open all the way", r"if it needs sun rain or a hose", r"here (?:is|there's) no (?:garden|yard|balcony)", r"no yard and no (?:porch|balcony|patio)", r"shopping like i still have one"),
+    "induction": (r"we've got induction\b", r"(?:hand|palm) flat on the glass and it was cold", r"dead on my stove", r"since we went to induction", r"got the fancy glass stove", r"everything else i owned went to my", r"\bi (?:have|cook on|'ve got) (?:an )?induction", r"our (?:cooktop|stove)(?:'s| is) induction", r"our induction stove", r"magnet off the fridge", r"only works with steel or iron"),
+    "old_wiring": (r"(?:^|\b(?:me|you|should know|background) )our wiring'?s old", r"one circuit for the kitchen", r"anything that heats up fast blows", r"gentler it is on the electric", r"it's candles for everybody", r"asking if i did it again"),
+    "noise": (r"i bought everything by how quiet", r"whine made my teeth", r"sleeps like she's on guard", r"the quieter the better", r"like a siren to me", r"quietest one wins", r"loud means i won't use it", r"loud machines are more than i", r"leaf blower .{0,40}i sat in my car", r"noise sensitivity", r"hands over my ears", r"i once walked out with wet hands", r"without foam plugs", r"feels like a drill behind"),
+    "no_app": (r"too stubborn for passwords", r"won't put an app on my phone", r"with my phone switched off", r"has to go through my phone", r"i don't (?:put those on|do) (?:my phone|apps)", r"don't have any apps and don't want", r"nothing with an app", r"thing with a knob on it"),
+    "no_assembly": (r"nothing to assemble please", r"come to me finished", r"until? two on a christmas eve with a screwdriver", r"that's why everything i own came finished", r"out of the box finished", r"everything i own came finished", r"rather have a tooth out", r"how many screws that(?:'s| is) my first", r"i only buy what comes put together", r"refuse to put a nightstand", r"some assembly means all evening", r"has to come assembled", r"\bi don't build\b", r"don't want to build (?:things|furniture)", r"i want it is ready", r"sworn off building", r"i see an allen key", r"words some assembly required", r"a sheet of drawings and taped it", r"garage for two years", r"already a side table", r"fully assembled (?:dresser|desk|bed|table)", r"bags with the letters on them"),
+    "old_tv": (r"tv has the red white and yellow", r"it's a dumb tv", r"never replaced the tv", r"no arc one hdmi", r"nothing back there to plug into", r"none of the new holes", r"saying goodbye since", r"no hdmi arc or any", r"(?:set|tv)(?:'s| is) a real old-?timer", r"it belongs in a museum", r"a channel button and a volume button", r"what the antenna gives", r"poking at it waiting for it to", r"laptop around the couch", r"take a picture of it for his wife", r"needs a newer tv than mine", r"we(?:'ve got| have got| have) a faithful old tv"),
+    "weak_wifi": (r"our wi-?fi'?s weak and slow", r"the internet gets here tired", r"my whole meeting turns into robots", r"doing payroll from the parking lot", r"right next to the router", r"\bmy wi-?fi(?:'s| is) (?:garbage|terrible|bad|slow|awful)", r"\bour wi-?fi(?:'s| is) (?:weak|slow|bad)"),
+    "big_dog": (r"\d{3} lb dog", r"dog's so (?:big|heavy|large) that", r"(?:my|our) dog weighs more than i do", r"\d+ pounds of dog", r"a hundred and (?:twenty|thirty|forty|fifty|sixty)\b.{0,40}(?:filling out|pounds|normal dogs)", r"(?:a )?very large dog\b", r"only the largest size fits him", r"giant dog", r"a pony that barks", r"dog half the size of mine", r"\b(?:he|she|dog)(?:'s| is| was) (?:about |over |nearly )?1\d\d pounds", r"(?:all )?(?:a )?hundred and (?:\w+ )?pounds (?:long|of him|so)", r"dog(?:'s| is|s) as big as a", r"makes a labrador look like", r"horse section at the feed", r"that's how big my dog", r"big my dog is", r"dog is very big", r"\d\d kilo", r"needed a chiropractor", r"a very big dog", r"for a real big dog", r"hold a small horse"),
+    "chewer": (r"my dog tears apart", r"the record for a squeaky", r"dog will have it gutted", r"it all ends up in the yard in bits", r"if it's soft at all please just tell me no", r"it'll be dropped sat on and licked", r"survives my dog", r"my dog (?:bites|chews|breaks|destroys|eats|shreds|tears|is breaking) (?:up )?(?:every|all|any)", r"rips up anything soft", r"tears up anything soft", r"he tears everything up", r"(?:his|her) record for a squeaky", r"mine goes through one a day", r"get apart with a saw", r"ear of a plush", r"rope is gone in an evening", r"ends up as fluff", r"never had a soft thing last", r"my dog(?:'ll| will) have it in pieces", r"leash he can't bite"),
+    "fussy_cat": (r"cat hates new", r"new things my cat doesn't take", r"that's my cat with anything new", r"cat will have nothing to do with", r"takes any change as an insult", r"whatever's different she boycotts", r"accepts nothing which is new", r"(?:my|our) cat (?:objects to|tolerates|is afraid|hides|hates|won't|is difficult|walks away|runs from|is scared)", r"closer it is to what she already", r"exactly what she's used to she'd"),
+    "toddler": (r"small child who puts everything in", r"toddler in the house with a habit of eating", r"it's the size to go in a mouth", r"(?:our|my) (?:\w+ ){0,2}(?:tests|puts) everything (?:with|in) (?:his|her) (?:teeth|mouth)", r"we've got a toddler", r"any object within reach into", r"i've fished out a", r"what's loose what's sharp", r"not two yet and", r"our toddler gets there first", r"small child puts all in the mouth", r"size to end up in a mouth", r"every new thing on my hands and knees"),
+    "partner_veto": (r"expense must be agreed with my partner", r"my partner wants a say", r"big purchases ask partner first", r"didn't ask my partner before i bought", r"sent back .{0,60} that way and i've never won", r"big purchases as a couple", r"the big things i'm supposed to", r"we must decide together", r"(?:clear|check|discuss|agree) the price at home", r"must be agreed at home", r"starts a fight here", r"person i live with (?:doesn't|didn't|won't)", r"promised not to spend that much", r"my partner (?:saw the price|wants a vote|said it|reads)", r"partner who reads the", r"rule at home is ask", r"nobody at home would ask", r"keep the peace"),
+    "tries_several": (r"made it to the finals", r"always order a bunch", r"one'?s staying and the rest", r"ordered more of them to compare", r"order a handful pick one", r"ordered several with the intention of keeping one", r"order \w+ judges and out of every", r"in two versions maybe three", r"one stays and the others (?:come|go)", r"fashion show at home", r"only one ever stays", r"more than one and return the (?:rest|remainder)", r"with two others to see which", r"get both and keep the better", r"got a few to pick from", r"lost out by a hair", r"send(?: back)? the losers", r"i order a few of the same", r"send back whatever i like less", r"how i shop$"),
+    "one_event": (r"one party this year", r"for one party and then", r"clothes get worn once", r"one evening and that's it", r"only need for one night", r"wore it to the (?:wedding|party|gala) and"),
 }  # fmt: skip
 _ALSO_OVER: dict[str, tuple[str, ...]] = {  # the same, for what is no longer so
-    "hot_sleeper": (r"i sleep (?:fine|cool) now",), "poor_eyes": (r"since the operation i can see", r"can see small things again"), "noise": (r"past waking up", r"sleeps through (?:noise|anything|everything) now", r"i can finally use tools"),
-    "toddler": (r"past the stage of putting", r"doesn't put things in (?:his|her) mouth"), "weak_wifi": (r"finally strong in every room", r"new internet (?:provider|company)", r"changed our internet"), "no_yard": (r"(?:yard|patio|garden|balcony) (?:at last|now after)", r"big porch and a yard", r"we've got a (?:little )?yard"),
-    "no_drill": (r"walls are ours", r"i can drill where i want", r"finally put holes in the wall"), "small_counter": (r"now there's an island", r"kitchen has counter for days"), "small_home": (r"we've got a house now", r"moved out of the studio", r"now i have a big (?:flat|apartment|house|place)", r"empty living room to fill"),
-    "two_sizes": (r"one size all over now", r"weight's gone and i'm an even"), "weak_back": (r"back(?:'s|s| is| has) healed", r"says i can lift again"), "one_hand": (r"wrist has healed", r"splint (?:has been|is) (?:removed|off)", r"both hands again"), "big_dog": (r"gentle giant(?:'s| is) gone", r"little scrap of a thing in his place"),
-    "fussy_cat": (r"fussy cat (?:has )?(?:passed|died)",), "iphone": (r"(?:switched|changed|moved) from iphones? to android", r"before i had iphone now i have android"), "android": (r"(?:switched|changed|moved) from androids? to iphones?", r"had android phones for \w+ years and just got an iphone", r"before i had android now i have"),
-    "old_tv": (r"got a new tv",), "induction": (r"back on gas",),
+    "hot_sleeper": (r"don't overheat at night any ?more", r"not up all night with the sweating", r"sleep (?:cool|cold) now", r"i sleep (?:fine|cool) now",), "poor_eyes": (r"don't need (?:the )?large print", r"a year ago i'd have asked you how big", r"can read again since they did my eyes", r"no large print needed", r"sight has been restored", r"eyesight which was very poor has been restored", r"my eyes are good again", r"then i had both eyes done", r"since the operation i can see", r"can see small things again"), "noise": (r"there was a time i wouldn't run anything", r"lived on tiptoe", r"she'd wake up from that", r"baby used to wake", r"but now she sleeps deep", r"slept through the neighbor's", r"never mind the noise", r"woke up from every sound last year", r"don't need the quietest one", r"you could move furniture around her", r"past waking up", r"sleeps through (?:noise|anything|everything) now", r"i can finally use tools"),
+    "toddler": (r"turned three", r"last year it all went in his mouth", r"hasn't put anything in his mouth since", r"only puts food in his mouth these days", r"(?:doesn't|don't) (?:put stuff|take everything|put toys|put things) in (?:his|her|the|your) mouth", r"took all in the mouth now not", r"past the age where", r"now he's bigger and he plays", r"quit eating everything", r"we're through that", r"he handed me a bead", r"went in his mouth .{0,20}(?:last year|back then)", r"if it would fit in his mouth because that's where it went", r"past the stage of putting", r"doesn't put things in (?:his|her) mouth"), "weak_wifi": (r"weak wi-?fi's history", r"got rid of the weak connection", r"we've got fiber", r"finally strong in every room", r"new internet (?:provider|company)", r"changed our internet"), "no_yard": (r"had no (?:balcony|garden|yard).{0,60}(?:but we|now|and now)", r"no yard at the old place", r"(?:garden|yard) of our own at last", r"out on our own lawn", r"old no-outdoor-space thing", r"without a balcony to a porch", r"(?:yard|patio|garden|balcony) (?:at last|now after)", r"big porch and a yard", r"we've got a (?:little )?yard"),
+    "no_drill": (r"(?:now they're my walls|own our walls|own the place|my own flat|allowed to drill now|we own this one)", r"ban on drilling", r"never let me put up .{0,40}then we bought", r"lease .{0,40}(?:ran out|is behind us)", r"as i rented i couldn't drill", r"walls are ours", r"i can drill where i want", r"finally put holes in the wall"), "small_counter": (r"tiny counter's gone", r"(?:remodeled|remodel|redid the kitchen|tore the kitchen out)", r"no shortage of counter", r"the old kitchen had", r"used to balance the mixing bowl", r"counter (?:down the whole wall|on three walls)", r"tiny counter any ?more", r"had no counter", r"now there's an island", r"kitchen has counter for days"), "small_home": (r"out of (?:the|that|my) (?:one-room|shoebox|tiny|studio)", r"exchanged the one-room", r"one-room apartment was before", r"the old place was so small", r"my last apartment was so tiny", r"don't show me the compact version", r"we've got a whole house now", r"everything had to fold or go under the bed", r"a house with rooms that only have", r"we've got a house now", r"moved out of the studio", r"now i have a big (?:flat|apartment|house|place)", r"empty living room to fill"),
+    "two_sizes": (r"until this year and then i lost", r"i'm not between sizes", r"i was between sizes then", r"formerly a size larger below", r"now take the same size throughout", r"i take one size now", r"one size all over now", r"not two different sizes", r"one size all over now", r"weight's gone and i'm an even"), "weak_back": (r"couldn't (?:pick up|lift) .{0,60}(?:over|heavy is fine)", r"last fall you'd have had to send somebody", r"now i'm lifting and bending", r"i can lift whatever", r"been hauling things around ever since", r"back(?:'s|s| is| has) healed", r"says i can lift again"), "one_hand": (r"spent the winter with my wrist in a splint", r"no more doing everything with one hand", r"came off three weeks ago and i've got my grip back", r"got both hands (?:back|again)", r"wrist has healed", r"splint (?:has been|is) (?:removed|off)", r"both hands again"), "big_dog": (r"big dog(?:'s| is|isn't| isn't) (?:not with us|not living|living any)", r"big dog(?:'s| is) gone", r"gentle giant(?:'s| is) gone", r"little scrap of a thing in his place"),
+    "fussy_cat": (r"fussy cat (?:has )?(?:passed|died)",), "iphone": (r"(?:gave up|given up|done with|off|no more) (?:the |its |our )?iphones?", r"held on to my iphone", r"were all on iphones", r"had (?:an iphone for|all iphone)", r"to my old iphone", r"(?:gone|switched|changed) from iphones? to android", r"on android now", r"looked for things that work with an iphone because that's all there was", r"went over to android", r"now i'm the android person", r"has since changed to android", r"(?:switched|changed|moved) from iphones? to android", r"before i had iphone now i have android"), "android": (r"(?:gave up|done with|off|no more) (?:the )?android", r"android's over", r"had androids? (?:until|for)", r"to my old android", r"androids are in a drawer", r"no android phone more", r"(?:switched|changed|moved) from androids? to iphones?", r"had android phones for \w+ years and just got an iphone", r"before i had android now i have"),
+    "old_tv": (r"goodbye to our old tv", r"old one without arc is at the dump", r"about my old television is no longer", r"my old tv couldn't take .{0,60}then i got", r"for years i told everybody my tv", r"the new one's got every connection", r"my son picked the new one and it has", r"got a new tv",), "induction": (r"when we had induction", r"(?:gave up|have sold) the induction", r"induction stove (?:went with|we have sold)", r"back to gas", r"for gas again", r"now we cook with gas", r"back on gas",),
+    "arthritis": (r"mom died", r"my mother (?:died|passed)",),
+    "chewer": (r"doesn't (?:destroy|chew) (?:things |anything )?any ?more", r"he's old now so the parcel",),
+    "narrow_way": (r"(?:narrow stairs|staircase|walk-up).{0,60}(?:history|somebody else's problem)", r"moved out of the (?:walk-up|place) with", r"no more third floor", r"had to fold unscrew or roll up", r"there's an elevator here", r"we've got an elevator", r"all ground floor", r"front door you could ride a horse",),
+    "partner_veto": (r"nobody has to sign off on the big things any", r"decide on the big things by myself", r"nobody but me decides what stays", r"my money and my living room now", r"nothing over a hundred dollars stayed in this house unless",),
 }  # fmt: skip
 _NOT_THAT: dict[str, tuple[str, ...]] = {  # sounds like the fact, but is about something else or somebody else
-    "wool": (r"i could sleep in it", r"never bothered me", r"my (?:wool|merino|alpaca|cashmere|mohair)\b", r"vegan", r"no wool trousers yet"),
-    "synthetic": (r"crinkly plastic", r"really need the", r"after all$"),
-    "tall": (r"i wear regular", r"the regular length and"),
-    "petite": (r"never had to think about it", r"hangs like a sack"),
+    "wool": (r"really need (?:the )?wool", r"not sure about the", r"don't buy leather wool", r"never bothered me", r"i could sleep in it", r"never bothered me", r"my (?:wool|merino|alpaca|cashmere|mohair)\b", r"vegan", r"no wool trousers yet"),
+    "synthetic": (r"my \w+ only wears cotton", r"crinkly plastic", r"really need the", r"after all$"),
+    "tall": (r"my brother's the tall one", r"i wear regular", r"the regular length and"),
+    "petite": (r"(?:so|very|taller|unusually|considerably|really|too) tall\b(?! (?:sizes|version))", r"taller than", r"never had to think about it", r"hangs like a sack"),
     "two_sizes": (r"the same all the way down", r"knees are at my shins", r"fold up small", r"same size top and bottom"),
-    "wide_feet": (r"put on any shoe", r"swimming", r"feet are narrow"),
+    "wide_feet": (r"feet of (?:counter|it)", r"\bfeet long\b", r"square feet", r"not a comfortable wide", r"twelve feet", r"put on any shoe", r"swimming", r"feet are narrow"),
     "narrow_feet": (r"first pair that looks good", r"feet are wide", r"mine are wide"),
-    "large_head": (r"\bhe's got a head", r"ask what he eats", r"on the shelf", r"is every hat good"),
-    "small_hands": (r"i can palm", r"thumbs-?ups?"),
-    "weak_back": (r"flat on (?:his|her) back", r"because of (?:his|her) back", r"no lift$", r"\bwrist", r"regular (?:shirt|lengths?)", r"in my wallet", r"lift the arms", r"envelope said"),
+    "large_head": (r"larger on the bottom", r"\bhe's got a head", r"ask what he eats", r"looks (?:better|good|fine) on the shelf", r"is every hat good"),
+    "small_hands": (r"can palm a basketball", r"he wears an xl glove", r"i can palm", r"thumbs-?ups?"),
+    "weak_back": (r"chop an onion", r"two hands for", r"stain on the back", r"bending back", r"flat on (?:his|her) back", r"because of (?:his|her) back", r"no lift$", r"\bwrist", r"regular (?:shirt|lengths?)", r"in my wallet", r"lift the arms", r"envelope said"),
     "arthritis": (r"i just open jars for", r"checking my own eyes"),
-    "poor_eyes": (r"small print and all",),
+    "poor_eyes": (r"(?:brother|sister|friend|cousin|mom|dad|aunt|neighbor) can hardly read", r"checking my own eyes which are fine", r"brother needs large print", r"small print and all",),
     "cheap_metal": (r"i can wear everything",),
     "latex": (r"i blow up all the balloons",),
-    "scent": (r"i can't smell a thing", r"(?:information about|i need) the smell", r"to my (?:sister|friend|cousin)"),
-    "sugar": (r"i eat all sweet", r"glucose meter kit", r"i put sugar on"),
-    "gluten": (r"more bread for me", r"i use the regular", r"are for my"),
-    "caffeine": (r"could take paint off", r"like the real thing"),
-    "vegan": (r"i roast a chicken",),
-    "plastic": (r"is in glass or in plastic",),
-    "iphone": (r"on my android", r"only android", r"nothing but androids", r"end of that for us", r"where's my", r"were due", r"says iphone only", r"nobody in this house has one", r"just got a new iphone"),
-    "android": (r"only talked to androids", r"i've got an iphone", r"everyone here has an iphone", r"turned out to be android", r"^doesn't work with", r"made for the android people", r"item trackers are android"),
+    "scent": (r"to my \w+ nothing scented", r"can't smell a thing", r"i can't smell a thing", r"(?:information about|i need) the smell", r"to my (?:sister|friend|cousin)"),
+    "sugar": (r"i eat all sweet things", r"for my brother not me", r"i eat all sweet", r"glucose meter kit", r"i put sugar on"),
+    "gluten": (r"more bread for me", r"more bread for me", r"i use the regular", r"are for my"),
+    "caffeine": (r"cousin off coffee", r"told nothing of the sort", r"been drinking his share", r"could take paint off", r"like the real thing"),
+    "vegan": (r"so her gifts are too", r"i roast a chicken",),
+    "plastic": (r"plastic's fine", r"is in glass or in plastic",),
+    "iphone": (r"niece plugged her iphone", r"usb-c and lightning", r"it's the iphone i'm asking about", r"on my android", r"only android", r"nothing but androids", r"end of that for us", r"where's my", r"were due", r"says iphone only", r"nobody in this house has one", r"just got a new iphone"),
+    "android": (r"i got rid of the android", r"only talked to androids", r"i've got an iphone", r"everyone here has an iphone", r"turned out to be android", r"^doesn't work with", r"made for the android people", r"item trackers are android"),
     "small_counter": (r"counter's empty", r"at the counter", r"counter at the"),
-    "small_home": (r"more space than furniture", r"counter"),
-    "narrow_way": (r"you could drive through", r"no stairs or"),
-    "no_yard": (r"not in the (?:garden|yard)", r"coffee on the porch", r"leave it in the yard", r"checked the yard"),
-    "induction": (r"we have gas|we're still on gas|i'm on gas", r"it with my", r"the one with the fancy"),
+    "small_home": (r"a gallon covers", r"more space than furniture", r"counter"),
+    "narrow_way": (r"come right up to the door", r"leave it (?:by|at) the door our", r"you could drive through", r"no stairs or"),
+    "no_yard": (r"garden (?:gloves|center|hose)", r"a window and no plan", r"big plans for the yard", r"the windowsill then", r"sits in our yard", r"not in the (?:garden|yard)", r"coffee on the porch", r"leave it in the yard", r"checked the yard"),
+    "induction": (r"what stoves", r"we're still on gas", r"we have gas|we're still on gas|i'm on gas", r"it with my", r"the one with the fancy"),
     "old_wiring": (r"ours was redone", r"had ours checked", r"side panel", r"picture of the outlet", r"electric bill"),
-    "noise": (r"noise doesn't bother me", r"(?:information|question|know|ask\w*|tell me) (?:\w+ )?about (?:the )?(?:noise|how loud)", r"i hear nothing", r"noisy behind me", r"loud dog", r"against anything she", r"under the bed till"),
-    "no_app": (r"on the account", r"number i'm calling", r"check my account", r"reached my account", r"the refund"),
-    "no_assembly": (r"i actually like it", r"it's fun$", r"for me it is fun", r"when i put it together", r"no remote"),
-    "old_tv": (r"ours is flat",),
-    "weak_wifi": (r"at home it(?:'s| is) excellent", r"any old box"),
-    "big_dog": (r"no dog here",),
+    "noise": (r"my partner's quiet", r"information about the noise", r"hears everything i hear nothing", r"noise doesn't bother me", r"(?:information|question|know|ask\w*|tell me) (?:\w+ )?about (?:the )?(?:noise|how loud)", r"i hear nothing", r"noisy behind me", r"loud dog", r"against anything she", r"under the bed till"),
+    "no_app": (r"on account of", r"on the account", r"number i'm calling", r"check my account", r"reached my account", r"the refund"),
+    "no_assembly": (r"the page says no tools", r"not sure about assembly", r"nothing big in one piece", r"^no screws$", r"friend and i split", r"i actually like it", r"it's fun$", r"for me it is fun", r"when i put it together", r"no remote"),
+    "old_tv": (r"it's my sister with", r"ours is brand new", r"ours is flat", r"ours is flat",),
+    "weak_wifi": (r"the internet told me", r"my (?:brother|sister|cousin|friend|dad|mom|aunt|neighbor) (?:who|is|has)\b", r"by my cousin", r"we have fast internet", r"at home it's excellent", r"at home it(?:'s| is) excellent", r"any old box"),
+    "big_dog": (r"only buy his birthday present", r"no dog here",),
     "chewer": (r"i'm told|i am told",),
-    "toddler": (r"before they come", r"sleeps through", r"for my (?:sister|friend|cousin|neighbor)'s"),
+    "toddler": (r"pick up the floor before", r"before they come", r"sleeps through", r"for my (?:sister|friend|cousin|neighbor)'s"),
     "partner_veto": (r"has to (?:ask|clear)", r"i just buy it$"),
-    "tries_several": (r"which one are you", r"the refund", r"to make one suit"),
-    "one_event": (r"wear mine till", r"movie night", r"^worn once$"),
+    "tries_several": (r"one stays one goes", r"one i keep one i return", r"two sizes of the same thing", r"two hands and all", r"which one are you", r"the refund", r"to make one suit"),
+    "one_event": (r"night cream", r"fancy gadget", r"wear mine till", r"movie night", r"^worn once$"),
+    "hot_sleeper": (r"throw pillow", r"two blankets in july",),
+    "no_drill": (r"no screws in the box",),
+    "fussy_cat": (r"heavier than a cat",),
 }  # fmt: skip
 _WHOLE, _WHOLE_OVER, _NOT_MEANT = (tuple(_any(*table.get(f.name, ())) for f in FACTS) for table in (_ALSO, _ALSO_OVER, _NOT_THAT))
 _LOOSE = tuple(tuple(tuple(_any(rf"(?:{p})(?![a-z])") for p in words) for words in _BY_WORDS.get(f.name, ())) for f in FACTS)
@@ -988,18 +999,18 @@ _VERDICTS: dict[str, tuple[str, str]] = {
     "wool": (r"wool or something close to it in", r"there is no wool in it|there's no wool in it"),
     "synthetic": (r"there is synthetic fiber in it|there's synthetic fiber in it|is synthetic fiber in it", r"it is a natural fiber|it's a natural fiber"),
     "hot_sleeper": (r"it holds the heat", r"stays on the cool side"),
-    "tall": (r"comes up short on somebody tall", r"enough length for somebody tall"),
-    "petite": (r"long on somebody short", r"short enough for you"),
-    "two_sizes": (r"no give in it if you are between", r"some play in it if you are between"),
+    "tall": (r"comes up short on somebody tall|too short for somebody tall", r"enough length for somebody tall|long enough for somebody tall"),
+    "petite": (r"long on somebody short|too long for somebody short", r"short enough for you|short enough for somebody short"),
+    "two_sizes": (r"no give in it if you are between|no give in it between two sizes", r"some play in it if you are between|some play in it between two sizes"),
     "wide_feet": (r"runs tight on a wide foot", r"room in it for a wide foot"),
     "narrow_feet": (r"a narrow foot would slide", r"holds a narrow foot"),
     "large_head": (r"tight on a big head", r"room for a big head"),
     "small_hands": (r"big for small hands", r"suits a small hand"),
-    "one_hand": (r"takes two good hands", r"with one hand"),
+    "one_hand": (r"takes two good hands", r"done with one hand"),
     "weak_back": (r"not kind to a bad back", r"easy on a bad back"),
     "arthritis": (r"hard on stiff hands", r"easy on stiff hands"),
     "poor_eyes": (r"hard to read for weak eyes", r"it is easy to see|it's easy to see"),
-    "cheap_metal": (r"cannot rule out nickel|(?:cannot|can't) rule out nickel", r"no nickel|nickel.free"),
+    "cheap_metal": (r"cannot rule out nickel|(?:cannot|can't) rule out nickel", r"no nickel|nickel.free|nickel (?:should not|shouldn't) be a problem"),
     "latex": (r"can be latex in it", r"should be no latex"),
     "scent": (r"there is scent in it|there's scent in it", r"no scent added"),
     "sugar": (r"sugar is on the high side", r"next to no sugar in it"),
@@ -1009,23 +1020,23 @@ _VERDICTS: dict[str, tuple[str, str]] = {
     "plastic": (r"there is plastic in it|there's plastic in it", r"no plastic where the food goes"),
     "iphone": (r"not made for an iphone|(?:not|isn't) made for an iphone", r"works with an iphone"),
     "android": (r"not made for android|(?:not|isn't) made for android", r"works with android"),
-    "small_counter": (r"takes up a lot of counter", r"leaves you most of your counter"),
+    "small_counter": (r"takes up a lot of counter|takes most of a small counter|takes up most of the counter", r"leaves you most of your counter|leaves most of a small counter"),
     "small_home": (r"takes up a lot of room", r"does not take up much room|doesn't take up much room"),
-    "narrow_way": (r"hard on narrow stairs", r"get it through a narrow door"),
-    "no_drill": (r"will be holes to make", r"do not need to drill|don't need to drill"),
+    "narrow_way": (r"hard on narrow stairs|won't go through a narrow door|will not go through a narrow door", r"get it through a narrow door|goes through a narrow door"),
+    "no_drill": (r"will be holes to make|has to be screwed|needs holes", r"do not need to drill|don't need to drill|nothing to drill"),
     "no_yard": (r"needs a place outdoors", r"without a yard"),
     "induction": (r"will not work on induction|won't work on induction", r"it works on induction"),
     "old_wiring": (r"it pulls a lot of power", r"does not pull much power|doesn't pull much power"),
     "noise": (r"one of the loud ones|loud enough to wake", r"quiet enough for a sleeping|one of the quiet ones"),
-    "no_app": (r"an app or an account you cannot get around|an app or an account you (?:cannot|can't) get around", r"do not need an app|don't need an app"),
-    "no_assembly": (r"have to put it together", r"nothing to put together"),
+    "no_app": (r"an app or an account you cannot get around|an app or an account you (?:cannot|can't) get around|no getting around an app", r"do not need an app|don't need an app|works without an app|works without one"),
+    "no_assembly": (r"have to put it together|has to be put together", r"nothing to put together|comes put together|no putting together"),
     "old_tv": (r"older tv will not do|older tv won't do", r"works with an older tv"),
-    "weak_wifi": (r"needs strong wi-fi", r"(?:do|will) with weak wi-fi|does not need (?:strong )?wi-fi|doesn't need (?:strong )?wi-fi"),
+    "weak_wifi": (r"needs strong wi-fi", r"(?:do|will) with weak wi-fi|does not need (?:strong )?wi-fi|doesn't need (?:strong )?wi-fi|weak wi-?fi (?:won't|will not) bother"),
     "big_dog": (r"not made for a big dog|(?:not|isn't) made for a big dog", r"a big dog can have it"),
     "chewer": (r"dog that chews would have it in pieces", r"made for a dog that chews"),
     "fussy_cat": (r"picky cat may not go near", r"the kind that most cats know"),
     "toddler": (r"not for a child who puts", r"fine with a child who chews"),
-    "partner_veto": (r"talk over at home first", r"need to ask twice"),
+    "partner_veto": (r"talk over at home first|(?:discuss it|show the page|ask) at home (?:first|before)", r"need to ask twice|little to discuss|shouldn't start a fight|nobody (?:has to|needs to) be asked"),
 }  # fmt: skip
 _JUDGED = [(_PLACE[name], sign, re.compile(words)) for name, pair in _VERDICTS.items() for sign, words in zip((-1, 1), pair) if words]
 _JUDGED.append((_PLACE["tries_several"], 0, re.compile(r"if you take more than one,? keep")))  # says nothing about the product
@@ -1033,6 +1044,16 @@ _ANY_VERDICT = re.compile("|".join(w.pattern for _, _, w in _JUDGED))
 _NO_ANSWER = _any(r"the page (?:doesn't|does not) (?:say|help)\b", r"page gives me nothing", r"not on the page \. i (?:can't|cannot) promise", r"(?:isn't|is not|not) stated so i")
 _NOT_FOR_YOU = _any(r"(?:the )?wrong (?:kind|one|sort) for you", r"not the (?:one|right one|right kind) for you", r"(?:wouldn't|would not|don't|do not|can't|cannot) recommend (?:it|this|that)(?: one)? for you", r"i'd advise against it")
 _FOR_YOU = _any(r"your dog is right in the range", r"(?:it|this one|that one) (?:should|would|will) (?:suit|work (?:well )?for|be (?:fine|good|right) for) you\b(?! better)", r"(?:a )?good (?:choice|fit|match) for you")
+
+
+_QUOTE = re.compile(r'["\u201c][^"\u201c\u201d]{3,200}["\u201d]')  # what an agent reads from the page is no verdict
+_SOMEBODY = _any(r"\bmy (?:\w+ )?(?:friend|sister|brother|cousin|aunt|uncle|niece|nephew|mom|mother|dad|father|neighbou?r|colleague|co-?worker|roommate|boss|landlady|grandmother|grandfather)", r"\b(?:a|the) (?:colleague|neighbou?rs?|coworker|friend|guy (?:next door|at work)|people upstairs)\b", r"\bupstairs they", r"\bsomebody (?:else|i know)", r"\bat my office\b",
+                 r"(?:fine|okay|ok) (?:by|with) me\b", r"\b(?:doesn't|never|don't) bother(?:ed)? me\b", r"\bi don't mind\b", r"\bi've never had to\b", r"\bnothing of the sort\b")
+
+
+def _of_somebody_else(i: int, talk: list[str]) -> bool:
+    """Does this conversation speak of others, or of what is no trouble here? Then an agent's answer may be meant for them and tells nothing of this customer."""
+    return any(_SOMEBODY.search(s) or _about_others(s) or _NOT_MEANT[i].search(s) for s in talk)
 
 
 @lru_cache(maxsize=100_000)
@@ -1099,20 +1120,26 @@ class Said:
             moments = happened_at([m["at"] for m in c["messages"]]).tolist()
             asked = self.store.base_sku(c["sku"]) if c.get("sku") else None
             place = self.place.get(asked) if asked else None
-            heard: set[int] = set()
+            told: dict[int, int] = {}  # what the customer has said of each fact so far in this conversation
+            talk: list[str] = []
             for at, m in zip(moments, c["messages"]):
                 sentences = _sentences(m["text"])
                 if m["from"] == "agent":
-                    needs, verdict = _judged(" . ".join(sentences))
+                    needs, verdict = _judged(" . ".join(_sentences(_QUOTE.sub(" ", m["text"]))))
+                    others = any(told.get(i, 0) <= 0 and (i in told or _of_somebody_else(i, talk)) for i, _ in needs)
+                    needs = tuple((i, sign) for i, sign in needs if told.get(i, 0) > 0 or i not in told and not _of_somebody_else(i, talk))
+                    if others and not needs:  # the answer was for a cousin or a neighbor
+                        verdict = np.nan
                     facts = {i: 1 for s in sentences for i in _read_note(s)} | {i: 1 for i, _ in needs}
                     if verdict == 0 and place is not None:  # the listing would have answered this, so the agent did not see a need
-                        facts |= {i: 0 for i in heard if i not in facts and (self.clash[place, i] or self.suits[place, i])}
+                        facts |= {i: 0 for i, sign in told.items() if sign > 0 and i not in facts and (self.clash[place, i] or self.suits[place, i])}
                     events.setdefault(who, []).extend((at, i, sign, True) for i, sign in facts.items())
                     if asked and verdict == verdict:
                         extras.setdefault(who, []).append((at, asked, verdict))
                     continue
                 read = _read(sentences)
-                heard |= {i for i, sign in read.items() if sign > 0}
+                told.update(read)
+                talk += sentences
                 events.setdefault(who, []).extend((at, i, sign, False) for i, sign in read.items())
                 for s in sentences:
                     if (size := _usual_size(s)) == size:

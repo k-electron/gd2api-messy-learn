@@ -168,6 +168,37 @@ def test_an_agent_who_judges_a_product_tells_the_need_too() -> None:
     assert same(f["said_fit_wool"], [NAN, -1, 1]) and same(f["said_told"], [NAN, -1, NAN])
 
 
+def test_an_answer_meant_for_somebody_else_tells_nothing_of_the_customer() -> None:
+    orders = [("eve", "SWEATER", "2026-05-01T10:00:00")]
+    answer = ("2026-04-01T09:01:00", "agent", "I'd be careful, because there is wool or something close to it in it.")
+    for said in ("My sister can't wear wool, and I can put on anything.", "Wool never bothered me, even the scratchy kind."):
+        f = frame([talk("eve", ("2026-04-01T09:00:00", "customer", said), answer, sku="SWEATER")], orders=orders)
+        assert np.isnan(f["said_fit_wool"][0]) and np.isnan(f["said_told"][0]), said
+    f = frame([talk("eve", ("2026-04-01T09:00:00", "customer", "My sister loves it. Wool makes me itch."), answer, sku="SWEATER")], orders=orders)
+    assert f["said_fit_wool"][0] == -1 and f["said_told"][0] == -1
+
+
+def test_what_an_agent_reads_from_the_page_is_no_verdict() -> None:
+    read = talk("eve", ("2026-04-01T09:00:00", "customer", "What is in the box?"), ("2026-04-01T09:01:00", "agent", 'It does say. "Works without an app". Have a good day.'), sku="TEE")
+    assert frame([read], orders=[("eve", "TEE", "2026-05-01T10:00:00")])["said_facts"][0] == 0
+
+
+@pytest.mark.parametrize(("text", "fact", "sign"), [
+    ("We're done with Android, everybody has an iPhone.", "android", -1),
+    ("We had all iPhones, but we have changed to Android.", "android", 1),
+    ("We had all iPhones, but we have changed to Android.", "iphone", -1),
+    ("There's no shortage of counter since we redid the kitchen.", "small_counter", -1),
+    ("The narrow stairs are history, we're on the ground floor these days.", "narrow_way", -1),
+    ("He hasn't put anything in his mouth since his third birthday.", "toddler", -1),
+    ("I'm so tall that in length I was four inches short.", "petite", 0),
+    ("There's a stain on the back, about as big as a quarter.", "weak_back", 0),
+    ("One I keep, one I return.", "tries_several", 0),
+    ("My dog's so heavy that my mechanic had to look at the suspension.", "big_dog", 1),
+])
+def test_wording_of_the_final_shop(text: str, fact: str, sign: int) -> None:
+    assert facts_in(text).get(fact, 0) == sign
+
+
 def test_an_agent_who_finds_no_answer_takes_back_what_the_listing_would_have_answered() -> None:
     orders = [("fay", "SWEATER", "2026-05-01T10:00:00")]
     ask, silent = ("2026-04-01T09:00:00", "customer", "Wool makes me itch."), ("2026-04-01T09:01:00", "agent", "The page doesn't say, so I can't promise.")
