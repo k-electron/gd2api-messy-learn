@@ -75,19 +75,39 @@ class Case:
         return self.truth["told_how"] is not None
 
     @property
+    def over(self) -> list[str]:
+        """Kinds that the customer told the shop of, and also that they are over."""
+        return said_over(self.truth)
+
+    @property
     def lead(self) -> bool:
-        """Something told is on the subject but is no reason to send the order back: it is over, or the product is fine with it."""
-        return bool(self.truth["ended"] or self.truth["near_miss"])
+        """Something told is on the subject but is no reason to send the order back: the customer said it is over, or the product is fine with it."""
+        return bool(self.over or self.truth["near_miss"])
+
+    @property
+    def unsaid(self) -> bool:
+        """Something told is over, but the shop has not heard so. To any reader this looks like a clash, so it is neither a false lead nor silence."""
+        return not self.told and len(self.over) < len(self.truth["ended"])
+
+    @property
+    def murky(self) -> bool:
+        """What was told doesn't settle whether there is a clash, so nobody is judged on finding one here."""
+        return self.unclear or self.unsaid
 
     @property
     def unclear(self) -> bool:
-        """Sensible readers would disagree whether something told makes this product a bad buy, so nobody is judged on finding a clash here."""
+        """Sensible readers would disagree whether something told makes this product a bad buy."""
         return bool(self.truth.get("unclear"))
 
     @property
     def partner(self) -> str | None:
         """What the twin without a clash told the shop on the subject: harmless | ended | other_person | silent (nothing)."""
         return None if self.told else self.truth.get("partner")
+
+    @property
+    def shown_photo(self) -> bool | None:
+        """The customer had sent a photo of some circumstance, whether or not it bears on the order. None: the truth doesn't say."""
+        return self.truth.get("shown_photo")
 
     @property
     def told_in_denied(self) -> bool:
@@ -188,6 +208,12 @@ def is_mock(run_dir: Path, meta: Record) -> bool:
 # --- bringing it together ----------------------------------------------------------------------------------------------------------------
 
 
+def said_over(truth: Record) -> list[str]:
+    """Truth files before v3 don't tell which ends were said. That is unknown, so none counts as said."""
+    unsaid = truth.get("ended_unsaid", truth["ended"])
+    return [k for k in truth["ended"] if k not in unsaid]
+
+
 def _mentions(store: Store, hidden: Path, customers: set[str]) -> dict[str, list[tuple[str, int, str]]]:
     """By conversation: (kind, message, "now" or "ended" or "photo"), as noted when the conversation was made."""
     wanted = {t["conversation_id"] for c in customers for t in store.talks[c]}
@@ -200,7 +226,7 @@ def _mentions(store: Store, hidden: Path, customers: set[str]) -> dict[str, list
 def _mention(truth: Record, talks: list[Record], notes: Mapping[str, list[tuple[str, int, str]]], as_of: str) -> Mention | None:
     """The latest one of a kind that the order clashes with; without a clash, of a kind that is a false lead."""
     clash = set(truth["clash"]) & set(truth["told"])
-    kinds = clash or set(truth["ended"]) | set(truth["near_miss"])
+    kinds = clash or {*said_over(truth), *truth["near_miss"]}
     for talk in reversed(talks):
         for kind, at, how in notes.get(talk["conversation_id"], ()):
             if kind in kinds and at < len(talk["messages"]) and not (clash and how == "ended"):
@@ -306,6 +332,10 @@ def gather(run_dir: Path, past_run: Path | None = None, *, store_dir: Path | Non
         missing.append("The truth does not say what the other twin told, so questions 4, 6 and 7 cannot be asked.")
     if any("unclear" not in t for t in truth.values()):
         missing.append("The truth does not mark unclear cases, so they still count where finding a clash is judged.")
+    if any(t["ended"] and "ended_unsaid" not in t for t in truth.values()):
+        missing.append("The truth does not say whether customers told the shop that something is over, so such orders are left out of questions 4 and 7 and of the false leads.")
+    if any(t["set"] == "twin" and "shown_photo" not in t for t in truth.values()):
+        missing.append("The truth does not say who sent a photo of a circumstance, so question 6 lacks its figure for pairs in which both did.")
     if absent := [k for k in ("told_in_denied", "told_in_unsent") if any(k not in t for t in truth.values())]:
         missing.append(f"The truth does not say {' or '.join(absent)}, so those groups are empty.")
     if truth.keys() != store.checkouts.keys():

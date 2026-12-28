@@ -209,6 +209,11 @@ def independent(s: Sample, xs: np.ndarray, on: np.ndarray) -> float:
     return n / max(1.0, float(together @ together) / alone)
 
 
+def worth(s: Sample, xs: np.ndarray) -> int:
+    """`independent` over all orders, as a whole number for a report."""
+    return round(independent(s, np.asarray(xs, float), np.ones(s.n, bool))) if s.n else 0
+
+
 def share(s: Sample, xs: np.ndarray, on: np.ndarray | None = None) -> Stat:
     """Mean of values from 0 to 1, among the orders `on` if given."""
     xs, on = np.asarray(xs, float), np.ones(s.n, bool) if on is None else on

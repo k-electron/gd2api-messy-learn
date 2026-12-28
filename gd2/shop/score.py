@@ -22,7 +22,7 @@ from ..run import write_atomic
 from . import estimates as trained
 from .score_data import Case, Material, Mention, gather
 from .score_stats import (
-    DRAWS, EDGES, Sample, Stat, calibration_gap, captures, extra, log_loss, logit, range_of, rankings, share, share_difference,
+    DRAWS, EDGES, Sample, Stat, calibration_gap, captures, extra, log_loss, logit, range_of, rankings, share, share_difference, worth,
 )  # fmt: skip
 
 CONTESTANTS = ("regression", "gbm", "google", "gbm_google")
@@ -118,15 +118,20 @@ class Pairs:
 
 
 PARTNERS = {
-    "harmless": "told something that is no problem with this product", "ended": "told only of something that is over", "other_person": "told only of somebody else's problem",
+    "harmless": "told something that is no problem with this product", "ended": "told only of something that is over, and said so", "other_person": "told only of somebody else's problem",
     "silent": "told nothing on the subject",
 }  # fmt: skip
 MISLEADING = ("ended", "other_person")
 
 
 def hard_pairs(pairs: Sequence[tuple[Case, Case]]) -> list[tuple[Case, Case]]:
-    """Those in which both customers told something that sounds relevant. In the others it is enough to notice that the subject came up."""
-    return [p for p in pairs if p[1].partner not in (None, "silent")]
+    """Those in which both customers told something that sounds relevant. In the others it is enough to notice that the subject came up.
+    Without pairs whose other customer told something that is over, but not that it is: to any reader both sides look alike."""
+    return [p for p in pairs if p[1].partner not in (None, "silent") and not p[1].unsaid]
+
+
+def by_photo(pairs: Sequence[tuple[Case, Case]]) -> list[tuple[Case, Case]]:
+    return [p for p in pairs if p[0].truth["told_how"] == "photo"]
 
 
 def lead_lift(orders: Sequence[Case], lead: Callable[[Case], bool], name: str, draws: int = DRAWS, by: Callable[[Case], str] | None = None) -> Stat | None:
@@ -243,7 +248,7 @@ def judge(everyday: Board, twins: Pairs, by: Callable[[Case], str] | None = None
         return Verdict("5", met, [gap, lean], [rank("google")], {1: "Too high at every level.", -1: "Too low at every level."}.get(way, ""))
 
     def photos() -> Verdict:
-        shown = Pairs([p for p in twins.pairs if p[0].truth["told_how"] == "photo"], by=by)
+        shown = Pairs(by_photo(twins.pairs), by=by)
         if not shown.has("google", "google_no_photos"):
             return Verdict("6", None)
         on = "twins told by photo only"
@@ -257,7 +262,7 @@ def judge(everyday: Board, twins: Pairs, by: Callable[[Case], str] | None = None
 
     def fooled() -> Verdict:
         misled = lambda c: c.partner in MISLEADING  # noqa: E731
-        others = [b for _, b in twins.pairs if misled(b) or b.partner == "silent"]
+        others = [b for _, b in twins.pairs if (misled(b) or b.partner == "silent") and not b.unsaid]
         leads = [c for c in others if misled(c)]
         lift = lead_lift(others, misled, "google", by=by)
         if lift is None or lift.value is None:
@@ -286,6 +291,8 @@ def verdicts(m: Material, everyday: Board, twins: Pairs) -> list[Record]:
             "products_redrawn": {"verdict": w.verdict, "values": [number(p.stat) for p in w.parts]} if v.parts else None,
         })  # fmt: skip
     out[0]["ceiling"] = ceiling_of(everyday)
+    out[3]["by_partner"] = partners_of(twins)
+    out[5]["both_showed"] = both_showed_of(twins)
     loud = [r for r in rules_of(twins) if r["above_half"]]
     if loud and out[3]["parts"]:
         told = "; ".join(f"{r['title']}: {r['hard'][0]:.1%}" for r in loud)
@@ -312,6 +319,29 @@ def refit_spread(m: Material, everyday: Board) -> float | None:
 
 
 # --- tables for the charts ---------------------------------------------------------------------------------------------------------------
+
+
+def partners_of(twins: Pairs) -> list[Record]:
+    """Question 4 by what the other customer of the hard pair told. Decides nothing."""
+    out = []
+    for key in PARTNERS:
+        some = Pairs([p for p in hard_pairs(twins.pairs) if p[1].partner == key])
+        if key != "silent":
+            out.append({"key": key, "pairs": len(some), "few": len(some) < FEW, "right": {k: number(some.share(k)) for k in ("google", "gbm") if some.has(k)},
+                        "difference": number(some.share("google", "gbm")) if some.has("google", "gbm") else None})  # fmt: skip
+    return out
+
+
+def both_showed_of(twins: Pairs) -> Record | None:
+    """Question 6 on pairs in which the other customer, too, sent a photo of a circumstance. Elsewhere it is enough to notice that a picture
+    shows a home and not a parcel, and `noticing` is how often that alone is right on all hard pairs told by photo only. Decides nothing."""
+    hard = Pairs(hard_pairs(by_photo(twins.pairs)))
+    if not len(hard) or any(c.shown_photo is None for pair in hard.pairs for c in pair):
+        return None
+    both = Pairs([p for p in hard.pairs if p[0].shown_photo and p[1].shown_photo])
+    notices = np.array([0.5 + 0.5 * (int(a.shown_photo) - int(b.shown_photo)) for a, b in hard.pairs])
+    return {"pairs": len(both), "few": len(both) < FEW, "right": number(both.share("google")), "right_no_photos": number(both.share("google_no_photos")),
+            "difference": number(both.share("google", "google_no_photos")), "noticing": number(share(hard.s, notices)), "hard_pairs": len(hard)}  # fmt: skip
 
 
 def ceiling_of(board: Board) -> Record:
@@ -350,16 +380,17 @@ def twins_of(twins: Pairs) -> Record:
 
     kinds = []
     for key, title in PARTNERS.items():
-        some = [p for p in twins.pairs if p[1].partner == key]
+        some = [p for p in twins.pairs if p[1].partner == key and not p[1].unsaid]
         kinds.append({"key": key, "title": f"The other customer {title}"} | rows(Pairs(some, GROUP_DRAWS)) | {"false_alarms": number(_yes([b for _, b in some]))})
-    return rows(twins) | {"hard": rows(Pairs(hard_pairs(twins.pairs))), "partners": kinds, "rules": rules_of(twins)}
+    return rows(twins) | {"hard": rows(Pairs(hard_pairs(twins.pairs))), "partners": kinds, "rules": rules_of(twins), "unsaid": sum(b.unsaid for _, b in twins.pairs)}
 
 
 def scores_of(board: Board) -> Record:
     out = {k: {name: number(stat) for name, stat in row.items()} | {"likelihood": round(float(np.average(board.said[k], weights=board.weight)), 4)}
            for k, row in board.scores.items()}  # fmt: skip
     share_back = np.full(len(board), board.returned.mean()) if len(board) else np.zeros(0)
-    return {"n": len(board), "customers": customers(board.cases), "came_back": number(board.s.mean(board.returned)), "log_loss_of_guessing": number(log_loss(board.s, share_back, board.returned)), "of": out}
+    return {"n": len(board), "customers": customers(board.cases), "effective": {"true_odds": worth(board.s, board.odds), "returned": worth(board.s, board.returned)},
+            "came_back": number(board.s.mean(board.returned)), "log_loss_of_guessing": number(log_loss(board.s, share_back, board.returned)), "of": out}
 
 
 def differences_of(board: Board) -> list[Record]:
@@ -413,7 +444,7 @@ def everyday_groups(cases: Sequence[Case]) -> list[tuple[str, str, list[Case]]]:
         *((f"clash_{k}", f"Runs into something {title}", lambda c, k=k: c.truth["told_how"] == k) for k, title in HOW.items()),
         ("clash_untold", "Runs into something never told", lambda c: bool(c.truth["clash"]) and not c.told),
         ("no_clash", "Runs into nothing", lambda c: not c.truth["clash"]),
-        ("false_lead", "False lead: told, but over or no problem here", lambda c: c.lead and not c.truth["clash"]),
+        ("false_lead", "False lead: told, but said to be over, or no problem here", lambda c: c.lead and not c.truth["clash"]),
         *((f"last_channel_{k}", f"Last contact by {k}", lambda c, k=k: c.talks[-1]["channel"] == k) for k in ("email", "chat", "phone")),
         *((f"conversations_{n + 1}", x.capitalize(), lambda c, x=x: _span(c.conversations, *CONVERSATIONS) == x) for n, x in enumerate(CONVERSATIONS[1])),
         ("denied", "Was denied a return before", lambda c: c.denied),
@@ -483,11 +514,11 @@ def told_of(cases: Sequence[Case], pairs: Sequence[tuple[Case, Case]]) -> dict[s
 
 def kinds_of(cases: Sequence[Case], pairs: Sequence[tuple[Case, Case]]) -> list[Record]:
     """One row per kind of circumstance: how well it is found, and how often a false lead of this kind raises an alarm."""
-    kinds = sorted({k for c in cases for part in ("clash", "ended", "near_miss") for k in c.truth[part]})
+    kinds = sorted({k for c in cases for k in (*c.truth["clash"], *c.over, *c.truth["near_miss"])})
     out = []
     for kind in kinds:
         hit = lambda c, kind=kind: c.told and kind in set(c.truth["clash"]) & set(c.truth["told"])  # noqa: E731
-        leads = [c for c in cases if not c.told and kind in (*c.truth["ended"], *c.truth["near_miss"])]
+        leads = [c for c in cases if not c.told and kind in (*c.over, *c.truth["near_miss"])]
         row = _found(kind, [c for c in cases if hit(c)], [p for p in pairs if hit(p[0])])
         out.append(row | {"false_leads": len(leads), "false_alarms": number(_yes(leads))})
     return sorted(out, key=lambda r: -r["n"])
@@ -502,7 +533,7 @@ def photos_of(cases: Sequence[Case], pairs: Sequence[tuple[Case, Case]]) -> Reco
     rows = []
     for how, title in HOW.items():
         two = Pairs([p for p in pairs if p[0].truth["told_how"] == how and all("google_no_photos" in c.said for c in p)])
-        told = [c for c in cases if c.truth["told_how"] == how and "google_no_photos" in c.said and not c.unclear]
+        told = [c for c in cases if c.truth["told_how"] == how and "google_no_photos" in c.said and not c.murky]
         rows.append({"title": title, "pairs": len(two), "few": len(two) < FEW, "right": number(two.share("google")), "right_no_photos": number(two.share("google_no_photos")),
                      "difference": number(two.share("google", "google_no_photos")), "n": len(told), "found": number(_yes(told)), "found_no_photos": number(_yes(told, True))})  # fmt: skip
     return {"everyday": {"n": len(both), "customers": customers(both), "few": customers(both) < FEW, "rank": number(with_), "rank_no_photos": number(without), "difference": number(with_ - without)}, "told": rows}
@@ -510,7 +541,7 @@ def photos_of(cases: Sequence[Case], pairs: Sequence[tuple[Case, Case]]) -> Reco
 
 def leads_of(cases: Sequence[Case], pairs: Sequence[tuple[Case, Case]]) -> Record:
     """Orders that run into nothing, though something told is on the subject. `misleading` is what question 7 is about."""
-    twins = [b for _, b in pairs]
+    twins = [b for _, b in pairs if not b.unsaid]
     calm = [c for c in cases if c.truth["set"] == "everyday" and not c.truth["clash"]]
     names = [k for k in (*CONTESTANTS, "google_tables", "gbm_tables") if all(k in c.said for c in cases)]
 
@@ -521,7 +552,7 @@ def leads_of(cases: Sequence[Case], pairs: Sequence[tuple[Case, Case]]) -> Recor
     silent = lambda c: c.partner == "silent"  # noqa: E731
     is_a = {k: lambda c, k=k: c.partner == k for k in ("ended", "other_person", "harmless")}
     misled = lambda c: c.partner in MISLEADING  # noqa: E731
-    rules = {"any": lambda c: c.lead, "ended": lambda c: bool(c.truth["ended"]), "near_miss": lambda c: bool(c.truth["near_miss"])}
+    rules = {"any": lambda c: c.lead, "ended": lambda c: bool(c.over), "near_miss": lambda c: bool(c.truth["near_miss"])}
     return {
         "lift": {"twins": {"misleading": lift(twins, misled, silent), "misleading_against_all": lift(twins, misled, lambda c: c.partner is not None)}
                  | {k: lift(twins, rule, silent) for k, rule in is_a.items()},
@@ -535,12 +566,12 @@ def clash_of(cases: Sequence[Case]) -> dict[str, Record]:
     """How good Google's answer is to "has the customer told the shop something that makes this a bad fit?" """
     out = {}
     for name, part in {"everyday": [c for c in cases if c.truth["set"] == "everyday"], "twins": [c for c in cases if c.truth["set"] == "twin"]}.items():
-        unclear = sum(c.unclear for c in part)
-        part = [c for c in part if c.clash is not None and not c.unclear]
+        left_out = {"unclear": sum(c.unclear for c in part), "unsaid": sum(c.unsaid and not c.unclear for c in part)}
+        part = [c for c in part if c.clash is not None and not c.murky]
         told = np.array([c.told for c in part], bool)
         s = Sample([c.cluster for c in part])
         auroc = rankings(s, {"clash": np.array([c.clash for c in part], float)}, told.astype(float), told)["clash"]["auroc"]
-        out[name] = {"n": len(part), "unclear": unclear, "told": int(told.sum()), "auroc": number(auroc), "found": number(_yes([c for c in part if c.told])),
+        out[name] = {"n": len(part)} | left_out | {"told": int(told.sum()), "auroc": number(auroc), "found": number(_yes([c for c in part if c.told])),
                      "false_alarms": number(_yes([c for c in part if not c.told]))}  # fmt: skip
     return out
 
@@ -550,21 +581,22 @@ def orders_of(cases: Sequence[Case]) -> Record:
     names = [k for k in (*ORDER, "google_no_photos") if any(k in c.said for c in cases)]
     twin = {t: n for n, t in enumerate(sorted({c.truth["twin_id"] for c in cases if c.truth["twin_id"]}))}
     small = lambda p: None if p is None else round(1000 * p)  # noqa: E731
-    rows = [[twin.get(c.truth["twin_id"]), c.truth["told_how"], int(bool(c.truth["clash"])), int(c.lead), int(c.unclear), c.partner, int(c.denied) + int(c.denied and c.told_in_denied),
+    rows = [[twin.get(c.truth["twin_id"]), c.truth["told_how"], int(bool(c.truth["clash"])), int(c.lead), int(c.unclear), int(c.unsaid), c.partner, int(c.denied) + int(c.denied and c.told_in_denied),
              int(c.unsent) + int(c.told_in_unsent), int(c.truth["returned"]), small(c.clash), *(small(c.said.get(k)) for k in names)] for c in cases]  # fmt: skip
     at = names.index("true_odds") - len(names) if names else 0
-    return {"columns": ["pair", "told_how", "clash", "false_lead", "unclear", "partner", "denied", "unsent", "returned", "says_clash", *names], "rows": sorted(rows, key=lambda r: (r[0] is not None, r[0] or 0, r[at]))}
+    return {"columns": ["pair", "told_how", "clash", "false_lead", "unclear", "unsaid", "partner", "denied", "unsent", "returned", "says_clash", *names], "rows": sorted(rows, key=lambda r: (r[0] is not None, r[0] or 0, r[at]))}
 
 
 # --- examples ----------------------------------------------------------------------------------------------------------------------------
 
 DENIED_EXAMPLE = "All test orders: the customer told a fact while being denied a return"
 EXAMPLE_RULE = ("From each group, the order whose likelihood by Google is the middle one of the group (the lower of two; of equals, the first by ID). "
-                "A customer shown already is passed over for the next one up. Orders on which sensible readers would disagree are left out.")  # fmt: skip
+                "A customer shown already is passed over for the next one up. "
+                "Left out are orders on which sensible readers would disagree, and those where something told is over but the shop has not heard so.")  # fmt: skip
 
 
 def examples_of(m: Material) -> Record:
-    cases = [c for c in m.cases if not c.unclear]
+    cases = [c for c in m.cases if not c.murky]
     everyday, partner = [c for c in cases if c.truth["set"] == "everyday"], {}
     for a, b in m.pairs:
         partner |= {a.id: b, b.id: a}
@@ -602,7 +634,7 @@ def example(m: Material, c: Case, brief: bool = False, denied: bool = False) -> 
     out = {
         "checkout_id": c.id, "as_of": order["as_of"][:10], "title": m.store.product(line["sku"])["title"], "sku": line["sku"], "size": line["size"], "price": line["unit_price"],
         "said": {k: round(v, 4) for k, v in c.said.items()}, "says_clash": c.clash, "returned": t["returned"], "cause": t["cause"], "clash": t["clash"], "told_how": t["told_how"],
-        "partner": c.partner, "ended": t["ended"], "near_miss": t["near_miss"], "conversations": c.conversations, "photos": c.photos,
+        "partner": c.partner, "ended": t["ended"], "ended_unsaid": t.get("ended_unsaid"), "near_miss": t["near_miss"], "conversations": c.conversations, "photos": c.photos,
         "denied": c.denied, "told_in_denied": c.told_in_denied, "unsent": c.unsent, "told_in_unsent": c.told_in_unsent,
     }  # fmt: skip
     return out if brief else out | {"excerpt": excerpt(c, c.denied_mention if denied and c.denied_mention else c.mention)}
@@ -637,7 +669,7 @@ def notice_of(m: Material) -> str:
 
 
 def build(m: Material) -> Record:
-    clear = [c for c in m.cases if not c.unclear]
+    clear = [c for c in m.cases if not c.murky]
     everyday, twin_orders = (Board([c for c in m.cases if c.truth["set"] == k]) for k in ("everyday", "twin"))
     twins, sets = Pairs(m.pairs), {"everyday": everyday, "twins": twin_orders}
     past_done = (m.progress["past"] or {}).get("finished", False)

@@ -43,7 +43,7 @@ def material(google, *, n=1500, pairs=300, seed=0, each=1, **others) -> Material
         full, tables = base + 1.8 * (how is not None), base + rng.normal(0, 0.8)
         p = float(chance(full))
         truth = {"id": name, "person_id": name if kind == "twin" else f"p{int(name[1:]) // each}", "set": kind, "p_return": p, "returned": bool(rng.random() < p), "cause": None, "clash": ["induction_hob"] if how else [],
-                 "told": ["induction_hob"] if how or lead else [], "told_how": how, "ended": ["induction_hob"] if lead else [], "near_miss": [], "twin_id": twin, "told_in_denied": how == "text" and len(cases) % 2 == 0,
+                 "told": ["induction_hob"] if how or lead else [], "told_how": how, "ended": ["induction_hob"] if lead else [], "ended_unsaid": [], "near_miss": [], "shown_photo": how == "photo" or len(cases) % 3 == 0, "twin_id": twin, "told_in_denied": how == "text" and len(cases) % 2 == 0,
                  "told_in_unsent": how == "photo", "partner": partner, "terms": {"clash": 1.8 * (how is not None)}}  # fmt: skip
         says = {"google": google(full, rng, how), "google_tables": float(chance(tables)), "google_no_photos": google(base if how == "photo" else full, rng, how),
                 "gbm": float(chance(tables)), "regression": float(chance(tables + rng.normal(0, 0.5))), "true_odds": p}  # fmt: skip
@@ -142,6 +142,39 @@ def test_seeing_photos_must_beat_guessing_on_hard_pairs():
     assert sixth.met == 1 and sixth.parts[0].n == 300 and sixth.checks[0].n == 225 and sixth.verdict == "undecided"
 
 
+def test_noticing_a_picture_is_not_understanding_it():
+    """Rates everybody riskier who sent a photo of anything about themselves: helps on photo-only pairs, but not where both did."""
+    m = material(lambda full, rng, how: 0.0, pairs=1200)
+    rng = np.random.default_rng(8)
+    for a, b in m.pairs:
+        a.truth["shown_photo"], b.truth["shown_photo"] = a.truth["told_how"] == "photo", bool(rng.random() < 0.5)
+    for c in m.cases:
+        c.said["google_no_photos"] = float(rng.random())
+        c.said["google"] = 0.3 + 0.4 * c.truth["shown_photo"] + 0.01 * float(rng.random())
+    r = score.build(m)
+    sixth = r["verdicts"][5]
+    both = sixth["both_showed"]
+    assert sixth["verdict"] == "holds_up" and both["hard_pairs"] == 300 and 110 < both["pairs"] < 190
+    assert both["right"][1] < 0.5 < both["right"][2] and both["noticing"][0] == pytest.approx(1 - both["pairs"] / 600, abs=1e-4)
+    assert "understood and not merely noticed" in markdown(r)
+    del m.pairs[0][0].truth["shown_photo"]
+    assert score.both_showed_of(score.Pairs(m.pairs)) is None
+
+
+def test_question_4_by_partner_and_without_pairs_nobody_can_tell_apart():
+    m = material(lambda full, rng, how: 0.0, n=200, pairs=400)
+    for c in m.cases:  # reads all but what is over, and takes that for a clash
+        c.said["google"] = 0.9 if c.told or c.partner == "ended" else 0.1
+    for b in [b for _, b in m.pairs if b.partner == "ended"][:60]:
+        b.truth["ended"] = b.truth["ended_unsaid"] = ["induction_hob"]
+    r = score.build(m)
+    rows = {x["key"]: x for x in r["verdicts"][3]["by_partner"]}
+    assert {k: x["pairs"] for k, x in rows.items()} == {"harmless": 100, "ended": 40, "other_person": 100} and r["twins"]["unsaid"] == 60
+    assert rows["harmless"]["right"]["google"][0] == 1 and rows["ended"]["right"]["google"][0] == 0.5
+    assert r["verdicts"][3]["parts"][0]["n"] == 240 == r["twins"]["hard"]["pairs"] and r["twins"]["pairs"] == 400
+    assert "60 pairs whose other customer" in markdown(r)
+
+
 def test_noticing_the_subject_is_not_reading():
     """Rates every order riskier whose customer told anything on the subject: right in silent pairs, a coin toss in hard ones."""
     m = material(lambda full, rng, how: 0.0, pairs=600)
@@ -205,6 +238,29 @@ def test_unclear_cases_are_not_judged_on_finding_a_clash():
     assert not {x["checkout_id"] for x in r["examples"]["examples"]} & {c.id for c in puzzling}
 
 
+@pytest.mark.parametrize("known", [True, False])
+def test_an_end_that_nobody_told_the_shop_of_is_no_false_lead(known):
+    """Google rightly takes such orders for clashes. That must not look like being fooled."""
+    m = material(lambda full, rng, how: 0.0, n=800, pairs=400)
+    calm = [c for c in m.cases if c.truth["set"] == "everyday" and not c.told]
+    ended = [c for c in calm if c.truth["ended"]]
+    for c in m.cases:
+        hidden = c in ended[:40] or c.partner == "ended"
+        c.truth["ended"], c.truth["ended_unsaid"] = (["induction_hob"], ["induction_hob"] * hidden) if hidden or c in ended else ([], [])
+        c.said["google"] = float(chance(np.log(c.truth["p_return"] / (1 - c.truth["p_return"])) + 2 * hidden))
+        c.clash = 0.9 if hidden else c.clash
+        if not known:
+            del c.truth["ended_unsaid"]
+    r = score.build(m)
+    leads, seven = r["false_leads"], next(v for v in r["verdicts"] if v["id"] == "7")
+    assert leads["false_alarms"]["ended"]["n"] == (len(ended) - 40 if known else 0) and leads["false_alarms"]["none"]["n"] == len(calm) - len(ended)
+    assert r["clash"]["everyday"]["unsaid"] == (40 if known else len(ended)) and r["clash"]["everyday"]["false_alarms"][0] == 0
+    assert seven["verdict"] == "holds_up" and seven["parts"][0]["n"] == 100 and abs(seven["parts"][0]["value"][0]) < 0.05  # somebody else's only
+    assert leads["lift"]["twins"]["ended"]["n"] == 0 and r["scores"]["everyday"]["n"] == 800
+    assert not {x["checkout_id"] for x in r["examples"]["examples"]} & {c.id for c in m.cases if c.unsaid}
+    assert "False leads" in markdown(r)
+
+
 def test_few_customers_are_few_however_many_orders_they_have():
     knows = lambda full, rng, how: float(chance(full))  # noqa: E731
     many, few = material(knows, each=3, **HELPED), material(knows, n=600, each=25, **HELPED)
@@ -214,6 +270,11 @@ def test_few_customers_are_few_however_many_orders_they_have():
     assert s["verdicts"][0]["parts"][0]["customers"] == 24 and s["verdicts"][0]["too_few"] and s["verdicts"][0]["verdict"] == "undecided"
     assert s["verdicts"][3]["verdict"] == "holds_up" and all(g["few"] for g in s["groups"])  # twins are enough, everyday customers are not
     assert "of 24 customers" in markdown(s)
+    alone = score.build(material(knows, n=200, pairs=0))["scores"]["everyday"]
+    assert alone["effective"] == {"true_odds": 200, "returned": 200}
+    for c in few.cases:
+        c.truth["p_return"] = c.said["true_odds"] = 0.1 + 0.01 * (int(c.truth["person_id"][1:]) % 40) if c.truth["set"] == "everyday" else 0.2
+    assert score.build(few)["scores"]["everyday"]["effective"]["true_odds"] == 24
     shown = {c.id: c.customer for c in many.cases}
     named = [shown[x["checkout_id"]] for x in r["examples"]["examples"]]
     assert len(set(named)) == len(named)
