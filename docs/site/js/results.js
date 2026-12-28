@@ -38,7 +38,7 @@ function finding(q, v, r) {
     M1: () => `Google scores ${two(of.google.rank[0])} and the GBM ${two(of.gbm.rank[0])}. ${change('The difference is')}.`,
     M2: () => `${change('With Google, the ranking score changes by')}.${v.with_doubt_about_the_weights ? ' The weights of the formula rest on past orders and add a little doubt of their own.' : ''}`,
     3: () => `${change('With conversations and photos, Google’s ranking score changes by')}.`,
-    4: () => `Google gets ${pc(x[0])} of ${num(p.n)} pairs right${span(x, pc)}.${has(more?.value) ? ` Against the GBM, that is ${pairText(more.value[0])}${span(more.value, pairText)}.` : ''}`,
+    4: () => `Google gets ${pc(x[0])} of ${num(p.n)} hard pairs right${span(x, pc)}.${has(more?.value) ? ` Against the GBM, that is ${pairText(more.value[0])}${span(more.value, pairText)}.` : ''}`,
     5: () => `Google is off by ${points(x[0])}${span(x, points)}.${side(more?.value) ? ` It rates orders too ${more.value[0] > 0 ? 'risky' : 'safe'} by ${points(Math.abs(more.value[0]))}.` : ''}`,
     6: () => `With the photos, the share of right pairs changes by ${pairText(x[0])}${span(x, pairText)}. Pairs of this kind: ${num(p.n)}.`,
     7: () => `Google rates such an order ${x[0] >= 0 ? 'riskier' : 'safer'} by ${two(Math.abs(x[0]))} (interval ${x[1] == null ? 'not known yet' : `${two(x[1])} to ${two(x[2])}`}).`,
@@ -47,11 +47,16 @@ function finding(q, v, r) {
   const guess = v.mark_met === 1 && v.verdict === 'undecided' && !v.too_few ? ` The mark is met, but it isn’t clear yet that ${q.id === '8' ? 'the GBM' : 'Google'} does better than guessing here.` : '';
   return say + guess + (v.too_few ? ` That is based on ${num(Math.min(...v.parts.map((y) => y.n)))} only, too few for a verdict.` : '') + (q.id !== 'M1' && v.note ? ` ${v.note}` : '');
 }
+/** How little reading can add to the main result: the note of the question, and the share in this run as soon as there are enough orders. */
+function noted(q, r) {
+  const told = r?.groups.find((g) => g.key === 'clash_told'), n = r?.scores.everyday.n;
+  return `${q.note}${told && n >= 30 ? ` In this test it is ${pc(told.n / n, 1)} of the orders.` : ''}`;
+}
 function questions(r) {
   $('#qs').innerHTML = QUESTIONS.map((q, i) => {
     const v = r?.verdicts.find((x) => x.id === q.id), measured = v && v.verdict !== 'waiting' && v.parts.length;
     return `<article class="card q ${v ? v.verdict : ''}" id="q${i + 1}"><div class="no"><span>Question ${i + 1}${q.main ? ', main result' : ''}</span>${v ? `<span>${r.mock ? '<span class="chip warn">MOCK</span> ' : ''}${chip(v.verdict)}</span>` : ''}</div>
-      <h3>${q.title}</h3>${measured ? `<p class="now">${finding(q, v, r)}</p>` : ''}<p>${q.text}</p>${scale(q, measured ? marksOf(q, v) : '')}</article>`;
+      <h3>${q.title}</h3>${measured ? `<p class="now">${finding(q, v, r)}</p>` : ''}<p>${q.text}</p>${q.note ? `<p class="small">${noted(q, r)}</p>` : ''}${scale(q, measured ? marksOf(q, v) : '')}</article>`;
   }).join('');
 }
 

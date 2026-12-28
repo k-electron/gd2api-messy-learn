@@ -310,7 +310,7 @@
 {"who": "customer", "act": "answer", "topic": "denied/window", "part": "whole", "detail": 2, "voices": ["anxious"], "channels": null, "moods": null, "text": "I think it's {days} days? I kept meaning to write and then I was embarrassed"}
 {"who": "customer", "act": "answer", "topic": "denied/window", "part": "whole", "detail": 2, "voices": ["anxious"], "channels": null, "moods": null, "text": "longer than it should be, I'm sorry, I kept putting it off"}
 {"who": "customer", "act": "answer", "topic": "denied/window", "part": "whole", "detail": 2, "voices": ["warm"], "channels": null, "moods": null, "text": "oh, it's been {days} days, I'll be honest with you. Time got away from me"}
-{"who": "customer", "act": "answer", "topic": "denied/window", "part": "whole", "detail": 2, "voices": ["warm"], "channels": null, "moods": null, "text": "I ordered it back in {month}, and I just now got around to it"}
+{"who": "customer", "act": "answer", "topic": "denied/window", "part": "whole", "detail": 2, "voices": ["warm"], "channels": null, "moods": null, "text": "[I ordered it back in {month}|I got it in {month}, I think|it's from {month}], and I just now got around to it"}
 {"who": "customer", "act": "answer", "topic": "denied/window", "part": "whole", "detail": 2, "voices": ["second_language"], "channels": null, "moods": null, "text": "it is {days} days now, I did not find the time before"}
 {"who": "customer", "act": "answer", "topic": "denied/window", "part": "whole", "detail": 2, "voices": ["second_language"], "channels": null, "moods": null, "text": "I have it since {days} days. I was very busy, sorry"}
 {"who": "customer", "act": "give_detail", "topic": "denied/window", "part": "core", "detail": 2, "voices": ["plain"], "channels": null, "moods": null, "text": "I should've written sooner, it's been {days} days, I know"}
@@ -568,7 +568,7 @@
 {"who": "customer", "act": "ack", "topic": "denied", "part": "whole", "detail": 2, "voices": ["anxious"], "channels": null, "moods": null, "text": "okay, I understand, I should've read the rules first"}
 {"who": "customer", "act": "ack", "topic": "denied", "part": "whole", "detail": 2, "voices": ["warm"], "channels": null, "moods": null, "text": "all right then, I'll find a home for it"}
 {"who": "customer", "act": "ack", "topic": "denied", "part": "whole", "detail": 2, "voices": ["second_language"], "channels": null, "moods": null, "text": "okay, then I must keep it"}
-{"who": "customer", "act": "vent", "topic": "denied", "part": "whole", "detail": 2, "voices": ["plain"], "channels": null, "moods": ["annoyed"], "text": "So I paid for something I can't use and can't give back."}
+{"who": "customer", "act": "vent", "topic": "denied", "part": "whole", "detail": 2, "voices": ["plain"], "channels": null, "moods": ["annoyed"], "text": "[So I paid for something I can't use and can't give back|So I'm stuck with it, and I paid for it|So the money's gone and I've got a thing I can't use|So that's money down the drain]."}
 {"who": "customer", "act": "vent", "topic": "denied", "part": "whole", "detail": 1, "voices": ["terse"], "channels": null, "moods": ["annoyed"], "text": "waste of money"}
 {"who": "customer", "act": "vent", "topic": "denied", "part": "whole", "detail": 1, "voices": ["chatty"], "channels": null, "moods": ["annoyed"], "text": "love that for me"}
 {"who": "customer", "act": "vent", "topic": "denied", "part": "whole", "detail": 2, "voices": ["blunt"], "channels": null, "moods": ["angry"], "text": "That's money straight in the trash."}

@@ -497,7 +497,10 @@ class Shopper:
     # --- set-up ---
 
     def _customer(self, rng: Random) -> dict[str, Any]:
-        return {"customer_id": opaque("C", self.id), "account_opened": self.opened.isoformat(), "region": str(self.p.demography.get("region")),
+        """The region is that of the day the account was opened: nobody tells the shop of a move, and a later one would be news from the future."""
+        homes = self.p.demography.get("homes") or [self.p.demography]
+        then = [x for x in homes if str(x.get("from") or "") <= self.opened.isoformat()] or homes[:1]
+        return {"customer_id": opaque("C", self.id), "account_opened": self.opened.isoformat(), "region": str(then[-1]["region"]),
                 "marketing_opt_in": rng.random() < 0.3 + 0.4 * self.t["thrift"]}  # fmt: skip
 
     def _recipient(self, rng: Random, number: int) -> tuple[np.ndarray, str]:

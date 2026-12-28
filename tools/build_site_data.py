@@ -330,7 +330,9 @@ def meanings() -> dict[str, str]:
 def counts() -> dict[str, int]:
     """How much went into the shop. The pages show these wherever they say `data-count`."""
     bank = (ROOT / "data/source/bank").glob("*.jsonl")
-    return {"kinds": len(source("circumstances.jsonl")), "agents": len(source("agents.jsonl")), "products": len(source("catalogue.jsonl")),
+    built = ROOT / "data/store/customers.jsonl"
+    shop = {"customers": sum(1 for _ in built.open(encoding="utf-8"))} if built.exists() else {}
+    return shop | {"kinds": len(source("circumstances.jsonl")), "agents": len(source("agents.jsonl")), "products": len(source("catalogue.jsonl")),
             "phrases": sum(len(source(f"bank/{p.name}")) for p in bank)}
 
 

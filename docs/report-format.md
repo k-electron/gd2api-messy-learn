@@ -24,7 +24,7 @@ computation (`gd2/shop/score.py`). No figure in `report.md` is missing here.
 | `verdicts` | the eight questions of goals.md, below |
 | `scores` | {`everyday`, `twins`}: `n`, `came_back`, `log_loss_of_guessing`, `of` {contestant: `rank`, `auroc`, `log_loss`, `gap`, `lean`, and `likelihood`, a plain average} |
 | `differences` | {`everyday`, `twins`}: rows {`a`, `b`, `rank`, `auroc`, `log_loss`, `gap`}, each a minus b, for all pairs. For log loss and gap, lower is better |
-| `twins` | `pairs`, `right` {contestant: share of pairs}, `differences` rows {`a`, `b`, `right`} |
+| `twins` | all pairs: `pairs`, `few`, `right` {contestant: share of pairs}, `differences` rows {`a`, `b`, `right`}. `hard`: the same for hard pairs. `partners`: the same by what the other customer told (`key`: `harmless`, `ended`, `other_person`, `silent`; `title`), plus `false_alarms` on that customer. `rules`: {`key`: `photos`, `refusals`, `customer_text`, `conversations`; `title`, `all`, `hard`, `above_half`} |
 | `risk` | {`everyday`, `twins`}: `shares` (5%, 10%, 20% of orders), `of` {contestant: `expected`, `came_back`: one number per share}, `differences` on `expected`, contestants only |
 | `calibration` | {`everyday`, `twins`}: {contestant: ranges of likelihood {`from`, `to`, `n`, `said`, `true_odds`, `came_back`}} |
 | `bands` | everyday orders by range of true odds: `from`, `to`, `n`, `true_odds`, `came_back`, `said` {contestant: average likelihood} |
@@ -32,23 +32,24 @@ computation (`gd2/shop/score.py`). No figure in `report.md` is missing here.
 | `told` | orders of both sets that run into something told, by `how`, `ago`, `channel`, `denied`, `unsent`, `conversations`: `title`, `n`, `few`, `found`, `likelihood` {contestant}, `pairs`, `few_pairs`, `right` {contestant}. `how` ends with those never told |
 | `kinds` | the same per circumstance (`title` is its ID), plus `false_leads` (count) and `false_alarms` |
 | `photos` | `everyday` (orders with a photo in view): `rank`, `rank_no_photos`, `difference`. `told`: per way of telling, `right`, `right_no_photos`, `difference`, `found`, `found_no_photos` |
-| `false_leads` | `lift` {`twins`, `everyday`: {`any`, `ended`, `near_miss`: `n`, `without`, `of` {contestant: extra log-odds}}}, `false_alarms` {the same and `none`: `n`, `share`} |
+| `false_leads` | `lift.twins`: `misleading` (`ended` and `other_person` against all other partners; the number of question 7), `misleading_or_silent` (the same against `silent` only), and `ended`, `other_person`, `harmless`, each against `silent`. `lift.everyday`: `any`, `ended`, `near_miss`, against orders without a false lead. Each {`n`, `without`, `of` {contestant: extra log-odds}}. `false_alarms`, everyday orders: `any`, `ended`, `near_miss`, `none`: {`n`, `share`} |
 | `clash` | {`everyday`, `twins`}: `n`, `told`, `auroc`, `found` (hit rate), `false_alarms` |
 | `combination` | weights and settings of GBM + Google, as `models.combine` reports them |
 | `learning_curve` | from `curve.py`: `sizes`, `draws`, `curves` {model: `n`, `returns`, `rank` and `auroc` as [mean, 10th, 90th percentile over the draws], `minus_google`}, `google`, `reading`, `with_google`. Null in a mock report |
 | `use` | one row per run and condition: answered, blocked, failed, tokens (total, median, most, by kind), photos, seconds (median, and slowest 5%), days |
 | `examples` | `rule`, and up to 12 orders: `group`, `of` (its size), product, `said` {contestant}, `says_clash`, truth, `excerpt` (messages, photo IDs), `twin` |
-| `orders` | `columns` and `rows`, one per order: `pair` (null for everyday orders), `told_how`, `clash`, `false_lead`, `denied` (1: denied a return before, 2: and told a fact then), `unsent` (the same for an approved return never sent), `returned`, `says_clash`, then likelihoods. No IDs |
+| `orders` | `columns` and `rows`, one per order: `pair` (null for everyday orders), `told_how`, `clash`, `false_lead`, `partner` (twins without a clash only), `denied` (1: denied a return before, 2: and told a fact then), `unsent` (the same for an approved return never sent), `returned`, `says_clash`, then likelihoods. No IDs |
 
 `came_back` in `calibration` and `bands` is `[value, low, high]` too, with a Wilson interval. `ci`-like values under `learning_curve` keep the shape that `curve.py` gives them.
 
 ## Verdicts
 
-`{id, question, verdict, mark_met, too_few, provisional, parts, guessing, note, products_redrawn}`, and for M2 `with_doubt_about_the_weights`.
+`{id, question, verdict, mark_met, too_few, provisional, parts, guessing, note, products_redrawn}`, for M1 `ceiling`, and for M2 `with_doubt_about_the_weights`.
 
 - `verdict`: `holds_up`, `undecided`, `falls_short`, or `waiting` (cannot be asked yet). `mark_met` is the question's own mark (1, 0, -1), before the check against guessing.
 - `parts`: the numbers it rests on: `what`, `on`, `measure`, `n`, `value`. `measure` is `rank`, `right` (share of pairs), `gap`, `lean` or `log_odds`.
 - `guessing`: `{on, measure, n, value, better}`. **A mark that is met stays undecided unless every `better` is true.** Fewer than 30 orders or pairs give no verdict either.
+- `ceiling`: {`told` (orders that run into something told), `share`, `adds`}: the most that conversations and photos can add to the ranking score, below.
 - `products_redrawn`: the same questions with products redrawn instead of customers. It decides nothing.
 
 ## How the numbers are made
@@ -60,7 +61,13 @@ computation (`gd2/shop/score.py`). No figure in `report.md` is missing here.
   "Leaning one way" means that the interval of `lean` excludes zero and every range with 30 orders or more lies on that side.
 - **Risk:** the share of all returns among the riskiest orders. `expected` counts true odds, `came_back` counts returns. Of equally rated orders at the limit, a part counts.
 - **Right twins:** the share of pairs in which the customer who told the shop is rated riskier. Equal ratings count half.
-- **Extra log-odds of a false lead:** a twin with a false lead has no partner without one, because its partner is the order that really clashes. So false leads are compared with the other
+- **Hard pairs:** those whose other customer told something, too, that sounds relevant to the product but does no harm (`partner` in `hidden/truth.jsonl` is not `silent`). Question 4 is judged
+  on these alone. In the others, noticing that the subject came up is enough, so 50% is not what guessing gives there.
+- **Rules that read nothing:** the customer with more photos, refusals, text or conversations is said to be the one with the problem. If one is clearly above 50% on hard pairs
+  (`above_half`), the `note` of question 4 says so. With four rules, one looks clear by luck in about one dataset in ten.
+- **Ceiling of M1:** 1 minus the rank correlation between the true odds and the true odds without the effect of what the customer had told. The few orders that also run into something never told
+  lose that effect as well.
+- **Extra log-odds of a false lead:** a twin with a false lead has no partner without one, because its partner is the order that really clashes. So false leads (question 7: only old news and somebody else's problems) are compared with the other
   non-clashing twins across pairs, by least squares of the likelihood's log-odds on "false lead" and the true log-odds. The true odds don't depend on a false lead, so any
   extra is the contestant's own.
 - **Intervals:** 2,000 redraws of customers (1,000 for groups), percentiles 2.5 and 97.5. Every customer has one test order; twins are redrawn as pairs. All contestants share the redraws, so
@@ -69,6 +76,8 @@ computation (`gd2/shop/score.py`). No figure in `report.md` is missing here.
 - **Unanswered:** only orders that every needed condition has answered count, for all contestants alike. A twin whose partner is missing counts in `scores`, not in `twins`.
   An order without a photo has no request without photos, so `google_no_photos` takes the answer of `google`.
 - **Where goals.md leaves room:** a gain below 0.005 whose interval excludes 0.01 falls short even if it is clearly above zero. That goes for M2 and questions 3 and 8.
+  In question 6, photos that surely add less than 5 points fall short in the same way. Its mark rests on the difference alone, but it still needs Google to be better than guessing
+  with the photos, as every question does.
   Question 8 compares `gbm` with `gbm_tables`, so its check against guessing is about the GBM.
 - **Denied returns:** `denied` counts customers with a refused case that the shop knew of at the time of the order, by form or conversation. `denied_told` is `told_in_denied` in
   `hidden/truth.jsonl`: a circumstance was told in such a conversation, whether or not it bears on the order. The example of this group shows that conversation.

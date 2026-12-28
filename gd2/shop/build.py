@@ -197,7 +197,6 @@ def build(people: list[Person], out: Path, processes: int = 4, photos: bool = Fa
     shoppers = {x.history.person.person_id: Shopper(x.history.person, world) for x in tests + past}
     truth = [picks.truth_of(x, shoppers[x.history.person.person_id]) for x in tests + past]
     write(hidden / "truth.jsonl", sorted(truth, key=lambda r: r["id"]))
-    write(hidden / "draw.json", [{"everyday": [x.id for x in daily], "twin": [a.twin_id for a, _ in pairs], "past": [x.id for x in past]}])
     write(hidden / "people.jsonl", (h.person for h in histories.values()), pack=True)
     write(hidden / "lines.jsonl", hidden_lines(shelf, histories), pack=True)
     write(hidden / "talks.jsonl", (n for h in histories.values() for n in h.notes), pack=True)

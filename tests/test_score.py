@@ -38,13 +38,13 @@ def material(google, *, n=1500, pairs=300, seed=0, **others) -> Material:
     mini, template = st.load_store(MINI), st.load_store(MINI).checkouts["k30517"]
     skus, checkouts, cases = list(mini.products), {}, []
 
-    def add(name, kind, twin, base, how, lead):
+    def add(name, kind, twin, base, how, lead, partner=None):
         checkouts[name] = template | {"checkout_id": name, "line": template["line"] | {"sku": skus[int(rng.integers(len(skus)))]}}
         full, tables = base + 1.8 * (how is not None), base + rng.normal(0, 0.8)
         p = float(chance(full))
         truth = {"id": name, "set": kind, "p_return": p, "returned": bool(rng.random() < p), "cause": None, "clash": ["induction_hob"] if how else [],
                  "told": ["induction_hob"] if how or lead else [], "told_how": how, "ended": ["induction_hob"] if lead else [], "near_miss": [], "twin_id": twin, "told_in_denied": how == "text" and len(cases) % 2 == 0,
-                 "told_in_unsent": how == "photo"}  # fmt: skip
+                 "told_in_unsent": how == "photo", "partner": partner, "terms": {"clash": 1.8 * (how is not None)}}  # fmt: skip
         says = {"google": google(full, rng, how), "google_tables": float(chance(tables)), "google_no_photos": google(base if how == "photo" else full, rng, how),
                 "gbm": float(chance(tables)), "regression": float(chance(tables + rng.normal(0, 0.5))), "true_odds": p}  # fmt: skip
         says |= {k: f(full, tables, rng) for k, f in others.items()}
@@ -56,7 +56,7 @@ def material(google, *, n=1500, pairs=300, seed=0, **others) -> Material:
     for k in range(pairs):
         base = rng.normal(-1.5, 0.7)
         cases.append(add(f"a{k}", "twin", f"t{k}", base + rng.normal(0, 0.3), "photo" if k % 3 == 0 else "text", False))
-        cases.append(add(f"b{k}", "twin", f"t{k}", base + rng.normal(0, 0.3), None, k % 2 == 0))
+        cases.append(add(f"b{k}", "twin", f"t{k}", base + rng.normal(0, 0.3), None, k % 2 == 0, ("ended", "harmless", "other_person", "silent")[k % 4]))
     store = st.Store(mini.products, mini.customers, mini.orders, mini.returns, mini.conversations, mini.agents, checkouts, mini.past, mini.product_months, mini.photo_dir)
     progress = {"finished": True, "scored": len(cases), "test_orders": len(cases), "blocked": 0, "conditions": ["messy", "tables"], "planned": 1, "answered": 1, "failed": 0,
                 "updated": 0.0, "past": {"finished": True, "answered": 10, "past_orders": 10}, "run": "live-planted", "past_run": "p", "model": "m", "requests_sent": 1}  # fmt: skip
@@ -113,9 +113,57 @@ def test_columns_from_conversations_are_judged_by_what_the_gbm_gains():
 def test_being_fooled_is_found_and_measured():
     m = material(lambda full, rng, how: 0.0)
     for c in m.cases:
-        c.said["google"] = float(chance(np.log(c.truth["p_return"] / (1 - c.truth["p_return"])) + 0.8 * c.lead))
-    lift = score.lead_lift([b for _, b in m.pairs], "google")
-    assert lift.value == pytest.approx(0.8, abs=0.02) and verdicts(m)["7"] == "falls_short"
+        c.said["google"] = float(chance(np.log(c.truth["p_return"] / (1 - c.truth["p_return"])) + 0.8 * (c.partner in ("ended", "other_person"))))
+    lift = score.leads_of(m.cases, m.pairs)["lift"]["twins"]
+    assert lift["misleading"]["of"]["google"][0] == pytest.approx(0.8, abs=0.02) and lift["misleading"]["n"] == 150 == lift["misleading"]["without"]
+    assert lift["harmless"]["of"]["google"][0] == pytest.approx(0, abs=0.02)
+    assert verdicts(m)["7"] == "falls_short"
+
+
+def test_false_alarms_over_harmless_facts_do_not_count_as_old_news():
+    m = material(lambda full, rng, how: 0.0)
+    for c in m.cases:
+        c.said["google"] = float(chance(np.log(c.truth["p_return"] / (1 - c.truth["p_return"])) + 0.8 * (c.partner == "harmless")))
+    assert verdicts(m)["7"] == "holds_up"
+
+
+def test_noticing_the_subject_is_not_reading():
+    """Rates every order riskier whose customer told anything on the subject: right in silent pairs, a coin toss in hard ones."""
+    m = material(lambda full, rng, how: 0.0, pairs=600)
+    rng = np.random.default_rng(5)
+    for c in m.cases:
+        c.said["google"] = float(chance(-1 + rng.normal(0, 0.1) + 2 * (c.told or c.partner in ("ended", "other_person", "harmless"))))
+    t = score.twins_of(score.Pairs(m.pairs))
+    assert t["right"]["google"][1] > 0.55 and t["partners"][3]["key"] == "silent" and t["partners"][3]["right"]["google"][0] == 1
+    assert t["hard"]["pairs"] == 450 and t["hard"]["right"]["google"][1] < 0.5 < t["hard"]["right"]["google"][2]
+    assert verdicts(m)["4"] == "falls_short"
+
+
+def test_a_rule_that_reads_nothing_is_called_out():
+    m = material(lambda full, rng, how: float(chance(full)), n=100)
+    everyday, twins = score.Board([c for c in m.cases if c.truth["set"] == "everyday"]), score.Pairs(m.pairs)
+    assert "Careful" not in score.verdicts(m, everyday, twins)[3]["note"]
+    for a, b in m.pairs:
+        a.refusals, b.refusals = 1, int(a.id.endswith("0"))
+    fourth = score.verdicts(m, everyday, twins)[3]
+    assert "More returns refused: 9" in fourth["note"] and fourth["verdict"] == "holds_up"
+    assert [r["key"] for r in score.rules_of(twins) if r["above_half"]] == ["refusals"]
+
+
+def test_the_ceiling_of_what_was_told():
+    m = material(lambda full, rng, how: 0.0, pairs=0)
+    c = score.ceiling_of(score.Board(m.cases))
+    base = np.array([np.log(x.truth["p_return"] / (1 - x.truth["p_return"])) - 1.8 * x.told for x in m.cases])
+    ranks = lambda xs: np.argsort(np.argsort(xs))  # noqa: E731
+    assert c["told"] == sum(x.told for x in m.cases) and c["share"][0] == pytest.approx(c["told"] / 1500, abs=1e-4)
+    assert c["adds"][0] == pytest.approx(1 - np.corrcoef(ranks(base), ranks([x.truth["p_return"] for x in m.cases]))[0, 1], abs=1e-4)
+
+
+@pytest.mark.parametrize(("value", "low", "high", "mark"), [
+    (0.2, 0.1, 0.3, 1), (0.03, 0.01, 0.045, -1), (0.01, -0.02, 0.04, -1), (0.04, -0.02, 0.1, 0), (-0.2, -0.3, -0.1, -1), (0.06, 0.02, 0.1, 1),
+])  # fmt: skip
+def test_photos_that_add_too_little(value, low, high, mark):
+    assert score.mark_photos(Stat(np.r_[value, np.linspace(low, high, 2001)])) == mark
 
 
 def test_photo_only_evidence_counts_only_when_photos_make_the_difference():
@@ -128,6 +176,14 @@ def test_photo_only_evidence_counts_only_when_photos_make_the_difference():
 def test_too_few_orders_give_no_verdict():
     found = verdicts(material(lambda full, rng, how: float(chance(full)), n=25, pairs=20, **HELPED))
     assert set(found.values()) == {"undecided"}
+
+
+def test_missing_partner_types_wait():
+    m = material(lambda full, rng, how: float(chance(full)))
+    for c in m.cases:
+        del c.truth["partner"]
+    found = verdicts(m)
+    assert found["4"] == found["7"] == "waiting" and found["6"] == "holds_up"
 
 
 def test_missing_contestants_wait():

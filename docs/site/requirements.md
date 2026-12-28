@@ -31,7 +31,8 @@ do, and their wording should never show up on a page. The owner gave most of the
 ## Reader
 11. Someone technical who may not know statistics, machine learning or LLMs. Explain; never talk down to those who do know. Exact details in collapsed parts.
 12. Succinct, clear, simple. Nothing said twice.
-13. Honest, also when the result is harsh: no overclaiming, no softening, limits stated. What Google claims, what we measured, what we decided as authors of the shop and what
+13. Honest, also when the result is harsh: no overclaiming, no softening, limits stated. What the reviews found is told as well, also
+    where it is unflattering, and a repair is not called a success before it was checked. What Google claims, what we measured, what we decided as authors of the shop and what
     is not disclosed are kept apart.
 14. Reads as if a person wrote it: connected sentences, plain headings, no slogans, no clipped one-liners, no bold lead-in on every bullet.
 15. Nothing on the page is an instruction to the writer: not who it is for, how simple or honest it is, or how it was put together. Say the thing itself.

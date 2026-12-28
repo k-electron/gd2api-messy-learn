@@ -57,6 +57,8 @@ class Case:
     denied: bool = False  # the shop has turned down a return of this customer before
     denied_mention: Mention | None = None  # a circumstance told while a return was being denied
     unsent: bool = False  # an approved return of this customer has lapsed before, because the item never came
+    refusals: int = 0
+    customer_text: int = 0  # characters the customer has written or said to the shop
 
     @property
     def told(self) -> bool:
@@ -68,6 +70,10 @@ class Case:
         """Something told is on the subject but is no reason to send the order back: it is over, or the product is fine with it."""
         return bool(self.truth["ended"] or self.truth["near_miss"])
 
+    @property
+    def partner(self) -> str | None:
+        """What the twin without a clash told the shop on the subject: harmless | ended | other_person | silent (nothing)."""
+        return None if self.told else self.truth.get("partner")
 
     @property
     def told_in_denied(self) -> bool:
@@ -206,14 +212,15 @@ def _case(store: Store, truth: Record, said: dict[str, float], got: Mapping[str,
     customer, as_of = order["customer_id"], order["as_of"]
     talks = known_talks(store, customer, as_of)
     messy, bare, sales = got["messy"], got.get("no_photos"), known_sales(store, customer, as_of)
+    refusals = sum(s.case is not None and s.case.status == "refused" for s in sales)
     return Case(
         id=truth["id"], truth=truth, said=said, risk=chance_of_risk(messy), clash=noul(messy, "clash"),
         clash_no_photos=noul(bare or messy, "clash"), photos=sum(len(m["photos"]) for t in talks for m in t["messages"]),
         conversations=len(talks), customer_age=days_between(store.customers[customer]["account_opened"], as_of),
         orders_before=len({s.order["order_id"] for s in sales}),
         product_age=days_between(store.product(order["line"]["sku"])["listed_on"], as_of), talks=talks, mention=_mention(truth, talks, notes, as_of),
-        denied=any(s.case and s.case.status == "refused" for s in sales), denied_mention=_denied_mention(talks, notes, as_of),
-        unsent=never_sent(store, customer, as_of),
+        denied=refusals > 0, refusals=refusals, denied_mention=_denied_mention(talks, notes, as_of),
+        unsent=never_sent(store, customer, as_of), customer_text=sum(len(m["text"]) for t in talks for m in t["messages"] if m["from"] == "customer"),
     )  # fmt: skip
 
 
@@ -281,6 +288,8 @@ def gather(run_dir: Path, past_run: Path | None = None, *, store_dir: Path | Non
         missing.append("GBM + Google needs Google's answers on past orders (--past-run).")
 
     truth = {t["id"]: t for t in read_rows(hidden_dir / "truth.jsonl") if t["set"] != "past"}
+    if any(t["set"] == "twin" and not t["told_how"] and not t.get("partner") for t in truth.values()):
+        missing.append("The truth does not say what the other twin told, so questions 4 and 7 cannot be asked.")
     if absent := [k for k in ("told_in_denied", "told_in_unsent") if any(k not in t for t in truth.values())]:
         missing.append(f"The truth does not say {' or '.join(absent)}, so those groups are empty.")
     if truth.keys() != store.checkouts.keys():

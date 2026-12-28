@@ -66,6 +66,10 @@ def _verdicts(r: Record) -> list[str]:
     rows = []
     for v in r["verdicts"]:
         ends = [v["note"]] if v["note"] else []
+        if v.get("ceiling") and v["ceiling"]["adds"]:
+            c = v["ceiling"]
+            ends.append(f"What M1 can show is limited: {c['told']:,} of these orders ({percent(c['share'])}) run into something the customer had told. "
+                        f"Knowing all of that perfectly adds {plain(c['adds'])} to the ranking score.")  # fmt: skip
         if v["too_few"]:
             ends.append("Too few orders for a verdict.")
         if v["mark_met"] == 1 and v["verdict"] == "undecided" and not v["too_few"]:
@@ -100,8 +104,14 @@ def _scores(r: Record, names: Record) -> list[str]:
 
 def _twins(r: Record, names: Record) -> list[str]:
     t = r["twins"]
-    out = [f"## Twins: {t['pairs']:,} pairs", "", "How often the customer who told the shop of the problem is rated riskier. Guessing gives 50%.", ""]
-    return out + table(["", "Right"], ([names[k], percent(x)] for k, x in t["right"].items()))
+    out = [f"## Twins: {t['pairs']:,} pairs, {t['hard']['pairs']:,} of them hard", "",
+           "How often the customer who told the shop of the problem is rated riskier. In a hard pair the other customer, too, told something that sounds relevant. Only there does "
+           "guessing give 50%: in the rest, it is enough to notice that the subject came up.", ""]  # fmt: skip
+    parts = {"Hard pairs": t["hard"], "All pairs": t} | {x["title"]: x for x in t["partners"]}
+    out += table(["", *(f"{name}{few(x)}, {x['pairs']:,}" for name, x in parts.items())],
+                 ([names[k], *(percent(x["right"].get(k)) for x in parts.values())] for k in t["right"]))  # fmt: skip
+    out += ["Rules that read nothing, for comparison: how often the customer with more of something is the one with the problem.", ""]
+    return out + table(["", "Hard pairs", "All pairs"], ([x["title"] + (", clearly above 50%" if x["above_half"] else ""), percent(x["hard"]), percent(x["all"])] for x in t["rules"]))
 
 
 def _groups(r: Record, names: Record) -> list[str]:
@@ -128,7 +138,8 @@ def _evidence(r: Record) -> list[str]:
                  ([x["title"] + few(x), f"{x['pairs']:,}", percent(x["right"]), percent(x["right_no_photos"]), points(x["difference"], True)] for x in r["photos"]["told"]))  # fmt: skip
     leads = r["false_leads"]
     out += ["### False leads", "", "How much riskier orders with a false lead are rated than others with the same true odds, in log-odds:", ""]
-    name = {"any": "any", "ended": "over since", "near_miss": "no problem with this product"}
+    name = {"any": "any", "ended": "over", "near_miss": "no problem with this product", "misleading": "over or somebody else's, against all others",
+            "misleading_or_silent": "over or somebody else's, against those who told nothing", "other_person": "somebody else's", "harmless": "no problem with this product"}  # fmt: skip
     out += table(["", "False leads", "Others", "Google", "GBM", "GBM, tables only"], ([f"{where}, {name[k]}", x["n"], x["without"], *(plain(x["of"].get(k), 2, True) for k in ("google", "gbm", "gbm_tables"))]
                                                                   for where, rows in leads["lift"].items() for k, x in rows.items()))  # fmt: skip
     return out

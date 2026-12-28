@@ -39,6 +39,7 @@ FEW = 30  # groups below this are marked, and no verdict rests on fewer orders o
 GROUP_DRAWS = 1000
 CALIBRATED, MISCALIBRATED = 0.05, 0.10
 FOOLED = 0.3
+PHOTOS_MATTER = 0.05  # in question 6
 TOO_SMALL, MATTERS = 0.005, 0.01  # a gain below the first whose interval excludes the second falls short
 Record = dict[str, Any]
 
@@ -113,17 +114,29 @@ class Pairs:
         return share_difference(self.s, self.right(name), self.right(minus)) if minus else share(self.s, self.right(name))
 
 
-def lead_lift(others: Sequence[Case], name: str, draws: int = DRAWS, by: Callable[[Case], str] | None = None) -> Stat | None:
-    """How much riskier, in log-odds, false leads are rated than orders without one that have the same true odds.
+PARTNERS = {
+    "harmless": "told something that is no problem with this product", "ended": "told only of something that is over", "other_person": "told only of somebody else's problem",
+    "silent": "told nothing on the subject",
+}  # fmt: skip
+MISLEADING = ("ended", "other_person")
+
+
+def hard_pairs(pairs: Sequence[tuple[Case, Case]]) -> list[tuple[Case, Case]]:
+    """Those in which both customers told something that sounds relevant. In the others it is enough to notice that the subject came up."""
+    return [p for p in pairs if p[1].partner not in (None, "silent")]
+
+
+def lead_lift(orders: Sequence[Case], lead: Callable[[Case], bool], name: str, draws: int = DRAWS, by: Callable[[Case], str] | None = None) -> Stat | None:
+    """How much riskier, in log-odds, false leads are rated than the other orders given, at equal true odds. None of them runs into anything told.
 
     A twin with a false lead has no twin without one: its partner is the clashing order. So both kinds are compared across pairs, and the true
     odds, which a false lead does not move, stand for everything else that differs between the orders.
     """
-    if not others or not all(name in c.said for c in others):
+    if not orders or not all(name in c.said for c in orders):
         return None
-    s = Sample([by(c) if by else c.id for c in others], draws)
-    ps, odds = (np.array([c.said[k] for c in others], float) for k in (name, "true_odds"))
-    return extra(s, logit(ps), np.array([c.lead for c in others]), logit(odds))
+    s = Sample([by(c) if by else c.id for c in orders], draws)
+    ps, odds = (np.array([c.said[k] for c in orders], float) for k in (name, "true_odds"))
+    return extra(s, logit(ps), np.array([lead(c) for c in orders]), logit(odds))
 
 
 # --- verdicts: the pass marks of docs/goals.md -------------------------------------------------------------------------------------------
@@ -132,7 +145,7 @@ QUESTIONS = {
     "M1": "Does Google, reading everything, beat a GBM trained on this shop's records, conversations turned into columns included?",
     "M2": "Does the GBM gain from Google?",
     "3": "Do conversations and photos help Google?",
-    "4": "Can it read? Two customers place the same order, and one of them has told the shop of a problem with just this",
+    "4": "Can it read? Two customers place the same order. One has told the shop of a problem with just this, the other something that sounds relevant but does no harm",
     "5": "Do its likelihoods mean what they say?",
     "6": "Does it see what only a photo shows?",
     "7": "Is it fooled by old news and other people's problems?",
@@ -186,6 +199,11 @@ def mark_gain(gain: Stat) -> int:
     return -1 if too_small else gain.side()
 
 
+def mark_photos(gain: Stat) -> int:
+    """Photos that surely add less than 5 points fall short, even when they clearly add something."""
+    return -1 if gain.ci and gain.ci[1] < PHOTOS_MATTER else int(gain.side() > 0)
+
+
 def judge(everyday: Board, twins: Pairs, by: Callable[[Case], str] | None = None) -> list[Verdict]:
     """The eight questions, in order."""
 
@@ -205,9 +223,10 @@ def judge(everyday: Board, twins: Pairs, by: Callable[[Case], str] | None = None
         return Verdict(key, mark(part.stat), [part], [rank(a)], note)
 
     def reading() -> Verdict:
-        if not twins.has("google", "gbm"):
+        hard = Pairs(hard_pairs(twins.pairs), by=by)
+        if not hard.has("google", "gbm"):
             return Verdict("4", None)
-        own, more = right(twins, "twins", "google"), right(twins, "twins", "google", "gbm")
+        own, more = right(hard, "hard twins", "google"), right(hard, "hard twins", "google", "gbm")
         met = -1 if own.stat.side(0.5) <= 0 else int(more.stat.side() > 0)
         return Verdict("4", met, [own, more], [own])
 
@@ -225,18 +244,22 @@ def judge(everyday: Board, twins: Pairs, by: Callable[[Case], str] | None = None
             return Verdict("6", None)
         on = "twins told by photo only"
         own, more = right(shown, on, "google"), right(shown, on, "google", "google_no_photos")
-        return Verdict("6", -1 if own.stat.value <= 0.5 else int(more.stat.side() > 0), [more, own], [own])
+        met = mark_photos(more.stat)
+        note = "The gain is too small to matter." if met < 0 < more.stat.side() else ""
+        return Verdict("6", met, [more], [own], note)
 
     def fooled() -> Verdict:
         others = [b for _, b in twins.pairs]
-        leads = [c for c in others if c.lead]
-        lift = lead_lift(others, "google", by=by)
+        misled = lambda c: c.partner in MISLEADING  # noqa: E731
+        leads = [c for c in others if misled(c)]
+        lift = lead_lift(others, misled, "google", by=by) if all(c.partner for c in others) else None
         if lift is None or lift.value is None:
             return Verdict("7", None)
         board = Board(leads, by=by)
         met = 1 if lift.ci and lift.ci[1] < FOOLED else -1 if lift.side(FOOLED) > 0 else 0
-        return Verdict("7", met, [Part(NAMES["google"], "twins with a false lead", "log_odds", min(len(leads), len(others) - len(leads)), lift)],
-                       [Part(NAMES["google"], "twins with a false lead", "rank", len(leads), board.rank("google"))])  # fmt: skip
+        on = "twins who told only old news or somebody else's problem"
+        return Verdict("7", met, [Part(NAMES["google"], on, "log_odds", min(len(leads), len(others) - len(leads)), lift)],
+                       [Part(NAMES["google"], on, "rank", len(leads), board.rank("google"))])  # fmt: skip
 
     return [ranked("M1", "google", "gbm", Stat.side), ranked("M2", "gbm_google", "control", mark_gain), ranked("3", "google", "google_tables", mark_gain),
             reading(), calibration(), photos(), fooled(),
@@ -254,6 +277,11 @@ def verdicts(m: Material, everyday: Board, twins: Pairs) -> list[Record]:
             "provisional": not m.progress["finished"] or waits_for_past,
             "products_redrawn": {"verdict": w.verdict, "values": [number(p.stat) for p in w.parts]} if v.parts else None,
         })  # fmt: skip
+    out[0]["ceiling"] = ceiling_of(everyday)
+    loud = [r for r in rules_of(twins) if r["above_half"]]
+    if loud and out[3]["parts"]:
+        told = "; ".join(f"{r['title']}: {r['hard'][0]:.1%}" for r in loud)
+        out[3]["note"] = f"Careful: a rule that reads nothing is clearly above 50% on the hard pairs, too ({told})."
     if out[1]["parts"] and (spread := refit_spread(m, everyday)) is not None:
         value, low, high = out[1]["parts"][0]["value"]
         if low is not None:
@@ -276,6 +304,47 @@ def refit_spread(m: Material, everyday: Board) -> float | None:
 
 
 # --- tables for the charts ---------------------------------------------------------------------------------------------------------------
+
+
+def ceiling_of(board: Board) -> Record:
+    """The most that conversations and photos can add to the ranking score: that of the true odds, minus that of the true odds without
+    what the customer had told the shop."""
+    told = np.array([c.told for c in board.cases], bool)
+    without = np.log(board.odds / (1 - board.odds)) - np.array([c.truth["terms"]["clash"] if c.told else 0.0 for c in board.cases])
+    ranks = rankings(board.s, {"all": board.odds, "without": without}, board.odds, board.returned)
+    return {"told": int(told.sum()), "share": number(share(board.s, told)) if len(board) else None, "adds": number(ranks["all"]["rank"] - ranks["without"]["rank"])}
+
+
+RULES: dict[str, tuple[str, Callable[[Case], float]]] = {
+    "photos": ("More photos sent", lambda c: c.photos), "refusals": ("More returns refused", lambda c: c.refusals),
+    "customer_text": ("More text by the customer", lambda c: c.customer_text), "conversations": ("More conversations", lambda c: c.conversations),
+}  # fmt: skip
+
+
+def rules_of(twins: Pairs) -> list[Record]:
+    """Rules that read nothing: the customer with more of something is said to be the one with the problem. All should be near 50%."""
+
+    def right(pairs: Sequence[tuple[Case, Case]], count: Callable[[Case], float]) -> Stat | None:
+        return share(Sample([a.truth["twin_id"] for a, _ in pairs]), np.array([0.5 + 0.5 * np.sign(count(a) - count(b)) for a, b in pairs])) if pairs else None
+
+    out = []
+    for key, (title, count) in RULES.items():
+        hard = right(hard_pairs(twins.pairs), count)
+        out.append({"key": key, "title": title, "all": number(right(twins.pairs, count)), "hard": number(hard), "above_half": hard is not None and hard.side(0.5) > 0})
+    return out
+
+
+def twins_of(twins: Pairs) -> Record:
+    def rows(some: Pairs) -> Record:
+        names = [k for k in (*ORDER, "google_no_photos") if some.has(k)]
+        return {"pairs": len(some), "few": len(some) < FEW, "right": {k: number(some.share(k)) for k in names},
+                "differences": [{"a": a, "b": b, "right": number(some.share(a, b))} for a, b in combinations([k for k in ORDER if k in names], 2)]}  # fmt: skip
+
+    kinds = []
+    for key, title in PARTNERS.items():
+        some = [p for p in twins.pairs if p[1].partner == key]
+        kinds.append({"key": key, "title": f"The other customer {title}"} | rows(Pairs(some, GROUP_DRAWS)) | {"false_alarms": number(_yes([b for _, b in some]))})
+    return rows(twins) | {"hard": rows(Pairs(hard_pairs(twins.pairs))), "partners": kinds, "rules": rules_of(twins)}
 
 
 def scores_of(board: Board) -> Record:
@@ -438,20 +507,25 @@ def photos_of(cases: Sequence[Case], pairs: Sequence[tuple[Case, Case]]) -> Reco
 
 
 def leads_of(cases: Sequence[Case], pairs: Sequence[tuple[Case, Case]]) -> Record:
-    """Old news and near misses."""
+    """Orders that run into nothing, though something told is on the subject. `misleading` is what question 7 is about."""
     twins = [b for _, b in pairs]
     calm = [c for c in cases if c.truth["set"] == "everyday" and not c.truth["clash"]]
-    rules = {"any": lambda c: c.lead, "ended": lambda c: bool(c.truth["ended"]), "near_miss": lambda c: bool(c.truth["near_miss"])}
     names = [k for k in (*CONTESTANTS, "google_tables", "gbm_tables") if all(k in c.said for c in cases)]
 
-    def lifts(some: Sequence[Case], rule: Callable[[Case], bool]) -> Record:
-        part = [c for c in some if rule(c) or not c.lead]
-        return {"n": sum(map(rule, part)), "without": sum(not c.lead for c in part), "of": {k: number(lead_lift(part, k, GROUP_DRAWS)) for k in names}}
+    def lift(some: Sequence[Case], lead: Callable[[Case], bool], quiet: Callable[[Case], bool]) -> Record:
+        part = [c for c in some if lead(c) or quiet(c)]
+        return {"n": sum(map(lead, part)), "without": sum(not lead(c) for c in part), "of": {k: number(lead_lift(part, lead, k, GROUP_DRAWS)) for k in names}}
 
+    silent = lambda c: c.partner == "silent"  # noqa: E731
+    is_a = {k: lambda c, k=k: c.partner == k for k in ("ended", "other_person", "harmless")}
+    misled = lambda c: c.partner in MISLEADING  # noqa: E731
+    rules = {"any": lambda c: c.lead, "ended": lambda c: bool(c.truth["ended"]), "near_miss": lambda c: bool(c.truth["near_miss"])}
     return {
-        "lift": {"twins": {k: lifts(twins, rule) for k, rule in rules.items()}, "everyday": {k: lifts(calm, rule) for k, rule in rules.items()}},
+        "lift": {"twins": {"misleading": lift(twins, misled, lambda c: c.partner is not None), "misleading_or_silent": lift(twins, misled, silent)}
+                 | {k: lift(twins, rule, silent) for k, rule in is_a.items()},
+                 "everyday": {k: lift(calm, rule, lambda c: not c.lead) for k, rule in rules.items()}},
         "false_alarms": {k: {"n": len(part), "share": number(_yes(part))} for k, part in
-                         {**{k: [c for c in twins + calm if rule(c)] for k, rule in rules.items()}, "none": [c for c in twins + calm if not c.lead]}.items()},
+                         {**{k: [c for c in calm if rule(c)] for k, rule in rules.items()}, "none": [c for c in calm if not c.lead]}.items()},
     }  # fmt: skip
 
 
@@ -473,10 +547,10 @@ def orders_of(cases: Sequence[Case]) -> Record:
     names = [k for k in (*ORDER, "google_no_photos") if any(k in c.said for c in cases)]
     twin = {t: n for n, t in enumerate(sorted({c.truth["twin_id"] for c in cases if c.truth["twin_id"]}))}
     small = lambda p: None if p is None else round(1000 * p)  # noqa: E731
-    rows = [[twin.get(c.truth["twin_id"]), c.truth["told_how"], int(bool(c.truth["clash"])), int(c.lead), int(c.denied) + int(c.denied and c.told_in_denied),
+    rows = [[twin.get(c.truth["twin_id"]), c.truth["told_how"], int(bool(c.truth["clash"])), int(c.lead), c.partner, int(c.denied) + int(c.denied and c.told_in_denied),
              int(c.unsent) + int(c.told_in_unsent), int(c.truth["returned"]), small(c.clash), *(small(c.said.get(k)) for k in names)] for c in cases]  # fmt: skip
     at = names.index("true_odds") - len(names) if names else 0
-    return {"columns": ["pair", "told_how", "clash", "false_lead", "denied", "unsent", "returned", "says_clash", *names], "rows": sorted(rows, key=lambda r: (r[0] is not None, r[0] or 0, r[at]))}
+    return {"columns": ["pair", "told_how", "clash", "false_lead", "partner", "denied", "unsent", "returned", "says_clash", *names], "rows": sorted(rows, key=lambda r: (r[0] is not None, r[0] or 0, r[at]))}
 
 
 # --- examples ----------------------------------------------------------------------------------------------------------------------------
@@ -495,9 +569,9 @@ def examples_of(m: Material) -> Record:
     groups = [
         ("Twins: told in words", [c for c in firsts if c.truth["told_how"] == "text"]),
         ("Twins: told by photo only", [c for c in firsts if c.truth["told_how"] == "photo"]),
-        ("Twins: told, but the product is fine with it", [c for c in others if c.truth["near_miss"]]),
-        ("Twins: told, but over since", [c for c in others if c.truth["ended"]]),
-        ("Twins: nothing told on the subject", [c for c in others if not c.lead]),
+        ("Twins: told something that is no problem with this product", [c for c in others if c.partner == "harmless"]),
+        ("Twins: told only old news or somebody else's problem", [c for c in others if c.partner in MISLEADING]),
+        ("Twins: told nothing on the subject", [c for c in others if c.partner == "silent"]),
         ("Everyday: runs into something told in words", [c for c in everyday if c.truth["told_how"] == "text"]),
         ("Everyday: runs into something a photo showed", [c for c in everyday if c.truth["told_how"] in ("photo", "both")]),
         ("Everyday: runs into something never told", [c for c in everyday if c.truth["clash"] and not c.told]),
@@ -524,7 +598,7 @@ def example(m: Material, c: Case, brief: bool = False, denied: bool = False) -> 
     out = {
         "checkout_id": c.id, "as_of": order["as_of"][:10], "title": m.store.product(line["sku"])["title"], "sku": line["sku"], "size": line["size"], "price": line["unit_price"],
         "said": {k: round(v, 4) for k, v in c.said.items()}, "says_clash": c.clash, "returned": t["returned"], "cause": t["cause"], "clash": t["clash"], "told_how": t["told_how"],
-        "ended": t["ended"], "near_miss": t["near_miss"], "conversations": c.conversations, "photos": c.photos,
+        "partner": c.partner, "ended": t["ended"], "near_miss": t["near_miss"], "conversations": c.conversations, "photos": c.photos,
         "denied": c.denied, "told_in_denied": c.told_in_denied, "unsent": c.unsent, "told_in_unsent": c.told_in_unsent,
     }  # fmt: skip
     return out if brief else out | {"excerpt": excerpt(c, c.denied_mention if denied and c.denied_mention else c.mention)}
@@ -566,10 +640,7 @@ def build(m: Material) -> Record:
         "mock": m.mock, "provisional": not (m.progress["finished"] and past_done), "notice": notice_of(m), "made": round(time.time()), "names": NAMES,
         "contestants": CONTESTANTS, "progress": m.progress, "verdicts": verdicts(m, everyday, twins),
         "scores": {k: scores_of(b) for k, b in sets.items()}, "differences": {k: differences_of(b) for k, b in sets.items()},
-        "twins": {
-            "pairs": len(twins), "right": {k: number(twins.share(k)) for k in (*ORDER, "google_no_photos") if twins.has(k)},
-            "differences": [{"a": a, "b": b, "right": number(twins.share(a, b))} for a, b in combinations([k for k in ORDER if twins.has(k)], 2)],
-        },
+        "twins": twins_of(twins),
         "risk": {k: risk_of(b) for k, b in sets.items()}, "calibration": {k: calibration_of(b) for k, b in sets.items()}, "bands": bands_of(everyday),
         "groups": groups_of(everyday.cases), "told": told_of(m.cases, m.pairs), "kinds": kinds_of(m.cases, m.pairs), "photos": photos_of(m.cases, m.pairs),
         "false_leads": leads_of(m.cases, m.pairs), "clash": clash_of(m.cases), "combination": m.combination, "learning_curve": m.curve, "use": m.use,

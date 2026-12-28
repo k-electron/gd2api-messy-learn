@@ -29,7 +29,7 @@
 {"who": "agent", "act": "hold", "topic": "back", "part": "whole", "detail": 1, "voices": ["weary"], "channels": ["chat", "phone"], "moods": null, "text": "There it is. Finally."}
 {"who": "agent", "act": "hold", "topic": "back", "part": "whole", "detail": 2, "voices": ["formal"], "channels": ["chat", "phone"], "moods": null, "text": "Thank you for your patience."}
 {"who": "agent", "act": "hold", "topic": "found", "part": "whole", "detail": 1, "voices": null, "channels": null, "moods": null, "text": "Found it, thanks."}
-{"who": "agent", "act": "hold", "topic": "found", "part": "whole", "detail": 2, "voices": null, "channels": ["chat", "phone"], "moods": null, "text": "Okay, I've got your order up now."}
+{"who": "agent", "act": "hold", "topic": "found", "part": "whole", "detail": 2, "voices": null, "channels": ["chat", "phone"], "moods": null, "text": "[Okay, I've got your order up now|Okay, there's your order|I have your order open now|Okay, I'm looking at your order]."}
 {"who": "agent", "act": "hold", "topic": "found", "part": "whole", "detail": 1, "voices": null, "channels": ["chat"], "moods": null, "text": "got it, thanks"}
 {"who": "agent", "act": "hold", "topic": "found", "part": "whole", "detail": 2, "voices": ["warm"], "channels": ["chat", "phone"], "moods": null, "text": "There you are, I see it. Thank you."}
 {"who": "agent", "act": "hold", "topic": "found", "part": "whole", "detail": 2, "voices": ["warm"], "channels": ["email"], "moods": null, "text": "Thank you, that helped, I found your order right away."}
@@ -175,7 +175,7 @@
 {"who": "agent", "act": "explain_policy", "topic": "to/ask_policy/label", "part": "whole", "detail": 2, "voices": ["warm", "weary"], "channels": null, "moods": null, "text": "I send you a label by email, you tape it on and drop the box off. If you don't have a printer, they'll scan it off your phone."}
 {"who": "agent", "act": "explain_policy", "topic": "to/ask_policy/label", "part": "whole", "detail": 2, "voices": ["brisk", "expert"], "channels": null, "moods": null, "text": "Label by email. Print it or show the code at the counter."}
 {"who": "agent", "act": "explain_policy", "topic": "to/ask_policy/label", "part": "whole", "detail": 2, "voices": ["scripted", "formal"], "channels": null, "moods": null, "text": "You will receive a prepaid label by email. It may be printed or scanned from your phone."}
-{"who": "agent", "act": "explain_policy", "topic": "to/ask_policy/store", "part": "whole", "detail": 2, "voices": null, "channels": null, "moods": null, "text": "We don't have stores, so it's mail only."}
+{"who": "agent", "act": "explain_policy", "topic": "to/ask_policy/store", "part": "whole", "detail": 2, "voices": null, "channels": null, "moods": null, "text": "[We don't have stores, so it's mail only|It's mail only, there aren't any stores|No stores, I'm afraid, it all goes by mail]."}
 {"who": "agent", "act": "explain_policy", "topic": "to/ask_policy/store", "part": "whole", "detail": 2, "voices": ["scripted", "formal"], "channels": null, "moods": null, "text": "We operate online only, so returns are made by mail."}
 {"who": "agent", "act": "explain_policy", "topic": "to/ask_policy/store", "part": "whole", "detail": 2, "voices": ["warm", "weary"], "channels": null, "moods": null, "text": "It's all by mail, there's no store to walk into, I'm afraid."}
 {"who": "agent", "act": "explain_policy", "topic": "to/ask_policy/lost", "part": "whole", "detail": 2, "voices": null, "channels": null, "moods": null, "text": "Keep the drop-off slip. If it gets lost on the way to us, that's on us."}
@@ -779,7 +779,7 @@
 {"who": "agent", "act": "confirm", "topic": "else", "part": "whole", "detail": 1, "voices": ["brisk"], "channels": ["chat", "phone"], "moods": null, "text": "Anything else?"}
 {"who": "agent", "act": "confirm", "topic": "else", "part": "whole", "detail": 1, "voices": ["brisk"], "channels": ["chat"], "moods": null, "text": "that it?"}
 {"who": "agent", "act": "confirm", "topic": "else", "part": "whole", "detail": 2, "voices": ["scripted"], "channels": ["chat", "phone"], "moods": null, "text": "Is there anything else I can assist you with today?"}
-{"who": "agent", "act": "confirm", "topic": "else", "part": "whole", "detail": 2, "voices": ["expert"], "channels": ["chat", "phone"], "moods": null, "text": "Any other questions before you go?"}
+{"who": "agent", "act": "confirm", "topic": "else", "part": "whole", "detail": 2, "voices": ["expert"], "channels": ["chat", "phone"], "moods": null, "text": "[Any other questions before you go|Is there another question I can answer|Anything you want to ask before you go]?"}
 {"who": "agent", "act": "confirm", "topic": "else", "part": "whole", "detail": 2, "voices": ["weary"], "channels": ["chat", "phone"], "moods": null, "text": "Anything else, or is that it for today?"}
 {"who": "agent", "act": "confirm", "topic": "else", "part": "whole", "detail": 2, "voices": ["formal"], "channels": ["chat", "phone"], "moods": null, "text": "May I help you with anything further?"}
 {"who": "agent", "act": "offer_refund", "topic": "after_decline", "part": "whole", "detail": 2, "voices": null, "channels": null, "moods": null, "text": "No problem, then it's a refund. All right?"}

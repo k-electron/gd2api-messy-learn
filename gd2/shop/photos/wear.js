@@ -91,7 +91,7 @@ function hung(c, m, h, kind) { // on a hanger against the wall
 export const wear = {
   shoe: (c) => pair(c, {}), boot: (c) => pair(c, { boot: true }),
   top: (c) => {
-    const sweater = has(c, 'sweat', 'cardigan', 'knit', 'hood', 'pullover', 'fleece', 'wool'), shirt = has(c, 'shirt', 'blouse', 'polo') && !has(c, 't-shirt', 'tee', 'sweatshirt'), tank = has(c, 'tank', 'cami'), sleeve = tank ? 0.05 : c.p.sleeve ?? (sweater || shirt || has(c, 'long sleeve') ? 1 : c.R.pick([0.35, 0.35, 1]));
+    const sweater = has(c, 'sweat', 'cardigan', 'knit', 'hood', 'pullover', 'fleece', 'wool'), shirt = has(c, 'shirt', 'blouse', 'polo') && !has(c, 't-shirt', 'tee', 'sweatshirt'), tank = has(c, 'tank', 'cami', 'vest', 'sleeveless'), sleeve = tank ? 0.05 : c.p.sleeve ?? (sweater || shirt || has(c, 'long sleeve') ? 1 : c.R.pick([0.35, 0.35, 1]));
     return garment(c, 130, 72, (g) => paintTop(g, c.hex, { sleeve, neck: shirt ? 'collar' : has(c, 'v-neck') ? 'v' : 'round', R: c.R.sub('dye'), pocket: shirt, open: has(c, 'cardigan'), hood: has(c, 'hood') }), { kind: sweater ? 'knit' : 'fabric', thick: sweater ? 2.3 : 1.2 });
   },
   pants: (c) => garment(c, 58, 104, (g) => {
