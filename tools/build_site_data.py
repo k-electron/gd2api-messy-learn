@@ -3,6 +3,7 @@
     python tools/build_site_data.py                    # from data/store and data/hidden, after a full build
     python tools/build_site_data.py --sample           # from a trial shop of 720 other people, marked as a sample on the page
     python tools/build_site_data.py --chain-only       # only what needs no shop
+    python tools/build_site_data.py --from COPY --photos data/store/photos   # while the photos are still being drawn; COPY has stand-ins
 
 The page shows hidden facts, so only customers who are in no test and no past set can appear on it. The script checks that at the end.
 """
@@ -145,7 +146,7 @@ def choose(shop: Shop, count: int) -> list[str]:
             f"gender {p['gender']}", f"clash {clash}", f"photo {any(m['photos'] for t in talks for m in t['messages'])}", *(f"outcome {t['outcome']}" for t in talks),
             *(f"pet {x['kind']}" for x in p["pets"]),
             *("never sent" for t in talks if (r := shop.returns.get((t["order_id"], t["line_id"]))) and (r["outcome"], r["via"]) == ("not_sent", t["channel"]))}  # fmt: skip
-    weight = lambda feature: 4 if feature in ("how ended", "how photo", "photo True", "clash True", "outcome refused", "never sent") else 1  # noqa: E731
+    weight = lambda feature: 4 if feature in ("how ended", "how photo", "photo True", "clash True", "outcome refused", "never sent") else 1
     seen: Counter[str] = Counter()
     out: list[str] = []
     while offers and len(out) < count:
@@ -287,8 +288,7 @@ def totals(shop: Shop) -> Record:
 
 def request(shop: Shop, chosen: list[str], sample: bool) -> Record | None:
     """What Google would get about an ordinary order of one of the people shown: the last one that runs into something they had told."""
-    from gd2.client import estimate_tokens
-    from gd2.client import MODEL
+    from gd2.client import MODEL, estimate_tokens
     from gd2.shop.store import load_store
     from gd2.shop.view import build_past, readable
 
@@ -327,19 +327,35 @@ def meanings() -> dict[str, str]:
     return {k["id"]: k["meaning"] for k in source("circumstances.jsonl")}
 
 
-def counts() -> dict[str, int]:
-    """How much went into the shop. The pages show these wherever they say `data-count`."""
+def counts() -> dict[str, int | str]:
+    """How much went into the shop, and what it came to. The pages show these wherever they say `data-count`."""
     bank = (ROOT / "data/source/bank").glob("*.jsonl")
     built = ROOT / "data/store/customers.jsonl"
     shop = {"customers": sum(1 for _ in built.open(encoding="utf-8"))} if built.exists() else {}
-    return shop | {"kinds": len(source("circumstances.jsonl")), "agents": len(source("agents.jsonl")), "products": len(source("catalogue.jsonl")),
-            "phrases": sum(len(source(f"bank/{p.name}")) for p in bank)}
+    return shop | test_sizes() | rates() | {"kinds": len(source("circumstances.jsonl")), "agents": len(source("agents.jsonl")), "products": len(source("catalogue.jsonl")),
+            "phrases": len({x["text"] for p in bank for x in source(f"bank/{p.name}")})}  # the same words can stand there for several uses
+
+
+def test_sizes() -> dict[str, int]:
+    path = ROOT / "data/hidden/truth.jsonl"
+    if not path.exists():
+        return {}
+    truth = rows(path.parent, "truth")
+    everyday, twins = ([t for t in truth if t["set"] == kind] for kind in ("everyday", "twin"))
+    return {"everyday": len(everyday), "everyday_customers": len({t["person_id"] for t in everyday}), "pairs": len(twins) // 2, "asked": len(everyday) + len(twins),
+            "hard_pairs": len({t["twin_id"] for t in twins if t["partner"] != "silent"}), "past": sum(t["set"] == "past" for t in truth)}  # fmt: skip
+
+
+def rates() -> dict[str, str]:
+    path = ROOT / "data/hidden/benchmarks.json"
+    found = json.loads(path.read_text(encoding="utf-8"))["rows"] if path.exists() else []
+    return {f"rate_{x['id']}": f"{x['value']:.1%}" for x in found if x["group"] == "overall" or x["id"] == "denied"}
 
 
 # --- all of it ---------------------------------------------------------------------------------------------------------------------------
 
 
-def make(folder: Path, sample: bool) -> None:
+def make(folder: Path, sample: bool, photos: Path) -> None:
     shop = Shop(folder)
     meaning = meanings()
     chosen = choose(shop, SHOWN)
@@ -350,7 +366,7 @@ def make(folder: Path, sample: bool) -> None:
     for n, c in enumerate(shown, 1):
         c["pictures"] = []
         for photo in (p for t in c["conversations"] for m in t["messages"] for p in m["photos"]):
-            source = shop.store / "photos" / f"{photo}.jpg"
+            source = photos / f"{photo}.jpg"
             if source.exists() and source.stat().st_size > 2000:  # not a stand-in
                 (OUT / "photos").mkdir(exist_ok=True)
                 shutil.copyfile(source, OUT / "photos" / source.name)
@@ -370,6 +386,7 @@ def make(folder: Path, sample: bool) -> None:
 def main() -> None:
     args = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     args.add_argument("--from", dest="folder", type=Path, default=ROOT / "data", help="the folder that holds store/ and hidden/")
+    args.add_argument("--photos", type=Path, help="take the pictures from here, while those in the store are only stand-ins")
     args.add_argument("--sample", action="store_true", help="build a small trial shop first, in the folder given by --from or in .gd2/sample")
     args.add_argument("--chain-only", action="store_true")
     a = args.parse_args()
@@ -385,7 +402,7 @@ def main() -> None:
             from gd2.shop.people import build_people
 
             build(build_people(SAMPLE_PEOPLE, seed=SAMPLE_SEED), a.folder)
-    make(a.folder, a.sample)
+    make(a.folder, a.sample, a.photos or a.folder / "store" / "photos")
 
 
 if __name__ == "__main__":

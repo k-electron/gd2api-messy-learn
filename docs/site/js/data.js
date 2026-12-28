@@ -15,7 +15,7 @@ const WORDS = {
   second_language: 'English is a second language', ages: 'Age', place: 'Home', home: 'Building', disability: 'Disability', young: 'Has young children', alone: 'Lives alone', partnership: 'Partner', income: 'Household income', region: 'Region', work: 'Work',
 };
 // why the shop said no, from the hidden side
-const NO = { window: 'the 30 days were over', worn: 'it had been worn or used', hygiene: 'opened personal care can’t go back', opened_food: 'opened food can’t go back', final_sale: 'it was a final sale', customer_damage: 'the customer had damaged it', incomplete: 'parts or packaging were missing' };
+const NO = { window: 'the 30 days were over', worn: 'it had been worn or used', hygiene: 'worn underwear and opened personal care can’t go back', opened_food: 'opened food can’t go back', final_sale: 'it was a final sale', customer_damage: 'the customer had damaged it', incomplete: 'parts or packaging were missing' };
 const FIELD = { ages: { 18: '18 to 24', 25: '25 to 34', 35: '35 to 44', 45: '45 to 54', 55: '55 to 64', 65: '65 to 74', 75: '75 and older' },
   income: { 0: 'under $25,000', 25: '$25,000 to 50,000', 50: '$50,000 to 75,000', 75: '$75,000 to 100,000', 100: '$100,000 to 150,000', 150: '$150,000 to 200,000', 200: '$200,000 or more' },
   place: { owning: 'owns', renting: 'rents', sharing: 'shares', with_family: 'with family' }, home: { apartment_block: 'medium building', attached: 'row house', detached: 'house', large_building: 'large building', mobile_home: 'mobile home', small_building: 'two to four units' } };

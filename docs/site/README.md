@@ -17,6 +17,7 @@ through [requirements.md](requirements.md).
   open page reads it again every five minutes. A mock report must not be committed here.
 - **data/** is written by `python tools/build_site_data.py`, after each build of the shop. `--sample` builds a trial shop of other people and marks it as a trial on the page,
   `--sample --from DIR` uses one that is already built, and `--chain-only` renews only what needs no shop.
+  While the photos are still being drawn, `--from COPY --photos data/store/photos` reads a copy of the shop with stand-in photos and shows only the real ones that exist.
 - The marks of the eight questions are in `js/questions.js`. They repeat `docs/goals.md` and change only with it.
 
 ## Files in data/
@@ -32,7 +33,7 @@ through [requirements.md](requirements.md).
 | `dialogue.json` | the odds of the dialogue engine for one agent, for the walk-through |
 | `request.json` | one request as Google gets it, about a customer who is in no test |
 | `kinds.json` | each kind of fact in words |
-| `counts.json` | how much went into the shop. `data-count="…"` in a page shows it |
+| `counts.json` | how much went into the shop, the sizes of the test sets and the main return rates. `data-count="…"` in a page shows it |
 
 ## Look
 
