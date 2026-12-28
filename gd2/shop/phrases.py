@@ -33,12 +33,12 @@ class BankError(LookupError):
 _FACTS = [(re.compile(topic), fact, value, re.compile(text, re.IGNORECASE)) for topic, fact, value, text in (
     (r".", "used", "no", r"never (used|opened)|\bunused|\bunopened|not used|haven't (touched|used)|hasn't been (opened|used)|\bsealed\b|(not|never|haven't|hasn't) opened|did not use it"
                          r"|tags are still on|haven't even broken the seal|put it right back|still closed|never cooked in it|as good as new|only opened the box|still in the box|stayed in the box$"),
-    (r".", "used", "yes", r"used once|\bused it\b|I've used|lasted|stopped working after|ordinary use|stopped day|couple of times|wore (it|them)"),
+    (r".", "used", "yes", r"used once|halfway across a parking|the first night|in the first wash|washed it the first|after (two uses|three runs)|in the middle of (a (cup|game|shave)|using|my back)|when I rinsed|\bused it\b|I've used|lasted|stopped working after|ordinary use|stopped day|couple of times|wore (it|them)"),
     (r".", "opened", "no", r"still in (the|its) box|hasn't been opened|\bunopened|never (been )?opened|still (sealed|closed)|the seal\b.*\b(on|intact)|haven't even (opened|broken)|didn't even open"),
     (r".", "opened", "yes", r"only opened|got it out\b|put it right back|took it out|tried (it|them) on|opened (it|the (box|package|bag|jar|can|tin|bottle|\{item\})|them)\b"),
     (r"defect|any|to/", "noticed", "first", r"day one|from the start|right out of the box|first (day|use|time)|before I even|(came|arrived) (damaged|broken|defective)"
                                             r"|with a (crack|flaw|defect)|on arrival|pre-broken|opened the package|the whole time|from the beginning"),
-    (r"defect|any|to/", "noticed", "later", r"after about a week|\{days\} days|worked fine at first|acting up|day \{days\}|worse every day|first it was"),
+    (r"defect|any|to/", "noticed", "later", r"after about a week|\{days\} days|worked fine at first|acting up|day \{days\}|worse every day|first it was|halfway across a parking|the first night|in the first wash|washed it the first|after (two uses|three runs)|in the middle of (a (cup|game|shave)|using|my back)|when I rinsed"),
     (r".", "box", "no", r"box is gone|threw out the box|breaks? down a box|no box"),
     (r".", "box", "yes", r"still have (the|all the) (box|packaging)|kept the (receipt and the )?box|back in the box|(?<!no longer )have the original packaging|in its original packaging|good I've been about this box|silica packets|have the box|still in the box|in the box by"),
     (r"defect", "outside", "bad", r"\b(box|package|parcel|packaging)\b[^.]*\b(dent|crush|squash|split|wreck|boot print|open|torn|ripped|wet|stood on)|dent in one corner"
@@ -391,6 +391,7 @@ class Line:
     shows: str | None
     kin: str | None  # whose present it was, if the words say so
     rare: bool = False  # a striking line, which nobody should read twice
+    takes: int = 0  # days that the customer must have had the thing to say this
 
 
 def _known(facts: Mapping[str, str], wants: Sequence[tuple[str, frozenset[str]]]) -> bool:
@@ -422,6 +423,7 @@ class Setting:
     sub: str = ""
     on: str = ""  # return, refused, exchange, refund, advice, delivery
     listing: tuple[str, ...] = ()  # title, details and attributes, one entry each
+    owned: int = 99  # days since it was delivered
     taste: int = 0  # of the speaker: everybody has favourites, and two people seldom the same
     rng: Random = field(default_factory=Random)
     home: Random = field(default_factory=Random)
@@ -436,6 +438,8 @@ class Setting:
         if line.near and line.near in self.circumstances or line.defect and self.defect and line.defect != self.defect:
             return False
         if line.fits and not any(word in self.title for word in line.fits) or line.on and self.on not in line.on:
+            return False
+        if line.takes > self.owned:
             return False
         if line.kin and line.kin != self.slots.get("relative", line.kin):
             return False
@@ -590,7 +594,8 @@ def _line(number: int, raw: dict[str, Any], basic: frozenset[str] = frozenset())
                 _serves(raw, text, basic), frozenset(tag[1:] for tag in item if tag[0] == "!"), _wants(raw.get("needs")), _wants(raw.get("forbids")),
                 _names(raw.get("subs")), frozenset([raw["on"]] if isinstance(raw["on"], str) else raw["on"]) if raw.get("on") else None, listing, unless,
                 link, bool(raw.get("item") or raw.get("fits") or raw.get("subs") or raw.get("on") or raw.get("listing")), frozenset(raw.get("goods") or ()), raw.get("pair"), raw.get("path"), raw.get("answers"), raw.get("shows"),
-                m[1].lower() if who == "customer" and raw["topic"].startswith(("gift", "to/ask_detail")) and (m := _KIN.search(text)) else None, bool(raw.get("rare")))
+                m[1].lower() if who == "customer" and raw["topic"].startswith(("gift", "to/ask_detail")) and (m := _KIN.search(text)) else None, bool(raw.get("rare")),
+                time_needed(who, text) if raw["topic"].split("/")[0] in _OWNED else 0)
 
 
 class Bank:
@@ -656,6 +661,18 @@ class Bank:
                     self.bent[who, act, topics[0], setting.voice] += 1
                 return rng.choices([line for line, _ in chosen], cum_weights=list(accumulate(w for _, w in chosen)))[0]
         return None
+
+
+_OWNED = {"defect", "not_as_described", "regret", "gift", "misfit_small", "misfit_large", "to", "denied", "any"}
+_TIMES = [  # (words of a customer, days that they must have had the thing)
+    (r"two weeks of|first week of school|full number of days|three weekends", 14), (r"nine evenings", 10),
+    (r"after about a week|about a week in\b|(?<!cart )for a week|ran out in a week|in the first week|a week later|an honest week|all week hoping", 8),
+    (r"after (a )?few days|(a )?few days (in\b|to show|before I saw)|some days after|after some days|about four days|lasted one weekend|past the weekend|very inspired weekend", 5),
+    (r"for three days|two evenings around", 4), (r"two days (in\b|straight)|a couple of days|second day", 3)]
+
+
+def time_needed(who: str, text: str) -> int:
+    return next((days for pattern, days in _TIMES if re.search(pattern, text, re.IGNORECASE)), 0) if who == "customer" else 0
 
 
 _FOREIGN = frozenset({"second_language"})

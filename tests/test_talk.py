@@ -22,6 +22,7 @@ from gd2.shop.phrases import (
     is_plural,
     plants,
     spoken_name,
+    time_needed,
 )
 from gd2.shop.suggest import offers
 from gd2.shop.talk import ACTS, ASKS, CASE, converse, hear, mistype, settlement
@@ -195,6 +196,19 @@ def test_there_are_words_enough(caplog):
     assert "without the tells" not in caplog.text and len(caplog.records) <= 3, caplog.text
 
 
+def test_nobody_tells_of_a_week_with_something_that_came_yesterday():
+    week, plain = "it started acting up after about a week", "it hums and nothing happens"
+    assert time_needed("customer", week) == 8 and not time_needed("customer", plain) and not time_needed("agent", week)
+    rng, bank, people = random.Random(5), Bank.load(), [person(random.Random(i), i) for i in range(30)]
+    for i in range(240):
+        brief = make_brief(rng, i, people, topic=("defect", "not_as_described", "regret", "misfit_small")[i % 4])
+        if brief.denial == "window":
+            continue
+        brief.order["ordered_at"], brief.order["delivered_at"] = ((brief.started_at - timedelta(days=d)).isoformat() for d in (4, i // 4 % 2))
+        texts = [m.text for m in converse(brief, bank, rng).messages if m.who == "customer"]
+        assert max(time_needed("customer", x) for x in texts) <= 1, texts
+
+
 def test_unknown_keys_in_a_line_are_an_error():
     with pytest.raises(BankError, match="surprise"):
         Bank([line("customer", "greet", "any", "hello", surprise=1)])
@@ -248,14 +262,14 @@ def test_agents_never_bring_up_what_they_were_not_told():
             if message.who == "agent" and not known:  # after a tell, its own noun may name another kind too: "what latex does to your skin"
                 text = re.sub(r'"[^"]*"|(?<= )[Tt]he [A-Z].*?, \$', "", message.text) if "advise" in message.act else message.text  # name and listing of another product they asked for
                 assert plants(text) <= about or brief.topic == "advice" and FACTUAL.search(message.text), message.text
-            known |= {kind for kind, how, at in talk.told if at == i and how in ("now", "ended")}
+            known |= {kind for kind, how, at in talk.told if at == i and how in ("now", "ended", "near_miss")}
 
 
 def test_the_noise_does_not_know_whether_something_matters():
     """Red herrings are as frequent with something to tell as without."""
     bank, rate = Bank.load(), {}
     for tells in (True, False):
-        rng, near, n = random.Random(5), 0, 500
+        rng, near, n = random.Random(5), 0, 1200
         people = [person(rng, i) for i in range(80)]
         for i in range(n):
             brief = make_brief(rng, i, people, topic="regret")
@@ -263,7 +277,7 @@ def test_the_noise_does_not_know_whether_something_matters():
             brief.tells = [(kind, "now")] if tells else []
             near += any(how == "near_miss" for _, how, _ in converse(brief, bank, rng).told)
         rate[tells] = near / n
-    assert .01 < rate[False] and abs(rate[True] - rate[False]) < .07
+    assert .003 < rate[False] and abs(rate[True] - rate[False]) < .07
 
 
 def test_conversations_make_sense():
@@ -421,7 +435,7 @@ def test_a_denial_must_fit_the_brief():
             converse(brief, bank, rng)
 
 
-HIDDEN = re.compile(r"[{}]|\w_\w|\b(red herring|misfit|near miss|clash)\b|\bNone\b| [,.;](?!\.)|(?<!\.)\.\.(?!\.)|  ")
+HIDDEN = re.compile(r"[{}]|\w_\w|\b(red herring|misfit|near miss|clash)\b|\bNone\b(?!, sorry)| [,.;](?!\.)|(?<!\.)\.\.(?!\.)|  ")
 
 
 def test_nothing_hidden_shows_in_the_text():

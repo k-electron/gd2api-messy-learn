@@ -25,8 +25,10 @@ ALSO = {  # words of the questions for things that listings call something else
 _SMALL = frozenset("a an the and or of for with to in on at by is are it its your our my i we you do does have has got any that this one ones some which what how there them they can could would will be not no "
                    "s t re ll ve m d don from as so if but then than too very just also more most all if when who whose where me us he she his her out up off over under set pack inch in".split())
 _ADJECTIVES = frozenset("small large big light warm warmest strong strongest quiet heavy glass wooden wood leather metal steel cordless battery-powered folding tall narrow wide short deep "
-                        "thick thin soft bright dark loud fast copper cast-iron linen silk cotton wool down feather black white red blue green gray brown pink".split())
+                        "thick thin soft bright dark loud fast copper cast-iron linen silk cotton wool down feather black white red blue green gray brown pink wall ceiling".split())
 _AFTER = frozenset("made without instead only here now big good nice right along again anyway either please available at around near next while like about between though today sometime someday".split())  # may follow a noun that is complete
+_FAMILIAR = frozenset("good nice decent new plain pretty soft real little simple normal regular fun cheap sturdy comfortable favorite cute cozy everyday proper".split())
+_WHO = {"Women": "him|his|he|husband|brother|father|dad|son", "Men": "her|she|wife|sister|mother|mom|daughter"}  # not for these
 _VAGUE = frozenset("kit mix box set pack machine case stick fryer gift tool bag".split())  # say too little without the word before
 _WORDS = re.compile(r"[a-z][a-z'-]*[a-z]|[a-z]")
 
@@ -67,6 +69,9 @@ def _named(words: list[str], ends: frozenset[int], product: Product) -> tuple[in
             return i, i + 2
         if stem in _SMALL or len(stem) < 3 or i not in ends or stem == "food" and words[i + 1:i + 2] == ["processor"]:
             continue
+        before = _stem(words[i - 1]) if i and i - 1 not in ends else ""  # hand soap is no dish soap
+        if before and before not in _stems(product.listing.text) and before not in {_stem(w) for w in _SMALL | _ADJECTIVES | _FAMILIAR}:
+            continue
         if head and stem == head[-1] or stem in ALSO and re.search(rf"\b({ALSO[stem]})\b", title.split(",")[0]):
             first = i - 1 if i and _stem(words[i - 1]) in head[:-1] else i
             return first, i + 1
@@ -93,8 +98,10 @@ def _candidates(text: str, goods: frozenset[str], kind: str | None) -> tuple[tup
     for p in load_catalogue().values():
         if p.subcategory not in goods or kind and kind not in safe_for(p) or not (at := _named(words, ends, p)):
             continue
-        wanted, shown = {w for w in words if w in _ADJECTIVES}, _stems(p.listing.text)
+        wanted, shown = {w for w in words if w in _ADJECTIVES or re.search(r"-(pound|foot|inch|piece|ounce)", w)}, _stems(p.listing.text)
         if not kind and not {_stem(w).removesuffix("est") for w in wanted} <= shown:  # the page must say what they ask for
+            continue
+        if any(re.search(rf"\b{whose}'s\b", p.title) and re.search(rf"\b({who})\b", question) for whose, who in _WHO.items()):
             continue
         if not kind and not plants(p.title) <= plants(text):  # "petite" is no answer to somebody who did not say so
             continue
@@ -105,8 +112,9 @@ def _candidates(text: str, goods: frozenset[str], kind: str | None) -> tuple[tup
             continue
         price = f"${p.price:,.2f}".removesuffix(".00")
         title = re.split(r"[,(:]", p.title)[0].strip()
-        found.append((len(_stems(p.title) & asked) * 2 + near.get(detail, 0), Offer(" ".join(words[at[0]:at[1]]), title, price, detail, p.sku)))
-    return tuple(found)
+        found.append((at[1], len(_stems(p.title) & asked) * 2 + near.get(detail, 0), Offer(" ".join(words[at[0]:at[1]]), title, price, detail, p.sku)))
+    first = min((end for end, _, _ in found), default=0)  # "a tripod for a camera" is about the tripod
+    return tuple((score, o) for end, score, o in found if end == first)
 
 
 def offers(text: str, goods: frozenset[str], kind: str | None, day: date) -> list[Offer]:

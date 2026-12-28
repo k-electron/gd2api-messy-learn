@@ -18,11 +18,11 @@ NO = re.compile(r"\b(can't|cannot|can not|unable to|not able to|won't) (approve|
 RIGHT = re.compile(r"^(yes|yeah|yep|mm-hm)\b.{0,12}(that's (right|it|the one)|correct)", I)
 CASE_ARGUMENT = re.compile(r"make a fair case|follow your point|see your point|appreciate your point", I)
 
-WISH = re.compile(r"\bre\w{0,3}urn|\br[retun]{3,6}\b|package|(drop|pick) it\W.{0,12}(off|up)|refund|send|back|exchange|swap|replac|money|label|another|new one|size|get rid|instead|\bneed\b", I)
+WISH = re.compile(r"\bre\w{0,3}urn|\br[retun]{3,6}\b|se+nd|(can't|cannot) keep|package|(drop|pick) it\W.{0,12}(off|up)|refund|send|back|exchange|swap|replac|money|label|another|new one|size|get rid|instead|\bneed\b", I)
 CHANGED_MIND = {"regret", "gift", "spare", "price"}
 NO_USE = re.compile(r"(cannot|can't|can not) (use|wear|afford) (it|them|this)|a product I cannot use", I)
 OFF = {"color": re.compile(r"wrong color|color is (other|off|wrong)|color on the page|not the color", I), "size": re.compile(r"measurements? (are|is) off|smaller than (it|they) look|so much smaller", I),
-       "quality": re.compile(r"cheap|flims|the quality", I), "dirt": re.compile(r"stain|smudge|makeup", I), "break": re.compile(r"came apart|bad seam|cracked|snapped", I)}
+       "quality": re.compile(r"cheap|flims|the quality", I), "dirt": re.compile(r"stain(?!less)|smudge|makeup", I), "break": re.compile(r"came apart|bad seam|cracked|snapped", I)}
 
 SEALED = re.compile(r"never opened|not opened|unopened|hasn't been opened|haven't opened|still (sealed|in the box, closed)", I)
 SECOND_PARCEL = re.compile(r"both (come|show up)|if I get two|which box\?|with the first box|charged for two|pay shipping t(wice|wo times)|the first one (arrives|shows)", I)
@@ -71,7 +71,7 @@ def breaks(brief, talk):
         found += [("refused and approved", NO.search(t)[0]) for i, t in ours if NO.search(t) and "difference" not in t]
         if product_tags(brief.product) & {"food", "care"} and brief.topic not in ("defect", "not_as_described") and re.search(r"it's (been )?opened|I opened it|had a taste", said):
             found.append(("opened food taken back",))
-        if any(re.search(r"if (it|they|you).{0,25}(isn't|aren't|haven't|hasn't).{0,12}(used|worn)|as long as (it|they)('s| is|'re| are)? ?(not|un)", t) and APPROVED.search(t) for _, t in ours):
+        if any(re.search(r"if (it|they|you)[^.!?]{0,25}(isn't|aren't|haven't|hasn't).{0,12}(used|worn)|as long as (it|they)('s| is|'re| are)? ?(not|un)", t) and APPROVED.search(t) for _, t in ours):
             found.append(("approved on a condition",))
 
         if brief.denial == "window" and not any(re.search(r"\d+ days|January|February|March|April|May|June|July|August|September|October|November|December", talk.messages[i].text) for who, act, i in acts if act == "refuse"):

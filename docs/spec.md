@@ -132,6 +132,7 @@ There are also conversations without a return: advice, delivery, exchange, and *
 
 - **One story, one verdict.** What happened (when it was noticed, how, used or not, sizes, opened, photo, when it was sent back, what the customer wants) is drawn before anybody speaks, and every line has to agree with
   it. The agent learns the deciding fact before the verdict, gives the verdict once and asks nothing after it. What the customer asks is answered or put off before the goodbye.
+  A line that names a length of time ("it started acting up after about a week") is only said by somebody who has had the item that long (`time_needed` in `phrases.py`).
 - **The words close the request.** An approval needs a request in words before it, or the agent asks ("Do you want to send it back?"). An exchange names the new size, and no refund is spoken of. A no because of the
   30 days says how many days it has been or the date of the delivery. A complaint is one complaint: every later description belongs to it.
 - **What the agent asks.** Nothing that is known already. A photo is asked for by mail or chat only, for faults and wrong listings from $75 up; a customer who has a photo sends it unasked. If a parcel is not there though the
