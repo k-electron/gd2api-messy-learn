@@ -14,7 +14,8 @@
     python -m gd2.shop.models              # data/models/estimates.json; goes on where it stopped (.gd2/models), --workers 1 for one core
     python -m gd2.shop.models --columns    # past orders only: what do the conversation columns add?
     python -m gd2.shop.power               # how many orders are needed
-    python -m gd2.shop.curve               # learning curve, goes on where it stopped
+    python tools/learn_curve.py            # trains the learning curve only, compares nothing with the truth; goes on where it stopped
+    python -m gd2.shop.curve               # compares it with the truth: once, at the end
 
 `estimates.json` holds a hash of the store. A file made from another store is refused.
 
