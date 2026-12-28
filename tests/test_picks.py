@@ -1,10 +1,13 @@
 from collections import Counter
+from datetime import date, datetime
+from types import SimpleNamespace
 
 import pytest
 from fake_shop import fake_lives, fake_world
 
 from gd2.shop import picks
-from gd2.shop.shopping import Shopper
+from gd2.shop.shopping import Shopper, Told
+from gd2.shop.types import Circumstance
 
 
 @pytest.fixture(scope="module")
@@ -67,8 +70,12 @@ def test_truth_says_what_was_told(chosen):
         t = picks.truth_of(x, Shopper(x.history.person, world))
         assert (t["told_how"] is not None) == bool(set(t["clash"]) & set(t["told"]))
         assert not set(t["clash"]) & set(t["near_miss"])
-        assert set(t["unclear"]) <= set(t["told"]) - set(t["clash"]) - set(t["near_miss"])
+        h, at = x.history, x.as_of
+        assert set(t["unclear"]) <= set(picks.told_by(h, at))
+        assert not (set(t["unclear"]) - set(picks.shaky(h, at)) - set(picks.over(h, at))) & {*t["clash"], *t["near_miss"]}
+        assert t["ended_unsaid"] == [k for k in t["ended"] if k in picks.unsaid(h, at)]
         assert x.set == "everyday" or not t["unclear"]
+        assert t["shown_photo"] or t["told_how"] not in ("photo", "both")
         assert t["returned"] == x.line.returned and (t["cause"] is None) == (not t["returned"])
         assert sum(t["terms"].values()) == pytest.approx(sum(x.line.terms.values()), abs=1e-3)
 
@@ -92,7 +99,7 @@ def test_partner_says_what_the_other_twin_had_told(chosen):
         assert t["partner"] == mine["partner"]
         found[t["partner"]] += 1
         own = set(t["near_miss"]) & set(t["told"])
-        expect = "harmless" if own else "ended" if t["ended"] else "other_person" if t["near_miss"] else "silent"
+        expect = "harmless" if own else "ended" if set(t["ended"]) - set(t["ended_unsaid"]) else "other_person" if t["near_miss"] else "silent"
         assert t["partner"] == expect
     assert found.total() - found["silent"] >= 0.6 * found.total()
     assert all(picks.truth_of(x, Shopper(x.history.person, world))["partner"] is None for x in chosen[0][:5])
@@ -114,3 +121,35 @@ def test_no_pair_rests_on_something_open_to_debate(chosen):
         kinds = {c.kind for x in (a, b) for c in x.history.person.circumstances if c.until is None or c.until > x.as_of.date()}
         kinds |= {k for x in (a, b) for k in picks.told_by(x.history, x.as_of)} | {y.kind for x in (a, b) for y in x.history.hearsay}
         assert not kinds & (shelf.unclear(a.line.i, a.line.size) | shelf.unclear(a.line.i, b.line.size))
+
+
+def test_in_no_pair_is_something_over_that_the_customer_never_said_is_over(chosen):
+    shelf = fake_world().shelf
+    for x in (y for pair in chosen[1] for y in pair):
+        told = picks.told_by(x.history, x.as_of)
+        silent = [k for k, hows in told.items() if "ended" not in hows and not picks.still(x.history, k, x.as_of.date())]
+        for size in (None, *shelf.products[x.line.i].sizes):
+            assert not set(silent) & (frozenset().union(*shelf.verdict(x.line.i, size)) | shelf.unclear(x.line.i, size))
+        assert not picks.truth_of(x, Shopper(x.history.person, fake_world()))["ended_unsaid"]
+        assert not picks.in_doubt(x.history, shelf, x.as_of)[x.line.i]
+
+
+def test_what_an_end_or_a_move_puts_in_doubt():
+    shelf, day = fake_world().shelf, datetime(2026, 10, 1)
+    title = lambda i: shelf.products[i].title
+    old, talk = date(2020, 1, 1), lambda kind, how, month: Told(datetime(2026, month, 1), kind, how, "V")
+
+    def someone(ends, *told):
+        person = SimpleNamespace(circumstances=[Circumstance(k, old, end, old) for k, end in ends.items()])
+        return SimpleNamespace(person=person, told=list(told))
+
+    phone = {"iphone_home": date(2026, 3, 1)}
+    silent, open_ = someone(phone, talk("iphone_home", "text", 2)), someone(phone, talk("iphone_home", "text", 2), talk("iphone_home", "ended", 5))
+    assert picks.unsaid(silent, day) == ["iphone_home"] and (picks.in_doubt(silent, shelf, day) == shelf.concerns["iphone_home"]).all()
+    assert picks.over(open_, day) == ["iphone_home"] and not picks.unsaid(open_, day)
+    assert any("for iPhone" in title(i) for i in picks.in_doubt(open_, shelf, day).nonzero()[0])  # they have Android now
+    assert not any("for Android" in title(i) for i in picks.in_doubt(open_, shelf, day).nonzero()[0])
+    moved = {"small_apartment": date(2026, 3, 1), "tiny_counter": None}
+    before = someone(moved, talk("tiny_counter", "text", 2), talk("small_apartment", "ended", 5))
+    again = someone(moved, talk("tiny_counter", "text", 2), talk("small_apartment", "ended", 5), talk("tiny_counter", "text", 6))
+    assert picks.shaky(before, day) == ["tiny_counter"] and not picks.shaky(again, day)

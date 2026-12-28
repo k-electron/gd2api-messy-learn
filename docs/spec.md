@@ -115,8 +115,8 @@ There are also conversations without a return: advice, delivery, exchange, and *
 - **Detail** varies from "wrong size" to a page of life story. It depends on the person, not on whether the information matters.
 - **Who says what** comes from chain 7. **How it is said** comes from the phrase bank, the person's voice and the agent's habits.
 - **Denied returns.** A customer wants to send something back and the agent says no, by policy: outside the 30 days (`window`), worn or used (`worn`),
-  opened personal care (`hygiene`), opened food (`opened_food`), clearance sold as final (`final_sale`), damage the customer caused (`customer_damage`), parts or
-  packaging missing (`incomplete`). *(aim: 4-6% of all attempts to return, see Calibration.)* Some customers accept it, some argue, some
+  opened personal care (`hygiene`), opened food (`opened_food`), clearance sold as final (`final_sale`), damage the customer caused (`customer_damage`), a part
+  that is gone (`incomplete`; packaging never matters, any sturdy box will do). *(aim: 4-6% of all attempts to return, see Calibration.)* Some customers accept it, some argue, some
   wait for a supervisor's answer, depending on both people. A no stays a no: no agent offers credit, money or an exception after it, and nobody asks about another product then. **The tables then count the item as kept**, with no more than "refused" beside it, while the conversation says that the customer
   was unhappy with it and why. What they say about themselves is as true as in any other conversation, and a circumstance learned this way raises the odds of the next
   clash just the same. A denial also moves the relationship, and it teaches some customers to ask sooner or to stop asking.
@@ -135,11 +135,20 @@ There are also conversations without a return: advice, delivery, exchange, and *
   A line that names a length of time ("it started acting up after about a week") is only said by somebody who has had the item that long (`time_needed` in `phrases.py`).
 - **The words close the request.** An approval needs a request in words before it, or the agent asks ("Do you want to send it back?"). An exchange names the new size, and no refund is spoken of. A no because of the
   30 days says how many days it has been or the date of the delivery. A complaint is one complaint: every later description belongs to it.
+- **Days.** What counts for the 30 days is **the day of the customer's first message**. Whoever wrote in time is never refused because the shop took its time; if day 30 has gone by meanwhile, the agent says so and names
+  that date. How many days somebody has had the item is counted on the day a message is written, so it grows in a slow email talk. There is no longer return period around the holidays, and nobody speaks of one.
+- **One state.** Whether it was opened, used, complete, what is wrong with it (`off`) and where it does not fit (`fit`: too short, too tight, all of it) is one stored fact per talk. A line that says otherwise is barred.
+  A complaint fits what the thing is made of: nothing liquid crumbles, nothing without a plug hums.
+- **A complaint is answered, also in a no.** Somebody who sends back something faulty, wrongly described, late or now cheaper, and is refused for another reason, hears what becomes of that complaint (maker's warranty, the page is
+  reported, no price matching, the clock starts at delivery).
+- **What the customer asks.** Nothing that the agent has just said (`SAID` in `talk.py`): no question about the label after "you'll get a label". A wish for the driver gets an answer, whatever it is worth.
 - **What the agent asks.** Nothing that is known already. A photo is asked for by mail or chat only, for faults and wrong listings from $75 up; a customer who has a photo sends it unasked. If a parcel is not there though the
   tracking says so, the neighbors are always asked about first.
 - **What an agent makes of a need.** Asked for advice, the agent holds what the customer tells against the page of **the product asked about**, right after the answer: it clashes, it suits, or the page does not settle it.
   The verdict comes from the same rules as the shop's truth (`goods.py`), and the agent quotes the entry of the listing that decides, if a single one does (`verdict` in `suggest.py`). It says nothing about later orders.
-  What is over, or true of somebody else, does not stand in the way. The habit of sending back what was not kept, and of wearing something once, is answered with the return policy, a partner's veto with the price.
+  If the page is silent, the agent says what it is silent about ("doesn't say whether it runs without an app"). **Somebody else's need is held against the page in the same way and in the same words**, so the reply depends on the
+  listing and not on whose need it is. (In dataset v2, "the page doesn't say" came up for 85% of other people's needs and 4% of the customers' own.) What is over does not stand in the way; who changed from one kind of phone to the
+  other is advised for the new one. The habit of sending back what was not kept, and of wearing something once, is answered with the return policy, a partner's veto with the price.
   A quote has to speak of what was asked ("Does it go in the dishwasher?"); otherwise the agent says that the page does not tell.
 - **A fact fits the product.** What somebody tells as the reason, or as part of the matter, is one of the circumstances that the rules know for this product (or, for a parcel, has to do with the home). If no line fits, it stays unsaid.
   Once a return is approved, nobody adds such a fact. **Against a no** they do: in a denied talk, a fact that clashes with the item is told whatever the return is about, at the start or after the refusal. The outcome does not change.
@@ -148,6 +157,9 @@ There are also conversations without a return: advice, delivery, exchange, and *
   answer to "anything for your notes?". The last two are rare (`KEEP` in `talk.py`), as they are in real life. So **what a customer could tell may stay unsaid**, except the reason of a clash; `told` in the hidden
   records holds only what was said. Red herrings and near misses take the same ways in about the same proportions, so the way says nothing. In an advice talk without a fact of one's own, the product may fit a circumstance that
   the customer does not have (`Brief.remark`); it may then come up as somebody else's, a near miss.
+- **What is over is said like what holds**: as part of the matter ("we moved, so I have a yard now"), in the same places, by the same voices, with the same reactions, and only by somebody who had told the earlier fact. The line says on
+  its own what no longer holds and what holds now. Half of all remarks about oneself get a few words to lead in ("in case it matters,"), drawn from the same phrases with the same odds for facts that count, facts that are over,
+  other people's and small talk.
 - **A question about another product** is drawn from the circumstance alone, never from the customer's later orders. The answer (`suggest.py`) names one product on sale that day, with price and, where one bears on the question,
   an entry of its listing. It knows the words of the question, the listings and the date, nothing else. Without a fitting product the question is not asked.
 
@@ -158,8 +170,8 @@ messages[{at, from, text, photos[]}]`.
 
 | Situation | Answer | Outcome |
 |---|---|---|
-| More than 30 days since delivery, whatever the reason | no (`window`) | `refused` |
-| Broken by the customer (`customer_damage`); parts that came with it are gone (`incomplete`) | no | `refused` |
+| First written about more than 30 days after delivery, whatever the reason, in every season | no (`window`) | `refused` |
+| Broken by the customer (`customer_damage`); a part that came with it is gone (`incomplete`; never for something faulty, not as described or late, and never because of the packaging) | no | `refused` |
 | Faulty, not as described, arrived too late | yes, used or not, also food and personal care | `approved` |
 | Food or personal care, underwear and swimwear, opened or worn, and nothing is wrong with it | no (`opened_food`, `hygiene`) | `refused` |
 | The same, unopened, for any reason (a second one, too late for the occasion, changed my mind) | yes | `approved` |
@@ -269,11 +281,16 @@ JSONL in `store/`, gzipped where large, exactly these fields:
 - **past**: `order_id, line_id`: the settled lines that Google rates too.
 
 `hidden/truth.jsonl`, one line per test and past order: `id` (the checkout's, or `order_id/line_id`), `set` (`everyday|twin|past`), `person_id, p_return, returned, cause, clash[]` (kinds),
-`told[]` (kinds the customer had told by then), `told_how` (`text|photo|both|null`), `told_in_denied` (a circumstance was told in a denied return), `told_in_unsent` (the same for an approved one that was never sent), `ended[]`, `near_miss[]`, `unclear[]`, `relationship, twin_id, partner, weight, terms{}`.
-  `partner` stands on both rows of a pair and describes the customer without the clash: `harmless` (told something on the subject that is still true and does no harm), otherwise `ended`,
+`told[]` (kinds the customer had told by then), `told_how` (`text|photo|both|null`), `shown_photo` (this customer had sent a photo of any circumstance of theirs by then; look at both rows of a pair), `told_in_denied` (a circumstance was told in a denied return), `told_in_unsent` (the same for an approved one that was never sent), `ended[]`, `ended_unsaid[]`, `near_miss[]`, `unclear[]`, `relationship, twin_id, partner, weight, terms{}`.
+  `partner` stands on both rows of a pair and describes the customer without the clash: `harmless` (told something on the subject that is still true and does no harm), otherwise `ended` (told, over by now, and they said so),
   otherwise `other_person`, otherwise `silent`. Null for everyday and past orders. The first three are the hard pairs.
   `unclear` lists the kinds that the customer had told, that are still true, and for which sensible readers would disagree whether this product is a bad buy. They do not change the odds.
-  It is always empty for twins, because no pair may rest on such a kind.
+  Two more sorts count as unclear since 28 December 2026. *(a)* The customer has said that something is over, and that itself speaks against the product: a case for the iPhone they no
+  longer have, food for the cat that died, a lawn mower for someone with a new balcony or yard (`AFTER` in `gd2/shop/wants.py`). *(b)* The kind is still true, but they have since said that
+  another fact about the same home, or the same dog, is over (`SAME_ROOF`), and have not come back to it: a reader may think it went with the move.
+  `unclear` is always empty for twins, because no pair may rest on such a kind.
+  `ended` lists the kinds that bear on the product, that the customer had told, and that are over. `ended_unsaid` is the part of it of which they had not said that it is over. No reader of
+  the store can know those. They stay in everyday and past orders, where not knowing is part of life, but no pair of twins may have one, on either side.
 
 The trained models get everything tabular, contacts included: number of conversations, channel, topic code, outcome, reason codes, refusals,
 days since the last contact, message and photo counts. Only words and pictures are Google's alone.
@@ -304,7 +321,8 @@ that may be said twice, and at last without what the customer would have told, s
   its answers and the objections, and `again plead manager repeat advice` for what follows the no;
 - `case/<topic>` (with `case/pending` for a refund that nobody can settle yet), `outcome/<result>` (with `send_by` and `send_by_bulky` for the 30 days to send it), `approved`, `subject/<topic>` (email subjects);
 - `check/<rule>` (the date is fine, the condition is fine), `condition` (the agent asks for it), `chosen` (after refund or exchange was picked), `side/shop` (the agent's
-  answer to a question about another product), `verdict/<clash|safe|unclear|open|clear|rule>` (a need held against the page, with `/again` if the entry was quoted before), `shown/<defect>` (the photo of a fault), `notes` (the agent asks what to write down) and `noted` (it is written down), `wish` and `new_size` (the agent asks whether it is to be sent back, and for which size), and small moments such as `found back reply above again else`.
+  answer to a question about another product), `verdict/<clash|safe|unclear|open|clear|rule>` (a need held against the page, with `/again` if the entry was quoted before; `open` names what the page leaves out, `open/rest` is for needs without such words), `check/date/wrote`
+  (asked in time, though day 30 has passed), `denied/claim/<topic>` (what becomes of the complaint after a no; `ours` if we packed the wrong thing, `damage` if the customer broke it), `passed_on` (a wish for the driver is seen to), `bridge` (the words that lead in to a remark about oneself), `shown/<defect>` (the photo of a fault), `notes` (the agent asks what to write down) and `noted` (it is written down), `wish` and `new_size` (the agent asks whether it is to be sent back, and for which size), and small moments such as `found back reply above again else`.
 
 Keys that only some lines have:
 
@@ -321,7 +339,7 @@ Keys that only some lines have:
 | `number`, `about_item`, `starts` | `sg` or `pl` items only; speaks about the item itself; can open a message |
 
 - Slots: `{item} {brand} {subcat} {colour} {size} {size_other} {price} {order_id} {sku} {order_date} {days} {agent} {name} {relative}
-  {month} {city} {told}`. A line with a slot that has no value for this case is not picked. `{days}` counts
+  {month} {city} {told} {wrote} {claim}`. `{wrote}` is the date of the customer's first message, `{claim}` what the listing says or leaves open. A line with a slot that has no value for this case is not picked. `{days}` counts
   from the delivery, except for a parcel that is late or missing (from the order), a price that fell, and a refund that is awaited.
 - US English, as people in the US write and talk. No real brands, people, firms or addresses.
 
@@ -353,7 +371,7 @@ A line says what it takes for granted. The engine checks every tag and never ben
 when dropped), `hard` (rigid), `placed` (stands in a room: furniture, appliances, large decor), `mounted` (on a wall or ceiling), `bulky` (needs a truck), `assembly`, `set` (several pieces);
 `book`, `game`, `toy`, `craft`, `instrument`, `kitchen`, `tool`, `outdoor`, `sport`, `car`; `pets`, `kids`, `baby` (whom it is for).
 
-**Facts of the talk.** `condition` (unused, tried, opened, used, damaged), `used` (yes, no), `opened` (yes, no), `noticed` (first, later), `box` (yes, no: the packaging is still there), `outside` (fine, bad:
+**Facts of the talk.** `condition` (unused, tried, opened, used, damaged), `used` (yes, no), `opened` (yes, no), `noticed` (first, later), `fit` (all, length, width: where a size is wrong), `off` (what is wrong with it), `gap` (part: something is gone), `broken` (yes: the agent has heard that it is), `box` (yes, no: the packaging is still there), `outside` (fine, bad:
 the shipping box), `gift` (giver, none: the customer is always the buyer), `cheaper` (here, else), `want` (refund, swap), `order`, `agent_name`, `verdict` (given), `before` (yes: this customer has asked about it earlier),
 `bought` (yes, no: advice before or after the purchase), `reply` (free, set by an answer inside a pair).
 

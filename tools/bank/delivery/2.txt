@@ -18,7 +18,7 @@ T.c box=closed | The driver handed it to me and said "good luck". The box is fol
 T.c box=ok | It looked like it had been kicked here all the way from the warehouse, tape hanging off and everything. My {item} came through it all right, believe it or not.
 T.c box=broken | I knew it as soon as I picked it up. The box was caved in on one side, and my {item} didn't make it.
 T.w box=ok | Hi! Nothing terrible, but you may want to know the box for my {item} arrived half open. It all seems fine.
-T.a box=closed | The box is badly dented, and I'm nervous about opening it. If my {item} <is> damaged, will you say I did it?
+T.a box=closed | The box is badly dented, and I'm nervous about opening it. What should I do?
 T.a box=broken | The box was crushed, and there's damage inside too. I took it in like that, I hope that wasn't wrong.
 T.f box=closed | The package arrived heavily damaged. I have not opened it. How should I proceed?
 T.f box=ok | I wish to report that the box arrived badly torn. The contents appear to be intact.
@@ -247,16 +247,16 @@ D.f reply=no | Then I will recall it. It will be sent to your new address withou
 T | I missed the driver, and the card says somebody has to sign for my {item}. I'm at work all day.
 T | They left a slip on my door. My {item} <needs> a signature. What now?
 T | It says "delivery attempted, signature required". I was home! Nobody rang.
-T | The driver came while I was out, and he won't leave my {item} without a signature. Can you take that off?
+T | The driver came while I was out, and he won't leave my {item} without a signature. What do I do now?
 T | I've got a missed-delivery card for my {item}. When do they come again?
-T | Can they just leave my {item} at the door? The card says they need me to sign.
-T.t | missed delivery, needs signature. can they leave it?
+T | The card says they need me to sign for my {item}, and I'm never here when they come. What can I do?
+T.t | missed delivery, needs signature. what now?
 T.t | got a slip for {item}. when's the next try?
-T.b | I work days. Nobody's here to sign. Just leave it at the door.
+T.b | I work days. Nobody's here to sign. How do I get my {item}?
 T.c | I went out for ten minutes, for milk, and that's when he came. Now there's a card, and it needs a signature, and I've still got no {item}.
 T.c | I'm at work till five and the driver comes at noon, so we're never going to meet, him and me. How do I get my {item}?
 T.w | Hi, I missed the delivery of my {item}, sorry about that. It needs a signature. What's the easiest way?
-T.a | They tried once already. If I miss it again, do you send my {item} back?
+T.a | They tried once already, and I'm scared I'll miss them again. How do I get my {item}?
 T.f | A delivery was attempted in my absence, and a signature is required. How can I arrange another?
 T.f | I found a card stating that my {item} must be signed for. I am not home during the day.
 T.e | The driver came but I was not home. They need my signature. What I do?
@@ -283,10 +283,10 @@ B.b | Second try or pickup?
 B.s | Would you prefer another delivery attempt or a pickup point?
 B.f | Would you prefer a second attempt, or to collect it?
 R home | Have them try again, I'll be home.
-R home | {friend} can be here, does that count? Then try again, please.
-R home | I'll stay home. Just tell him to ring the bell.
+R home | Have them try again, please. {friend} will be here all day.
+R home | I'll stay home, then. I'll keep the window open so I hear the truck.
 R.t home | try again, ill be home
-R.c home | I'll sit on the steps if I have to. Tell him it's the house with the broken bell, he has to knock.
+R.c home | Another try, please. I'll sit on the steps if I have to, with a book and a sandwich.
 R.f home | A second attempt, please. Someone will be at home.
 R.e home | Again, please. I will be home.
 R pickup | Pickup, please. I get off at five.
@@ -418,7 +418,7 @@ D | I'd count on two to three more days. If you paid for express, you get that b
 D | It'll take a few more days, and I'm not going to promise you a date I can't keep. If there's no scan for seven days, we send a new one.
 D | They don't run on the holiday itself, so figure that in. I'd say three days.
 D | I've put a watch on it. If it doesn't move for seven days, it counts as lost and you get another.
-D | A few more days, I think. And whatever you buy around now can go back until January 31, so the delay doesn't eat into that.
+D | A few more days, I think. And your thirty days only start when it gets to you, so the delay doesn't eat into that.
 D.w | A few more days, I'm afraid. I'll look at it again on my next shift, and you'll hear from me if anything's off.
 D.b | Two or three days. Express fee goes back to you if you paid it.
 D.y | Two to three days, if nobody gets snowed in. I can't push it from here.
@@ -631,7 +631,7 @@ K.b | We'll see.
 K.c | Okay. I'll tell {friend} to stop asking me every hour.
 K.c | Alright, I'll put the porch light on for him, just in case.
 K.w | Okay, that helps, really.
-K.a | Okay. And you'll write if something goes wrong, right?
+K.a | Okay. And you'll write if something goes wrong.
 K.a | Okay, that makes me feel a little better.
 K.f | Very well. I will wait.
 K.f | I see. I hope it will be resolved soon.

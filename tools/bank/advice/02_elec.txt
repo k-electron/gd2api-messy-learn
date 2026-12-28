@@ -65,14 +65,67 @@ fit: speaker|soundbar|radio|turntable|amplifier|subwoofer|surround
 - the controls
 
 @ Audio ; audio/fit
-fit: earbuds|headphones|headset|in-ear
-? How do the {item} sit, on the ear or in it?
+fit: headphones|earbuds
+? How do the {item} sit, on the ear, around it or in it?
+? t|{item} over ear or in ear?
+? c|My ears hurt after an hour with anything that presses on them. How do the {item} sit?
+? f|Are the {item} worn over the ear or in it?
+? e|The {item} go in the ear or over the ear?
+= (over-ear headphones|over-ear .*headphones)
+> Around the ear. They're over-ear ones.
+> Over the ear, with a headband. Nothing goes in.
+> They're over-ear, so the cups go around your ears.
+> w|Around it, so there's nothing in your ear.
+> b|Over the ear.
+> s|They are over-ear headphones. The cups go around the ear.
+> f|They are worn over the ear.
+= (earbuds|in-ear)
+> In the ear, with silicone tips.
+> They go in, that's the small kind with the tips.
+> In it. No headband, just the two of them.
+> w|They go right in the ear, with soft tips.
+> b|In the ear.
+> s|They are worn in the ear, with silicone tips.
+> f|They are worn in the ear.
+- how they sit
+
+@ Audio ; audio/tips
+fit: earbuds|in-ear
+? What sizes do the {item} come with?
 ? t|{item} different ear tips?
 ? c|Everything I put in my ears falls out by the second block. What sizes do the {item} come with?
-? f|Which sizes are included with the {item}?
+? f|Which sizes of tips are included with the {item}?
 ? e|The {item} have different sizes for the ear?
-= (sizes|headband|over-ear|on-ear|spare tip)
-*
+= (tip sizes|sizes of silicone tips)
+> "{detail}". So one of them should hold.
+> They come with a few. "{detail}".
+> Try them all, that's what they're for. "{detail}".
+> w|You get to try. "{detail}".
+> b|"{detail}".
+> s|The listing states "{detail}".
+> f|The listing gives "{detail}".
+
+@ Audio ; audio/head
+fit: headphones
+no: in-ear
+? How big does the headband on the {item} go?
+? t|{item} ok for big head?
+? c|Hats don't fit me and neither do most headphones. Would the {item}?
+? f|Are the {item} suitable for a large head?
+? e|I have a big head. The {item} fit?
+= (small to medium heads)
+> Not a big one. "{detail}".
+> For a large head I'd look at another pair. The page says "{detail}".
+> b|Not for big heads. "{detail}".
+> s|They are better on smaller heads. The listing states "{detail}".
+> f|I am afraid they are made for smaller heads. The listing reads "{detail}".
+= (larger heads|large heads)
+> Big heads are fine. "{detail}".
+> They're made with that in mind. "{detail}".
+> w|You're in luck, "{detail}".
+> b|Fits. "{detail}".
+> s|They suit larger heads. The listing states "{detail}".
+> f|They should fit a large head. The listing reads "{detail}".
 
 @ Audio ; audio/pair ; post
 fit: bluetooth|wireless
@@ -131,7 +184,8 @@ fit: bluetooth|wireless
 > f|Faults within thirty days are handled by us. Thereafter the maker's one-year warranty applies.
 
 @ Cameras ; cam/beginner
-fit: camera|lens
+fit: camera
+no: instant
 ? <Is> the {item} something a beginner can use?
 ? t|{item} ok for beginner?
 ? f|<Is> the {item} suitable for a beginner?
@@ -146,11 +200,10 @@ fit: camera|lens
 << use t|just trips
 << use f|Chiefly travel and family occasions.
 << use e|For travel and for the family.
-= (APS-C|4K)
->use> For trips and family you don't need to know much, automatic does it. The page says "{detail}", and the rest you learn as you go.
->use> Then I'd look at size as much as anything, because a camera you leave at home takes no pictures. The listing says "{detail}".
->use> s|Thank you. The listing states "{detail}". It does not rate the camera by experience.
->use> f|I see. The listing mentions "{detail}", but it does not say for which level it is meant.
+>use> For trips and family you don't need to know much, automatic does it. The page doesn't rate it, but the rest you learn as you go.
+>use> Then I'd look at size as much as anything, because a camera you leave at home takes no pictures. The page doesn't say who it's meant for.
+>use> s|Thank you. The listing does not rate the camera by experience.
+>use> f|I see. The listing does not say for which level it is meant.
 
 @ Cameras ; cam/weight
 ? How heavy <is> the {item}?
@@ -287,7 +340,7 @@ fit: hub|ssd|keyboard|webcam|sleeve|grip|wi-fi
 - what <it works|they work> with
 
 @ Computers & Accessories ; pc/offline
-fit: laptop|tablet|e-reader|wi-fi
+fit: laptop|tablet|e-reader
 ? <Does> the {item} work without the internet?
 ? t|{item} offline?
 ? f|Can the {item} be used without an internet connection?
@@ -609,12 +662,29 @@ fit: speaker|camera|doorbell|thermostat
 @ Smart Home ; home/picture
 fit: camera|doorbell
 ? How good is the picture on the {item}?
-? t|{item} night vision?
+? t|{item} resolution?
 ? f|What resolution does the {item} offer?
+? e|How good is the picture of the {item}?
+? c|The last one showed me a gray blob with a hat. How sharp is the {item}?
+= (1080p|2K|4K)
+*
+
+@ Smart Home ; home/night
+fit: camera|doorbell, 
+no: plug-in chime
+? Does the {item} see anything in the dark?
+? t|{item} night vision?
+? f|Is the {item} equipped with night vision?
 ? e|The {item} sees also in the night?
 ? c|Something eats my tomatoes at 2 a.m. Will the {item} show me what?
-= (1080p|2K|4K|night vision)
-*
+= (?P<x>night vision)
+> It does. The page lists {x}.
+> Yes, {x} is on the page.
+> w|Yes, it's got {x}, so you'll see who's out there.
+> b|Yes. {x}.
+> s|Yes. The listing includes {x}.
+> f|It does. The listing mentions {x}.
+- seeing in the dark
 
 @ Smart Home ; home/offline ; post
 ? The {item} keeps dropping off. What should I try first?

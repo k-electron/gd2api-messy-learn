@@ -31,7 +31,7 @@ fit: pans|sheet|dish|loaf
 - the highest oven temperature
 
 @ Bakeware ; bake/power
-fit: mixer|scale
+fit: mixer
 ? How strong is the {item}?
 ? t|{item} watts?
 ? f|What is the power of the {item}?
@@ -197,11 +197,25 @@ fit: mattress|topper|pillow|comforter|towel
 fit: machine|dripper|coffee maker|pod|grinder|espresso
 ? What kind of coffee <does> the {item} take?
 ? t|{item} pods or ground?
-? f|Which type of coffee <does> the {item} use?
+? f|Which type of coffee <does> the {item} use, pods or ground?
 ? e|The {item} works with normal coffee?
 ? c|I've got a cupboard full of beans from {friend}. Can I use them in the {item}?
-= (standard pods|paper filters|standard portafilter|\d+ settings)
-*
+= standard pods
+> Pods, and only pods. "{detail}".
+> It's a pod one, no beans and no ground coffee. "{detail}".
+> Pods. The page says "{detail}", so any normal ones.
+> w|That one's for pods, so beans would have to go somewhere else. "{detail}".
+> b|Pods only.
+> s|It works with pods only. The listing states "{detail}".
+> f|Pods only. The listing reads "{detail}".
+= paper filters
+> Ground coffee, not pods. "{detail}". Beans have to go through a grinder first.
+> Ground. It's a filter thing, "{detail}", so no pods.
+> You'd need ground coffee and a filter. The page says "{detail}".
+> w|Any ground coffee will do, and beans too once they're ground. "{detail}".
+> b|Ground. "{detail}".
+> s|It is for ground coffee, not for pods. The listing states "{detail}".
+> f|Ground coffee, with a filter. The listing reads "{detail}".
 - what coffee <it takes|they take>
 
 @ Coffee & Tea Equipment ; brew/stove
@@ -651,7 +665,14 @@ fit: dinnerware|garland|ornament|diya|dispenser
 ? t|{item} how many
 ? f|How many pieces does the {item} contain?
 ? e|How many are in the {item}?
-= (serves|pieces|1\.5 gal|set of)
+= pieces: (?P<x>\d+)
+> {x} pieces in all. How many people that feeds, they don't say.
+> It's {x} pieces. Divide that by what each person needs, a plate, a cup, and so on.
+> w|There are {x} pieces in it. If you tell me what everybody gets, we can count it out.
+> b|{x} pieces.
+> s|It contains {x} pieces. The number of guests is not listed.
+> f|It has {x} pieces. For how many guests, the listing does not say.
+= (serves|1\.5 gal|set of)
 *
 
 @ Party & Seasonal ; party/power
@@ -801,7 +822,7 @@ fit: vacuum|cleaner|purifier
 - the noise
 
 @ Vacuums & Cleaning Tools ; vac/run
-fit: vacuum|cleaner|purifier
+fit: vacuum|cleaner
 ? How long does the {item} run, or does it have a cord?
 ? t|{item} runtime or cord
 ? f|What is the running time or cord length of the {item}?

@@ -45,12 +45,12 @@ b|Two people. Not one.
 s|Two people are needed to move this safely.
 f|That requires two people.
 [.]
-So you can compare it with the one you use now.
-Put your old one on the scale and you'll know if that's more or less.
-If you know what yours weighs now, you've got your answer.
-b|Compare it with yours.
-s|You can compare this with the one you own.
-f|You may wish to compare that with the one you own.
+So now you know what you'd be lifting.
+Put the same weight in a bag and lift it, that tells you more than a number.
+If you've got one at home, put it on the scale and you'll know if that's more or less.
+b|That's all it says.
+s|If you own one already, you can compare the two.
+f|If you already own one, you may wish to compare the two.
 % shape:oz
 You'll hardly feel that.
 That's less than a pound.
@@ -209,11 +209,11 @@ b|Measure your head first.
 s|Please measure your head before you order.
 f|I would measure first and order then.
 [(?<![a-z])(\d[\d.,]* ?(lb|oz|qt|gal|cu ft|ml|L)|drawers|shelves|tier)(?![a-z])]
-Compare that with the one you've got at home.
-So look at the one you use now, and you'll see if that's more or less.
-b|Compare it with yours.
-s|You can compare this with the one you have now.
-f|You may compare that with the one you have now.
+If you've got one at home, hold that against it.
+So picture that next to something you know.
+b|That's all it says.
+s|If you have one already, you can compare the two.
+f|If you have one already, you may compare the two.
 [(folds|adjust|extends|reach|stretch)]
 So that's the size to plan with.
 Check it against the place where you'd keep it.
@@ -256,10 +256,10 @@ f|I would measure the space before ordering.
 % jew/size craft/size feed/size phone/size cam/screen game/screen wear/screen tool/size make/size fish2/size home/size
 [^(?!.*\d ?in\b).*\d+ ?(oz|qt|gal|lb|sq)]
 So you know how much you're getting.
-Compare that with what you use now.
+If you've got something like it at home, look at the label and compare.
 b|That's how much you get.
-s|You can compare this with what you use now.
-f|You may compare that with what you use now.
+s|If you use one already, you can compare the two.
+f|If you use one already, you may compare the two.
 [(small|tiny).*(text|menu|number)]
 So don't expect much of a picture on there.
 That's a small one.
@@ -270,7 +270,7 @@ f|It is rather small.
 Get a ruler and hold it up, that tells you more than the photo.
 On a ruler you'll see right away if that's big enough.
 Draw that on a piece of paper and you'll have a good idea.
-Compare that with one you own and like.
+If you own one you like, hold them side by side.
 w|Hold a ruler up and you'll see it right in front of you.
 b|Look at that on a ruler.
 s|A ruler will show you the actual size.
@@ -418,12 +418,18 @@ b|No cord.
 s|It therefore works without an outlet nearby.
 f|It therefore needs no outlet nearby.
 [.]
-So compare that with the one you have now, if you've got one.
+If you've got one already, look at the number on that.
 That's the number to compare with others.
 b|Compare that.
 s|You can compare this with other models.
 f|You may compare that with other models.
 % shape:ageyears shape:agerange */age toy/age school/age gp/age fic/age
+[toddler bed]
+So it keeps going for years after the crib part is over.
+An age, they don't give, but that's a good while.
+b|Years, then. No age given.
+s|An exact age is not listed.
+f|An exact age is not given.
 [not (for|under)|choking|small parts]
 So not for a little one who still puts things in the mouth.
 They mean small children by that.
@@ -443,8 +449,8 @@ s|Please compare this with the child's age.
 f|You may compare that with the age of the child.
 [.]
 So go by that. You know the kid, though, I don't.
-If the kid's younger than that, I'd wait a year.
-Anybody below that will probably need help with it.
+If the kid's not near that, look for another one.
+Too far off either way, and it won't be the right one.
 If that's the age, go ahead.
 w|You know best how far along the little one is.
 b|Go by that age.
@@ -596,8 +602,23 @@ b|That's all of it.
 s|No other material is listed.
 f|No other material is listed.
 % */made */material bag/tough mus/wood aid/material wear/band team/made str2/made yoga/made off/paper car/made jew/material
+[rhodium]
+So it's silver, with a thin bright layer on top.
+b|Silver, with a layer on top.
+s|It is silver with a thin layer on top.
+f|It is silver, then, with a thin layer on top.
+[\bwax\b]
+So that's what's burning in there.
+b|That's the wax.
+s|This is the wax that is used.
+f|That is the wax used in it.
+[faux|imitation]
+So it looks like leather, but it isn't.
+b|Not real leather.
+s|It is not real leather.
+f|It is no real leather, then.
 [no latex|latex[- ]free|without latex]
-So there isn't any in it.
+So no latex in it.
 b|None in it.
 s|It contains none.
 f|It contains none, then.
@@ -644,12 +665,12 @@ f|I would keep the wood dry.
 [plastic|polyester|nylon|foam|PVC|\bEVA\b|acrylic|silicone|polycarbonate|plexiglass|polyurethane|neoprene|\bTPE\b|synthetic|fiberglass|rayon]
 So it's light, and it won't break if it falls.
 So it's a synthetic, nothing natural.
-So it's not going to rust.
+So it's a synthetic, and easy to look after.
 b|Synthetic.
 s|It is therefore a synthetic material.
 f|It is a synthetic material, then.
 [cotton|linen|wool|merino|canvas|leather|suede|jute|seagrass|rattan|rope]
-So that's a natural one, and it likes to stay dry.
+So that's a natural one, nothing synthetic.
 b|Keep it dry.
 s|Please keep it dry.
 f|I would keep it dry.
@@ -690,6 +711,22 @@ b|That's what's in it.
 s|The complete list is printed on the package.
 f|The complete list is printed on the package.
 % */set */include */box */kit hair/tools oral/heads audio/box mus/box fish/set golf/set craft/need craft/much bag/fit party/extra game/include phone/box
+[5 mm hook]
+So get a hook that size, if you don't have one.
+b|A 5 mm hook.
+s|A hook of that size is therefore needed.
+f|You will need a hook of that size.
+[remote alone]
+So you can leave the phone out of it if you want.
+b|The remote's enough.
+s|The app is not required.
+f|The app is not necessary.
+[candles|tealights]
+So those you'd have to get.
+So put candles on your list.
+b|Get candles.
+s|The candles are not listed as included.
+f|The candles are not mentioned as included.
 [not included|sold separately]
 So put that on your list, it doesn't come with it.
 So you'd have to buy that on top.
@@ -707,8 +744,8 @@ b|Have your phone ready.
 s|Please have a phone or tablet ready.
 f|You would need a telephone or tablet.
 [.]
-If it's not on that list, it's not in the box.
-So that's what you get, and nothing else.
+If it's not on that list, don't count on it.
+So that's what's listed, nothing more.
 Anything else you'd have to get yourself.
 So check if you've got the rest at home.
 w|So have a look if you've got the rest at home already.
@@ -724,11 +761,11 @@ s|Please divide this by the dose on the label.
 f|Divided by the dose on the label, that gives the number of days.
 [\d ?(lb|oz|gal|qt|L|ml)]
 So look at how much you use in a week, and do the math from there.
-Check the size of the one you buy now, and compare.
+If you buy something like it already, check the size on that.
 How long that lasts depends on your house, not on us.
-b|Compare it with the size you buy now.
-s|Please compare this with the size you buy now.
-f|You may compare that with the size you purchase now.
+b|Depends on how much you use.
+s|How long it lasts depends on how much you use.
+f|How long it lasts depends upon how much you use.
 [.]
 So count what you use in a week, and you'll know how long that lasts.
 If that's not enough, put two in the cart.
@@ -745,6 +782,11 @@ b|That's what you get.
 s|Please order a second one if you need more.
 f|Should you require more, you would order a second one.
 % */taste */flavors vit/taste tea/taste
+[five flavors]
+Which five, they don't say.
+b|Which ones, it doesn't say.
+s|The flavors are not listed one by one.
+f|The flavors are not named one by one.
 [unflavored]
 So it won't taste of much, and you can put it in anything.
 b|No flavor.
@@ -759,6 +801,11 @@ b|If you don't like that, skip it.
 s|If you do not care for this flavor, we suggest another product.
 f|If that is not to your taste, I would choose another.
 % */fits */works */with tv/works audio/connect pc/ports game/cable tv/ports cook/stove brew/stove wear/phone car/fits tea/fits shave/fits house/machine vac/parts cam/fits mus/quiet phone/carrier phone/power str/car off/ink
+[dryer]
+So that goes in the dryer, not in the washer.
+b|For the dryer.
+s|It is therefore meant for the dryer.
+f|It is meant for the dryer, then.
 [unlocked]
 So you should be able to put your own SIM in it.
 b|Your own SIM should work.
@@ -805,12 +852,22 @@ s|Please check whether your device has this.
 f|I would check whether your device has that.
 [.]
 If yours is on that line, you're good.
-Compare that with what you've got at home.
-So look at yours first. If it matches, go ahead.
-b|Compare it with yours.
+Check that against what you've got.
+So check yours first. If it matches, go ahead.
+b|Check yours first.
 s|Please compare this with your own model.
 f|You may compare that with your own model.
 % cloth/fit shoe/width swim/fit cyc/wear kids/size
+[30 to 50]
+So weigh the kid first.
+b|Goes by weight.
+s|Please check the child's weight first.
+f|I would check the child's weight first.
+[one size]
+So there's nothing to pick.
+b|Just the one.
+s|There are no other sizes.
+f|There are no other sizes, then.
 [loose|relaxed|roomy|oversized|easy|boxy|chunky|wide|layering]
 So there's room. If you want it closer, go a size down.
 So you've got space in there, and your usual size should do.
@@ -834,6 +891,11 @@ b|Take your usual size.
 s|Please compare your measurements with the size chart.
 f|I would compare your measurements with the size chart.
 % cloth/stretch
+[elasticated|elastic cuffs]
+So it gives there. About the rest, they don't say.
+b|There, yes.
+s|It therefore stretches at that place.
+f|It gives there, then.
 [(elastic|stretch).*(waist|sides)|(waist|sides).*(elastic|stretch panel)]
 So it gives at the waist. About the rest, they don't say.
 b|At the waist, yes.
@@ -1008,6 +1070,11 @@ b|So yes.
 s|It can therefore be worn for longer.
 f|It may therefore be worn for some time.
 % kids/tough dog/tough swim/chlorine fish2/water bag/wheels
+[328]
+So it sees that far down.
+b|That's how deep it sees.
+s|This is the depth it can measure.
+f|That is the depth it can measure.
 [not (for|suitable)|frays]
 So if yours is hard on things, take a tougher one.
 So not for one who takes everything apart.
@@ -1034,9 +1101,9 @@ b|Check it with your site's rules.
 s|Please compare this with the rules at your site.
 f|I would compare that with the rules at your place of work.
 % shoe/heel
-So look at a pair you own, and compare.
+So if you own a pair with heels, hold them against that.
 Put a pair you own next to a ruler and compare.
-b|Compare it with a pair you own.
+b|Put a ruler next to it.
 s|Please compare this with a pair you own.
 f|You may compare that with a pair you own.
 % shoe/breakin team/air team/handle
@@ -1117,6 +1184,12 @@ b|So yes, a battery.
 s|It therefore runs on a battery.
 f|It runs on a battery, then.
 % watch/read wear/tracks oral/modes cyc/gears cyc/light make/mirror
+[coaster]
+So you brake by pedaling backward. Gears aren't mentioned.
+b|No gears listed.
+s|No gears are listed.
+f|No gears are mentioned.
+[.]
 So if that's what you want from it, you're set.
 If you need more than that, look at another one.
 So that's what it's got.
@@ -1226,11 +1299,11 @@ b|Have that ready.
 s|Please have this ready.
 f|I would have that ready.
 % pc/storage
-If yours is nearly full now, compare it with that.
+If the one you've got is nearly full, look at its number first.
 So if you've got a lot of photos, look at how much they take up now.
-b|Compare it with yours.
-s|Please compare this with what you use now.
-f|You may compare that with what you use now.
+b|That's all it says.
+s|If you use one already, please compare the two.
+f|If you use one already, you may compare the two.
 % game/feel
 [small]
 So that's a small one to hold.
@@ -1497,13 +1570,13 @@ b|All night.
 s|It is therefore meant for the night.
 f|It is meant for the night, then.
 % diaper/tub brew/holds
-So compare that with the one you've got now.
+If you've got one already, compare the two.
 So you can picture how full that gets.
-b|Compare it with yours.
-s|You can compare this with the one you have now.
-f|You may compare that with the one you have now.
+b|That's all it says.
+s|If you have one already, you can compare the two.
+f|If you have one already, you may compare the two.
 % vit/strength
-So compare it with the label of what you take now.
+If you take something like it already, compare the labels.
 If you take anything else, show that to your pharmacist.
 How much you need, your doctor knows better than I do.
 b|Ask your pharmacist if that's right for you.
@@ -1531,6 +1604,12 @@ b|No size listed.
 s|The size is not listed.
 f|The size is not given.
 % aid/easy gar/where str/has
+[drill|screw]
+So that's a job for somebody with a drill.
+Once it's up, it's up, but you'll want help with that part.
+b|You need a drill.
+s|A drill is needed for this.
+f|A drill will be necessary.
 [hard|help]
 So have somebody there the first time.
 b|Get help the first time.
@@ -1552,6 +1631,11 @@ b|If it's not there, it hasn't got it.
 s|Anything not listed is not included.
 f|Whatever is not mentioned is not included.
 % gar/where gar/start
+[sowing guide]
+So the dates are in there. From here I can't see them.
+b|The dates are in there.
+s|The dates are given in the guide.
+f|The dates will be in the guide.
 [full sun]
 So shade won't do. Look where the sun is at noon.
 b|Sun only.
@@ -1589,6 +1673,11 @@ b|Go easy at first.
 s|Please be gentle with it at first.
 f|I would be gentle with it at first.
 % bed/warm
+[heat settings|heated]
+So that's one for the cold months.
+b|Winter.
+s|It is meant for the colder months.
+f|It is meant for the colder months, then.
 [crisp|cool|breath|linen|waffle|bamboo|dries]
 So that's more of a summer one.
 b|Summer.
@@ -1648,9 +1737,9 @@ b|Firm.
 s|It is therefore rather firm.
 f|It is rather firm, then.
 % app/feeds bird/for lawn/yard gar/cuts
-Compare that with the one you've got now.
+So measure yours first, then you'll know.
 So look at what you've got, and you'll know if it's enough.
-b|Compare it with what you've got.
+b|Measure first.
 s|Please compare this with your needs.
 f|You may compare that with your needs.
 % party/break
@@ -1761,6 +1850,17 @@ b|Pantry's fine.
 s|It can therefore be kept in the pantry until opened.
 f|It may be kept in the pantry until opened.
 % pan/use house/on
+[smoke point]
+So frying's fine, that's what it's good at.
+b|Frying.
+s|It is therefore suitable for frying.
+f|It is well suited to frying, then.
+[swap one for one]
+So baking's fine. Take the same amount.
+b|Baking's fine.
+s|It can be used for baking in the same amount.
+f|One may bake with it, in the same amount.
+[.]
 So for that, it's the right one.
 If you want it for something else, try a little first.
 b|Good for that.
@@ -1831,6 +1931,11 @@ b|Not a hardcover.
 s|It is therefore not a hardcover.
 f|It is not a hardcover, then.
 % fic/series
+[same author]
+So the same person wrote both. Whether they belong together, they don't say.
+b|Same author. A series isn't mentioned.
+s|A series is not mentioned on the page.
+f|A series is not mentioned.
 [stand-alone]
 So you can start right there, there's nothing before it.
 b|Just the one.
@@ -1935,6 +2040,16 @@ b|Count them when it comes.
 s|Please check that it is complete when it arrives.
 f|I would check that it is complete on arrival.
 % mus/strings off/print
+[brush]
+So you can do both, thin and thick.
+b|Both.
+s|It therefore writes thin and thick.
+f|It writes both thin and thick, then.
+[\bfine|0\.\d]
+So that's a thin line.
+b|Thin.
+s|It therefore writes a thin line.
+f|It writes a thin line, then.
 [nylon|gentle]
 So that's easy on the fingers.
 b|Soft on the fingers.
@@ -1946,10 +2061,10 @@ b|Thick.
 s|It therefore writes a thick line.
 f|It writes a thick line, then.
 [.]
-So compare that with what you use now.
-b|Compare it with yours.
-s|Please compare this with what you use now.
-f|You may compare that with what you use now.
+If you've got one at home, compare the two.
+b|That's all it says.
+s|If you use one already, please compare the two.
+f|If you use one already, you may compare the two.
 % gril/fuel
 [propane|BTU]
 So you need a propane tank, and there's none in the box as far as I can see.
@@ -1983,6 +2098,12 @@ b|I'd turn it off.
 s|Overnight use is not mentioned, so please turn it off.
 f|Overnight use is not mentioned, so I would turn it off.
 % bird/safe
+[metal clips]
+So keep an eye on those, they're small.
+b|Watch the clips.
+s|Please check the clips from time to time.
+f|I would check the clips from time to time.
+[.]
 So take out what's left once it's in pieces.
 b|Watch the small bits.
 s|Please remove small pieces.
@@ -1990,7 +2111,7 @@ f|I would remove any small pieces.
 % pet/kibble cat/litter
 [small|tiny|0\.\d]
 So look at what's in the bowl now and compare.
-b|Compare it with yours.
+b|That's all it says.
 s|Please compare this with the present food.
 f|You may compare that with the present food.
 [soft|dust|clump|clay|pine|tofu]
@@ -1999,10 +2120,10 @@ b|Switch slowly.
 s|Please change slowly if you use another kind now.
 f|I would change slowly if you use another kind at present.
 [.]
-So compare that with what you've got at home.
-b|Compare it with yours.
-s|Please compare this with what you use now.
-f|You may compare that with what you use now.
+If you've got a bag at home, hold the two side by side.
+b|That's all it says.
+s|If you use one already, please compare the two.
+f|If you use one already, you may compare the two.
 % pet/switch pet/refuse
 [same|unchanged|familiar]
 So if that's what's in the bowl now, there's nothing to switch.
@@ -2075,10 +2196,10 @@ b|Measure the rider first.
 s|Please measure the rider's height first.
 f|I would measure the rider's height first.
 [.]
-So compare that with the bike you ride now.
-b|Compare it with your bike.
-s|Please compare this with your present bike.
-f|I would compare that with your present bicycle.
+If you've got a bike that fits you, compare the two.
+b|That's all it says.
+s|If you have a bike that fits, please compare the two.
+f|If you have a bicycle that fits, I would compare the two.
 % fish2/for fish2/hand
 [left]
 So yes, you can switch it over.
@@ -2199,11 +2320,11 @@ b|Normal width.
 s|This is the usual width.
 f|That is the usual width.
 % str2/weight
-So look at what you lift now and don't jump too far.
+If you lift already, don't jump too far.
 If you're new to it, start lower than you think.
-b|Compare it with what you lift now.
-s|Please compare this with what you lift now.
-f|You may compare that with what you lift now.
+b|Start low.
+s|We suggest starting with a low weight.
+f|I would start with a low weight.
 % book/next
 [first of]
 So there's at least one more after it.
@@ -2387,7 +2508,7 @@ s|That is about one cup each.
 f|That is about one cup each.
 [.]
 So how many cups depends on how strong you make it.
-Check the size of the one you buy now, and compare.
+If you buy something like it already, check the size on that.
 b|Depends how strong you make it.
 s|The number of cups depends on the strength.
 f|The number of cups depends upon the strength.
@@ -2432,6 +2553,22 @@ b|By age.
 s|The size is given by age.
 f|The size is given by age, then.
 % shoe/size
+[loose at the heel]
+So with slim feet, these aren't the ones.
+So if your heel's narrow, look at another pair.
+b|Not for slim feet.
+s|They are therefore less suitable for slim feet.
+f|They are therefore less suited to slim feet.
+[loose fit at the ankle]
+That's only the ankle. About the length, they don't say.
+b|At the ankle, that is.
+s|Nothing is listed about the length.
+f|Nothing is said about the length.
+[narrow width]
+So if your foot's on the wide side, look at another pair.
+b|Narrow.
+s|They are therefore not suitable for wide feet.
+f|They are therefore not suited to a wide foot.
 [narrow|slim|snug|tight|small]
 So if you could go either way on the size, take the bigger one.
 b|In doubt, go up.
@@ -2763,10 +2900,10 @@ s|It is easy to read.
 f|It should be easy to read.
 [^(?!.*\d ?in\b).*\d+ ?(oz|qt|gal|lb|sq)]
 So you know how much you're getting.
-Compare that with what you use now.
+If you've got something like it at home, look at the label and compare.
 b|That's how much you get.
-s|You can compare this with what you use now.
-f|You may compare that with what you use now.
+s|If you use one already, you can compare the two.
+f|If you use one already, you may compare the two.
 [(small|tiny).*(text|menu|number)]
 So don't expect much of a picture on there.
 That's a small one.
@@ -2777,7 +2914,7 @@ f|It is rather small.
 Get a ruler and hold it up, that tells you more than the photo.
 On a ruler you'll see right away if that's big enough.
 Draw that on a piece of paper and you'll have a good idea.
-Compare that with one you own and like.
+If you own one you like, hold them side by side.
 w|Hold a ruler up and you'll see it right in front of you.
 b|Look at that on a ruler.
 s|A ruler will show you the actual size.
@@ -2844,7 +2981,7 @@ s|Nothing more is listed about headphones.
 f|Nothing more is said about headphones.
 % phone/power
 [\d ?W\b]
-The more watts, the faster it goes, so compare that with the one you use now.
+The more watts, the faster it goes.
 b|More watts, faster.
 s|A higher number of watts charges faster.
 f|A higher number of watts charges faster.
@@ -2916,9 +3053,9 @@ s|Please check whether your device has this.
 f|I would check whether your device has that.
 [.]
 If yours is on that line, you're good.
-Compare that with what you've got at home.
-So look at yours first. If it matches, go ahead.
-b|Compare it with yours.
+Check that against what you've got.
+So check yours first. If it matches, go ahead.
+b|Check yours first.
 s|Please compare this with your own model.
 f|You may compare that with your own model.
 % vac/parts
@@ -2933,10 +3070,10 @@ b|Use it again.
 s|<It|They> can be used again.
 f|<It|They> can be used again, then.
 [.]
-Compare that with the number on your old one.
-b|Check your old one.
-s|Please compare this with your old one.
-f|I would compare that with your old one.
+Compare that with the number on the one that's in there.
+b|Check the one in there.
+s|Please check the number on the one in your machine.
+f|I would check the number on the one in your machine.
 % vac/stand
 [.]
 So it's got its own place when you're done.
@@ -3157,13 +3294,18 @@ b|Two people. Not one.
 s|Two people are needed to move this safely.
 f|That requires two people.
 [.]
-So you can compare it with the one you use now.
-Put your old one on the scale and you'll know if that's more or less.
-If you know what yours weighs now, you've got your answer.
-b|Compare it with yours.
-s|You can compare this with the one you own.
-f|You may wish to compare that with the one you own.
+So now you know what you'd be lifting.
+Put the same weight in a bag and lift it, that tells you more than a number.
+If you've got one at home, put it on the scale and you'll know if that's more or less.
+b|That's all it says.
+s|If you own one already, you can compare the two.
+f|If you already own one, you may wish to compare the two.
 % off/paper
+[20 lb]
+So that's ordinary printer paper.
+b|Normal paper.
+s|This is a usual weight for printers.
+f|That is a usual weight for a printer.
 [gsm|\d+ ?lb]
 So a little thicker than what's in your printer.
 b|Thicker than printer paper.
@@ -3324,6 +3466,12 @@ b|Pour slowly.
 s|Please pour it slowly.
 f|I would pour it slowly.
 % camp/setup
+[not included]
+So without poles it won't stand up.
+How long it takes, they don't say, but you need the poles.
+b|You need the poles.
+s|The poles are needed to set it up.
+f|The poles will be necessary to set it up.
 [\b\d ?0? ?minutes|\bup in]
 So you'd have it up before the water boils.
 So that's quick.
@@ -3435,3 +3583,206 @@ So have a screwdriver ready, just in case.
 b|Get a screwdriver.
 s|Some work is needed first.
 f|There is some work to be done first.
+% pants/rise
+[high|at the waist]
+So <it covers|they cover> your stomach, more or less.
+So nothing slides down when you sit.
+b|High.
+s|<It sits|They sit> high at the waist.
+f|<It sits|They sit> high, then.
+[mid]
+So not high and not low, right in the middle.
+b|In the middle.
+s|<It sits|They sit> between the waist and the hip.
+f|<It sits|They sit> between the waist and the hip, then.
+[short|petite]
+So <it's|they're> cut for somebody small.
+b|Short.
+s|The rise is shorter than usual.
+f|The rise is shorter than usual, then.
+[tall]
+So there's more room from the waist down than usual.
+b|Long.
+s|The rise is longer than usual.
+f|The rise is longer than usual, then.
+% work/heavy
+[duck|canvas|denim]
+So that's heavy cloth, and you'll feel it at first.
+So it's a thick one. In summer you'll sweat.
+b|Heavy.
+s|This is a heavy fabric.
+f|It is a heavy cloth.
+[mesh|breezy|light]
+So there's not much to it. You'll forget you've got <it|them> on.
+So that's a light one.
+b|Light.
+s|This is a light material.
+f|It is a light material.
+[.]
+So picture that on you all day.
+b|That's the weight.
+s|No further weight is listed.
+f|No further weight is given.
+% game/with
+[^(?=.*pc)(?=.*console)]
+So both.
+So it doesn't matter which of the two you've got.
+b|Both.
+s|It works with both.
+f|It works with either, then.
+[^(?=.*console)(?!.*(disc|pc))]
+So that one's for a console, not for a PC.
+b|Console, not PC.
+s|It is meant for a console.
+f|It is meant for a console, then.
+[disc version]
+So for that one console. If yours has no disc slot, it won't fit.
+b|Disc version only.
+s|It is not meant for other versions.
+f|It is not meant for other versions, then.
+[from a pc]
+So you need a PC for it.
+b|PC, then.
+s|A PC is therefore needed.
+f|A PC will therefore be necessary.
+[hdmi|displayport]
+So a PC or a console, as long as there's a plug like that on the back.
+b|Anything with that plug.
+s|It works with devices that have this connection.
+f|It works with whatever has that connection.
+[.]
+So a PC with a plug like that. About consoles, they don't say anything.
+b|PC. Consoles aren't mentioned.
+s|Consoles are not mentioned on the page.
+f|Consoles are not mentioned.
+% app/use
+[touch panel|touch screen|display]
+So a screen, no dials.
+So you tap on it, there's nothing to turn.
+b|A screen.
+s|It is therefore operated by a panel, not by dials.
+f|It has a panel, then, and no dials.
+[dial|knob]
+So dials, no screen.
+So you turn it, that's all. No menus.
+b|Dials.
+s|It is therefore operated by dials.
+f|It has dials, then, and no screen.
+[switch|lever|push down|press]
+So no dials and no screen either.
+So there's one thing to press, and that's it.
+b|You press it. That's all.
+s|It has neither dials nor a screen.
+f|It has neither dials nor a screen, then.
+[.]
+How you pick them, a dial or a screen, they don't say.
+b|Dial or screen, it doesn't say.
+s|Whether it has dials or a screen is not listed.
+f|Whether by dial or by screen, the page does not say.
+% off/ink
+[refillable tanks]
+So you pour the ink in, no cartridges.
+So look for bottles, not cartridges.
+b|Bottled ink.
+s|It therefore uses ink from bottles.
+f|It takes ink from bottles, then.
+[converter]
+So you can use cartridges, or fill it from a bottle.
+b|Cartridges or bottle.
+s|It can be used with cartridges or with bottled ink.
+f|It takes cartridges or bottled ink, as you prefer.
+[.]
+Which number, the page doesn't say. It's usually on a label inside.
+b|Cartridges.
+s|The number of the cartridge is not listed.
+f|The number of the cartridge is not given.
+% groom/hand
+[.]
+So go slow the first time, and that's all there is to it.
+So let him sniff it first, then start.
+b|Go slow the first time.
+s|Please start slowly the first time.
+f|I would go slowly the first time.
+% fish2/for
+[boots]
+So that's for standing in the water.
+Which fish, that's up to you.
+b|For wading.
+s|It is therefore meant for wading.
+f|It is meant for wading, then.
+[shore]
+So you don't need a boat for it.
+b|From the bank.
+s|It is therefore meant for use from the shore.
+f|It is meant for use from the shore, then.
+[5 weight]
+So that's for fly fishing.
+b|Fly fishing.
+s|It is therefore meant for fly fishing.
+f|It is meant for fly fishing, then.
+[.]
+Which fish, they don't say.
+So it's an all-around one, there's no fish named.
+b|No fish named.
+s|A kind of fish is not listed.
+f|No kind of fish is named.
+% gril/size
+[in wide]
+Measure your spot first, and you'll know if <it fits|they fit>.
+If your spot's smaller than that, it won't work.
+I'd leave an inch or two on each side.
+b|Measure your spot.
+s|Please measure the space before you order.
+f|I would measure the space before ordering.
+[sq in]
+That's the part you cook on, not the whole thing.
+So count about a hand's width for each steak.
+b|That's the cooking area.
+s|This is the cooking area.
+f|That is the cooking area.
+[.]
+So that's how much you'd get.
+b|That's the size.
+s|No other size is listed.
+f|No other size is given.
+% vac/fit
+[sq ft]
+So for a bigger place than that, it's not the one.
+b|Not for a bigger place.
+s|It is not meant for a larger area.
+f|It is not meant for a larger area, then.
+[fits the]
+So only for that one. For any other machine, look at the number on yours.
+b|Only that one.
+s|It is not meant for other models.
+f|It is not meant for other models, then.
+[.]
+So that's what it's made for.
+b|That's it.
+s|No other use is listed.
+f|No other use is given.
+% fish/food
+[tropical]
+So that's for tropical fish. A goldfish eats something else.
+b|Tropical fish.
+s|It is not meant for other fish.
+f|It is not meant for other fish, then.
+[ph]
+So it tells you how the water is.
+b|For testing the water.
+s|It is used to test the water.
+f|It is for testing the water.
+[.]
+So check that against the filter you've got.
+b|Check your filter.
+s|Please check which filter you have.
+f|I would check which filter you have.
+
+% audio/tips audio/head audio/fit home/night bag/laptop brew/works book/cover gar/where gar/sun cloth/blend dress/occasion
+[.]
+ [|That's all it says on that.|]
+ [Anything else you want to know about <it|them>?||]
+w|[|I hope that helps.|]
+b|[|That's it.|]
+s|[|Nothing more is listed about this.|]
+f|[|Nothing more is said on that.|]

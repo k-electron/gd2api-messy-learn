@@ -198,7 +198,7 @@ fit: crib|bassinet|chair|tower|gate
 @ Nursery ; nurs/power
 fit: monitor|noise
 ? Does the {item} need Wi-Fi or an app?
-? t|{item} battery or plug
+? t|{item} needs wifi?
 ? f|How does the {item} connect?
 ? e|The {item} needs internet?
 ? c|{relative} says somebody can watch us through these. Does the {item} go online?
@@ -429,8 +429,28 @@ fit: car seat|booster|travel system
 ? f|In which binding is {title} supplied?
 ? e|{title} is with hard cover or soft?
 ? c|My paperbacks look like they've been through a war. Does {title} come in hardcover?
-= (?P<x>format: (hardcover|paperback|board book|spiral-bound|mass market paperback|large print paperback))
-*
+= ^format: hardcover
+> Hardcover, yes.
+> It's the hardcover, going by the page.
+> That's the one with the hard cover.
+> w|It is, it's a proper hardcover.
+> b|Hardcover.
+> s|The format listed is hardcover.
+> f|It is a hardcover.
+= ^format: (?P<x>(mass market |large print )?paperback)
+> It's a {x}, not a hardcover.
+> Paperback. The page has it down as {x}.
+> No hardcover, this one's a {x}.
+> w|Sorry, that one's a {x}, there's no hard cover on it.
+> b|Paperback.
+> s|The format listed is {x}, not hardcover.
+> f|It is a {x}. A hardcover is not listed on that page.
+= ^format: (?P<x>board book|spiral-bound)
+> Neither, really. The page has it as {x}.
+> Not a regular hardcover, it says {x}.
+> b|{x}.
+> s|The format listed is {x}.
+> f|The format is given as {x}.
 
 @ Fiction ; fic/series
 ? Is {title} part of a series?
@@ -448,7 +468,25 @@ fit: car seat|booster|travel system
 ? f|For which readers is {title} suitable?
 ? e|{title} is for which age?
 ? c|It's for my {relative}'s kid, who reads everything, including my mail. What age is {title} for?
-= (ages \d|from birth|mature content|age_range)
+= age_range: (?P<x>12-17)
+> Yes, just. The page says {x} years, so twelve is the youngest.
+> Twelve is right where it starts. It's down as {x} years.
+> b|Yes. {x} years.
+> s|Yes. The age listed is {x} years.
+> f|It is. The listing gives {x} years.
+= age_range: (?P<x>7-11)
+> A little young for a twelve-year-old, maybe. The page says {x} years.
+> It's meant for {x} years. A twelve-year-old can read it, but it may feel like a kid's book.
+> b|A bit young. {x} years.
+> s|The age listed is {x} years, so a twelve-year-old may find it young.
+> f|It is meant for {x} years, so it may seem rather young at twelve.
+= age_range: (?P<x>\d-\d)
+> No, that's for the little ones, {x} years.
+> Way too young. The page says {x} years.
+> b|No. {x} years.
+> s|No. The age listed is {x} years.
+> f|I am afraid not. It is meant for {x} years.
+= (mature content)
 *
 - the age
 
@@ -812,7 +850,7 @@ no: (letter|bright|paper,)
 @ Office & Stationery ; off/paper
 fit: notebook|planner|paper|journal|letter
 ? What's the paper like in the {item}?
-? t|{item} lined or blank
+? t|{item} what paper
 ? f|What kind of paper <does> the {item} have?
 ? e|The paper of the {item} is thick?
 ? c|My pens bleed through everything. What's the paper like in the {item}?
@@ -841,7 +879,7 @@ fit: printer|chair|desk|cabinet
 
 @ Bags & Luggage ; bag/wheels
 fit: suitcase|carry-on|spinner|luggage|duffel|roller
-? How do the wheels on the {item} hold up?
+? What kind of wheels does the {item} have?
 ? t|{item} wheels?
 ? f|What wheels does the {item} have?
 ? e|The {item} has good wheels?

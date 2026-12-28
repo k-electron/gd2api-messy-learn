@@ -9,6 +9,8 @@ P={p['sku'] for p in rd('store/products.jsonl')}
 ret={(r['order_id'],r['line_id']):r for r in rd('store/returns.jsonl.gz')}
 import sys; sys.path.insert(0,W)
 from gd2.shop import shopping as S
+from gd2.shop.phrases import product_tags
+NO={'book','clothing','food','shoes','textile','care','liquid'}
 BULKY=S.BULKY; out=[];
 for i,r in t.iterrows():
     tr=people[r.person_id]['traits']
@@ -24,11 +26,12 @@ for i,r in t.iterrows():
     wish=1/(1+math.exp(-sum(v for k,v in x.items() if k!='policy')))
     late=.004+.018*tr['burst']+.011*tr['indecisive']
     if '11-20'<=at[5:10]<='12-25': late*=1.7
-    tot=0
+    tot=0; hyg=st['subcategory'] in S.HYGIENE and not S.NOT_SEALED.search(st['title'])
     for c,v in w.items():
-        no=late+{'defect':.022,'not_as_described':.005}.get(c,0)+{'Electronics':.010,'Books & Hobbies':.010,'Baby & Kids':.010,'Home & Kitchen':.006}.get(st['category'],0)
+        no=late+(0 if (hyg or st['subcategory'] in S.FOOD) else {'defect':.022,'not_as_described':.005}.get(c,0))
+        if c not in ('defect','not_as_described','late') and not product_tags(st)&NO: no+={'Electronics':.027,'Books & Hobbies':.027,'Baby & Kids':.027,'Home & Kitchen':.0165}.get(st['category'],0)
         if c not in ('defect','not_as_described','late','spare'):
-            if st['subcategory'] in S.HYGIENE or st['subcategory'] in S.FOOD: no+=.34
+            if hyg or st['subcategory'] in S.FOOD: no+=.50
             else: no+=S.WORN.get(st['category'],0)*(2 if c=='clash' else 1)
         un=(.012+.07*tr['indecisive']+.05*(1-tr['patience']))*min(1.5,max(.25,(45/st['price'])**.4))*{'defect':.5,'not_as_described':.75,'spare':.7,'price':.7,'clash':.85,'regret':1.3,'gift':1.2,'late':1.3}.get(c,1)*(1.7 if hd['family'] in BULKY else 1)
         tot+=v*(1-no)*(1-un)

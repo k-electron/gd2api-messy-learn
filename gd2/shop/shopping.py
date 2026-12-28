@@ -121,7 +121,7 @@ NOT_SEALED = re.compile(  # neighbors on the shelf that have no seal, and are wo
 OPENED = 0.50  # of personal care and food that is not wanted, the part that was opened
 FOOD = {"Pantry", "Snacks & Sweets", "Coffee & Tea", "Vitamins & Supplements"}
 OWN_DAMAGE = {"defect": 0.022, "not_as_described": 0.005}  # they say it is broken; it looks dropped
-PARTS = {"Electronics": 0.010, "Books & Hobbies": 0.010, "Baby & Kids": 0.010, "Home & Kitchen": 0.006}  # box, cable or pieces are gone
+PARTS = {"Electronics": 0.027, "Books & Hobbies": 0.027, "Baby & Kids": 0.027, "Home & Kitchen": 0.0165}  # a part that came with it is gone, where nothing is wrong with the thing
 LESSONS = {"sooner": 0.35, "silent": 0.22}  # after a denial: asks sooner from then on, or often does not ask any more. The rest shrug
 SOONER, SILENT = 0.3, 0.35  # those who ask sooner are late this much as often; those who gave up asking do not ask in this share of cases
 DENIED_BY_TALK = 0.80  # the other denials are a form that comes back with "refused"
@@ -131,7 +131,9 @@ def denials(shelf: Shelf, i: int, cause: str, late: float, clash: bool) -> dict[
     """Chance of each reason for a no. All of it is known when the order is placed, so the odds of a completed return are exact."""
     p = shelf.products[i]
     personal = p.subcategory in HYGIENE and not NOT_SEALED.search(p.store["title"])
-    out = {"window": late, "customer_damage": 0.0 if personal or p.subcategory in FOOD else OWN_DAMAGE.get(cause, 0.0), "incomplete": PARTS.get(p.category, 0.0)}
+    out = {"window": late, "customer_damage": 0.0 if personal or p.subcategory in FOOD else OWN_DAMAGE.get(cause, 0.0)}
+    if cause not in OUR_FAULT and shelf.has_parts[i]:
+        out["incomplete"] = PARTS.get(p.category, 0.0)
     if cause not in OUR_FAULT and cause != "spare":
         if personal:
             out["hygiene"] = OPENED
@@ -288,11 +290,13 @@ ASIDE = 0.35  # of those who ask and bring up nothing of their own, the ones who
 ADVISED = (0.55, 0.12)  # chance that they then buy what they asked about; the second where they know of a circumstance that it clashes with
 DISPUTE = 0.03  # chance per return by form that they have to ask where the money is
 EXCHANGE = 0.35  # of misfits in a conversation, those that want the other size
-TELL = {"cause": (0.60, 0.32), "refused": (0.55, 0.40), "asked": (0.55, 0.40), "near": (0.50, 0.45), "passing": (0.08, 0.28), "ended": (0.15, 0.40), "ended_told": 0.2}
+TELL = {"cause": (0.60, 0.32), "refused": (0.55, 0.40), "asked": (0.55, 0.40), "near": (0.50, 0.45), "passing": (0.08, 0.28), "ended": (0.15, 0.40),
+        "over": (0.70, 0.25), "over_passing": 0.30}
 # chance to bring a circumstance up: base, plus this times openness. "cause": it is why the thing goes back. "asked": advice on a product it
 # bears on. "near": the talk is about a product it bears on, or about a parcel and it is about the home. "passing": about anything else.
 # "refused": it bears on the product and the return is being turned down: people argue, and then the real reason comes out.
-# "ended_told": added if the shop had been told. Set so that about half of what people know about themselves comes up over the years
+# "over": the shop had been told, it is over, and the talk is about a product it bears on: "we have gas now, so". "over_passing": the same about
+# anything else. Set so that about half of what people know about themselves comes up over the years
 AT_THE_DOOR = {"home", "family"}  # groups that bear on a delivery
 AGAIN = 0.35  # times this for what the shop was told before
 PHOTO = {"defect": 0.52, "not_as_described": 0.34, "shown": 0.85, "asked": 0.60, "beside": 0.25, "misfit_small": 0.05, "misfit_large": 0.05, "else": 0.03}  # in email and chat.
@@ -314,6 +318,7 @@ SWING, PACE_LASTS = (0.10, 0.70), 0.88  # the pace of buying wanders: log-normal
 BUSY = {"moved_home": 2.0, "bought_home": 2.2, "birth": 1.5, "new_pet": 1.4, "married": 1.3}  # for four months
 CARE = (0.70, 0.85)  # people who know a circumstance buy this much less of what clashes with it
 AGAIN_BUY = 0.45  # chance that something used up is bought here again
+NEWS = 3.0  # a change in what the shop was told is this much likelier to be why they ask than anything else
 ON_THE_MIND = 1.5  # demand for goods that a circumstance bears on, badly or well
 LEARN_KEPT = 0.25  # chance to notice a circumstance from a bad buy that was kept
 SELF_ONLY = {"body", "taste", "habit"}  # groups that concern what people buy for themselves
@@ -1001,7 +1006,8 @@ class Shopper:
             remark = luck.choice(sorted(set(self.shelf.kinds) - {c.kind for c in self.p.circumstances}))
         i = None
         if about := mention[0] if mention else remark:
-            i = draw(luck, self._demand(day, minding=False) * self.shelf.subject_of[about])
+            over = bool(mention) and mention[1] == "ended"  # nobody asks for an iPhone case and says that they have Android now
+            i = draw(luck, self._demand(day, minding=False) * self.shelf.subject_of[about] * (~self.shelf.after[about] if over else 1))
         if i is None:
             mention, remark, want = None, None, self._demand(day)
             # A question is more likely where a circumstance bears on the product.
@@ -1021,10 +1027,11 @@ class Shopper:
         open_ = [c for c in self.p.circumstances if self._knows(c, day) or self._outlived(c, day)]
         if not open_:
             return None
-        c, told = rng.choice(open_), {x.kind for x in self.h.told if x.how != "ended"}
+        told = {x.kind for x in self.h.told if x.how != "ended"}
+        c = rng.choices(open_, [NEWS if c.kind in told and self._outlived(c, day) else 1.0 for c in open_])[0]
         how = "now" if self._knows(c, day) else "ended"
         chance = lambda what: TELL[what][0] + TELL[what][1] * self.t["openness"]
-        p = chance("asked") * (AGAIN if c.kind in told else 1) if how == "now" else chance("ended") + TELL["ended_told"] * (c.kind in told)
+        p = chance("asked") * (AGAIN if c.kind in told else 1) if how == "now" else chance("over" if c.kind in told else "ended")
         return (c.kind, how) if rng.random() < p else None
 
     # --- talking to the shop ---
@@ -1175,6 +1182,7 @@ class Shopper:
         told = {x.kind for x in self.h.told if x.how != "ended"}
         others = [c for c in self.p.circumstances if c.kind not in {k for k, _ in tells} and c.kind not in clash]
         rng.shuffle(others)
+        others.sort(key=lambda c: not (c.kind in told and c.kind in near and self._outlived(c, day)))  # news first
         for c in others:
             if sum(how != "photo" for _, how in tells) >= 2 or (tells and rng.random() < 0.4):
                 break
@@ -1183,7 +1191,8 @@ class Shopper:
                 p = chance_of("passing" if not bears else "asked" if topic == "advice" else "near")
                 how, p = "now", p * (AGAIN if c.kind in told else 1)
             elif self._outlived(c, day):
-                how, p = "ended", (chance_of("ended") if c.kind in near else 0.02) + TELL["ended_told"] * (c.kind in told)
+                how, bears = "ended", c.kind in near
+                p = (chance_of("over") if bears else TELL["over_passing"]) if c.kind in told else chance_of("ended") if bears else 0.02
             else:
                 continue
             if rng.random() < p:

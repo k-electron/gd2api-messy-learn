@@ -3,7 +3,7 @@
 @ CL ; cloth/material
 ? What <is> the {item} made of?
 ? t|{item}, what fabric
-? <Is> the {item} all cotton or a mix?
+? Do you know what fabric the {item} <is> made of?
 ? c|I can never tell from pictures, so what <is> the {item} actually made of?
 ? f|Could you tell me the exact fabric of the {item}?
 ? e|Hello, which material <is> the {item} please?
@@ -35,6 +35,41 @@
 > b|{x}.
 > s|The material listed is {x}.
 > f|The material given is {x}.
+
+@ CL ; cloth/blend
+if: (100% [a-z -]*cotton|\d+% [a-z -]+(, | and )\d+%)
+? <Is> the {item} all cotton or a mix?
+? t|{item} 100% cotton?
+? b|Pure cotton or a blend, the {item}?
+? f|<Is> the {item} pure cotton, or a blend?
+? e|The {item} <is> only cotton or mixed?
+? w|Hi, <is> the {item} all cotton, by any chance?
+? a|Anything but cotton gives me a rash. <Is> the {item} pure cotton?
+?? And <is> <it> all cotton?
+= ^(?!.*\d+%.*\d+%).*?(?P<x>100% [a-z -]*cotton[a-z -]*)
+> All cotton. The page has "{x}".
+> No mix, it's "{x}".
+> Cotton and nothing else, "{x}".
+> w|All cotton, yes. It says "{x}", so you're fine there.
+> b|All cotton. "{x}".
+> s|It is pure cotton. The listing states "{x}".
+> f|Pure cotton. The listing gives "{x}".
+= ^(?=.*cotton)(?P<x>\d+% [a-z -]+(, | and )\d+% [a-z -]+(, \d+% [a-z -]+)?)
+> A mix. {x}.
+> Not all cotton, no. The page has {x}.
+> <It's> a blend, {x}.
+> w|So there's cotton in <it|them>, but not only: {x}.
+> b|Blend. {x}.
+> s|It is a blend. The composition listed is {x}.
+> f|A blend, according to the listing: {x}.
+= (?P<x>\d+% [a-z -]+(, | and )\d+% [a-z -]+(, \d+% [a-z -]+)?)
+> A mix, and no cotton in it. {x}.
+> No cotton at all. The page has {x}.
+> <It's> a blend of other things, {x}.
+> w|I don't see any cotton there, sorry. {x}.
+> b|No cotton. {x}.
+> s|It does not contain cotton. The composition listed is {x}.
+> f|There is no cotton in it. The listing gives {x}.
 
 @ Tops & T-Shirts | Dresses & Skirts | Knitwear & Sweatshirts | Coats & Jackets | Suits & Formalwear | Underwear & Sleepwear | Kids' Clothing | Work & Safety Clothing | Baby Clothing ; cloth/fit
 ? How <does> the {item} fit, close or loose?
@@ -142,10 +177,10 @@
 
 @ Tops & T-Shirts | Knitwear & Sweatshirts | Dresses & Skirts | Coats & Jackets | Suits & Formalwear | Underwear & Sleepwear ; cloth/length
 if: (\d+ in (long|back|from|body)|(regular|knee|mid-thigh|midi|floor|cropped|tall|petite) ?(length|:|,)|below the hip|at the hip|ends at|falls at|falls to|cropped|longer|long shirttail|\d+ in long|hits at)
-? Where <does> the {item} end? At the hip?
+? Where <does> the {item} end, more or less?
 ? t|how long <is> the {item}
 ? f|What is the length of the {item}, please?
-? c|I've bought two things this year that turned out to be belly shirts. How long <is> the {item}?
+? c|I've bought two things this year that were a hand shorter than in the picture. How long <is> the {item}?
 ? e|How long <is> the {item}? In the photo I can not see it.
 ? b|<Is> the {item} long or short? The picture cuts off.
 ? w|Could you tell me how long the {item} <is>?
@@ -290,12 +325,12 @@ fit: pants|jeans|trousers|chinos|leggings
 = (?P<x>.*(formal|part(y|ies)\b|wedding|evening|black-tie|gala|tennis|interview).*)
 > Going by the page, "{x}". So that's the crowd.
 *
-= (?P<x>.*(cotton|linen|viscose|tailored|crepe|lined).*)
-> The page doesn't call <it|them> formal or casual. All it says is "{x}", so I'd leave that one to you.
+- the occasion
+> The page doesn't call <it|them> formal or casual, so I'd leave that one to you.
 > It doesn't say. Shoes and a jacket do half the work anyway.
-> No word on the occasion. What it does say is "{x}".
-> s|The listing does not name an occasion. It mentions "{x}".
-> f|No occasion is given. The description reads "{x}".
+> No word on the occasion, sorry.
+> s|The listing does not name an occasion.
+> f|No occasion is given.
 
 @ Knitwear & Sweatshirts ; knit/warm
 ? How thick <is> the {item}? Is it a winter thing?
@@ -304,14 +339,30 @@ fit: pants|jeans|trousers|chinos|leggings
 ? f|<Is> the {item} a heavy or a light knit?
 ? e|The {item} is warm for winter or more for spring?
 ? w|Would you say the {item} <is> a warm one?
-= (?P<x>.*(heavy|chunky|thick|brushed inside|double-layer).*)
-> On the thick side. "{x}".
+= (?P<x>(heavy|chunky|thick|double-layer)[^,]*?)(?= with|,|$)
+> On the thick side. "{x}", it says.
+> <It's a thick one|They're thick ones>. The page has "{x}".
+> Thick, going by the page. "{x}" is how they put it.
+> w|Thick and warm, I'd say. They call it "{x}".
 > x|Heavy one: "{x}".
-*
-= (?P<x>.*(fine\b|two-ply|extra-fine|layering|micron).*)
+> b|Thick. "{x}".
+> s|It is on the heavy side. The listing states "{x}".
+> f|Rather thick. The listing gives "{x}".
+= (?P<x>brushed inside)
+> They don't give a thickness, only "{x}". That's the warm kind.
+> No word on how thick, but it says "{x}", so <it's> made to keep you warm.
+> b|Warm. "{x}".
+> s|The thickness is not listed. The listing states "{x}", which is the warmer kind.
+> f|The thickness is not given. It is "{x}", so it should be warm.
+= (?P<x>.*(fine\b|extra-fine).*)
 > Thinner than you'd think. "{x}".
 > x|Finer gauge, "{x}". Made to go under something.
-*
+> <It's a thin one|They're thin ones>, "{x}".
+> Thin, I'd say. The page has "{x}", so that goes under a jacket.
+> w|That's one of the thinner ones. "{x}", it says.
+> b|Thin. "{x}".
+> s|It is on the lighter side. The listing states "{x}".
+> f|Rather thin. The listing gives "{x}".
 - how thick <it is|they are>
 
 @ Knitwear & Sweatshirts ; knit/pill ; both
@@ -653,6 +704,12 @@ fit: pajama|robe|nightgown|nightshirt|bathrobe|socks
 ? f|How many pockets <does> the {item} have?
 ? e|<Has|Have> the {item} many pockets?
 fit: pants|scrub|vest|overalls
+= (?P<x>.*pockets take foam.*)
+> They don't give a number. What it says is "{x}".
+> No count on the page, only "{x}".
+> b|No number. "{x}".
+> s|The number of pockets is not listed. The listing states "{x}".
+> f|The number is not given. The listing reads "{x}".
 = (?P<x>.*pocket.*)
 *
 - pockets
@@ -855,14 +912,38 @@ fit: carry-on|suitcase|duffel|cabin|daypack|tote
 @ Bags & Luggage ; bag/fit
 fit: tote|daypack|crossbody|belt|wallet|duffel|suitcase
 ? What fits in the {item}?
-? t|{item} does a laptop fit
+? t|{item} how much fits
 ? c|I carry half my life around. How much goes in the {item}?
-? f|Is there a compartment for a laptop in the {item}?
-? w|Would a laptop go in the {item}?
-? e|A laptop fits in the {item}?
-= (fits|laptop|holds|pockets|capacity)
+? f|What can one put in the {item}?
+? w|Hi, could you tell me how much goes in the {item}?
+? e|What I can put in the {item}?
+= (fits|laptop|holds|capacity|^two zip pockets)
 *
 - what fits inside
+
+@ Bags & Luggage ; bag/laptop
+fit: tote|daypack|crossbody|belt|duffel
+? Would a laptop go in the {item}?
+? t|{item} does a laptop fit
+? c|My laptop goes where I go, and it's not a small one. Is there a place for it in the {item}?
+? f|Is there a compartment for a laptop in the {item}?
+? w|Hi, do you know if a laptop fits in the {item}?
+? e|A laptop fits in the {item}?
+= (?P<n>\d+) in laptop
+> Yes, up to {n} inches. "{detail}".
+> There's a place for one. "{detail}", so measure yours corner to corner.
+> A {n} inch one does. The page says "{detail}".
+> w|Yes, it does. "{detail}", so you're good up to {n} inches.
+> b|Yes, up to {n} in.
+> s|Yes. The listing states "{detail}".
+> f|Yes, up to {n} inches. The listing reads "{detail}".
+= fits a phone, keys
+> No, that's a small one. "{detail}".
+> Not a chance, sorry. The page says "{detail}".
+> b|No. "{detail}".
+> s|No. The listing states "{detail}".
+> f|I am afraid not. The listing reads "{detail}".
+- a laptop
 
 @ Bags & Luggage ; bag/tough
 ? What <is> the {item} made of?
@@ -903,12 +984,11 @@ fit: carry-on|suitcase|cabin|daypack|tote|bag
 ? e|From which metal is the {item}?
 ? b|<Is> the {item} real or what?
 ? w|What's the {item} made of, do you know?
-= (?P<x>.*(plated|alloy|tone\b).*)
+= ^(?!.*(14K|rhodium))(?P<x>.*(plated|alloy|\btone\b).*)
 > Not solid, no. "{x}".
 > x|"{x}", so there's a base metal under it.
 *
 = (?P<x>.*(solid|925|14K|950|316L|titanium|surgical steel|sterling|stainless).*)
-> "{x}". No plating mentioned.
 *
 = ^(?P<x>.*(resin|polyurethane|beads).*)
 *

@@ -31,7 +31,7 @@
 {"who": "agent", "act": "hold", "topic": "found", "part": "whole", "detail": 1, "voices": null, "channels": null, "moods": null, "text": "Found it, thanks."}
 {"who": "agent", "act": "hold", "topic": "found", "part": "whole", "detail": 2, "voices": null, "channels": ["chat", "phone"], "moods": null, "text": "[Okay, I've got your order up now|Okay, there's your order|I have your order open now|Okay, I'm looking at your order]."}
 {"who": "agent", "act": "hold", "topic": "found", "part": "whole", "detail": 1, "voices": null, "channels": ["chat"], "moods": null, "text": "got it, thanks"}
-{"who": "agent", "act": "hold", "topic": "found", "part": "whole", "detail": 2, "voices": ["warm"], "channels": ["chat", "phone"], "moods": null, "text": "There you are, I see it. Thank you."}
+{"who": "agent", "act": "hold", "topic": "found", "part": "whole", "detail": 2, "voices": ["warm"], "channels": ["chat", "phone"], "moods": null, "text": "[There you are, I see it. Thank you|Found you. Thank you|Here it is, thank you for that]."}
 {"who": "agent", "act": "hold", "topic": "found", "part": "whole", "detail": 2, "voices": ["warm"], "channels": ["email"], "moods": null, "text": "Thank you, that helped, I found your order right away."}
 {"who": "agent", "act": "hold", "topic": "found", "part": "whole", "detail": 2, "voices": ["brisk"], "channels": ["chat", "phone"], "moods": null, "text": "Got it. I see the order."}
 {"who": "agent", "act": "hold", "topic": "found", "part": "whole", "detail": 1, "voices": ["brisk"], "channels": ["email"], "moods": null, "text": "Thanks, found the order."}
@@ -155,7 +155,7 @@
 {"who": "customer", "act": "send_photo", "topic": "aftercall", "part": "whole", "detail": 2, "voices": ["plain"], "channels": ["email"], "moods": null, "text": "We spoke earlier today. I've attached the picture like you asked."}
 {"who": "customer", "act": "send_photo", "topic": "aftercall", "part": "whole", "detail": 2, "voices": ["plain"], "channels": ["email"], "moods": null, "text": "Sorry, it took me a while to get this off my phone. Picture's attached."}
 {"who": "agent", "act": "explain_policy", "topic": "to/ask_policy/opened", "part": "whole", "detail": 2, "voices": null, "channels": null, "moods": null, "text": "Opened is fine. Used is where it gets tricky."}
-{"who": "agent", "act": "explain_policy", "topic": "to/ask_policy/opened", "part": "whole", "detail": 2, "voices": null, "channels": null, "moods": null, "text": "An open box is no problem, as long as everything's in it."}
+{"who": "agent", "act": "explain_policy", "topic": "to/ask_policy/opened", "part": "whole", "detail": 2, "voices": null, "channels": null, "moods": null, "text": "An open box is no problem. If you don't have the box anymore, that's fine, too."}
 {"who": "agent", "act": "explain_policy", "topic": "to/ask_policy/opened", "part": "whole", "detail": 2, "voices": ["warm", "weary"], "channels": null, "moods": null, "text": "You can open it, nobody minds that. It just has to come back complete."}
 {"who": "agent", "act": "explain_policy", "topic": "to/ask_policy/opened", "part": "whole", "detail": 2, "voices": ["brisk", "expert"], "channels": null, "moods": null, "text": "Opening it doesn't matter. Using it does, unless it's faulty."}
 {"who": "agent", "act": "explain_policy", "topic": "to/ask_policy/opened", "part": "whole", "detail": 2, "voices": ["scripted", "formal"], "channels": null, "moods": null, "text": "An item that has been opened may be returned, provided that it is complete."}
@@ -478,22 +478,18 @@
 {"who": "customer", "act": "answer", "topic": "to/ask_detail/box", "part": "whole", "detail": 2, "voices": ["anxious"], "channels": null, "moods": null, "text": "I think the box was okay, I didn't look that closely"}
 {"who": "customer", "act": "answer", "topic": "to/ask_detail/box", "part": "whole", "detail": 2, "voices": ["warm"], "channels": null, "moods": null, "text": "the box was just fine"}
 {"who": "customer", "act": "answer", "topic": "to/ask_detail/box", "part": "whole", "detail": 1, "voices": ["second_language"], "channels": null, "moods": null, "text": "the box was good"}
-{"who": "customer", "act": "answer", "topic": "to/ask_detail/part", "part": "whole", "detail": 2, "voices": null, "channels": null, "moods": null, "text": "it's on one side, you can see it right away"}
-{"who": "customer", "act": "answer", "topic": "to/ask_detail/part", "part": "whole", "detail": 1, "voices": ["terse"], "channels": null, "moods": null, "text": "one side"}
+{"who": "customer", "act": "answer", "topic": "to/ask_detail/part", "part": "whole", "detail": 2, "voices": null, "channels": null, "moods": null, "text": "it's on one side, you can see it right away", "item": ["hard"]}
+{"who": "customer", "act": "answer", "topic": "to/ask_detail/part", "part": "whole", "detail": 1, "voices": ["terse"], "channels": null, "moods": null, "text": "one side", "item": ["hard"]}
 {"who": "customer", "act": "answer", "topic": "to/ask_detail/part", "part": "whole", "detail": 2, "voices": ["plain"], "channels": null, "moods": null, "text": "one of the edges, near the bottom", "item": ["hard"]}
-{"who": "customer", "act": "answer", "topic": "to/ask_detail/part", "part": "whole", "detail": 1, "voices": ["chatty"], "channels": null, "moods": null, "text": "the important part, naturally"}
-{"who": "customer", "act": "answer", "topic": "to/ask_detail/part", "part": "whole", "detail": 2, "voices": ["formal"], "channels": null, "moods": null, "text": "the damage is to one side of the item"}
+{"who": "customer", "act": "answer", "topic": "to/ask_detail/part", "part": "whole", "detail": 1, "voices": ["chatty"], "channels": null, "moods": null, "text": "the important part, naturally", "item": ["hard"]}
+{"who": "customer", "act": "answer", "topic": "to/ask_detail/part", "part": "whole", "detail": 2, "voices": ["formal"], "channels": null, "moods": null, "text": "the damage is to one side of the item", "item": ["hard"]}
 {"who": "customer", "act": "answer", "topic": "to/ask_detail/part", "part": "whole", "detail": 2, "voices": ["anxious"], "channels": null, "moods": null, "text": "it's near the edge, I'm not sure what that part's called", "item": ["hard"]}
-{"who": "customer", "act": "answer", "topic": "to/ask_detail/part", "part": "whole", "detail": 2, "voices": ["warm"], "channels": null, "moods": null, "text": "it's down at the one end there"}
-{"who": "customer", "act": "answer", "topic": "to/ask_detail/part", "part": "whole", "detail": 2, "voices": ["second_language"], "channels": null, "moods": null, "text": "on the side, I do not know the name of the part"}
-{"who": "customer", "act": "answer", "topic": "to/ask_detail/differs", "part": "whole", "detail": 2, "voices": null, "channels": null, "moods": null, "text": "it's the look of it, mostly", "sets": {"off": "look"}}
-{"who": "customer", "act": "answer", "topic": "to/ask_detail/differs", "part": "whole", "detail": 1, "voices": ["terse"], "channels": null, "moods": null, "text": "the look", "sets": {"off": "look"}}
+{"who": "customer", "act": "answer", "topic": "to/ask_detail/part", "part": "whole", "detail": 2, "voices": ["warm"], "channels": null, "moods": null, "text": "it's down at the one end there", "item": ["hard"]}
+{"who": "customer", "act": "answer", "topic": "to/ask_detail/part", "part": "whole", "detail": 2, "voices": ["second_language"], "channels": null, "moods": null, "text": "on the side, I do not know the name of the part", "item": ["hard"]}
 {"who": "customer", "act": "answer", "topic": "to/ask_detail/differs", "part": "whole", "detail": 2, "voices": ["plain"], "channels": null, "moods": null, "text": "it's the whole feel of it, it's a lot cheaper than it sounded", "sets": {"off": "quality"}, "item": ["!food", "!care", "!feed", "!liquid"]}
 {"who": "customer", "act": "answer", "topic": "to/ask_detail/differs", "part": "whole", "detail": 2, "voices": ["blunt"], "channels": null, "moods": null, "text": "the quality. the page makes it look like something else", "sets": {"off": "quality"}}
 {"who": "customer", "act": "answer", "topic": "to/ask_detail/differs", "part": "whole", "detail": 2, "voices": ["chatty"], "channels": null, "moods": null, "text": "a bit of everything, like it's a cousin of the one in the photo", "sets": {"off": "several"}, "rare": true, "item": ["!food", "!care", "!feed", "!liquid"]}
 {"who": "customer", "act": "answer", "topic": "to/ask_detail/differs", "part": "whole", "detail": 2, "voices": ["formal"], "channels": null, "moods": null, "text": "chiefly the quality, which does not correspond to the description", "sets": {"off": "quality"}}
-{"who": "customer", "act": "answer", "topic": "to/ask_detail/differs", "part": "whole", "detail": 2, "voices": ["anxious"], "channels": null, "moods": null, "text": "the way it looks, I think, unless it's my screen", "sets": {"off": "look"}}
-{"who": "customer", "act": "answer", "topic": "to/ask_detail/differs", "part": "whole", "detail": 2, "voices": ["warm"], "channels": null, "moods": null, "text": "it's just not what I saw in the picture", "sets": {"off": "look"}}
 {"who": "customer", "act": "answer", "topic": "to/ask_detail/differs", "part": "whole", "detail": 2, "voices": ["second_language"], "channels": null, "moods": null, "text": "the quality, it is not the same like on the page", "sets": {"off": "quality"}}
 {"who": "customer", "act": "answer", "topic": "to/ask_detail/went_by", "part": "whole", "detail": 1, "voices": null, "channels": null, "moods": null, "text": "the photo, mostly"}
 {"who": "customer", "act": "answer", "topic": "to/ask_detail/went_by", "part": "whole", "detail": 1, "voices": ["terse"], "channels": null, "moods": null, "text": "the photo"}
@@ -739,7 +735,7 @@
 {"who": "customer", "act": "ack", "topic": "to/empathise", "part": "whole", "detail": 1, "voices": ["terse"], "channels": null, "moods": null, "text": "ok"}
 {"who": "customer", "act": "ack", "topic": "to/empathise", "part": "whole", "detail": 1, "voices": ["terse"], "channels": null, "moods": null, "text": "sure"}
 {"who": "customer", "act": "ack", "topic": "to/empathise", "part": "whole", "detail": 2, "voices": ["blunt"], "channels": null, "moods": null, "text": "sorry doesn't fix it, but okay"}
-{"who": "customer", "act": "ack", "topic": "to/empathise", "part": "whole", "detail": 2, "voices": ["blunt"], "channels": null, "moods": null, "text": "all right, so what now?"}
+{"who": "customer", "act": "ack", "topic": "to/empathise", "part": "whole", "detail": 2, "voices": ["blunt"], "channels": null, "moods": null, "text": "all right, go on then."}
 {"who": "customer", "act": "ack", "topic": "to/empathise", "part": "whole", "detail": 1, "voices": ["chatty"], "channels": ["chat"], "moods": null, "text": "haha thanks, I'll survive"}
 {"who": "customer", "act": "ack", "topic": "to/empathise", "part": "whole", "detail": 1, "voices": ["chatty"], "channels": null, "moods": null, "text": "I'll live, I promise"}
 {"who": "customer", "act": "ack", "topic": "to/empathise", "part": "whole", "detail": 2, "voices": ["chatty"], "channels": ["phone"], "moods": null, "text": "Oh, it's fine, it's fine, worse things happen."}
@@ -767,7 +763,7 @@
 {"who": "customer", "act": "answer", "topic": "no_more", "part": "whole", "detail": 2, "voices": ["warm"], "channels": ["phone"], "moods": null, "text": "No, hon, that's all I needed."}
 {"who": "customer", "act": "answer", "topic": "no_more", "part": "whole", "detail": 1, "voices": ["second_language"], "channels": null, "moods": null, "text": "no, this is everything"}
 {"who": "customer", "act": "answer", "topic": "no_more", "part": "whole", "detail": 1, "voices": ["second_language"], "channels": null, "moods": null, "text": "no more questions"}
-{"who": "agent", "act": "confirm", "topic": "else", "part": "whole", "detail": 2, "voices": null, "channels": ["chat", "phone"], "moods": null, "text": "Anything else I can do for you?"}
+{"who": "agent", "act": "confirm", "topic": "else", "part": "whole", "detail": 2, "voices": null, "channels": ["chat", "phone"], "moods": null, "text": "[Anything else I can do for you|Anything else today|Is there anything more]?"}
 {"who": "agent", "act": "confirm", "topic": "else", "part": "whole", "detail": 1, "voices": null, "channels": ["chat", "phone"], "moods": null, "text": "Is there anything else?"}
 {"who": "agent", "act": "confirm", "topic": "else", "part": "whole", "detail": 2, "voices": ["warm"], "channels": ["chat", "phone"], "moods": null, "text": "[Is there anything else on your mind while I've got you|Anything else I can look at for you|Was there something else you wanted to ask]?"}
 {"who": "agent", "act": "confirm", "topic": "else", "part": "whole", "detail": 2, "voices": ["warm"], "channels": ["chat"], "moods": null, "text": "anything else I can help with?"}

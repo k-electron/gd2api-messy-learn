@@ -550,12 +550,19 @@ fit: cream|wash|wipes
 
 @ Diapers & Bathing ; diaper/tub
 fit: bathtub|potty
-? How big <is> the {item}, and how much does it hold?
-? t|{item} age?
-? f|For which age is the {item} intended?
+? Who is the {item} for, what age or weight?
+? t|{item} age? weight limit?
+? f|For which age or weight is the {item} intended?
 ? e|The {item} is for which age?
-? c|Our bathroom is a closet with a drain. How does the {item} store?
-= (hangs|holds|age_range|28 in|stands on)
+? c|He grows out of things between two loads of laundry. How long would the {item} last him?
+= holds up to (?P<x>\d+) lb
+> Up to {x} pounds. An age, they don't give.
+> It goes by weight, {x} pounds at the most. No age on the page.
+> w|There's no age on it, but it holds {x} pounds, so you've got a few years.
+> b|{x} pounds at most.
+> s|It holds up to {x} pounds. An age is not listed.
+> f|The limit is {x} pounds. No age is given.
+= (age_range)
 *
 
 @ Diapers & Bathing ; diaper/leak ; post

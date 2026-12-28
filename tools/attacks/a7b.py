@@ -9,7 +9,8 @@ A=table.build(base); print('built',time.time()-t0, A.frame.shape,flush=True)
 rng=np.random.default_rng(0)
 cut=int(table.asked_at([T])[0]); ok=np.flatnonzero(A.at<cut); late=ok[A.at[ok]>cut-150*86400]
 pick=np.unique(np.r_[rng.choice(ok,30000,False),late,ok[A.is_test[ok]]])
-ka=[A.keys[i] for i in pick]; fa=A.frame.iloc[pick].reset_index(drop=True); del A; gc.collect()
+from gd2.shop.said import Said
+ka=[A.keys[i] for i in pick]; fa=pd.concat([A.frame.iloc[pick].reset_index(drop=True),Said(base,A).columns(pick).reset_index(drop=True)],axis=1); print('said',time.time()-t0,fa.shape,(fa.filter(like='said_').notna()).mean().mean(),flush=True); del A; gc.collect()
 from datetime import datetime,timedelta
 later=lambda s,d:(datetime.fromisoformat(s)+timedelta(days=d)).isoformat(timespec='seconds')
 new=dict(tab); new['orders']=[o for o in tab['orders'] if o['ordered_at']<T]; keep={o['order_id'] for o in new['orders']}
@@ -44,8 +45,8 @@ for r in tab['product_months']:
     pm.append(r)
 new['product_months']=pm
 print('cases rewritten',n)
-B=table.build(st.make_store(new,None,path/'photos')); where=B.row_of
-fb=B.frame.iloc[[where[k] for k in ka]].reset_index(drop=True)
+SB=st.make_store(new,None,path/'photos'); B=table.build(SB); where=B.row_of; ix=np.array([where[k] for k in ka])
+fb=pd.concat([B.frame.iloc[ix].reset_index(drop=True),Said(SB,B).columns(ix).reset_index(drop=True)],axis=1)
 a,b=fa.to_numpy(),fb.to_numpy(); d=~((a==b)|(np.isnan(a)&np.isnan(b))|(np.abs(a-b)<=1e-4*(1+np.abs(a))))
 print('rows',len(ka),'cols',a.shape[1],'cells differing',d.sum(),'rows',d.any(1).sum())
 for j in np.argsort(-d.sum(0))[:15]:

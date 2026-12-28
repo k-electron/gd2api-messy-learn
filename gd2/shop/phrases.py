@@ -34,8 +34,17 @@ _FACTS = [(re.compile(topic), fact, value, re.compile(text, re.IGNORECASE)) for 
     (r".", "used", "no", r"never (used|opened)|\bunused|\bunopened|not used|haven't (touched|used)|hasn't been (opened|used)|\bsealed\b|(not|never|haven't|hasn't) opened|did not use it"
                          r"|tags are still on|haven't even broken the seal|put it right back|still closed|never cooked in it|as good as new|only opened the box|still in the box|stayed in the box$"),
     (r".", "used", "yes", r"used once|halfway across a parking|the first night|in the first wash|washed it the first|after (two uses|three runs)|in the middle of (a (cup|game|shave)|using|my back)|when I rinsed|\bused it\b|I've used|lasted|stopped working after|ordinary use|stopped day|couple of times|wore (it|them)"),
-    (r".", "opened", "no", r"still in (the|its) box|hasn't been opened|\bunopened|never (been )?opened|still (sealed|closed)|the seal\b.*\b(on|intact)|haven't even (opened|broken)|didn't even open"),
-    (r".", "opened", "yes", r"only opened|got it out\b|put it right back|took it out|tried (it|them) on|opened (it|the (box|package|bag|jar|can|tin|bottle|\{item\})|them)\b"),
+    (r".", "opened", "no", r"still in (the|its) box|hasn't been opened|\bunopened|never (been )?opened|never got around to|still (sealed|closed)|the seal\b.*\b(on|intact|unbroken|has not been broken)\b|haven't even (opened|broken)|didn't even open"
+                            r"|not (been )?opened|did(n't| not) open|^\[?(it's |it is |yes, )?sealed\b"),
+    (r".", "opened", "yes", r"only opened|got it out\b|put it right back|took it out|tried (it|them)\b|\bopen(ed)? (it|the (box|package|bag|jar|can|tin|bottle|wrapping|\{item\})|them|only)\b"
+                             r"|out of (the|its) (box|bag|package|wrapping)|had (it|them) (out|on)\b|unpacked|I've opened|used (it|once)\b|I've used|wore (it|them)|trying it out|opened, (but|not)|seal has been broken"
+                             r"|^\[?opened\b|laid (it )?flat|washed"),
+    # Where it is too small or too big. Who said "too short" does not say "tight all over" a moment later.
+    (r"^misfit|to/ask_detail/(tight|snug|big_where)", "fit", "all", r"everywhere|all over|all of it\b|all the way (a)?round|throughout|\boverall\b|every direction|\beverything\b|the length and the width|^both$"),
+    (r"^misfit|to/ask_detail/(tight|snug|big_where)", "fit", "length", r"\b(too|really|way too|much too) (short|long)\b|shorter|hits? the front|sleeves? (end|stop|cover|hang)|sleeves (cover|hang)|above the wrist|in the leg\b|don't reach|fold up twice|long and floppy|past the hands"
+                                                                    r"|cuffs shoot|hem is|toes, mainly|^toes$|chin$|in the body\b"),
+    (r"^misfit|to/ask_detail/(tight|snug|big_where)", "fit", "width", r"\b(too |really |so |just )?(tight|snug|narrow|loose|roomy|baggy|wide)\b|shoulders?\b|\bwaist|\bhips\b|chest|\bribs\b|won't close|can't (close|get it closed|move|get into)|zipper past|pull(s|ed)? across|pinch"
+                                                                   r"|dig in|digs in|cuts in|gapes|slides off|slips?\b|like a sausage|in the pictures?$|across the toes|spare fabric"),
     (r"defect|any|to/", "noticed", "first", r"day one|from the start|right out of the box|first (day|use|time)|before I even|(came|arrived) (damaged|broken|defective)"
                                             r"|with a (crack|flaw|defect)|on arrival|pre-broken|opened the package|the whole time|from the beginning"),
     (r"defect|any|to/", "noticed", "later", r"after about a week|\{days\} days|worked fine at first|acting up|day \{days\}|worse every day|first it was|halfway across a parking|the first night|in the first wash|washed it the first|after (two uses|three runs)|in the middle of (a (cup|game|shave)|using|my back)|when I rinsed"),
@@ -104,7 +113,7 @@ PLANTS = [(kind, re.compile(text, re.IGNORECASE)) for kind, text in (
     ("no_apps", r"without an app|don't (want|use) apps"), ("mouthing_toddler", r"toddler|chok(e|ing)|in (his|her|their) mouth"), ("sleeping_baby", r"\bbaby\b|\bnap(s|ping)?\b"),
     ("heavy_chewer", r"chewer|(he|she|your dog) chews"), ("big_dog", r"(big|large) dog"), ("picky_cat", r"(picky|fussy) cat|your cat"),
     ("helps_parent", r"your (mother|father|mom|dad|parents?)\b"), ("low_vision", r"eyesight|large print|your eyes|low vision"), ("back_injury", r"your back\b|bad back"),
-    ("wrist_injury", r"\bwrist"), ("hates_assembly", r"(hate|don't like|not up for).*(assembl|putting)"), ("hates_synthetics", r"polyester|synthetic"),
+    ("wrist_injury", r"\bwrist"), ("hates_assembly", r"(\bhate|don't like|not up for).*(assembl|putting)"), ("hates_synthetics", r"polyester|synthetic"),
     ("no_plastic_food", r"plastic"), ("partner_vetoes", r"your (partner|husband|wife|spouse)"), ("orders_to_compare", r"(order|bought) (two|both).*(compare|keep)"),
     ("one_event", r"wedding|one (night|evening|event)|just for the (event|party)"),
 )]
@@ -126,7 +135,7 @@ def _facts(line: dict[str, Any]) -> dict[str, str]:
         for topic, fact, value, text in _FACTS:
             if fact not in found and topic.search(about) and text.search(line["text"]):
                 found[fact] = value
-    if line["act"] == "give_circumstance" and line.get("link") != "side" and "used" not in found:
+    if (line["act"] == "give_circumstance" and line.get("link") != "side" or line["act"] == "ask_policy" and line["who"] == "customer") and "used" not in found:
         found |= {fact: value for topic, fact, value, text in _FACTS if fact == "opened" and value == "yes" and text.search(line["text"])}
     if line["who"] == "agent" and line["act"] == "advise" and line["topic"] == "advice":
         found.setdefault("about", "which")
@@ -690,6 +699,19 @@ _HALF = {"leg", "toe", "neck", "rise", "sleeve", "heel", "waist", "fit", "free",
 _STOCK = {("cast", "iron"), ("cold", "brew"), ("moc", "toe"), ("rope", "toys")}  # words that stay together
 
 
+_CALLED = {name: name for name in (  # where the last two or three words would be nonsense: "chip cookies", "the fun"
+    "down alternative comforter", "oat bars", "whole bean coffee", "paddle board", "building bricks", "chocolate chip cookies", "hairball gel", "curl cream", "cat dry food",
+    "internal frame backpack", "watercolor half pans", "buckwheat hull pillow", "stretch mark cream", "walking pad treadmill", "blood pressure monitor", "diaper rash cream", "meal replacement shakes",
+    "barbecue rub sampler", "marble run construction set", "shawl collar cardigan")} | {
+    "multivitamin": "multivitamin", "OLED 4K TV": "OLED TV", "QLED 4K": "QLED TV", "paddle board": "paddle board set", "vitamin c serum": "vitamin C serum", "noise cancelling headphones": "noise cancelling headphones",
+    "hairball control gel": "hairball gel", "curl defining cream": "curl cream", "dress derby": "derby shoes", "first flush darjeeling": "Darjeeling tea", "cu ft microwave": "microwave", "fun size candy": "candy mix",
+    "ceremonial grade matcha": "matcha", "loose leaf tin": "loose leaf tea", "low-light houseplant trio": "houseplant trio", "salted caramels": "salted caramels", "smartphone pro": "smartphone",
+    "surround system": "surround sound system", "travel system stroller": "stroller", "2-person tent": "tent", "kettle chips": "kettle chips", "canned soup": "canned soup", "vitamin c 1000": "vitamin C tablets",
+    "vitamin d3": "vitamin D", "sparkling water": "sparkling water", "oat bars": "oat bars", "varr": "game"}
+_CALLS = re.compile("|".join(map(re.escape, sorted(_CALLED, key=len, reverse=True))), re.IGNORECASE)
+_BY_WORDS = {key.lower(): name for key, name in _CALLED.items()}
+
+
 def spoken_name(product: dict[str, Any]) -> str:
     """What a person would call it: "Women's Half-Zip Fleece Pullover" is "fleece pullover"."""
     title = product.get("title") or ""
@@ -697,6 +719,8 @@ def spoken_name(product: dict[str, Any]) -> str:
         return "book"
     if product.get("subcategory") == "Games & Puzzles" and re.search(r"\bGame\b", title):
         return "game"
+    if known := _CALLS.search(title):
+        return _BY_WORDS[known[0].lower()]
     name = re.split(r",| with | - |:|\(| for | in (?=Four|Three|Two)", title)[0]
     name = _WHOSE.sub("", _WHOSE.sub("", name.strip()))
     words = name.split()

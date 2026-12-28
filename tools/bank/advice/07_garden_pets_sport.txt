@@ -101,13 +101,47 @@ fit: shears|loppers|pruner|trowel|tool set
 
 @ Gardening ; gar/where
 fit: bed|planters|kit|seeds|houseplant|lights|light|mix|herb
-? Where does the {item} need to stand, sun or shade?
+? Where can I put the {item}, inside or out?
 ? t|{item} indoor or outdoor
 ? f|<Is> the {item} intended for indoors or outdoors?
 ? e|The {item} is for inside or outside?
+? c|I've got a balcony, a window and no plan. Where would the {item} go?
+= (indoor|windowsill)
+> Inside. "{detail}".
+> That's an indoor thing. The page says "{detail}".
+> w|Inside, so you won't even need a yard. "{detail}".
+> b|Inside. "{detail}".
+> s|It is for indoors. The listing states "{detail}".
+> f|Indoors. The listing reads "{detail}".
+= (outdoor|garden (beds|paths)|pots and beds)
+> Outside. "{detail}".
+> Outdoors, going by the page. "{detail}".
+> w|That one belongs outside. "{detail}".
+> b|Outside. "{detail}".
+> s|It is for outdoors. The listing states "{detail}".
+> f|Outdoors. The listing reads "{detail}".
+- where it goes
+
+@ Gardening ; gar/sun
+fit: seeds|houseplant|lights|light|herb|planters
+? Where does the {item} need to stand, sun or shade?
+? t|{item} full sun?
+? f|How much light does the {item} require?
+? e|The {item} needs sun?
 ? c|I've got a north window and a lot of optimism. Would the {item} do anything there?
-= (indoor|outdoor|full sun|low light|windowsill|pots and beds)
-*
+= low light
+> Shade is fine. "{detail}".
+> No direct sun needed, "{detail}".
+> w|You can keep it away from the window, "{detail}".
+> b|Shade's fine. "{detail}".
+> s|It does not need full sun. The listing states "{detail}".
+> f|Little light will do. The listing reads "{detail}".
+= full sun
+> Sun, and a lot of it. "{detail}".
+> In the sun. The page says "{detail}", so not under a tree.
+> b|Sun. "{detail}".
+> s|It needs sun. The listing states "{detail}".
+> f|In the sun. The listing reads "{detail}".
 - light
 
 @ Gardening ; gar/start
@@ -183,7 +217,7 @@ fit: grill|smoker|griddle
 *
 
 @ Grills & Outdoor Cooking ; gril/fuel
-fit: grill|smoker|griddle|charcoal
+fit: grill|smoker|griddle
 ? What does the {item} burn?
 ? t|{item} gas or charcoal
 ? f|Which fuel does the {item} use?
@@ -466,7 +500,7 @@ fit: drill|saw|vacuum|lock|staple|alarm|flashlight
 
 @ Birds ; bird/mount
 ? How does the {item} go in the cage?
-fit: perches|toys|cuttlebone|cage
+fit: perches|toys|cuttlebone
 ? t|{item} how to attach
 ? f|How is the {item} attached?
 ? e|How I put the {item} in the cage?
@@ -1330,12 +1364,12 @@ fit: tights|shorts|cap|vest
 
 @ Running ; run/pad ; both
 fit: treadmill
-? How fast does the {item} go, and is it loud?
-? t|{item} speed
-? f|What speeds does the {item} reach?
-? e|How fast is the {item}?
-? c|I'd be walking through conference calls. How fast and how loud is the {item}?
-= (mph|dB)
+? How loud is the {item}?
+? t|{item} noise
+? f|What is the noise level of the {item}?
+? e|The {item} is loud?
+? c|I'd be walking through conference calls. How loud is the {item}?
+= (dB)
 *
 
 @ Running ; run/lace ; post
@@ -1538,7 +1572,7 @@ fit: hoop|net|volleyball
 fit: paddle|glove|ball
 ? How does the {item} feel, heavy or light?
 ? t|{item} weight
-? f|What are the weight and handle size of the {item}?
+? f|What does the {item} weigh?
 ? e|The {item} is heavy?
 = (weighs|handle|stiff)
 *

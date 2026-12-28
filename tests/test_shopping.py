@@ -229,3 +229,17 @@ def test_people_ask_about_products_that_their_facts_concern():
 def test_ids_are_long_enough_for_a_whole_shop():
     assert len({shopping.opaque("O", n) for n in range(200_000)}) == 200_000
     assert len(shopping.opaque("O", 1)) == 11
+
+
+def test_a_missing_part_decides_only_where_nothing_is_wrong_with_the_thing():
+    shelf = fake_world().shelf
+    for i, p in enumerate(shelf.products):
+        for cause in ("defect", "not_as_described", "late"):
+            assert "incomplete" not in shopping.denials(shelf, i, cause, 0.0, False)
+        assert ("incomplete" in shopping.denials(shelf, i, "regret", 0.0, False)) == (p.category in shopping.PARTS and shelf.has_parts[i])
+    novel = next(i for i, p in enumerate(shelf.products) if p.subcategory == "Fiction")
+    assert not shelf.has_parts[novel]
+
+
+def test_news_is_told_far_more_often_than_what_the_shop_never_heard_of():
+    assert shopping.TELL["over"][0] > shopping.TELL["ended"][0] + shopping.TELL["ended"][1] and shopping.TELL["over_passing"] < shopping.TELL["over"][0]

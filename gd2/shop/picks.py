@@ -29,7 +29,7 @@ from .shopping import (
     clock,
     opaque,
 )
-from .wants import stream
+from .wants import SAME_ROOF, Shelf, stream
 
 TEST = (date(2026, 9, 1), date(2027, 1, 1))  # the test period, end not included
 PAST = (date(2025, 9, 1), date(2026, 9, 1))
@@ -43,6 +43,7 @@ HARD = 0.8  # share of the pairs whose partner told something that sounds releva
 HARMLESS = 0.65  # how often such a partner is first sought among those for whom it is true and harmless, and not somebody else's problem
 KIND_TELLS = 0.54  # how well the kind of circumstance alone may tell the sides of the hard pairs apart (AUROC); pairs are dropped until it is so,
 LOPSIDED = 0.75  # and until no kind (of 8 or more) is on one side more often than this
+PICTURED = 1.0  # cost of a partner who differs in whether they ever sent a photo of a circumstance
 TRIED, LOOKED_AT = 25, 40  # products per customer, and candidates checked in detail
 TWIN_DAYS = (date(2026, 9, 5), date(2026, 12, 20))
 
@@ -75,6 +76,12 @@ def showed_only(h: History) -> bool:
     day = twin_day(h)
     told = told_by(h, datetime.combine(day, datetime.min.time()))
     return any(hows == {"photo"} and still(h, k, day) for k, hows in told.items())
+
+
+def pictures(h: History) -> list[str]:
+    """When they sent a photo that shows a circumstance of theirs, whatever it bears on: the ends of those conversations."""
+    shows = {x.photo_id for x in h.scenes if x.shows == "circumstance"}
+    return sorted(t["ended_at"] for t in h.talks if any(shows & {*m["photos"]} for m in t["messages"]))
 
 
 def told_when_refused(h: History) -> list[str]:
@@ -141,6 +148,34 @@ def still(h: History, kind: str, day: date) -> bool:
     return any(c.kind == kind and active(c, day) for c in h.person.circumstances)
 
 
+def unsaid(h: History, at: datetime) -> list[str]:
+    """What the shop had been told and is over by then, without a word that it is: nobody who reads the store can know."""
+    return [k for k, hows in told_by(h, at).items() if "ended" not in hows and not still(h, k, at.date())]
+
+
+def over(h: History, at: datetime) -> list[str]:
+    """What they have said is over. Some products are no good buy for that very reason: `Shelf.after`."""
+    return [k for k, hows in told_by(h, at).items() if "ended" in hows]
+
+
+def shaky(h: History, at: datetime) -> list[str]:
+    """True of them, but whoever reads on may think it is over: they have since said that they moved, or that the dog died, and not come back to it."""
+    said = [x for x in h.told if x.at < at]
+    last = {k: max((x.at for x in said if x.kind == k and x.how != "ended"), default=None) for k in {x.kind for x in said}}
+    out = {k for group in SAME_ROOF for k in group & last.keys() if last[k] and any(x.how == "ended" and x.kind in group and x.at > last[k] for x in said)}
+    return sorted(k for k in out if still(h, k, at.date()))
+
+
+def in_doubt(h: History, shelf: Shelf, at: datetime) -> np.ndarray:
+    """Products on which no pair with this customer may rest, because what the store says of them does not settle whether it is a bad buy."""
+    out = np.zeros(len(shelf.products), dtype=bool)
+    for k in (*unsaid(h, at), *shaky(h, at)):
+        out |= shelf.concerns[k]
+    for k in over(h, at):
+        out |= shelf.after[k]
+    return out
+
+
 def _days(at: datetime | str) -> float:
     return (datetime.fromisoformat(at) if isinstance(at, str) else at).timestamp() / 86400
 
@@ -153,9 +188,11 @@ class Side:
         self.h, self.shopper, start = h, Shopper(h.person, world), datetime.combine(TWIN_DAYS[0], datetime.min.time())
         fit = self.shopper.wants.fit(TWIN_DAYS[0])
         fine = (fit >= 0.13) & (s.price < 4 * self.shopper.wants.comfort) & np.array([k != "child" for k in s.size_kind])
+        self.late = datetime.combine(TWIN_DAYS[1], datetime.max.time())
+        fine &= ~(in_doubt(h, s, start) & in_doubt(h, s, self.late))  # roughly; `_match` looks at the day itself
         fine[list({x.i for o in h.orders for x in o.lines if o.at < start})] = False
         self.fine = fine
-        self.told = told_by(h, start)
+        self.told, self.pictures = told_by(h, start), pictures(h)
         now = {c.kind for c in h.person.circumstances if c.until is None or c.until > TWIN_DAYS[0]}
         self.touchy = now | set(told_by(h, datetime(2100, 1, 1))) | {x.kind for x in h.hearsay}  # every kind that is true of them or that they spoke of
 
@@ -198,9 +235,11 @@ class _Crowd:
         self.kin = np.array([[float(category.get(a) == category.get(b)) for b in range(len(s.subs))] for a in range(len(s.subs))])  # same category
         self.offers = {what: np.zeros_like(self.fine) for what in ("harmless", "ended", "other_person", "subject")}  # roughly: `partner_of` decides
         for n, x in enumerate(sides):
+            for k in over(x.h, x.late):
+                self.offers["ended"][n] |= safe[k] | s.clash_of[k]
             for k, hows in x.told.items():
-                now = "ended" not in hows and still(x.h, k, TWIN_DAYS[1])
-                self.offers["harmless" if now else "ended"][n] |= safe[k] if now else safe[k] | s.clash_of[k]
+                if "ended" not in hows and still(x.h, k, TWIN_DAYS[1]):
+                    self.offers["harmless"][n] |= safe[k]
                 self.offers["subject"][n] |= safe[k] | s.clash_of[k]
             for x_ in x.h.hearsay:
                 self.offers["other_person"][n] |= safe[x_.kind] | s.clash_of[x_.kind]
@@ -257,7 +296,9 @@ def twins(histories: Iterable[History], world: World, most: int) -> list[tuple[P
 
     The partner is sought first among those with nothing but old news on the subject; then among those who told something true and harmless,
     or somebody else's problem; and last, for the rest, among those who never came near it. A product is left out if it is open to debate
-    whether it suits a kind that is true of either, or that either spoke of. No count may give the sides away: see `_costs`."""
+    whether it suits a kind that is true of either, or that either spoke of,
+    or if it has to do with something they told that is over without their having said so: see `in_doubt`.
+    Who told by a photo alone first seeks a partner who has also sent a photo of a circumstance, or the mere sight of a home among the photos would give the side away. No count may give the sides away: see `_costs`."""
     rng, everyone = stream("draw", "twins"), sorted(histories, key=lambda h: h.person.person_id)
     sides = [x for x in (Side(h, world) for h in everyone if h.states[-1] != "gone") if x.h.talks and len(x.h.orders) >= 2]
     if not sides:
@@ -267,6 +308,10 @@ def twins(histories: Iterable[History], world: World, most: int) -> list[tuple[P
     rng.shuffle(queue)
     queue.sort(key=lambda x: 0 if showed_only(x.h) else 1 if told_when_refused(x.h) else 2)  # the rarest choose first
     first = {id(x): rng.random() < HARMLESS for x in queue}
+    shown = [x for x in queue if showed_only(x.h)]
+    for spend in (False, True):  # in the end even on those who could have had a pair of their own by a photo alone
+        for what in ("ended", "harmless", "other_person"):
+            maker.go(shown, what, pictured=True, spend=spend)
     maker.go(queue, "ended")
     for turn in (True, False):
         maker.go([x for x in queue if first[id(x)]], "harmless" if turn else "other_person")
@@ -287,13 +332,14 @@ class _Maker:
         self.lean: Counter[str] = Counter()  # by kind: clash sides minus partners, among the hard pairs
         self.drift: dict[Any, np.ndarray] = {}  # by group: how often the clash side had more of something, minus how often it had less
         self.looks: dict[date, Look] = {}
-        self.rare = np.array([showed_only(x.h) or bool(told_when_refused(x.h)) for x in crowd.sides])  # too few to be spent as partners
+        self.pleaded = np.array([bool(told_when_refused(x.h)) for x in crowd.sides])
+        self.rare = self.pleaded | np.array([showed_only(x.h) for x in crowd.sides])  # too few to be spent as partners
 
-    def go(self, queue: list[Side], what: str, most: float = math.inf) -> None:
+    def go(self, queue: list[Side], what: str, most: float = math.inf, pictured: bool = False, spend: bool = False) -> None:
         for a in queue:
             if len(self.found) >= most:
                 return
-            if not self.used[self.number[id(a)]] and (m := self._match(a, what)):
+            if not self.used[self.number[id(a)]] and (m := self._match(a, what, pictured, spend)):
                 self.found.append(m)
                 self.used[[self.number[id(m.a)], self.number[id(m.b)]]] = True
                 self.count[m.i] += 1
@@ -301,7 +347,8 @@ class _Maker:
                     self.lean.update(m.clash)
                     self.lean.subtract(m.theirs)
 
-    def _match(self, a: Side, what: str) -> Match | None:
+    def _match(self, a: Side, what: str, pictured: bool, spend: bool) -> Match | None:
+        """`pictured`: only for what a photo alone told, and only with somebody who has sent a photo of a circumstance too."""
         rng, crowd, s = self.rng, self.crowd, self.crowd.shelf
         day = twin_day(a.h)
         start = datetime.combine(day, datetime.min.time())
@@ -309,14 +356,15 @@ class _Maker:
         kinds = [k for k, hows in told.items() if "ended" not in hows and still(a.h, k, day)]
         if shown := [k for k in kinds if told[k] == {"photo"}]:
             kinds = shown
-        elif refused := [k for k in told_when_refused(a.h) if k in kinds and (s.clash_of[k] & a.fine & s.on_sale(day)).any()]:
+        elif refused := [k for k in told_when_refused(a.h) if k in kinds and (s.clash_of[k] & a.fine & s.on_sale(day) & ~in_doubt(a.h, s, start)).any()]:
             kinds = refused
         if not kinds:
             return None
         if day not in self.looks:
             self.looks[day] = crowd.look(day)
         look = self.looks[day]
-        wanted = np.max([s.clash_of[k] for k in kinds], axis=0) * a.fine * s.on_sale(day) * np.sqrt(a.shopper.wants.base(day) * s.season(day, 1.0, 0.0))
+        open_ = ~in_doubt(a.h, s, start)
+        wanted = np.max([s.clash_of[k] for k in kinds], axis=0) * a.fine * open_ * s.on_sale(day) * np.sqrt(a.shopper.wants.base(day) * s.season(day, 1.0, 0.0))
         goods = []
         while wanted.sum() > 0 and len(goods) < TRIED:
             i = rng.choices(range(len(wanted)), wanted.tolist())[0]
@@ -329,8 +377,13 @@ class _Maker:
             return None
         n, columns = self.number[id(a)], np.array([g[0] for g in goods])
         counts = np.expm1(look.size[:, :2] * (0.8, 0.5))
-        alike = ~self.used & ~self.rare & (look.photos == look.photos[n]) & (look.refused == look.refused[n])
+        has = np.array([bool(x.pictures) and x.pictures[0] < start.isoformat() for x in crowd.sides])
+        alike = ~self.used & ~(self.pleaded if spend else self.rare) & (look.photos == look.photos[n]) & (look.refused == look.refused[n])
         alike &= _similar(counts[:, 0], counts[n, 0]) & (_similar(counts[:, 1], counts[n, 1]) | (abs(counts[:, 1] - counts[n, 1]) <= 1)) & (counts[:, 1] > 0.5)
+        if pictured:
+            if not shown:
+                return None
+            alike &= has
         alike[n] = False
         rows = np.flatnonzero(alike)
         spots = np.ix_(rows, columns)
@@ -340,6 +393,7 @@ class _Maker:
         group = what, bool(shown), bool(look.refused[n])
         drift = self.drift.setdefault(group, np.zeros(look.size.shape[1] + 3))
         costs, more = _costs(look, n, rows, s.sub[columns], drift)
+        costs += PICTURED * (has[rows] != has[n])[:, None]
         costs = np.where(can, costs, np.inf) + 0.3 * np.arange(len(columns)) / len(columns)  # what they want most came first
         best: tuple[float, Match, np.ndarray] | None = None
         for spot in np.argsort(costs, axis=None)[:LOOKED_AT]:
@@ -351,7 +405,7 @@ class _Maker:
             if not fits or b.shopper.bearing(i, theirs, day)[0] or (s.unclear(i, size) | s.unclear(i, theirs)) & (a.touchy | b.touchy):
                 continue
             partner, heard = partner_of(b.h, b.shopper, i, theirs, start)
-            if partner != what:
+            if partner != what or in_doubt(b.h, s, start)[i]:
                 continue
             tilt = np.mean([self.lean[k] for k in clash]) - (np.mean([self.lean[k] for k in heard]) if heard else 0)
             cost = costs[r, c] + (0.0 if what == "silent" else 0.35 * float(np.clip(tilt, -12, 12)))
@@ -434,11 +488,12 @@ def on_subject(h: History, shopper: Shopper, i: int, size: str | None, at: datet
 
 def partner_of(h: History, shopper: Shopper, i: int, size: str | None, at: datetime) -> tuple[str, list[str]]:
     """What somebody for whom the product is fine had told that sounds relevant to it, and the kinds. The first that holds:
-    harmless: true of them, but no problem here. ended: over by now. other_person: somebody else's. silent: nothing."""
+    harmless: true of them, but no problem here. ended: over by now, and they said so. other_person: somebody else's. silent: nothing."""
     near, ended = on_subject(h, shopper, i, size, at)
     told = told_by(h, at)
     if own := [k for k in near if k in told]:
         return "harmless", own
+    ended = [k for k in ended if "ended" in told[k]]
     return ("ended", ended) if ended else ("other_person", near) if near else ("silent", [])
 
 
@@ -461,12 +516,14 @@ def truth_of(pick: Pick, shopper: Shopper) -> dict[str, Any]:
     hows = set().union(*(told[k] - {"ended"} for k in x.clash if k in told)) if any(k in told for k in x.clash) else set()
     how = None if not hows else "both" if len(hows) > 1 or "both" in hows else next(iter(hows))
     subject = set(x.clash) or set(near)
-    unclear = [k for k in shopper.shelf.unclear(x.i, x.size) if told.get(k, set()) - {"ended"} and still(h, k, pick.as_of.date())]
+    shelf = shopper.shelf
+    unclear = {k for k in shelf.unclear(x.i, x.size) if told.get(k, set()) - {"ended"} and still(h, k, pick.as_of.date())}
+    unclear |= {k for k in over(h, pick.as_of) if shelf.after[k][x.i]} | {k for k in shaky(h, pick.as_of) if shelf.concerns[k][x.i]}
     return {
         "id": pick.id, "set": pick.set, "person_id": h.person.person_id, "p_return": round(x.p, 6), "returned": x.returned,
         "cause": x.cause if x.returned else None, "clash": sorted(x.clash), "told": sorted(k for k, how in told.items() if how - {"ended"}),
-        "told_how": how, "told_in_denied": in_denied(h, subject, pick.as_of), "told_in_unsent": in_unsent(h, subject, pick.as_of),
-        "ended": ended, "near_miss": near, "unclear": sorted(unclear), "relationship": pick.state, "twin_id": pick.twin_id, "partner": pick.partner,
+        "told_how": how, "shown_photo": any(t < pick.as_of.isoformat() for t in pictures(h)), "told_in_denied": in_denied(h, subject, pick.as_of), "told_in_unsent": in_unsent(h, subject, pick.as_of),
+        "ended": ended, "ended_unsaid": [k for k in ended if "ended" not in told[k]], "near_miss": near, "unclear": sorted(unclear), "relationship": pick.state, "twin_id": pick.twin_id, "partner": pick.partner,
         "weight": pick.weight, "terms": {k: round(v, 5) for k, v in x.terms.items()},
     }  # fmt: skip
 

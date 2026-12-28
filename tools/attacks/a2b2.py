@@ -11,7 +11,8 @@ rng=random.Random(5)
 O={o['order_id']:o for o in tab['orders']}
 ends={}
 if mode=='cust':
-    for c in tab['checkouts']: ends[c['customer_id']]=(c['as_of'],c)
+    sh=list(tab['checkouts']); rng.shuffle(sh)
+    for c in sh: ends[c['customer_id']]=(c['as_of'],c)   # one of their test orders, at random
     for p in tab['past']:
         o=O[p['order_id']]
         if o['customer_id'] not in ends: ends[o['customer_id']]=(o['ordered_at'],st.past_checkout(base,(p['order_id'],p['line_id'])))
@@ -20,14 +21,17 @@ else:
     import itertools
     todo=[c for c in tab['checkouts'] if c['as_of'][:7]==T]+[st.past_checkout(base,k) for k in base.past if O[k[0]]['ordered_at'][:7]==T]
     for o in tab['orders']: ends[o['customer_id']]=(T+'-01T00:00:00',None)
+chg=collections.Counter()
 before_=lambda s,e: s<e
 new=dict(tab); cust=lambda oid:O[oid]['customer_id']
 END='2030-01-01'
 from datetime import datetime,timedelta
 def later(s,d): return (datetime.fromisoformat(s)+timedelta(days=d)).isoformat(timespec='seconds')
-new['orders']=[o for o in tab['orders'] if o['ordered_at']<=ends.get(o['customer_id'],(END,))[0]]   # keep the past order itself
+isp={k:('/' in v[1]['checkout_id']) if v[1] else True for k,v in ends.items()}
+new['orders']=[o for o in tab['orders'] if (o['ordered_at']<ends.get(o['customer_id'],(END,))[0] or (o['ordered_at']==ends.get(o['customer_id'],(END,))[0] and isp.get(o['customer_id'],True)))]
+chg['orders dropped']=len(tab['orders'])-len(new['orders']) if 'chg' in globals() else 0   # keep the past order itself
 keep={o['order_id'] for o in new['orders']}
-dec=base._decided; R=[];chg=collections.Counter()
+dec=base._decided; R=[]
 convs=[]
 for c in tab['conversations']:
     e=ends.get(c['customer_id'],(END,))[0]

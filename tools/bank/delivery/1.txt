@@ -20,7 +20,7 @@ T.c | I've got the tracking page open in one window and you in the other. It was
 T.w | Hi there, I know it's not your fault, but my {item} should've come by {promised}. Could you take a look?
 T.w | Hey, sorry to bother you. I'm a bit past the date on my {item} and wondered if you could see anything.
 T.a | My {item} was due {promised} and I'm getting worried it's lost. Can you check, please?
-T.a | I keep refreshing the page and nothing changes. It should've been here by {promised}. Did I put in a wrong address?
+T.a | I keep refreshing the page and nothing changes. It should've been here by {promised}, and I'm getting nervous.
 T.f | My order was promised for {promised} and has not arrived. Could you tell me where it is?
 T.f | I am writing about my {item}. The delivery date of {promised} has passed. What is the status?
 T.f | I have not received my {item}, which was due on {promised}. Please advise.
@@ -55,10 +55,29 @@ S.f!up | You have every reason to be displeased. I apologize.
 B | Did you get any message from the carrier, a card or a text?
 B | Have they tried to deliver, that you know of?
 B | Any card on the door, or a text from the driver?
+B | Has the driver left you anything, a slip or a sticker?
+B | Did anything come from the carrier, an email maybe?
+B | Has there been any sign of them at your door so far?
+B | Anything in the mailbox from them, like one of those cards?
+B | Did they send you a new date, by any chance?
+B | Do you know if they've been at your door already?
+B | Before I look, has the carrier been in touch with you at all?
+B | Have you heard from the driver?
 B.w | Just so I don't miss anything, has the driver left you a note anywhere?
+B.w | Let me look. Did they leave you a little card or anything while you were out?
+B.w | One quick question while I look: did the carrier write to you at all?
 B.b | Any card or text from the driver?
+B.b | Heard from the carrier?
+B.b | Did they leave a card?
+B.y | Did they leave you one of their little cards, or not even that?
+B.y | Has the carrier said anything, or are they keeping quiet?
+B.x | Is there a card on the door, or a text with a tracking link? If they tried once, there'd be one of the two.
+B.s | Have you received a notice from the carrier, such as a card or a text message?
+B.s | Could you tell me whether the carrier has contacted you?
 B.s | May I ask whether the carrier has left you a message?
 B.f | May I ask whether you have had any notice from the carrier?
+B.f | Has the driver perhaps left a card at your door?
+B.f | Have you received any word from the carrier in the meantime?
 R none | No, nothing.
 R none | Nope. No card, no text.
 R none | Not that I've seen. I checked the mailbox too.
@@ -70,6 +89,14 @@ R.f none | No, I have received nothing from them.
 R.e none | No, I have no message.
 E | It's moving, just slowly. The last scan was this morning, one stop before {city}.
 E | I see it. It sat for a couple of days and got scanned again today.
+E | There it is. It stood still over [the last few days|a couple of days], and as of this morning it's moving again.
+E | Okay, I've got it here. No scan for two days, and then a fresh one today.
+E | It was left behind at a sorting center, and it went out on a truck again [this morning|last night].
+E | It's on the road. It lost its place in line for a day or two, and there's a new scan from today.
+E | It left our warehouse on time. After that it got held up, and the next scan is from this morning.
+E | The carrier has it, and it's [two stops|one stop] from {city}. The scan's a few hours old.
+E | Right, it's late, and it's moving. Somebody scanned it today.
+E | It got as far as the sorting center before {city}, and it's been waiting there for a truck. Today's scan says it's out of there.
 E | Okay, it's in your state. It missed a truck, by the look of it, and it's back on the road now.
 E | So it left us on time and then lost a couple of days at a sorting center. It was scanned again [last night|this morning].
 E | The carrier has it as "in transit", with a scan from [today|last night].
@@ -78,31 +105,61 @@ E | I've got a scan from this morning, so somebody had it in their hands today.
 E | Tracking says "delayed, on the way". The last stop is about a day from {city}.
 E.w | Good news first, it's not lost. It was scanned this morning, not too far from you.
 E.w | Found it! It took a detour, poor thing, but it's headed your way again.
+E.w | There it is. It had a rest at a sorting center, longer than it should've, and today it's on its way to you.
+E.w | I can see it, and it's moving. It was scanned again today, so it hasn't been forgotten.
 E.b | Last scan today. It's moving.
 E.b | It's one stop out from {city}.
+E.b | Held up two days. Scanned again today.
+E.b | On the road. New scan this morning.
 E.y | It went to the wrong hub. Happens more than it should. It's moving again as of today.
+E.y | It took two days off at a sorting center, nobody asked me. It's back at work as of this morning.
+E.y | It's seen more of the state than it needed to. There's a scan from today, and it's pointing the right way.
 E.x | It missed the connection at the sorting center, so it lost two days there. The scan from this morning puts it back in the line.
+E.x | It came in after the last truck had left, so it waited for the next one, and then for the one after. The departure scan is from today.
+E.x | There's a gap of two days between the last two scans. That's a trailer nobody unloaded. The newest scan is from this morning.
 E.s | I have checked the tracking. The package is in transit and was last scanned this morning.
 E.s | According to the carrier, the package is delayed but moving. The last scan is from today.
+E.s | The package was held at a sorting center for two days. It was scanned again today.
+E.s | I can see the package in the system. It is late, and it is on its way to {city}.
 E.f | The tracking shows a scan from this morning. The package is under way, though late.
+E.f | The package was held for two days, and it was scanned again this morning.
+E.f | It has been delayed at a sorting center. The latest scan is from today, so it is moving.
 E.f | It appears the package was misrouted and has since been put right. It was scanned today.
 D | It should be with you in a day or two. If you paid for express, you get that back.
 D | I'd expect it tomorrow, the day after at the latest. If it stops moving for seven days, we call it lost and send a new one.
 D | Give it two more days. If it's still not there, write to me and I'll take it up with the carrier.
 D | I can't make the truck go faster, but I've put a note on the order, so if it isn't there in two days, you won't have to explain it all again.
 D | You don't have to do anything, it'll come to your door. Two days, I'd say.
+D | You can leave it to me from here. I'd say two days, and if it takes longer, I'll chase them.
+D | No need to call anybody. It should turn up tomorrow or the day after.
+D | It'll be a day or two. You don't have to stay home for it, they leave it at the door.
+D | The address is right and it's on the way, so there's nothing for you to fix. Give it two days.
+D | I'd say the day after tomorrow. If I'm wrong, write to me and I'll get on to the carrier.
+D | It's coming, and it'll take about two more days. The express fee goes back to you if you paid one.
+D | Just let it come. If it isn't there in two days, answer here and I'll take it from there.
 D | It looks like tomorrow. And we missed the date, so express shipping comes off if you paid for it.
 D | I've asked the carrier to keep an eye on it. You'll get a text or an email the morning it's on the truck.
 D | Nothing to do on your end. If there's no new scan by the end of the week, tell me and we'll go from there.
 D.w | Hang in there, it's close. A day or two, and if it isn't, you come right back to me.
 D.w | I'll keep the order open on my side and look again tomorrow. You go do something nicer than watching a tracking page.
+D.w | You've done your part, the rest is on us. It should be with you in two days or so.
+D.w | Don't stay home on account of it, they'll leave it at the door. I'd think it's there by the day after tomorrow.
 D.b | One or two days. Express fee goes back to you if you paid it.
 D.b | Should be there tomorrow. If not, write back.
+D.b | Nothing to do for you. Two days.
+D.b | Two more days. After that, tell me.
 D.y | Two days, most likely. I'd love to give you an hour, but they don't give me one either.
+D.y | It'll find you. Two days, and you don't have to do a thing.
+D.y | Two days, going by how they usually do. If they take three, you write to me and I write to them.
 D.x | From that hub it's normally a night to {city}, then the local truck. So tomorrow or the day after.
+D.x | It still has to go through the local depot, and that's one night. After that it's on a truck to you, so count on two days.
 D.s | Please allow two more days. If you paid for express shipping, that charge will be returned.
+D.s | You do not need to do anything. The package should be delivered within two days.
+D.s | No action is needed from you. Please allow up to two days for the delivery.
 D.s | The package should arrive within two days. If it does not, please contact us again and we will follow up with the carrier.
 D.f | I would expect it within two days. Any express charge will be returned to you, as the date was missed.
+D.f | There is nothing you need to do. I would expect it at your door within two days.
+D.f | You may leave the matter with us. It should reach you tomorrow or the day after.
 D.f | Kindly allow two further days. Should it not arrive, I shall take the matter up with the carrier.
 
 @ stuck

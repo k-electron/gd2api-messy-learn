@@ -19,6 +19,7 @@ from typing import Any
 import numpy as np
 
 from .goods import Kind, Product, doubts, judge
+from .phrases import product_tags
 from .seasons import GIFTS, Calendar, calendar_for, day_of
 from .types import Person
 
@@ -92,6 +93,30 @@ KEEN = (0.0, 0.6, 1.0, 1.5)  # levels of caring about sales; people are put on t
 SHELF_LIFE = 120  # days for which a product counts as new
 
 
+# What stops being a good buy once a circumstance is over, though the listing says nothing against it: a case for the iPhone they no longer have, food
+# for the cat that died. "clash": also what clashes with that other kind. "subs" and "title": these goods.
+AFTER: dict[str, dict[str, Any]] = {
+    "iphone_home": {"clash": "android_home"},
+    "android_home": {"clash": "iphone_home"},
+    "big_dog": {"subs": {"Dogs", "Pet Health & Grooming"}},
+    "heavy_chewer": {"subs": {"Dogs", "Pet Health & Grooming"}},
+    "picky_cat": {"subs": {"Cats", "Pet Health & Grooming"}},
+    "mouthing_toddler": {"subs": {"Nursery", "Feeding", "Diapers & Bathing", "Baby Clothing"}, "title": r"teeth|crinkle|soft blocks|stacking cups|push walker|play gym|puree|suction plate"},
+    "sleeping_baby": {"subs": {"Nursery", "Feeding", "Baby Clothing", "Baby & Preschool Toys", "Games & Building Toys"}},  # a year old: things go in the mouth
+    "helps_parent": {"title": r"easy|large|big button|arthritis|opener|grab|snap-front|side-elastic|magnetic clasp|lift recliner|50\+|pill organizer|blood pressure"},
+    "old_tv": {"title": r"\d+ in .*\bTV\b|AV converter|antenna|universal remote"},  # they have just bought one
+    "no_caffeine": {"title": r"decaf"},
+    "low_vision": {"title": r"large (print|index|button)|big button|easy-read|talking|magnif|adults 50"},
+    "back_injury": {"title": r"back brace|kneeler|lift recliner|easy rise"},
+    "wrist_injury": {"title": r"one-hand|splint|jar opener|electric can opener|reacher|gel ice"},
+    "sleeps_hot": {"title": r"cooling (bamboo|viscose)|gel cooling"},
+    "no_outdoor_space": {"title": r"mower|blower|basketball|volleyball|raised garden|pathway|expandable hose|plant food"},  # some say yard, some only balcony
+}
+NO_PARTS = {"book", "clothing", "food", "shoes", "textile", "care", "liquid"}  # product_tags of goods that have nothing which could be missing
+SAME_ROOF = ({"induction_hob", "narrow_stairs", "small_apartment", "tiny_counter", "no_outdoor_space", "old_wiring", "no_drilling"}, {"big_dog", "heavy_chewer"})
+# who says that one of these is over has moved, or lost the dog: then the others are in doubt until they are told again
+
+
 def stream(*parts: Any) -> Random:
     return Random(":".join(map(str, (SEED, *parts))))
 
@@ -144,11 +169,22 @@ class Shelf:
         self.level = of(lambda p: p.price / usual[p.subcategory])
         self.newer = {self.index[p.predecessor_sku]: i for i, p in enumerate(rows) if p.predecessor_sku}
         self.older = {new: old for old, new in self.newer.items()}
+        self.has_parts = of(lambda p: not product_tags(p.store) & NO_PARTS, bool)
         self.calendars = list(dict.fromkeys(calendar_for(p.category, p.subcategory, p.title) for p in rows))
         self.calendar = of(lambda p: self.calendars.index(calendar_for(p.category, p.subcategory, p.title)), int)
         self.clash_of = {k: of(lambda p, k=k: k in self.verdict(self.index[p.sku], _middle(p))[0], bool) for k in self.kinds}
         self.subject_of = {k: self.clash_of[k] | of(lambda p, k=k: k in self.verdict(self.index[p.sku], _middle(p))[1], bool) for k in self.kinds}
+        self.concerns = {k: of(lambda p, k=k: any(k in frozenset().union(*self.verdict(self.index[p.sku], z), self.unclear(self.index[p.sku], z))
+                                                  for z in (None, *p.sizes)), bool) for k in self.kinds}  # fmt: skip
+        self.after = {k: self._after(k) for k in self.kinds}
         self._seasons: dict[Any, np.ndarray] = {}
+
+    def _after(self, kind: str) -> np.ndarray:
+        """Products that a sensible reader may call a bad buy once this kind is over."""
+        rule = AFTER.get(kind, {})
+        named = re.compile(rule["title"], re.IGNORECASE) if "title" in rule else None
+        out = np.array([p.subcategory in rule.get("subs", ()) or bool(named and named.search(p.title)) for p in self.products])
+        return out | self.clash_of[rule["clash"]] if rule.get("clash") in self.kinds else out
 
     def _fame(self) -> None:
         rows = self.products

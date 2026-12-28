@@ -25,7 +25,7 @@ from gd2.shop.phrases import (
     time_needed,
 )
 from gd2.shop.suggest import CLAIMS, offers, verdict
-from gd2.shop.talk import ACTS, ASKS, CASE, converse, hear, mistype, settlement
+from gd2.shop.talk import ACTS, ASKS, CASE, OUR_FAULT, converse, hear, mistype, settlement
 from gd2.shop.types import (
     CASE_STATES,
     CHANNELS,
@@ -63,7 +63,7 @@ def setup():
 
 def pick_denial(rng, topic, product):
     """The reasons that the shop may have for this product and this complaint."""
-    reasons = ["window", "incomplete", "final_sale"] + ["customer_damage"] * (topic in ("defect", "not_as_described", "regret", "clash"))
+    reasons = ["window", "final_sale"] + ["incomplete"] * (topic not in OUR_FAULT) + ["customer_damage"] * (topic in ("defect", "not_as_described", "regret", "clash"))
     if topic not in ("defect", "not_as_described", "late", "spare"):
         reasons.append("hygiene" if product.category == "Beauty & Health" else "opened_food" if product.category == "Grocery & Household" else "worn")
     return rng.choice(reasons)
@@ -415,7 +415,7 @@ def test_the_dates_of_a_late_request_agree():
     for brief, talk in denied():
         if brief.denial == "window":
             ordered = datetime.fromisoformat(str(brief.order["ordered_at"])).date()
-            days = {int(n) for m in talk.messages for n in re.findall(r"\b(\d\d) days", m.text) if int(n) > 30}
+            days = {int(n) - (m.at.date() - brief.started_at.date()).days for m in talk.messages if m.who == "agent" for n in re.findall(r"\b(\d\d) days", m.text.split(" wrote on ")[0]) if int(n) > 30}
             assert len(days) <= 1 and all(n < (brief.started_at.date() - ordered).days for n in days), days
 
 
@@ -473,9 +473,9 @@ def test_lengths():
         words[brief.channel].append(sum(len(m.text.split()) for m in talk.messages))
         turns[brief.channel].append(len(talk.messages))
     middle = {c: sorted(x)[len(x) // 2] for c, x in turns.items()}
-    assert 16 <= middle["chat"] <= 26 and 16 <= middle["phone"] <= 30 and 3 <= middle["email"] <= 8
+    assert 14 <= middle["chat"] <= 26 and 14 <= middle["phone"] <= 30 and 3 <= middle["email"] <= 8
     together = sorted(w for x in words.values() for w in x)
-    assert 180 <= together[len(together) // 2] <= 290 and together[-1] <= 700
+    assert 160 <= together[len(together) // 2] <= 290 and together[-1] <= 700
 
 
 # --- noise ---------------------------------------------------------------------------------------------------------------

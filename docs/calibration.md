@@ -200,6 +200,24 @@ The tables lean most in pairs whose partner said nothing on the subject (linear 
 above chance: 5.5% against 2.5% [1.7, 3.5] for partners, the exception accepted above, and 4.4% against 2.4% [1.4, 3.5] on the side with the clash, which was at chance in the trial and is not covered by it.
 We have not traced the second. As a clue to the side, having asked in the subcategory is worth 0.513.
 
+## After the review of v2, 28 December 2026
+
+v2 failed the blind clue test and is replaced ([leaks-v2.md](reviews/leaks-v2.md)). No test order had been sent. These changes concern the shop; the target rates and the size of the effects stay.
+
+- **Over, but never said.** In 226 of the 280 pairs whose partner had only old news, the customer had told the fact and never said that it is over; in 140 the product even clashed with it. No reader can
+  know. A fact that is over without a word now keeps its customer out of every pair that it concerns, on either side. In everyday and past orders nothing changes.
+- **More people say so.** v2 asked for 1,937 such remarks, and the engine made 373, because the phrase bank had no line for them that fits the product at hand. It has 433 now. If the shop had been told, the chance
+  to say that it is over is 0.70 + 0.25 x openness (before: 0.35 + 0.40) where the talk is about something it bears on, and 0.30 elsewhere (before: 0.22). As the reason for a question to the shop, such news counts three times.
+- **Ends that turn against a product** (`AFTER` in `gd2/shop/wants.py`): who switched to Android has no use for an iPhone case, and food for the cat that died is no harmless order. Such products are unclear for them.
+  The same goes for older facts about a home after a move, and about a dog after its death, until they are told again (`SAME_ROOF`).
+- **Photos of a home.** The number of photos was matched, not what they show: "has any photo of a circumstance" picked the right side in 77% of the hard pairs told by photo alone. Those customers now first seek a
+  partner who has sent such a photo too, and `shown_photo` in `truth.jsonl` tells which pairs have one on both sides.
+- **Refused because a part is missing** now happens only with goods that have parts, and never when the thing is faulty, late or not as described. The rates per category were raised by 2.7 so that the expected number stays the
+  same (about 99 of 2,331 refusals in v2).
+
+**Known and left as it is:** past customers who told something by a photo alone still move to the twins, which need them more than ever. In v2, 0.9% of past conversations hold a photo that tells something, against 2.3% of
+everyday ones. How far to trust Google is therefore learned from fewer such photos than it meets in the test.
+
 ## Do the data follow the chains?
 
 `python -m gd2.shop.chains` counts every chain back and compares it with the rows we wrote. The pass mark is from research.md, section 2: no gap above 0.02 in a row that was left at

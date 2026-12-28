@@ -131,12 +131,12 @@ def offer(rng: Random, text: str, goods: frozenset[str], kind: str | None, day: 
 
 # --- a need that somebody states, held against the product they ask about ----------------------------------------------------------------
 
-CLAIMS = {  # what the listing comes to for each circumstance: if it clashes, if it suits. No contractions: every register can say them
+CLAIMS = {  # what the listing comes to for each circumstance: if it clashes, if it suits. No contractions: every register can say them. And no "you": it may be somebody else's need
     "wide_feet": ("it runs tight on a wide foot", "there is room in it for a wide foot"),
     "narrow_feet": ("a narrow foot would slide in it", "it holds a narrow foot"),
     "tall": ("it comes up short on somebody tall", "there is enough length for somebody tall"),
-    "petite": ("it would be long on somebody short", "it is short enough for you"),
-    "between_sizes": ("there is no give in it if you are between two sizes", "there is some play in it if you are between two sizes"),
+    "petite": ("it would be long on somebody short", "it is short enough for somebody short"),
+    "between_sizes": ("there is no give in it between two sizes", "there is some play in it between two sizes"),
     "small_hands": ("it is big for small hands", "it suits a small hand"),
     "big_head": ("it would be tight on a big head", "there is room for a big head"),
     "fragrance_sensitive": ("there is scent in it", "there is no scent added"),
@@ -150,17 +150,17 @@ CLAIMS = {  # what the listing comes to for each circumstance: if it clashes, if
     "low_sugar": ("the sugar is on the high side", "there is next to no sugar in it"),
     "vegan": ("there is something from an animal in it", "it should be free of animal products"),
     "induction_hob": ("it will not work on induction", "it works on induction"),
-    "narrow_stairs": ("it comes in one big piece, and that is hard on narrow stairs", "you can get it through a narrow door"),
+    "narrow_stairs": ("it comes in one big piece, and that is hard on narrow stairs", "it goes through a narrow door"),
     "small_apartment": ("it takes up a lot of room", "it does not take up much room"),
-    "tiny_counter": ("it takes up a lot of counter", "it leaves you most of your counter"),
-    "no_drilling": ("there will be holes to make", "you do not need to drill"),
-    "no_outdoor_space": ("it needs a place outdoors", "you can use it without a yard"),
+    "tiny_counter": ("it takes up a lot of counter", "it leaves most of a small counter free"),
+    "no_drilling": ("there will be holes to make", "there is nothing to drill"),
+    "no_outdoor_space": ("it needs a place outdoors", "it can be used without a yard"),
     "old_wiring": ("it pulls a lot of power", "it does not pull much power"),
     "weak_wifi": ("it needs strong Wi-Fi", "weak Wi-Fi will not bother it"),
     "iphone_home": ("it is not made for an iPhone", "it works with an iPhone"),
     "android_home": ("it is not made for Android", "it works with Android"),
     "old_tv": ("an older TV will not do", "it works with an older TV"),
-    "no_apps": ("there is an app or an account you cannot get around", "you do not need an app"),
+    "no_apps": ("there is no getting around an app or an account", "it works without an app"),
     "mouthing_toddler": ("it is not for a child who puts things in the mouth", "it is fine with a child who chews on things"),
     "sleeping_baby": ("it is loud enough to wake a baby", "it is quiet enough for a sleeping baby"),
     "heavy_chewer": ("a dog that chews would have it in pieces", "it is made for a dog that chews"),
@@ -169,11 +169,17 @@ CLAIMS = {  # what the listing comes to for each circumstance: if it clashes, if
     "helps_parent": ("it is hard on stiff hands", "it is easy on stiff hands"),
     "low_vision": ("it is hard to read for weak eyes", "it is easy to see"),
     "back_injury": ("it is not kind to a bad back", "it is easy on a bad back"),
-    "wrist_injury": ("it takes two good hands", "you can do it with one hand"),
-    "hates_assembly": ("you would have to put it together", "there is nothing to put together"),
+    "wrist_injury": ("it takes two good hands", "it can be done with one hand"),
+    "hates_assembly": ("it has to be put together", "there is nothing to put together"),
     "hates_synthetics": ("there is synthetic fiber in it", "it is a natural fiber"),
     "no_plastic_food": ("there is plastic in it", "there is no plastic where the food goes"),
 }  # partner_vetoes, orders_to_compare and one_event turn on the price or the rules, and have lines of their own
+WHETHER = {  # what the page leaves open, after "the page does not say whether". The others as in CLAIMS, if it suits
+    "fragrance_sensitive": "there is scent in it", "wool_itch": "there is wool in it", "nickel_allergy": "there is nickel in it", "latex_allergy": "there is latex in it",
+    "gluten_free": "it is gluten free", "no_caffeine": "there is caffeine in it", "low_sugar": "it is low in sugar", "vegan": "there is anything from an animal in it",
+    "sleeps_hot": "it stays cool at night", "small_apartment": "it takes up a lot of room", "tiny_counter": "it takes up a lot of counter", "no_drilling": "it takes any drilling",
+    "old_wiring": "it pulls a lot of power", "weak_wifi": "it can do with weak Wi-Fi", "no_apps": "it needs an app", "mouthing_toddler": "it is safe for a child who chews on things",
+    "heavy_chewer": "it holds up to a dog that chews", "picky_cat": "a picky cat will take to it", "hates_synthetics": "it is a natural fiber", "no_plastic_food": "there is plastic in it"}
 
 
 @dataclass(frozen=True)
@@ -181,7 +187,7 @@ class Verdict:
     """What the page of a product says to a circumstance: it clashes, it suits, it is unclear, or the page does not touch on it ("open")."""
 
     sort: str  # clash | safe | unclear | open
-    claim: str = ""
+    claim: str = ""  # for an open one: what the page does not say
     quote: str = ""  # the entry of the listing that says so, if a single one does and it is not just the name
 
 
@@ -189,12 +195,13 @@ class Verdict:
 def verdict(sku: str, size: str | None, kind: str) -> Verdict:
     product, rules = load_catalogue()[sku], load_circumstances()[kind]
     sort = "clash" if kind in clashes(product, size) else "safe" if kind in safe_for(product, size) else "unclear" if kind in unclear_for(product, size) else "open"
+    whether = WHETHER.get(kind) or CLAIMS.get(kind, ("", ""))[1]
     if sort == "open":
-        return Verdict(sort)
+        return Verdict(sort, whether)
     rule, listing = getattr(rules, sort), product.listing
     bare = replace(listing, attributes={}, details=())
     quote = ""
     if not rule(bare, size):
         one = [(d, replace(bare, details=(d,))) for d in listing.details] + [(str(v), replace(bare, attributes={k: v})) for k, v in listing.attributes.items() if isinstance(v, str)]
         quote = next((text for text, alone in one if rule(alone, size)), "")
-    return Verdict(sort, dict(zip(("clash", "safe"), CLAIMS.get(kind, ()))).get(sort, ""), quote.rstrip("."))
+    return Verdict(sort, dict(zip(("clash", "safe"), CLAIMS.get(kind, ()))).get(sort, whether), quote.rstrip("."))

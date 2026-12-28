@@ -14,28 +14,27 @@ shoe/heel|flexible sole
 shoe/breakin|stretch knit
 shoe/upper|stretch knit
 shoe/size|stretch knit
-jew/size|adjusts by
+jew/size|adjusts by|ct total|three diameters
 jew/box|certificate
 jew/clasp|band and buckle in titanium
-watch/read|alarm
+watch/read|alarm|side buttons
 audio/box|tip sizes|silicone tips|^remote
-audio/fit|tip sizes|silicone tips
 audio/connect|needs an amplifier|needs a headphone
-cam/beginner|APS-C|60 frames
+cam/beginner|APS-C|60 frames|^resolution
 cam/weight|6 L|^holds
 cam/fits|6 L|holds 17
 cam/files|app needed to activate
 pc/fits|1080p|screen:|gb ram
 pc/setup|reading works offline
-game/include|400 games|account required|assembly required
+game/include|400 games|account required|assembly required|charges two
 game/stand|400 games|stand screws|offline
 phone/carrier|two sim
-phone/stick|kit, magnetic|battery pack|magnetic flap
+phone/stick|kit, magnetic|battery pack|magnetic flap|sticks to any
 home/power|^9 W|E26|wattage
-home/size|fits one half
+home/size|fits one half|^range
 home/install|E26
 home/offline|bluetooth, no|no \bapp\b
-home/picture|^2.4 GHz
+home/picture|^2.4 GHz|strong wi-fi
 wear/tracks|^maps
 wear/band|^plastic case
 skin/pack|two 6 oz
@@ -44,19 +43,18 @@ skin/type|oil free
 skin/inside|light modes
 skin/burn|white cast|pregnancy
 make/shade|^six matte
-make/feel|^felt tip
+make/feel|^felt tip|radiance
 make/lasts|comes off with
 hair/type|keratin|no sulfates|dark brown|bond repair
 hair/size|one application|nozzle
 frag/lasts|dries fast
-frag/bottle|gift box|refillable|three 4 oz
-oral/heads|with wings
+frag/bottle|gift box|refillable|three 4 oz|^plastic bottle
+oral/heads|with wings|300 ml
 oral/inside|with wings|clear stick
 shave/count|bowl and stand|oil and balm|lengths
 shave/fits|slim plastic|double-edge
 shave/oil|bowl and stand
 diaper/night|wetness
-diaper/tub|hangs to dry
 aid/hold|, 11 lb|weighs|^weight:
 aid/size|four tip|adds 5
 aid/easy|push-button lids
@@ -65,11 +63,10 @@ bake/oven|standard oven
 bake/size|standard oven
 bake/first|chips|AAA
 bake/set|snap-on
-bed/feel|stays cool
+bed/feel|stays cool|rustles
 bed/new|lint
 bed/wash|lint
 brew/clean|paper filters
-brew/works|31 settings
 brew/stove|1,200
 cook/weight|heavy-gauge
 cook/oven|microwave safe
@@ -80,16 +77,16 @@ cook/grip|full-size|full-tang|two loop|soft-grip|cast iron handle|wood handle
 cook/stain|chips|seasoning|preseasoned|hand wash
 cook/sharp|forged|high-carbon
 dec/hang|foot switch
-dec/made|8 W
+dec/made|8 W|led desk lamp|marble base
 dec/clean|hidden zipper|peel and stick|sheds
 dec/rent|pad sold|smooth walls|assembly
 app/feeds|cu ft
-app/clean|nonstick aluminum pot|self-cleaning|stainless inner
-app/use|lid turns|hold the button
+app/clean|nonstick aluminum pot|self-cleaning|stainless inner|nonstick basket
+app/use|lid turns|hold the button|^pulse
 party/count|glass|strip and hooks|lamps
 party/break|metal lanterns|solid brass|paper plates
-party/extra|lyrics|rolls into|strings already|branches
-party/power|speaker
+party/extra|lyrics|rolls into|strings already|branches|carry bag
+party/power|speaker|leds$|in total
 party/store|branches
 sto/holds|bags lift
 sto/fold|four wheels|nesting
@@ -99,25 +96,25 @@ vac/parts|for large rooms|fits the
 vac/hold|foot switch
 tea/strong|single-serve|ground for drip
 tea/brew|for drip|stone ground
-food/date|aged two
+food/date|aged two|^whole milk
 pan/inside|processed where|vinegar
 pan/use|protein|bottles|shelf stable
 snack/flavors|20 sweets
 snack/single|hand wrapped
 house/machine|hard water|cold water
-house/on|glass spray|cold water|dilute
+house/on|glass spray|cold water|dilute|^kills
 house/size|alkaline|E26|loose cuff
 house/use|unwrap|1,000 loads
 toy/build|microscope|3 ft tall|folds flat|results
 toy/clean|six washable|water-based paint
-toy/box|not included
+toy/box|not included|tool included
 toy/power|^remote control|with the free app|^runs
 feed/clean|comes off with one hand|zips off
 feed/age|slow-flow
 feed/size|flanges|puree
 nurs/size|0 to 3
 nurs/include|wipe-clean|assembly
-school/size|letter-size|holds 40
+school/size|letter-size|holds 40|small keys
 school/set|hutch|bento|two-line|chest strap
 school/clean|leakproof|polyester
 school/load|letter-size
@@ -130,32 +127,32 @@ str/limit|age_range
 book/gift|480 pages
 non/hard|checklists|templates|safety first|step photos
 non/recipes|fill-in|dense tables|star charts|480 pages|practice cards
-craft/begin|tweezers|app, account
-craft/size|rotary
+craft/begin|tweezers|app, account|clear ruler
+craft/size|rotary|acrylic yarn
 craft/made|stickers
-craft/wash|low odor
+craft/wash|low odor|prewashed
 craft/need|50 sticks
-craft/stuck|threader|numbered areas
+craft/stuck|threader|numbered areas|assembly
 gp/long|rules in two
-gp/size|1,500|spiral
-gp/pieces|holds up|deck|folds with pieces
+gp/size|1,500|spiral|king 3
+gp/pieces|holds up|deck|folds with pieces|text on cards
 gp/hard|gluing|rules for six|rewritten|answers at|solutions
 mus/begin|clips to|full size|no drivers|stand and stool|silent practice
-mus/size|boom arm|^weighs
+mus/size|boom arm|^weighs|wide neck|scale|in neck
 mus/box|boom arm|tuner$|ukulele with
 mus/quiet|loud rooms|mute
-mus/strings|wide 1.75
-off/size|writing lines
+mus/strings|wide 1.75|small neck
+off/size|writing lines|letter writing
 off/ink|water based
 car/fits|26 in|lifts from|suction
-car/size|display|weighs|folds flat|lifts from
+car/size|display|weighs|folds flat|lifts from|three sections
 car/set|80%|eight cards|front and rear
 car/power|1996
 car/noise|hook-type|hooks underneath|non-slip|two-piece|suction
 gar/cuts|trowel
 gar/size|weighs|cuts
 gar/start|18 W|24 W|covers
-gar/made|brass fittings
+gar/made|brass fittings|^colou?r
 gar/leak|weighs|safety latch|turns green|cedar|sleeve
 gril/size|four probes|14 pieces
 gril/build|hood|lid clips
@@ -166,12 +163,12 @@ lawn/yard|poly blade|branch|any window
 lawn/battery|one battery for both|1/4 acre
 lawn/build|folds
 lawn/out|patio, pool
-tool/size|350 in-lb
+tool/size|350 in-lb|450 in-lb|covers 400
 tool/holds|drywall|by hand
-tool/safe|300 lb|rust|10-year
+tool/safe|300 lb|rust|10-year|not a room|^silent
 tool/paint|sorted slots|roller|90 days|16 lb
-bird/for|bars|foraging
-bird/size|wing bolts|^weighs
+bird/for|bars|foraging|^millet
+bird/size|wing bolts|^weighs|^eight
 bird/inside|bars
 bird/safe|pepperwood
 bird/mount|paper and rope
@@ -180,7 +177,7 @@ dog/tough|buckle
 dog/wash|^waterproof
 dog/gps|assembly|folds|leakproof|six layers|wing nuts
 cat/size|holds|up to \d+ lb
-cat/clean|covered|no lid
+cat/clean|covered|no lid|charcoal|fleece
 fish/size|finquarry
 fish/set|finquarry|silent
 fish/heavy|lava
@@ -190,9 +187,9 @@ groom/inside|chemical|malt
 groom/hand|pump|two speeds
 groom/often|30 lb
 camp/rain|UPF
-camp/setup|flip locks
+camp/setup|flip locks|poles, pair
 camp/hold|cold for
-cyc/size|24 in wheels|aluminum frame
+cyc/size|24 in wheels|aluminum frame|^steel frame|training wheels
 cyc/fast|pad sets
 fish2/for|pieces with|lures, hooks
 fish2/size|test|three trays|328|^pieces
@@ -210,13 +207,13 @@ str2/size|suede|doorways
 str2/hold|buckle|tubes
 str2/build|trays
 str2/loud|flat base|neoprene
-str2/made|45 dB
+str2/made|45 dB|rowing machine
 swim/fit|nose
 swim/chlorine|natural latex|nylon-spandex|mesh liner
 swim/hold|for 30
-team/size|4.25
+team/size|4.25|5\.5 in handle
 team/build|net 20
-team/handle|71 lb|weeks
+team/handle|71 lb|weeks|4\.25
 yoga/thick|cork blocks|14 in across
 yoga/slip|latex|alignment
 yoga/set|cork
@@ -227,4 +224,30 @@ nurs/age|heights|toddler rail
 home/setup|no android|^robot vacuum|bluetooth smart lamp
 gar/weight|load
 frag/size|small print
-tv/mount|wide without
+tv/mount|wide without|weighs|feet
+cloth/length|^31 in inseam
+pants/waist|loose leg|^high waist
+pants/rise|tapered
+shoe/wet|indoor and patio
+kids/change|cuffs|fold-over|hood snaps
+jew/material|^colou?r:
+audio/controls|app optional
+cam/film|no app
+pc/offline|set up in the app|6E
+phone/power|usb-a|mAh
+tv/works|one more device
+make/size|two pens|12 brushes
+hair/tools|plates|one size
+vit/inside|^gluten free|^vegan$|^vegan, gluten
+furn/load|holds tvs
+vac/run|sq ft
+vac/stand|no bending|rolls on rubber
+pan/pack|cork|pull-tab
+toy/made|storage crate
+off/paper|undated|envelopes|kraft
+tool/power|clamp and guide
+pet/inside|^no rawhide
+pet/age|over 10 days|over 70
+pet/amount|for dogs|for breeds
+cat/dust|fine grain
+swim/care|packs into
