@@ -112,16 +112,32 @@ too little where one does. Among everyday orders that is 7 in 14,700, so it cann
 
 In an advice talk, one circumstance of the customer's own, still true or over, may be why they ask. If they say so, the product is drawn from what they would look at that day, among all products it
 concerns: those it clashes with and those that are fine alike, as if they did not know which. Of the others, 35% ask about something that concerns a circumstance which is not theirs, so that a product
-fitting the remark says nothing. The rest ask as before. The draw sees no later order. No rate was changed, and no more people ask than before.
+fitting the remark says nothing. The rest ask as before. The draw sees no later order. No return rate was changed.
 
-Trial, seed 124, 17,000 people, with the engine of 28 December (not the final one): 1,500 pairs, 80% of them hard; 193 told by a photo alone (126 hard), 697 partners with only old news or somebody
-else's problem. Photos and refusals tie in at least 99% of the pairs, the kind of circumstance alone reaches 0.521, fitted tables 0.535, tables and counts of the text 0.531. All 22 rates are in band: denied 4.7% of
-the attempts, photos in emails and chats about returns 22.7%. Told in a denied return: 63 clash sides (4%), against 12% in v1, because more facts now come out when people ask for advice.
-In a smaller trial (seed 140), 333 of 1,000 conversations were advice, and in 68% of those a fact of their own was told.
+**More people ask (2026-12-28).** After the talks were rewritten for realism, a fact is told in 22% of the return talks, before in 46%. A trial of 17,000 people then gave 1,276 pairs of twins, for want of
+customers who had told something; a wider search for partners found no more. So the chance to ask before an order went from 8 to 10%, and from 15 to 19% for the wary. No published rate for such
+questions was found. Returns are 7.8% of all tickets in one source (research.md), against 39% of ours, so other contacts are if anything too rare here. Past orders are now at most four per customer instead of three:
+with three there were 7,753, below the 8,000 we want.
+
+| Trials of 17,000 people | Seed 125, before | Seed 126, after |
+|---|---|---|
+| Everyday lines / customers | 15,508 / 4,480 | 15,365 / 4,521 |
+| Past orders | 7,753 | 9,469 |
+| Pairs, of them hard | 1,276, 1,021 | 1,351, 1,081 |
+| Partner with only old news or somebody else's problem | 432 | 488 |
+| Clash told by a photo alone, of them hard | 270, 158 | 313, 178 |
+| Clash told in a denied return | 34 | 24 |
+| Everyday orders that clash with something told | 1.7% | 2.0% |
+| Advice, share of conversations; with a fact of their own | 34%; 47% | 39%; 46% |
+| Kind of circumstance alone, hard pairs (AUROC) | 0.572 | 0.563 |
+| Tables, fitted (linear / trees) | 0.500 / 0.529 | 0.548 / 0.547 |
+| Rates in band | 22 of 22 | 22 of 22 |
+
+Photos and refusals tie in at least 99% of the pairs in both. What is left in the tables, about 0.55, is what a contestant without the text can get from the twins.
 
 **A link that the shop has on purpose:** who asked about a product then buys it 55% of the time, or 12% if they know that it would not do. The product asked about is therefore that of a later everyday
 order more often than by chance: the same subcategory in 4.2 to 5.0% against 2.2 to 2.8%. This was so before, and every contestant sees it. Among twins there is no such link: with a fact of
-their own told, 12.5% against 12.4% by chance on the side with the clash, and 9.5% against 10.6% on the other (`tools/attacks/a10.py`).
+their own told, 18.3% against 20.9% by chance on the side with the clash, and 16.6% against 16.4% on the other (seed 126) (`tools/attacks/a10.py`).
 
 ## The first full shop (v1)
 

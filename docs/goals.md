@@ -116,7 +116,8 @@ in 5, if two contestants agree at 0.80. The first dataset had 3,612. No test ord
   it takes 15,500 of them for what 10,500 independent ones would show. All intervals redraw whole customers.
 - **Question 5 needs no weights any more.** The draw already has the shop's own mix. This replaces the note above.
 - **No verdict on fewer than 30 customers** or pairs. Before, it said orders; this is stricter.
-- 1,500 pairs of twins, and about 8,250 past orders to learn how far to trust Google.
+- About 1,350 pairs of twins, some 1,080 of them hard, and 8,000 to 9,500 past orders to learn how far to trust Google. *(First written: 1,500 pairs. With conversations that read more naturally, fewer customers tell a fact.
+  Question 4 rests on the hard pairs, which are more than before.)*
 - This makes the live run about 5 to 6 days long instead of 2 to 3. The final counts are added here once the shop is built and before the first test order is sent.
 
 **2026-12-28, what M1 can and cannot show, measured again with the final kind of GBM.** On the first dataset, before any test order was sent:

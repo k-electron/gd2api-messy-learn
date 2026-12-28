@@ -282,8 +282,8 @@ PATHS = {"late": 28, "stuck": 14, "not_there": 16, "wrong_door": 8, "damaged_box
 TORN = 1 / 6  # of those who ask for advice, the ones who hesitate between two things
 RELATIVES = {"kids": ("nephew", "niece", "godson", "goddaughter"), "womens": ("sister", "cousin", "friend", "coworker"),
              "mens": ("brother", "cousin", "friend", "coworker")}  # fmt: skip
-ADVICE = {"wary": 0.15}  # chance per order that they ask before buying; elsewhere:
-ADVICE_ELSE = 0.08
+ADVICE = {"wary": 0.19}  # chance per order that they ask before buying; elsewhere:
+ADVICE_ELSE = 0.10
 ASIDE = 0.35  # of those who ask and bring up nothing of their own, the ones who ask about something that would concern others
 ADVISED = (0.55, 0.12)  # chance that they then buy what they asked about; the second where they know of a circumstance that it clashes with
 DISPUTE = 0.03  # chance per return by form that they have to ask where the money is

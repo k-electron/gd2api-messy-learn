@@ -12,7 +12,7 @@ from talk_checks import breaks
 
 from gd2.shop import talk as talk_module
 from gd2.shop.build import load_agents
-from gd2.shop.goods import clashes, load_catalogue, load_circumstances, safe_for
+from gd2.shop.goods import clashes, load_catalogue, load_circumstances, safe_for, unclear_for
 from gd2.shop.markov import Tally
 from gd2.shop.phrases import (
     Bank,
@@ -24,7 +24,7 @@ from gd2.shop.phrases import (
     spoken_name,
     time_needed,
 )
-from gd2.shop.suggest import offers
+from gd2.shop.suggest import CLAIMS, offers, verdict
 from gd2.shop.talk import ACTS, ASKS, CASE, converse, hear, mistype, settlement
 from gd2.shop.types import (
     CASE_STATES,
@@ -646,6 +646,78 @@ def test_a_fact_and_small_talk_come_up_in_the_same_ways():
     share = {who: {route: n / c.total() for route, n in c.items()} for who, c in routes.items()}
     for route in ("matter", "side", "note"):
         assert abs(share["fact"][route] - share["small talk"][route]) < .12, share
+
+
+def misplaced(n, seed):
+    """The facts of a person that were told as the reason or as bearing on the product, and how many of them have nothing to do with it."""
+    real, told, wrong = talk_module._Conversation._tell, 0, []
+
+    def spy(self, act):
+        nonlocal told
+        found = real(self, act)
+        line = found and found[1]
+        if line and line.act == "give_circumstance" and line.link in (None, "matter", "reason", "aside"):
+            kind, sku, size = line.topic.partition("/")[0], self.b.product["sku"], self.b.order.get("size")
+            told += 1
+            at_home = self.topic == "delivery" and line.on  # "nobody was home, I sleep in the day" is about the parcel
+            if line.link == "aside" or not at_home and kind not in clashes(sku, size) | safe_for(sku, size) | unclear_for(sku, size):
+                wrong.append((self.b.conversation_id, self.b.product["title"], line.text))
+        return found
+
+    talk_module._Conversation._tell = spy
+    try:
+        list(talks(n, seed, setup()[0]))
+    finally:
+        talk_module._Conversation._tell = real
+    return told, wrong
+
+
+def test_a_fact_told_as_a_reason_has_to_do_with_the_product():
+    """No big head in the return of a cropped tank. A run over 5,000 talks belongs to every change of the engine."""
+    told, wrong = misplaced(600, 23)
+    assert told > 60 and not wrong, wrong[:5]
+
+
+def test_a_need_is_held_against_the_page_of_the_product():
+    """In advice the agent says whether the product suits what the customer told, as the rules have it, and quotes only what the page says."""
+    kinds = load_circumstances()
+    assert set(CLAIMS) | {"partner_vetoes", "orders_to_compare", "one_event"} == set(kinds)
+    for p in random.Random(3).sample(setup()[1], 120):
+        listing = [*p.listing.details, *map(str, p.listing.attributes.values())]
+        for kind in kinds:
+            found = verdict(p.sku, None, kind)
+            of = {"clash": clashes, "safe": safe_for, "unclear": unclear_for}
+            assert [sort for sort, rule in of.items() if kind in rule(p.sku, None)][:1] == [found.sort] * (found.sort != "open")
+            assert not found.quote or any(found.quote == entry.rstrip(".") for entry in listing)
+    real, judged = talk_module._Conversation._judge, Counter()
+
+    def spy(self, kind, how):
+        found = real(self, kind, how)
+        page = " ".join([self.b.product["title"], *(self.b.product.get("details") or ()), *map(str, (self.b.product.get("attributes") or {}).values())])
+        assert found, (kind, how, self.b.product["title"])
+        assert how != "now" or all(q.lower() in page.lower() for q in re.findall(r'"([^"]+)"', found[0]))
+        judged[how] += 1
+        return found
+
+    talk_module._Conversation._judge = spy
+    try:
+        list(talks(400, 29, setup()[0], topic="advice"))
+    finally:
+        talk_module._Conversation._judge = real
+    assert judged["now"] > 20
+
+
+def test_a_picture_has_a_subject():
+    bank = setup()[0]
+    assert all(bank.has("customer", "give_circumstance", f"{k.id}/photo/subject") for k in load_circumstances().values() if k.photo)
+    named = [m.act for brief, talk in many()[0] for m in talk.messages if m.photos and brief.photo.shows == "circumstance"]
+    assert len(named) > 10
+
+
+def test_nobody_stumbles_over_a_word_and_the_next():
+    rng = random.Random(8)
+    for _ in range(3000):
+        assert not re.search(r"(Thank you, you|is, is it|for the, the box)", hear("Thank you for the box. So is it in the mail, and will you look?", rng, 1.6))
 
 
 def test_a_question_about_something_else_says_nothing_about_later_orders():

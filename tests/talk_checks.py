@@ -115,6 +115,8 @@ def breaks(brief, talk):
 
         if who == "customer" and act.startswith("give_") and i and talk.messages[i - 1].who == "agent" and "close" in talk.messages[i - 1].act and "?" not in own(talk.messages[i - 1]):
             found.append(("an answer to no question", own(talk.messages[i - 1])[-80:], talk.messages[i].text[:60]))
+    if returns and any(m.photos for m in talk.messages) and SEALED.search(said) and "sealed" not in product_tags(brief.product):
+        found.append(("a photo of what nobody opened", SEALED.search(said)[0]))
     if brief.topic.startswith("misfit") and SEALED.search(said):
         found.append(("does not fit, never opened", SEALED.search(said)[0]))
     if brief.topic == "delivery" and SECOND_PARCEL.search(theirs[0][1]):

@@ -238,7 +238,7 @@ _LOOSE = re.compile(
 _TURNED = re.compile(r"n't (you|I|it|they|we|he|she|that|this|there|your|my|the)\b|'d've|\bain't\b|\bwhat're\b", re.IGNORECASE)
 _WHOLE = [(re.compile(a, re.IGNORECASE), b) for a, b in (
     (r"\bcan't\b", "cannot"), (r"\bwon't\b", "will not"), (r"n't\b", " not"), (r"\blet's\b", "let us"), (r"\bI'm\b", "I am"), (r"'ve\b", " have"), (r"'ll\b", " will"), (r"'re\b", " are"),
-    (r"'d (?=(better|been|had|gone|got|bought|ordered|thought|hoped|expected|planned|left|seen|used|already|just)\b)", " had "), (r"'d\b", " would"),
+    (r"'d (?=(better|been|had|gone|got|bought|ordered|thought|hoped|expected|planned|left|seen|used|already|just|taped|unpacked|packed|opened|measured|tried|worn|read|looked|asked)\b)", " had "), (r"'d\b", " would"),
     (r"\b(it|that|there|he|she|what|who|where|here|nobody|somebody|everything|something|nothing)'s (?=(been|got|gone|had|come|arrived|started|taken|always been|just come|never been)\b)", r"\1 has "),
     (r"\b(it|that|there|he|she|what|who|where|here|how|when|nobody|somebody|everything|something|nothing|one|this)'s\b", r"\1 is"))]
 
@@ -666,7 +666,7 @@ class Bank:
 _OWNED = {"defect", "not_as_described", "regret", "gift", "misfit_small", "misfit_large", "to", "denied", "any"}
 _TIMES = [  # (words of a customer, days that they must have had the thing)
     (r"two weeks of|first week of school|full number of days|three weekends", 14), (r"nine evenings", 10),
-    (r"after about a week|about a week in\b|(?<!cart )for a week|ran out in a week|in the first week|a week later|an honest week|all week hoping", 8),
+    (r"after about a week|about a week in\b|(?<!cart )(?<!coming )for a week|ran out in a week|in the first week|a week later|an honest week|all week hoping", 8),
     (r"after (a )?few days|(a )?few days (in\b|to show|before I saw)|some days after|after some days|about four days|lasted one weekend|past the weekend|very inspired weekend", 5),
     (r"for three days|two evenings around", 4), (r"two days (in\b|straight)|a couple of days|second day", 3)]
 

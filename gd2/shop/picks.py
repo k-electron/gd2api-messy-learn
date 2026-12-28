@@ -34,7 +34,7 @@ from .wants import stream
 TEST = (date(2026, 9, 1), date(2027, 1, 1))  # the test period, end not included
 PAST = (date(2025, 9, 1), date(2026, 9, 1))
 SETTLED = timedelta(days=45)  # after so long an order is kept or back, whatever the day of the week
-PAST_EACH = 3  # past lines per customer at most
+PAST_EACH = 4  # past lines per customer at most
 SIZES = {"everyday": 16_000, "twin": 1500, "past": 12000}  # what a full build tries for; twins in pairs
 SHARES = {"past": 0.265, "twin": 0.165}  # of customers, at random; the rest are for everyday orders. Twins also get those of the rest who have none
 SAME_PRODUCT = 8  # pairs about one product
