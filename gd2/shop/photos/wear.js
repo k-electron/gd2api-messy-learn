@@ -68,7 +68,7 @@ export function paintTop(g, hex, { sleeve = 1, len = 68, w = 52, neck = 'round',
   if (neck === 'v') { fill(g, [[-8.5, 0], [0, 17], [8.5, 0], [0, 4, -8.5, 0]], darker(hex, 0.62)); line(g, [[-9, 1], [0, 18.5], [9, 1]], d, 1.3); }
   else if (neck === 'collar') { fill(g, [[-7, 0], [0, 9], [7, 0]], darker(hex, 0.6)); }
   else { g.fillStyle = darker(hex, 0.6); g.beginPath(); g.ellipse(0, 2, 8, 6, 0, 0, 7); g.fill(); g.strokeStyle = d; g.lineWidth = 0.4; g.beginPath(); g.ellipse(0, 2, 10.4, 8.6, 0, 0, 7); g.stroke(); }
-  g.fillStyle = '#f3f1ec'; g.fillRect(-1.9, 2.4, 3.8, 2.6); g.fillStyle = '#444'; g.font = 'bold 1.8px "Liberation Sans"'; g.textAlign = 'center'; g.fillText('M', 0, 4.4);
+  g.fillStyle = '#f3f1ec'; g.fillRect(-1.9, 2.4, 3.8, 2.6); g.fillStyle = '#777'; for (let i = 0; i < 3; i++) g.fillRect(-1.2, 3 + i * 0.6, 2.4 - i * 0.5, 0.2);
   line(g, [[-s, len - 2.2], [0, len - 0.6, s, len - 2.2]], d, 0.3, [1, 0.5]); heather(g, 130, len, R); g.restore();
   if (neck === 'collar') for (const m of [1, -1]) fill(g, [[m * 8, 0], [m * 0.4, 8.5], [m * 6.4, 13], [m * 11, 3]], lighter(hex, 0.08)), line(g, [[m * 8, 0], [m * 0.4, 8.5], [m * 6.4, 13], [m * 11, 3]], d, 0.3);
   if (open || neck === 'collar') { line(g, [[1.8, 9], [1.8, len]], d, 0.35); line(g, [[-1.8, 9], [-1.8, len]], d, 0.2); for (let y = 13; y < len - 4; y += 9) { g.fillStyle = contrast(hex, darker(hex, 0.5), '#e9e4d8'); g.beginPath(); g.arc(0, y, 0.75, 0, 7); g.fill(); } }
@@ -77,7 +77,7 @@ export function paintTop(g, hex, { sleeve = 1, len = 68, w = 52, neck = 'round',
 /** Painted zip with teeth, from y0 to y1. */
 export function zip(g, x, y0, y1, hex) { g.fillStyle = darker(hex, 0.35); g.fillRect(x - 1.1, y0, 2.2, y1 - y0); g.fillStyle = '#c9c7c0'; for (let y = y0; y < y1; y += 0.6) g.fillRect(x - 0.55 + (Math.round(y / 0.6) % 2) * 0.35, y, 0.75, 0.34); }
 
-const garment = (c, w, h, draw, opts = {}) => {
+export const garment = (c, w, h, draw, opts = {}) => {
   const m = cloth(w, h, draw, { seed: c.R.int(1, 999), wrinkle: 0.75, thick: 1.5, ...opts });
   return c.hang ? hung(c, m, h, opts.hanger ?? 'top') : group(m);
 };

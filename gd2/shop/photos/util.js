@@ -120,7 +120,7 @@ const NORMALS = {
   fleece: [256, 7, 5, (u, v) => fbm(u * 30, v * 30, 21, 3, 30)],
   plastic: [256, 3, 0.18, (u, v) => fbm(u * 60, v * 60, 31, 2, 60)],
   brushed: [256, 12, 0.6, (u, v) => fbm(u * 3, v * 128, 41, 2, 3, 128)],
-  cardboard: [256, 20, 0.8, (u, v) => fbm(u * 40, v * 6, 51, 3, 40, 6) + 0.15 * Math.sin(u * 150.8)],
+  cardboard: [256, 20, 0.8, (u, v) => 0.5 * fbm(u * 24, v * 24, 51, 3, 24, 24) + 0.06 * Math.sin(u * 150.8)],
   hammered: [256, 14, 2, (u, v) => fbm(u * 9, v * 9, 61, 2, 9)],
   cord: [128, 2, 2, (u, v) => Math.sin(u * 25.13) * 0.6 + Math.sin((u + v) * 50.3) * 0.4],
 };

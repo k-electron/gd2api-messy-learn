@@ -152,8 +152,8 @@ def render(scenes: Iterable[Scene], out_dir: str | Path, workers: int = 3, resum
     """Writes `<photo_id>.jpg` for every scene and returns the paths in the order of the scenes.
 
     The same scene gives the same bytes, whatever else is in the list. With `resume`, files that exist are kept, so a long run can be
-    continued; use it only when the scenes have not changed. `draft` is a quick, rough
-    pass to see that everything can be drawn. Raises RuntimeError after the run if any photo failed."""
+    continued; use it only when the scenes have not changed. `draft` is a quick, rough pass
+    to see that everything can be drawn. Raises RuntimeError after the run if any photo failed."""
     scenes, out_dir = list(scenes), Path(out_dir)
     for scene in scenes:
         validate(scene)

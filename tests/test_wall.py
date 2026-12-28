@@ -4,12 +4,14 @@ Runs on the small store, and on the generated one when it exists.
 """
 
 import ast
+import gc
 import json
+import random
 import re
 import shutil
 import subprocess
 import sys
-from datetime import datetime, timedelta
+from functools import cache
 
 import pytest
 
@@ -19,19 +21,30 @@ from gd2.shop import live, types, view
 from gd2.shop import store as st
 
 MINI = ROOT / "tests" / "fixtures" / "ministore"
-REAL = pytest.mark.skipif(not list(st.STORE_DIR.glob("conversations.jsonl*")), reason="data/store has not been generated")
+REAL = pytest.mark.skipif(not (any(st.STORE_DIR.glob("conversations.jsonl*")) and any(st.STORE_DIR.glob("photos/*.jpg"))),
+                          reason="data/store has not been generated with its photos")  # fmt: skip
 OPEN_SIDE = {"store", "view", "live"}
 
 
-@pytest.fixture(scope="module", params=["mini", pytest.param("real", marks=REAL)])
+# One process runs all tests on the generated store, because loading it takes longer than most of them.
+@pytest.fixture(scope="module", params=["mini", pytest.param("real", marks=[REAL, pytest.mark.xdist_group("real")])])
 def world(request):
-    """(store, orders to look at: test and past)"""
+    """(store, orders to look at: test and past, drawn at random)"""
+    gc.disable()  # it would walk through millions of rows again and again
     store = st.load_store(MINI if request.param == "mini" else st.STORE_DIR)
-    return store, live.checkout_orders(store)[:12] + live.past_orders(store)[:12]
+    yield store, some(live.checkout_orders(store), 400) + some(live.past_orders(store), 150)
+    gc.enable()
 
 
-def built(store, orders):
+@pytest.fixture(scope="module")
+def items(world):
+    store, orders = world
     return [view.build(store, c, k) for c in orders for k in view.conditions_of(store, c)]
+
+
+def some(rows, n):
+    """The same ones in every run."""
+    return random.Random(20261228).sample(rows, min(n, len(rows)))
 
 
 def spoken(item):
@@ -43,7 +56,6 @@ def spoken(item):
 
 SEALED = """
 import sys
-from datetime import datetime, timedelta
 from pathlib import Path
 
 class Blocker:
@@ -135,28 +147,28 @@ def hidden_words():
     return {w for w in words if "_" in w} - set(st.RETURN_REASONS) - set(st.CASE_STATES)  # words without _ are ordinary English
 
 
-def test_no_hidden_word_in_any_request(world):
+def test_no_hidden_word_in_any_request(items):
     words = re.compile(rf"\b({'|'.join(sorted(hidden_words()))})\b")
-    for item in built(*world):
+    for item in items:
         assert not words.search(spoken(item)), item.id
 
 
 CODES = {*st.RETURN_REASONS, *st.RETURN_OUTCOMES, *st.CASE_STATES, *st.TOPIC_CODES}
 
 
-def test_every_code_outside_quotes_is_one_of_the_shops(world):
+def test_every_code_outside_quotes_is_one_of_the_shops(items):
     """A new field or value of the simulation would show up here as an unknown code."""
-    for item in built(*world):
+    for item in items:
         text = view.readable(item)
         own = re.sub(r"(?m)^.*?(?<![\w`])>( .*)?$|<<.*?>>", "", text)
         codes = set(re.findall(r"\b[a-z]+(?:_[a-z]+)+\b", own))
         assert codes <= CODES | {"return_risk", "true_description", "false_description"}, item.id
 
 
-def test_names_of_items_and_photos_are_not_sent(world):
+def test_names_of_items_and_photos_are_not_sent(items):
     from gd2.client import _with_photos
 
-    for item in built(*world):
+    for item in items:
         sent = json.dumps(_with_photos({"input": item.input, "questions": item.questions}))
         assert item.meta["of"] not in sent or item.meta["set"] == "past"
         for block in item.input if isinstance(item.input, list) else []:
@@ -170,23 +182,51 @@ LATE = "2027-01-02T10:00:00"
 MARK = "planted"
 
 
-def tables_of(store, checkout):
-    """The rows of one customer, with the products that a request about this order can touch."""
-    customer_id = checkout["customer_id"]
-    category = store.product(checkout["line"]["sku"])["category"]
-    skus = {p["sku"] for p in store.products.values() if p["category"] == category}
-    skus |= {s.product["sku"] for s in store.sales[customer_id]} | {store.base_sku(t["sku"]) for t in store.talks[customer_id]}
+@cache
+def rows_by_product(store):
+    out = {sku: [] for sku in store.products}
+    for m in store.product_months:
+        out[m["sku"]].append(m)
+    return out
+
+
+def tables_of(store, checkouts):
+    """The rows of these customers, with the products that a request about these orders can touch. No test orders:
+    the order asked about is handed to `build`, so it need not be in the store."""
+    customers = sorted({c["customer_id"] for c in checkouts})
+    categories = {store.product(c["line"]["sku"])["category"] for c in checkouts}
+    skus = {p["sku"] for p in store.products.values() if p["category"] in categories}
+    skus |= {s.product["sku"] for c in customers for s in store.sales[c]} | {store.base_sku(t["sku"]) for c in customers for t in store.talks[c]}
     skus |= {p["sku"] for sku in skus for p in view.earlier_versions(store, store.products[sku])}
-    orders = [o for o in store.orders.values() if o["customer_id"] == customer_id]
-    ids = {o["order_id"] for o in orders}
+    orders = {s.order["order_id"]: s.order for c in customers for s in store.sales[c]}
     return {
         "products": [p for p in store.products.values() if p["sku"] in skus],
-        "product_months": [m for m in store.product_months if m["sku"] in skus], "customers": [store.customers[customer_id]],
-        "orders": orders, "returns": [r for r in store.returns.values() if r["order_id"] in ids],
-        "conversations": list(store.talks[customer_id]), "agents": list(store.agents.values()),
-        "checkouts": [c for c in store.checkouts.values() if c["customer_id"] == customer_id],
-        "past": [{"order_id": o, "line_id": i} for o, i in store.past if o in ids],
+        "product_months": [m for sku in sorted(skus) for m in rows_by_product(store)[sku]], "customers": [store.customers[c] for c in customers],
+        "orders": sorted(orders.values(), key=lambda o: o["ordered_at"]), "returns": [s.case for c in customers for s in store.sales[c] if s.case],
+        "conversations": sorted((t for c in customers for t in store.talks[c]), key=lambda t: t["started_at"]), "agents": list(store.agents.values()),
+        "checkouts": [], "past": [],
     }  # fmt: skip
+
+
+@pytest.fixture(scope="module")
+def cohorts(world):
+    """[(moment, tables, orders, a store of these tables, its requests)]: at the moment of a test or past order, that order and others of its category as if placed just then."""
+    store, orders = world
+    tests, past = ([c for c in orders if (c["checkout_id"] in store.checkouts) == wanted] for wanted in (True, False))
+    out = []
+    for c in tests[:4] + past[:4]:
+        category, as_of = store.product(c["line"]["sku"])["category"], c["as_of"]
+        others = [x for x in orders if x["customer_id"] != c["customer_id"] and (p := store.product(x["line"]["sku"]))["category"] == category
+                  and st.before(p["listed_on"], as_of) and store.customers[x["customer_id"]]["account_opened"] < as_of[:10]]  # fmt: skip
+        asked = [c, *({x["customer_id"]: x | {"as_of": as_of} for x in others[:40]}.values())]
+        t = tables_of(store, asked)
+        base = make(t, store)
+        out.append((as_of, t, asked, base, requests(base, asked)))
+    return out
+
+
+def requests(store, orders):
+    return [spoken(view.build(store, c, k)) for c in orders for k in view.conditions_of(store, c)]
 
 
 def make(tables, store):
@@ -198,8 +238,7 @@ def month_after(as_of, n):
     return st.month_name(st.month_number(as_of) + n)
 
 
-def without_future(t, checkout):
-    as_of = checkout["as_of"]
+def without_future(t, as_of, sku):
     known = lambda at: st.before(at, as_of)  # noqa: E731
     out = dict(t)
     out["orders"] = [o for o in t["orders"] if known(o["ordered_at"])]
@@ -217,15 +256,13 @@ def without_future(t, checkout):
     return out
 
 
-def with_other_future(t, checkout):
+def with_other_future(t, as_of, sku):
     """Everything that is still undecided at `as_of` ends differently, and much else happens."""
-    as_of = checkout["as_of"]
-    t = without_future(t, checkout)
-    customer_id = t["customers"][0]["customer_id"]
+    t = without_future(t, as_of, sku)
     still_open = {c["conversation_id"] for c in t["conversations"] if not st.before(c["ended_at"], as_of)}
     undecided = {(c["order_id"], c["line_id"]) for c in t["conversations"] if c["conversation_id"] in still_open}
     agent = t["agents"][0]["agent_id"]
-    shout = lambda who: {"at": LATE, "from": who, "text": f"{MARK} text", "photos": [f"{MARK}{who}"]}  # noqa: E731
+    shout = lambda who, i: {"at": LATE, "from": who, "text": f"{MARK} text", "photos": [f"{i}{who}"]}  # noqa: E731
     t["conversations"] = [
         c if c["conversation_id"] not in still_open
         else c | {"messages": [*c["messages"], {"at": as_of, "from": "agent", "text": MARK, "photos": []}], "ended_at": LATE, "outcome": "escalated"}
@@ -240,13 +277,13 @@ def with_other_future(t, checkout):
     done = {(r["order_id"], r["line_id"]) for r in returns}
     returns += [{"order_id": o["order_id"], "line_id": x["line_id"], "opened_at": as_of, "returned_at": LATE, "reason": "defective", "via": "form",
                  "outcome": "refunded", "closed_at": None} for o in t["orders"] for x in o["lines"] if (o["order_id"], x["line_id"]) not in done]  # fmt: skip
-    sku = checkout["line"]["sku"]  # on sale by then, and an order that would matter
     line = {"line_id": "f1", "sku": sku, "size": None, "qty": 9, "unit_price": 999.0, "discount_pct": 0}
-    t["orders"] = [*t["orders"], {"order_id": MARK, "customer_id": customer_id, "ordered_at": as_of, "gift_option": True, "ship_to": "other", "lines": [line]}]
-    t["returns"] = [*returns, {"order_id": MARK, "line_id": "f1", "opened_at": as_of, "returned_at": LATE, "reason": "defective", "via": "chat", "outcome": "refunded", "closed_at": None}]
-    t["conversations"].append({"conversation_id": MARK, "customer_id": customer_id, "agent_id": agent, "channel": "chat", "topic_code": "advice",
+    new = {f"{MARK}{c['customer_id']}": c["customer_id"] for c in t["customers"]}
+    t["orders"] = [*t["orders"], *({"order_id": i, "customer_id": c, "ordered_at": as_of, "gift_option": True, "ship_to": "other", "lines": [line]} for i, c in new.items())]
+    t["returns"] = [*returns, *({"order_id": i, "line_id": "f1", "opened_at": as_of, "returned_at": LATE, "reason": "defective", "via": "chat", "outcome": "refunded", "closed_at": None} for i in new)]
+    t["conversations"] += [{"conversation_id": i, "customer_id": c, "agent_id": agent, "channel": "chat", "topic_code": "advice",
                                "started_at": as_of, "ended_at": LATE, "order_id": None, "line_id": None, "sku": sku, "outcome": "closed",
-                               "messages": [shout("customer"), shout("agent")]})  # fmt: skip
+                               "messages": [shout("customer", i), shout("agent", i)]} for i, c in new.items()]  # fmt: skip
     for i, m in enumerate(t["product_months"]):  # everything that can still come back does
         late = [k for k in (st.month_name(st.month_number(m["month"]) + n) for n in range(3)) if k >= as_of[:7]]
         if late:
@@ -258,38 +295,43 @@ def with_other_future(t, checkout):
 
 
 @pytest.mark.parametrize("change", [without_future, with_other_future])
-def test_the_future_changes_no_request(world, change):
-    store, orders = world
-    for c in orders:
-        t = tables_of(store, c)
-        # The order asked about is handed to `build`, so it need not be in the store.
-        base, changed = make(t | {"checkouts": [], "past": []}, store), make(change(t, c) | {"checkouts": [], "past": []}, store)
-        want = [spoken(view.build(base, c, k)) for k in view.conditions_of(base, c)]
-        assert [spoken(view.build(changed, c, k)) for k in view.conditions_of(changed, c)] == want, c["checkout_id"]
+def test_the_future_changes_no_request(world, cohorts, change):
+    store, _ = world
+    for as_of, t, orders, base, want in cohorts:
+        changed = make(change(t, as_of, store.base_sku(orders[0]["line"]["sku"])), store)
+        assert requests(changed, orders) == want, as_of
         assert not any(MARK in w for w in want)
-        assert [view.contact_figures(s, c) for s in (base, changed)] == [view.contact_figures(base, c)] * 2
+        assert [view.contact_figures(changed, c) for c in orders] == [view.contact_figures(base, c) for c in orders]
 
 
-def test_nothing_tells_early_that_an_approved_item_will_never_be_sent(world):
-    """Two shops that differ only in this: in one the parcel arrives, in the other the request lapses."""
-    store, orders = world
-    looked = 0
-    for c in {c["customer_id"]: c for c in orders}.values():
-        t = tables_of(store, c) | {"checkouts": [], "past": []}
-        for r in [r for r in t["returns"] if r["outcome"] != "refused"][-3:]:
-            end = (datetime.fromisoformat(r["opened_at"]) + timedelta(days=40)).isoformat()
-            others = [x for x in t["returns"] if x is not r]
-            sent = r | {"returned_at": end, "outcome": "refunded", "closed_at": None}
-            unsent = r | {"returned_at": None, "outcome": "not_sent", "closed_at": end}
-            a, b = (make(t | {"returns": [*others, x]}, store) for x in (sent, unsent))
-            for as_of in (*(m["at"] for x in t["conversations"] if x["order_id"] == r["order_id"] for m in x["messages"]), end):
+def test_a_small_store_gives_the_same_requests(world, cohorts):
+    """The tests around this one use stores of a few customers. All others are in the product figures only."""
+    store, _ = world
+    for _, _, orders, small, _ in cohorts:
+        own = lambda s, c: [view.customer_figures(s, c), view.contact_figures(s, c)]  # noqa: E731
+        assert [own(small, c) for c in orders] == [own(store, c) for c in orders]
+
+
+def test_nothing_tells_early_that_an_approved_item_will_never_be_sent(world, cohorts):
+    """Two shops that differ only in this: in one every parcel arrives at a late moment, in the other every request lapses then."""
+    store, _ = world
+    looked = told = 0
+    for _, t, orders, *_ in cohorts[2:6:2]:  # one of a test order, one of a past order
+        sent = [r if r["outcome"] == "refused" else r | {"returned_at": LATE, "outcome": "refunded", "closed_at": None} for r in t["returns"]]
+        unsent = [r if r["outcome"] == "refused" else r | {"returned_at": None, "outcome": "not_sent", "closed_at": LATE} for r in t["returns"]]
+        a, b = make(t | {"returns": sent}, store), make(t | {"returns": unsent}, store)
+        for c in orders:
+            cases = {(r["order_id"], r["line_id"]) for r in t["returns"] if r["outcome"] != "refused"}
+            moments = [m["at"] for x in a.talks[c["customer_id"]] if (x["order_id"], x["line_id"]) in cases for m in x["messages"]][-3:]
+            for as_of in (*moments, c["as_of"], LATE):
                 asked = c | {"as_of": as_of}
-                if st.before(as_of, r["opened_at"]) or not st.before(store.product(c["line"]["sku"])["listed_on"], as_of):
-                    continue
-                looked += 1
-                assert [spoken(view.build(a, asked, k)) for k in view.CONDITIONS] == [spoken(view.build(b, asked, k)) for k in view.CONDITIONS], as_of
-                assert view.contact_figures(a, asked) == view.contact_figures(b, asked)
-    assert looked > 5
+                if st.before(store.product(c["line"]["sku"])["listed_on"], as_of):
+                    looked += 1
+                    assert requests(a, [asked]) == requests(b, [asked]), (c["checkout_id"], as_of)
+                    assert view.contact_figures(a, asked) == view.contact_figures(b, asked)
+            after = c | {"as_of": "2027-01-03T10:00:00"}
+            told += view.contact_figures(a, after) != view.contact_figures(b, after)
+    assert looked > 5 and told  # and afterwards it is told
 
 
 def test_no_conversation_tells_that_an_item_will_come(world):
@@ -301,18 +343,16 @@ def test_no_conversation_tells_that_an_item_will_come(world):
             assert c["outcome"] not in ("refunded", "replaced"), c["conversation_id"]
 
 
-def test_the_end_of_a_product_is_never_told(world):
-    store, orders = world
-    for c in orders[:6]:
-        t = tables_of(store, c) | {"checkouts": [], "past": []}
+def test_the_end_of_a_product_is_never_told(world, cohorts):
+    store, _ = world
+    for _, t, orders, _, want in cohorts:
         ended = t | {"products": [p | {"discontinued_on": LATE[:10]} for p in t["products"]]}
-        a, b = ([spoken(view.build(make(x, store), c, k)) for k in view.conditions_of(store, c)] for x in (t, ended))
-        assert a == b
+        assert requests(make(ended, store), orders) == want
 
 
-def test_no_date_in_a_request_is_later_than_the_order(world):
+def test_no_date_in_a_request_is_later_than_the_order(items):
     """Quoted text may name any date; everything else may not."""
-    for item in built(*world):
+    for item in items:
         text = view.readable(item).split("\n--- ")[0]
         today = re.match(r"# Today\n(\S+)", text)[1]
         own = re.sub(r"(?m)>( .*)?$", "", text)

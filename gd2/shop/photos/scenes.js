@@ -6,6 +6,7 @@ import { applyDefect, orderPage, showPaper, many, tape, tapeCase, powerStrip, ot
 import { carton, packArt } from './home.js';
 import { LIFE } from './life.js';
 import { special } from './cases.js';
+import { listedInches } from './title.js';
 
 export function phone(R, family, room, more = {}) {
   const flat = FLAT.has(family), big = ['floor', 'driveway', 'deck'].includes(room) && !flat;
@@ -37,7 +38,7 @@ const papers = {
   },
   colour_off: (spec, R) => { const real = { ...spec, hex: actualHex(spec, R), colour: '', title: '' }, st = stageFor(spec, R), p = build({ ...real, title: spec.title }, R); p.rotation.y = R.u(-0.3, 0.3); st.add(p); return [st, [['Color', (spec.colour || 'as shown').toUpperCase(), spec.hex], ['Qty', '1']]]; },
   size_off: (spec, R) => {
-    const st = stageFor(spec, R, { room: ['bed'].includes(placeFor(spec.family, R)) ? 'bed' : null }), p = build(spec, R), d = size(p), tall = d.y > 1.5 * Math.max(d.x, d.z), deep = !tall && d.z > d.x * 1.15, len = tall ? d.y : deep ? d.z : d.x, inch = len / 2.54, scale = spec.params.measured ? spec.params.measured / inch : 1; p.scale.setScalar(scale); const L = Math.max(1, Math.round(inch * scale)), listed = spec.params.listed ?? Math.max(L + 1, Math.round(L * 1.5)), e = size(p), wide = clamp(extent(p) * (tall ? 0.12 : 0.09), 1.2, 11), t = tape(L + Math.max(2, Math.ceil(L * 0.22)), { wide, step: L > 60 ? 6 : L > 26 ? 4 : L > 11 ? 2 : 1, shown: L }), T = (L + Math.max(2, Math.ceil(L * 0.22))) * 2.54;
+    const st = stageFor(spec, R, { room: ['bed'].includes(placeFor(spec.family, R)) ? 'bed' : null }), p = build(spec, R), d = size(p), tall = d.y > 1.5 * Math.max(d.x, d.z), deep = !tall && d.z > d.x * 1.15, len = tall ? d.y : deep ? d.z : d.x, inch = len / 2.54, said = spec.params.listed ?? listedInches(spec.title), scale = spec.params.measured ? spec.params.measured / inch : said ? Math.round(said * 0.68) / inch : 1; p.scale.setScalar(scale); const L = Math.max(1, Math.round(inch * scale)), listed = said ?? Math.max(L + 1, Math.round(L * 1.5)), e = size(p), wide = clamp(extent(p) * (tall ? 0.12 : 0.09), 1.2, 11), t = tape(L + Math.max(2, Math.ceil(L * 0.22)), { wide, step: L > 60 ? 6 : L > 26 ? 4 : L > 11 ? 2 : 1, shown: L }), T = (L + Math.max(2, Math.ceil(L * 0.22))) * 2.54;
     if (tall) { t.rotation.set(0, 0, HALF); t.children[0].rotation.set(0, 0, 0); t.position.set(-e.x / 2 - wide * 0.9, T / 2, e.z * 0.3); } else if (deep) { t.rotation.y = -HALF; t.position.set(-e.x / 2 - wide * 0.8, 0.35, -e.z / 2 + T / 2); } else t.position.set(-e.x / 2 + T / 2, 0.35, e.z / 2 + wide * 0.8); st.add(p, t); st.level = true; const ft = (n) => `${n} in`; return [st, [['Size', ft(listed)], ...(spec.colour ? [['Color', spec.colour, spec.hex]] : [])]];
   },
 };
@@ -48,13 +49,13 @@ const needsPage = (p) => { const s = p.userData.parts; return s.length > 0 && !s
 
 function crushed(spec, R) {
   const st = stageFor(spec, R, { room: R.pick(['floor', 'driveway', 'table']) }), e = size(build(spec, R)), m = clamp(extent(build(spec, R)), 18, 70) / Math.max(e.x, e.y, e.z), w = clamp(e.x * m * 1.1, 18, 74), h = clamp(e.y * m * 1.1, 13, 52), d = clamp(e.z * m * 1.1, 13, 50);
-  const plain = R.chance(0.5), c = carton(w, h, d, { hex: plain ? null : blend(spec.hex, '#d8c8a8', 0.2), tape: plain, label: { w: w * 0.46, h: Math.min(h * 0.44, w * 0.3), x: -w * 0.22, y: h * 0.3, ppc: 420 / w, draw: (g, W, H) => { g.fillStyle = '#fbfaf5'; g.fillRect(0, 0, W, H); g.fillStyle = '#17181a'; words(g, spec.title || spec.family.replace(/_/g, ' '), W * 0.05, H * 0.08, W * 0.9, H * 0.24, { lines: 2 }); words(g, 'FRAGILE', W * 0.05, H * 0.64, W * 0.7, H * 0.24, { lines: 1 }); } } }), s = Math.max(w, h, d), seed = R.int(1, 99);
+  const plain = R.chance(0.5), c = carton(w, h, d, { hex: plain ? null : blend(spec.hex, '#d8c8a8', 0.2), tape: plain, label: { w: w * 0.46, h: Math.min(h * 0.44, w * 0.3), x: -w * 0.22, y: h * 0.3, ppc: 420 / w, draw: (g, W, H) => { g.fillStyle = '#fbfaf5'; g.fillRect(0, 0, W, H); g.fillStyle = '#17181a'; words(g, spec.title || spec.family.replace(/_/g, ' '), W * 0.05, H * 0.08, W * 0.9, H * 0.24, { lines: 2 }); for (let i = 0; i < 34; i++) if ((i * 7) % 5 < 3) g.fillRect(W * (0.05 + i * 0.017), H * 0.62, W * 0.01, H * 0.26); } } }), s = Math.max(w, h, d), seed = R.int(1, 99);
   deform(c, (v) => { const r = Math.hypot((v.x - w / 2) / (0.62 * w), (v.y - h) / (0.95 * h), (v.z - d / 2) / (0.95 * d)), k = clamp(1 - r); if (k > 0) { const f = k * k * (3 - 2 * k), rid = Math.abs(Math.sin((v.x * 0.9 + v.y * 1.3 - v.z * 0.7) * (16 / s) + 5 * fbm(v.x * 5 / s + 9, (v.y + v.z) * 5 / s + 9, seed, 2))); v.x -= f * w * (0.24 + 0.09 * rid); v.y -= f * h * (0.46 + 0.16 * rid); v.z -= f * d * (0.3 - 0.12 * rid); } const top = clamp(1 - Math.hypot((v.x + w * 0.25) / (w * 0.4), v.z / (d * 0.5))) * clamp(v.y / h * 3 - 2); v.y -= top * h * 0.13; });
   c.rotation.y = R.u(-0.55, -0.15); st.add(c); st.aim(phone(R, 'box_pack', 'table', { az: R.u(-6, 26), el: R.u(26, 42), fill: 1.05 }));
-  const corner = V(w * 0.2, h * 0.7, d / 2).applyMatrix4(c.matrixWorld), hh = spot(st, c, R, { size: 0.4, want: corner, prints: false }); if (hh) st.behind(stick(c, hh, s * 0.34, s * 0.13, canvas(512, 200, (g) => { g.fillStyle = '#15100b'; g.beginPath(); g.moveTo(10, 90); for (let i = 1; i < 14; i++) g.lineTo(i * 37, 92 - R.u(10, 60) * Math.sin((i / 14) * 3.14)); g.lineTo(500, 100); for (let i = 13; i > 0; i--) g.lineTo(i * 37, 108 + R.u(10, 60) * Math.sin((i / 14) * 3.14)); g.fill(); g.strokeStyle = '#e2cda4'; g.lineWidth = 12; g.stroke(); }), { kind: 'cardboard' })); return st;
+  const corner = V(w * 0.2, h * 0.7, d / 2).applyMatrix4(c.matrixWorld), hh = spot(st, c, R, { size: 0.4, want: corner, prints: false }); if (hh) st.behind(stick(c, hh, s * 0.34, s * 0.13, canvas(512, 200, (g) => { g.fillStyle = '#15100b'; g.beginPath(); g.moveTo(10, 90); for (let i = 1; i < 14; i++) g.lineTo(i * 37, 92 - R.u(10, 60) * Math.sin((i / 14) * 3.14)); g.lineTo(500, 100); for (let i = 13; i > 0; i--) g.lineTo(i * 37, 108 + R.u(10, 60) * Math.sin((i / 14) * 3.14)); g.fill(); g.strokeStyle = '#a98d62'; g.lineWidth = 4; g.stroke(); }), { kind: 'cardboard' })); return st;
 }
 
-const besidePaper = (st, view, R, el) => { const side = R.sign(); st.aim({ ...view, portrait: false, fill: 0.66, fov: 60, roll: R.n() * 2.5, shift: [side * 0.42, 0] }); showPaper(st, el, side); return st; };
+const besidePaper = (st, view, R, el) => { const side = R.sign(); st.aim({ ...view, portrait: false, fill: 0.66, fov: 60, roll: R.n() * 2.5, shift: [side * R.u(0.36, 0.44), R.u(-0.08, 0.08)] }); showPaper(st, el, side); return st; };
 /** Turns the camera to the mark: close enough to see it, far enough to see what it is on. */
 function closeUp(st, p, view, R) {
   const c = new THREE.Box3().setFromObject(p, true).getCenter(V()), n = st.near, big = extent(p), at = n ? c.lerp(n.point, 0.75) : st.lastMark ? c.lerp(st.lastMark, 0.7) : c;
@@ -65,7 +66,7 @@ function defect(spec, R) {
   const kind = spec.subject; if (kind === 'crushed_box') return crushed(spec, R);
   if (papers[kind]) { const [st, facts] = papers[kind](spec, R), flat = FLAT.has(spec.family); return besidePaper(st, phone(R, spec.family, st.room, { az: st.level ? R.u(-8, 8) : R.u(-24, 24), el: st.level ? R.u(38, 56) : flat ? R.u(48, 66) : R.u(20, 36) }), R, orderPage(spec, R, facts)); }
   const st = stageFor(spec, R); let p = build(spec, R, { dead: kind === 'dead' }); const how = special(spec, p, R), early = ['bent', 'loose_part', 'missing_part', 'dead'].includes(kind) || how?.before;
-  if (how?.short) { p = many(spec, R, 2); p.rotation.y = R.u(-0.2, 0.2); st.add(p); return besidePaper(st, phone(R, spec.family, st.room), R, orderPage(spec, R, [['Set', '3 pieces'], ['Qty', '1']], 3)); }
+  if (how?.short) { const { got, all, says } = how.short; p = many(spec, R, got); p.rotation.y = R.u(-0.2, 0.2); st.add(p); return besidePaper(st, phone(R, spec.family, st.room, how.view), R, orderPage(spec, R, [says, ['Qty', '1']], all)); }
   if (how?.swap) { p = group(how.swap()); p.rotation.y = R.u(-0.3, 0.3); st.add(p); st.aim(phone(R, 'book', st.room, { shift: [0, 0], el: R.u(42, 62) })); return st; }
   p.rotation.y = R.u(-0.3, 0.3); st.add(p); const view = phone(R, spec.family, st.room, early ? { fill: R.u(0.95, 1.1), shift: [0, 0], ...how?.view } : { shift: [0, 0] });
   if (how?.before) { how.before(st); return st.aim(view); }

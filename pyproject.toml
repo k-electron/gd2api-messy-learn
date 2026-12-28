@@ -21,3 +21,4 @@ packages = ["gd2"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+addopts = "--dist loadgroup"  # with -n: tests of one xdist_group share a process

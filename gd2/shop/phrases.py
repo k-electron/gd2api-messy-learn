@@ -4,7 +4,8 @@ from __future__ import annotations
 
 import json
 import re
-from collections.abc import Callable, Collection, Iterable, Sequence
+from collections import Counter
+from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from itertools import accumulate
 from pathlib import Path
@@ -15,10 +16,11 @@ BANK = Path("data/source/bank")
 SLOT = re.compile(r"\{(\w+)\}")
 PARTS = ("lead", "core", "tail", "whole")
 KEYS = {"who", "act", "topic", "part", "detail", "voices", "channels", "moods", "text",  # every line
-        "if", "assumes", "about_item", "starts", "number", "near", "months",  # customer
-        "fits", "defect", "fault", "when",  # problems.jsonl
-        "kind",  # agent: only when the customer has told this circumstance
-        "facets"}  # a fact that the line fixes: a later line must not say otherwise
+        "item", "subs", "fits", "listing", "unless", "on", "months",  # what it is about
+        "needs", "forbids", "sets", "facets", "asks", "answers", "pair", "path",  # what is known, asked and answered; `facets` is the old `sets`
+        "link", "kind", "shows",  # circumstances
+        "if", "assumes", "about_item", "starts", "number", "near", "defect", "fault", "when"}  # customers, problems.jsonl
+LINKS = ("reason", "matter", "aside")
 
 
 class BankError(LookupError):
@@ -114,7 +116,9 @@ def plants(text: str) -> frozenset[str]:
 
 
 def _facts(line: dict[str, Any]) -> dict[str, str]:
-    found = dict(line.get("facets") or {})
+    found = dict(line.get("sets") or line.get("facets") or {})
+    if line.get("pair") or line.get("path"):
+        return found
     if line.get("fault"):
         found["fault"] = line["fault"]
     if line["topic"] not in ("red_herring", "subject") and line["act"] not in ("accept", "decline", "ask_policy", "give_circumstance", "explain_policy", "ask_detail"):
@@ -218,6 +222,128 @@ def questions(act: str, text: str) -> tuple[str, ...]:
     return tuple(name for name, pattern in _QUESTIONS.get(act, ()) if pattern.search(text))
 
 
+# --- registers --------------------------------------------------------------------------------------------------------------
+
+CUSTOMERS = ("plain", "terse", "chatty", "formal", "blunt", "anxious", "warm", "second_language")
+AGENTS = ("warm", "brisk", "scripted", "expert", "weary", "formal")
+_NEIGHBOURS = {  # whose lines a speaker can also say without sounding like somebody else
+    "plain": {"plain", "terse"}, "terse": {"terse"}, "blunt": {"blunt", "terse"}, "chatty": {"chatty"}, "warm": {"warm"}, "anxious": {"anxious"},
+    "formal": {"formal"}, "second_language": {"second_language"}, "brisk": {"brisk"}, "scripted": {"scripted"}, "expert": {"expert"}, "weary": {"weary"}}
+_LOOSE = re.compile(
+    r"\b(yeah|yep|yup|nope|nah|gonna|gotta|kinda|wanna|lol|haha|ugh|oof|hey|y'all|'cause|um|uh|uhh|ok|okay|stuff|guys?|folks|darn|shoot|heck|junk|awesome|cool|super|totally"
+    r"|btw|fyi|fwiw|brb|pic|sec|bummer|stinks?|lousy|dumb|sucks|bless|anyhow|honey|hon|dear|dang|oops|welp|whatever|a bunch|no biggie|you know|picky|stuck|toss(ed)?|grab"
+    r"|sooo*|huh|aw|oh|well|sure|so|anyway|bucks?|a lot of|pretty (much|sure)|kind of|sort of|way (too|more|less)|tops|squared away|poor thing|gut|crazy|nuts|hate|mad)\b|:\)|\.\.\.|!!", re.IGNORECASE)
+_TURNED = re.compile(r"n't (you|I|it|they|we|he|she|that|this|there|your|my|the)\b|'d've|\bain't\b|\bwhat're\b", re.IGNORECASE)
+_WHOLE = [(re.compile(a, re.IGNORECASE), b) for a, b in (
+    (r"\bcan't\b", "cannot"), (r"\bwon't\b", "will not"), (r"n't\b", " not"), (r"\blet's\b", "let us"), (r"\bI'm\b", "I am"), (r"'ve\b", " have"), (r"'ll\b", " will"), (r"'re\b", " are"),
+    (r"'d (?=(better|been|had|gone|got|bought|ordered|thought|hoped|expected|planned|left|seen|used|already|just)\b)", " had "), (r"'d\b", " would"),
+    (r"\b(it|that|there|he|she|what|who|where|here|nobody|somebody|everything|something|nothing)'s (?=(been|got|gone|had|come|arrived|started|taken|always been|just come|never been)\b)", r"\1 has "),
+    (r"\b(it|that|there|he|she|what|who|where|here|how|when|nobody|somebody|everything|something|nothing|one|this)'s\b", r"\1 is"))]
+
+
+def spell_out(text: str) -> str:
+    """The same without contractions."""
+    for pattern, whole in _WHOLE:
+        text = pattern.sub(whole, text)
+    return text
+
+
+def _whole_sentence(text: str) -> bool:
+    return len(text.split()) >= 4
+
+
+def foreign(text: str, rng: Random) -> str:
+    """Correct, simple English loses some of its articles and its contractions, no more: words, numbers and names stay."""
+    text = spell_out(text)
+    return _ARTICLE.sub(lambda m: "" if rng.random() < .3 else m[0], text)
+
+
+_BASIC = frozenset("a an the and or but i you he she it we they me my your his her its our their this that these those is are was were be been am do does did have has had will would can could should not no yes in on at to"
+                   " of for from with by as if then when where what which who how why very too more less much many also only please thank thanks one two three".split())
+_ARTICLE = re.compile(r"(?<=[a-z] )(the|a|an) (?=[a-z{])(?!(few|lot|little|bit|day|week|month|year|whole|same|first|second|last|next|one|other)\b)")
+
+
+# --- product conditions -----------------------------------------------------------------------------------------------------
+
+_FOOD = {"Coffee & Tea", "Snacks & Sweets", "Pantry", "Vitamins & Supplements"}
+_CARE = {"Skincare", "Makeup", "Haircare", "Shaving & Grooming", "Fragrance", "Personal & Oral Care"}
+_CLOTHES = {"Tops & T-Shirts", "Knitwear & Sweatshirts", "Dresses & Skirts", "Pants & Jeans", "Suits & Formalwear", "Coats & Jackets", "Work & Safety Clothing", "Underwear & Sleepwear",
+            "Maternity", "Baby Clothing", "Kids' Clothing"}
+_ELECTRONICS = {"Audio", "TV & Streaming", "Gaming", "Computers & Accessories", "Phones & Accessories", "Smart Home", "Cameras", "Wearables", "Kitchen Appliances", "Vacuums & Cleaning Tools"}
+_UNPOWERED = re.compile(r"\b(cases?|cables?|stand|mount|filters?|bags?|mugs?|sleeve|covers?|protectors?|tripod|sling|film|chair|pour-over|teapot|cup|saucer|press|moka|mop|broom|dustpan|cloths?|lens|strap|infuser"
+                        r"|dripper|organizer|tumblers?|skin)\b", re.IGNORECASE)
+_PLUG = re.compile(r"electric|cordless|rechargeable|\bLED\b|\blamp|smart|wireless|\bV\b|bluetooth|speaker|powered|toothbrush|dryer|heater|\bfan\b|monitor|flosser|espresso|grinder|kettle|pod machine|mixer|digital|projector"
+                   r"|trimmer|styler|breast pump|sterilizer|sound machine|noise machine|light-up|string lights|pre-lit|karaoke|sewing machine|remote control|robot|jump starter|inflator|dash cam|rangefinder"
+                   r"|fish finder|trainer|keyboard with|microphone|tuner|calculator|light therapy|vanity mirror|saw\b|scale\b|video|pellet smoker|self-cleaning|nail grinder|submersible|with app\b|automatic coffee|coffee maker", re.IGNORECASE)
+_CORDLESS = re.compile(r"cordless|rechargeable|portable|wireless|earbuds|headphones|watch|band\b|controller|toothbrush|flosser|drill|remote control|light-up|toy\b|robot|scale|tuner|rangefinder|thermometer|calculator|phone\b|laptop|tablet|reader|power bank", re.IGNORECASE)
+_ONLINE = re.compile(r"smart|wi-?fi|bluetooth|wireless|with app\b|streaming|robot vacuum|tracker|gps", re.IGNORECASE)
+_BREAKS = re.compile(r"glass(?!es)|ceramic(?! (flat|nonstick))|porcelain|china\b|mirror|mug|bowl|lamp|stoneware|enamel|\btv\b|monitor|phone\b|tablet|laptop|lens|camera|watch|aquarium|ornament|nativity|photo frame|framed|dispenser|jar|dripper|teapot|turntable"
+                     r"|projector|reader|console|speaker|perfume|parfum|toilette|blender|scale|light bulb|bulbs", re.IGNORECASE)
+_LIQUID = re.compile(r"\b(shampoo|serum|cream|oil|cleaner|detergent|liquid|spray|mist|parfum|toilette|gel\b|lotion|cleanser|foundation|body wash|car wash|paint|sauce|extract|vinegar|milk|drops|conditioner|sunscreen|soap|antifreeze|wax|remover)\b(?! roller)", re.IGNORECASE)
+_SHOE = re.compile(r"\b(shoes?|boots?|sneakers?|sandals?|loafers?|heels|slippers|clogs|cleats|flats|pumps|oxfords|trainers|waders)\b", re.IGNORECASE)
+_CLOTH = re.compile(r"\b(shirts?|t-shirts?|tee|sweater|pullover|hoodie|cardigan|dress|coat|jacket|parka|blouse|top|vest|suit|blazer|polo|pajamas?|bodysuits?|robe|bra|sweatshirt|tunic|jersey|gown|romper|fleece|raincoat"
+                    r"|pants|jeans|shorts|leggings|skirt|trousers|chinos|joggers|tights|trunks|briefs?|slacks|socks|gloves|beanie|hat|swimsuit|jammers|overalls|scrub|sleepers|snowsuit|tie)\b", re.IGNORECASE)
+_KITCHEN = {"Cookware", "Bakeware", "Coffee & Tea Equipment", "Kitchen Appliances"}
+_ROOM = {"Furniture", "Kitchen Appliances", "Decor & Lighting", "Coffee & Tea Equipment"}
+_HARD = _ELECTRONICS | _KITCHEN | {"Furniture", "Tools & Hardware", "Grills & Outdoor Cooking", "Strollers & Car Seats", "Jewelry & Watches", "Golf", "Musical Instruments", "Games & Building Toys",
+                                   "Storage & Laundry", "Health & Mobility Aids", "Lawn & Outdoor Living", "Cycling", "Baby & Preschool Toys"}
+_GROUPS = {"book": {"Fiction", "Nonfiction", "Business & Careers"}, "game": {"Games & Puzzles", "Gaming"}, "toy": {"Baby & Preschool Toys", "Games & Building Toys"}, "craft": {"Crafts & Art Supplies"},
+           "instrument": {"Musical Instruments"}, "kitchen": _KITCHEN, "tool": {"Tools & Hardware"}, "car": {"Car Care & Accessories"}, "pets": {"Dogs", "Cats", "Fish & Aquatics", "Birds", "Pet Health & Grooming"},
+           "outdoor": {"Gardening", "Lawn & Outdoor Living", "Grills & Outdoor Cooking", "Camping & Hiking", "Fishing", "Golf", "Cycling", "Team Sports"},
+           "sport": {"Running", "Cycling", "Team Sports", "Golf", "Strength Training", "Swimming", "Yoga & Pilates"},
+           "baby": {"Nursery", "Feeding", "Diapers & Bathing", "Strollers & Car Seats", "Baby Clothing"},
+           "kids": {"Kids' Clothing", "Kids' Shoes", "Baby & Preschool Toys", "Games & Building Toys", "School & Study"}}
+CONDITIONS = frozenset(_GROUPS) | {"powered", "mains", "battery", "wireless", "food", "feed", "care", "sealed", "liquid", "consumable", "clothing", "shoes", "worn", "sized", "textile", "breakable", "hard",
+                                   "placed", "mounted", "bulky", "assembly", "set"}
+
+
+def product_tags(product: Mapping[str, Any]) -> frozenset[str]:
+    """What is certain of a product, from its store record: the conditions of "Tags, version 2" in docs/spec.md."""
+    sub, title, attributes = product["subcategory"], product["title"], product.get("attributes") or {}
+    head = re.split(r",| with | for ", title)[0]
+    tags = {name for name, subs in _GROUPS.items() if sub in subs}
+    if sub in _FOOD or sub == "Feeding" and re.search(r"formula|puree", title, re.IGNORECASE) or sub == "Grills & Outdoor Cooking" and "Rub" in title:
+        tags |= {"food", "sealed", "consumable"}
+    if "pets" in tags and re.search(r"\b(food|treats?|chews|flakes|seed|blend|gel)\b", title, re.IGNORECASE) and "Toy" not in title:
+        tags |= {"feed", "sealed", "consumable"}
+    powered = sub in _ELECTRONICS and not _UNPOWERED.search(head) or bool(_PLUG.search(title)) and not re.search(r"\b(cases?|covers?|protectors?|filters?|refills?|cartridges|flour|sleeve)\b", head, re.IGNORECASE) and "book" not in tags
+    if sub in _CARE and not powered and not re.search(r"mirror|brush set|razor\b|first aid|razors|cartridges", title, re.IGNORECASE):
+        tags |= {"care", "sealed", "consumable"}
+    if powered:
+        tags |= {"powered", "battery" if attributes.get("battery") or _CORDLESS.search(title) else "mains"}
+        if _ONLINE.search(title) or attributes.get("connectivity"):
+            tags.add("wireless")
+    if _LIQUID.search(head) and not powered:
+        tags.add("liquid")
+    if sub in ("Household Supplies", "Diapers & Bathing") and not re.search(r"tub|bucket|bin\b", title, re.IGNORECASE) or re.search(r"\b(filters?|bulbs?|batteries|paper|storage bags|litter(?! box)|seeds|potting mix|charcoal|motor oil)\b", head, re.IGNORECASE):
+        tags.add("consumable")
+    if _SHOE.search(head) and sub not in ("Car Care & Accessories",):
+        tags |= {"shoes", "worn"}
+    elif sub in _CLOTHES or sub in ("Running", "Cycling", "Golf", "Swimming", "Yoga & Pilates", "Team Sports", "Coats & Jackets") and _CLOTH.search(head):
+        tags |= {"clothing", "worn"}
+    elif sub in ("Jewelry & Watches", "Wearables") or sub == "Maternity":
+        tags.add("worn")
+    if attributes.get("sizes"):
+        tags.add("sized")
+    if sub == "Bedding & Bath" or re.search(r"\b(rug|towels?|blankets?|sheet set|pillow covers|curtains?|comforter)\b", title, re.IGNORECASE):
+        tags.add("textile")
+    if (_BREAKS.search(head) or tags & {"mains"} and sub in _ELECTRONICS | _KITCHEN) and not tags & {"clothing", "shoes", "textile", "book"} and "Chair" not in head:
+        tags.add("breakable")
+    if sub in _HARD and not tags & {"clothing", "shoes", "textile", "food", "liquid"} or "breakable" in tags:
+        tags.add("hard")
+    if sub in _ROOM and "consumable" not in tags or re.search(r"\b(desk|crib|bassinet|tv\b|monitor|loft bed|rack|office chair|gaming chair|cat tree|rower|rowing machine|reformer|piano)", title, re.IGNORECASE):
+        tags.add("placed")
+    if re.search(r"wall mount|wall-mounted|shelf\b|prints|thermostat|doorbell|light fixture|pull-up bar", title, re.IGNORECASE):
+        tags.add("mounted")
+    if sub == "Furniture" and product.get("price", 0) > 120:
+        tags.add("bulky")
+    if sub == "Furniture" or re.search(r"\b(crib|desk|loft bed|rack|chair|grill|smoker|bike|hoop|cat tree|bed frame|rowing machine|high chair|play kitchen|trampoline|raised garden bed)\b", title, re.IGNORECASE):
+        tags.add("assembly")
+    if re.search(r"\b(set|kit|pack|bundle|collection|trio)\b", title, re.IGNORECASE) or (attributes.get("pieces") or 0) and str(attributes["pieces"]).isdigit() and int(attributes["pieces"]) > 1:
+        tags.add("set")
+    return frozenset(tags)
+
+
 # --- lines and picking -------------------------------------------------------------------------------------------------
 
 @dataclass(frozen=True)
@@ -246,11 +372,29 @@ class Line:
     starts: bool
     awkward: bool  # reads badly when the item is a plural
     counted: bool  # names a number, so it can be told only once
+    serves: frozenset[str]  # the registers it can be said in
+    bars: frozenset[str]  # none of these may hold
+    wants: tuple[tuple[str, frozenset[str]], ...]  # facts that must be known to be so
+    avoids: tuple[tuple[str, frozenset[str]], ...]
+    subs: frozenset[str] | None
+    on: frozenset[str] | None
+    listing: re.Pattern[str] | None
+    unless: re.Pattern[str] | None
+    link: str | None  # circumstance lines: reason, matter, aside
+    pair: str | None
+    path: str | None
+    answers: str | None
+    shows: str | None
+
+
+def _known(facts: Mapping[str, str], wants: Sequence[tuple[str, frozenset[str]]]) -> bool:
+    return all(facts.get(fact) in values for fact, values in wants)
 
 
 @dataclass
 class Setting:
-    """What a line must fit. One per conversation; the engine keeps it up to date."""
+    """What a line must fit. One per person and conversation; the engine keeps it up to date. For a customer `facts` is how things are, for
+    an agent only what the record shows or somebody has said."""
 
     voice: str
     channel: str
@@ -269,15 +413,29 @@ class Setting:
     openings: list[str] = field(default_factory=list)
     heard: Collection[int] = ()
     most: int = 3
+    sub: str = ""
+    on: str = ""  # return, refused, exchange, refund, advice, delivery
+    listing: tuple[str, ...] = ()  # title, details and attributes, one entry each
+    taste: int = 0  # of the speaker: everybody has favourites, and two people seldom the same
+    rng: Random = field(default_factory=Random)
+    home: Random = field(default_factory=Random)
 
     def allows(self, line: Line) -> bool:
-        if line.number in self.used or line.detail > self.most or not line.slots <= self.slots.keys() or not line.needs <= self.holds:
+        if line.number in self.used or line.detail > self.most or not line.needs <= self.holds or line.bars & self.holds:
             return False
         if line.channels and self.channel not in line.channels or line.months and self.month not in line.months:
             return False
+        if line.moods and not line.moods & _MOODS[self.mood]:
+            return False
         if line.near and line.near in self.circumstances or line.defect and self.defect and line.defect != self.defect:
             return False
-        if line.fits and not any(word in self.title for word in line.fits):
+        if line.fits and not any(word in self.title for word in line.fits) or line.subs and self.sub not in line.subs or line.on and self.on not in line.on:
+            return False
+        if not _known(self.facts, line.wants) or line.avoids and any(self.facts.get(fact) in values for fact, values in line.avoids):
+            return False
+        if line.listing and not self.match(line) or line.unless and any(line.unless.search(entry) for entry in self.listing):
+            return False
+        if not line.slots <= self.slots.keys() and not line.slots <= self.slots.keys() | (self.match(line) or {}).keys():
             return False
         if line.who == "agent":
             if line.kinds is not None and not line.kinds & self.told:
@@ -285,29 +443,45 @@ class Setting:
             return all(self.facts.get(fact) == value for fact, value in line.facts)
         return all(self.facts.get(fact, value) == value for fact, value in line.facts)
 
+    def match(self, line: Line) -> dict[str, str] | None:
+        """The slots that the product's listing fills."""
+        if line.listing is None:
+            return None
+        for entry in self.listing:
+            if found := line.listing.search(entry):
+                return {k: v[0].lower() + v[1:] if v[1:2].islower() else v for k, v in {"detail": entry, **found.groupdict()}.items() if v}
+        return None
+
     def weight(self, line: Line) -> tuple[float, bool]:
-        voiced, moody = not line.voices or self.voice in line.voices, not line.moods or self.mood in line.moods
+        voiced = self.voice in line.serves
         w = (1.0, 0.35, 0.05)[min(2, round(abs(line.detail - self.detail)))]
         if line.voices:
-            w *= 2.5 if voiced else 0.2
+            w *= 2.5 if self.voice in line.voices else 0.5
         if line.moods:
-            w *= 1.6 if moody else 0.1
+            w *= 1.6
         if line.number in self.heard:
-            w *= 0.03
+            w *= 0.02
         if line.opening in self.openings:
             w *= 0.08
         if self.plural and line.awkward:
             w *= 0.1
-        return w, voiced and moody
+        favour = (line.number * 2654435761 ^ self.taste) * 40503 & 0xFFFF
+        return w * (.05 + (favour / 0xFFFF) ** 3 * 4), voiced
 
     def say(self, line: Line) -> str:
         """Fill the line and remember it."""
         self.used.add(line.number)
-        self.openings.append(line.opening)
-        if line.who == "customer":
-            for fact, value in line.facts:
-                self.facts.setdefault(fact, value)
-        return fill(line.text, self.slots)
+        slots = self.slots | (self.match(line) or {})
+        text = _CHOICE.sub(lambda m: self.rng.choice(m[1].split("|")), line.text)
+        text = re.sub(r" +(?=[ ,.?!]|$)", "", text).strip()
+        if self.voice in ("formal", "scripted", "second_language") and not (line.voices and self.voice in line.voices):
+            text = foreign(text, self.rng) if self.voice == "second_language" else spell_out(text)
+        self.openings.append(opening(text))
+        return fill(text, slots)
+
+
+_MOODS = {"calm": frozenset(("calm", "relieved")), "relieved": frozenset(("relieved", "calm")), "confused": frozenset(("confused",)), "annoyed": frozenset(("annoyed", "angry")), "angry": frozenset(("angry", "annoyed"))}
+_CHOICE = re.compile(r"\[([^\[\]]*\|[^\[\]]*)\]")
 
 
 def _names(value: Sequence[str] | None) -> frozenset[str] | None:
@@ -323,20 +497,55 @@ _ADJECTIVE = re.compile(r"\b(a|an|another) ([a-z]+ )+?\{(item|subcat)\}", re.IGN
 _NUMBER = re.compile(r"\d|\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|dozen|twenty|thirty|forty|fifty|sixty|seventy|hundred|twice|once)\b", re.IGNORECASE)
 
 
-def _line(number: int, raw: dict[str, Any]) -> Line:
+def _wants(raw: Any) -> tuple[tuple[str, frozenset[str]], ...]:
+    return tuple((fact, frozenset([value] if isinstance(value, str) else value)) for fact, value in (raw or {}).items())
+
+
+def _serves(raw: dict[str, Any], text: str, basic: frozenset[str]) -> frozenset[str]:
+    """The registers a line can be said in: those it names, their neighbours, and, if its words are plain enough, the formal ones and simple English."""
+    everybody, voices = (CUSTOMERS if raw["who"] == "customer" else AGENTS), set(raw.get("voices") or ())
+    plain = not voices or voices & {"plain", "brisk"}
+    serves = set(voices)
+    for voice in everybody:
+        if voice in ("formal", "scripted", "second_language"):
+            if plain and not _LOOSE.search(text) and not _TURNED.search(text) and voice not in serves:
+                if voice != "second_language" and _whole_sentence(text):
+                    serves.add(voice)
+                elif voice == "second_language":
+                    strange = [w for w in re.findall(r"[a-z']+", spell_out(re.sub(r"\{\w+\}", "", text)).lower()) if w not in basic]
+                    if len(strange) <= (2 if raw["topic"].partition("/")[2] or raw["act"] == "give_circumstance" else 0) and len(text.split()) <= 16:
+                        serves.add(voice)
+        elif not voices or voices & _NEIGHBOURS[voice] or voices & {"plain"} and voice in ("chatty", "warm", "anxious", "blunt"):
+            serves.add(voice)
+    if voices == {"formal"}:
+        serves |= {"scripted"} & set(everybody)
+    return frozenset(serves)
+
+
+def _line(number: int, raw: dict[str, Any], basic: frozenset[str] = frozenset()) -> Line:
     if unknown := raw.keys() - KEYS:
         raise BankError(f"unknown keys {sorted(unknown)} in {raw}")
     if raw.get("part") not in PARTS or raw.get("who") not in ("customer", "agent") or not str(raw.get("text", "")).strip():
         raise BankError(f"bad line: {raw}")
     text, who, act = raw["text"].strip(), raw["who"], raw["act"]
-    needs = {*raw.get("if", ()), *raw.get("assumes", ())}
-    if raw.get("about_item"):
+    item = raw.get("item") or ()
+    if strange := {tag.removeprefix("!") for tag in item} - CONDITIONS:
+        raise BankError(f"unknown product conditions {sorted(strange)} in {raw}")
+    needs = {*raw.get("if", ()), *raw.get("assumes", ()), *(tag for tag in item if tag[0] != "!")}
+    link = raw.get("link") or ("reason" if raw.get("about_item") else None)
+    if act == "give_circumstance" and who == "customer" and not raw["topic"].endswith(("/ended", "/photo")):
+        link = link or "aside"
+    if link not in (None, *LINKS):
+        raise BankError(f"unknown link in {raw}")
+    if link == "reason":
         needs.add(f"clash:{raw['topic']}")
     if raw.get("number"):
         needs.add(raw["number"])
     if raw.get("when"):
         needs.add(raw["when"])
-    if raw["topic"] in ("any", "advice") or raw["topic"].startswith(("policy/", "outcome/")) or who == "agent" and "/" not in raw["topic"]:
+    if raw.get("shows"):
+        needs.add(f"has:{raw['shows']}")
+    if act != "give_circumstance" and raw["topic"] != "red_herring":
         needs |= {need for need, pattern in _FEATURES if pattern.search(text)}
     if _ADJECTIVE.search(text):
         needs.add("sg")
@@ -345,11 +554,18 @@ def _line(number: int, raw: dict[str, Any]) -> Line:
     kinds = None
     if who == "agent" and act != "give_circumstance":
         kind = raw.get("kind")
-        kinds = frozenset([kind] if isinstance(kind, str) else kind) if kind else plants(text) or None
+        kinds = frozenset([kind] if isinstance(kind, str) else kind) if kind else None if raw.get("pair") or raw.get("path") else plants(text) or None
+    listing, unless = (re.compile(raw[key], re.IGNORECASE) if raw.get(key) else None for key in ("listing", "unless"))
+    slots = frozenset(SLOT.findall(text))
+    asks = raw.get("asks")
+    asks = (asks,) if isinstance(asks, str) else ("denial",) if act == "ask_detail" and raw["topic"].startswith("denied/") else questions(act, text)
     return Line(number, who, act, raw["topic"], raw["part"], int(raw.get("detail") or 2), _names(raw.get("voices")), _names(raw.get("channels")),
-                _names(raw.get("moods")), text, frozenset(SLOT.findall(text)), kinds, frozenset(needs), tuple(_facts(raw).items()),
+                _names(raw.get("moods")), text, slots, kinds, frozenset(needs), tuple(_facts(raw).items()),
                 frozenset(raw["months"]) if raw.get("months") else None, raw.get("near"), tuple(raw["fits"]) if raw.get("fits") else None,
-                raw.get("defect"), raw.get("fault"), ("denial",) if act == "ask_detail" and raw["topic"].startswith("denied/") else questions(act, text), opening(text), bool(raw.get("starts")), bool(_AWKWARD.search(text)), bool(_NUMBER.search(text)))
+                raw.get("defect"), raw.get("fault"), asks, opening(text), bool(raw.get("starts")), bool(_AWKWARD.search(text)), bool(_NUMBER.search(text)),
+                _serves(raw, text, basic), frozenset(tag[1:] for tag in item if tag[0] == "!"), _wants(raw.get("needs")), _wants(raw.get("forbids")),
+                _names(raw.get("subs")), frozenset([raw["on"]] if isinstance(raw["on"], str) else raw["on"]) if raw.get("on") else None, listing, unless,
+                link, raw.get("pair"), raw.get("path"), raw.get("answers"), raw.get("shows"))
 
 
 class Bank:
@@ -361,8 +577,11 @@ class Bank:
         self.index: dict[tuple[str, str, str, str], list[Line]] = {}
         self.heard: dict[str, set[int]] = {}
         self.kept: dict[tuple[str, str], int] = {}
-        for raw in lines:
-            line = _line(len(self.lines), raw)
+        self.bent: Counter[tuple[str, ...]] = Counter()  # where no line in the speaker's own register was left
+        rows = list(lines)
+        basic = _BASIC | {w for raw in rows if (raw.get("voices") or [""])[0] == "second_language" for w in re.findall(r"[a-z']+", spell_out(str(raw.get("text"))).lower())}
+        for raw in rows:
+            line = _line(len(self.lines), raw, frozenset(basic))
             self.lines.append(line)
             if line.who == "agent" and (AGENT_NEVER.search(line.text) or line.act == "ask_detail" and line.part == "core" and not line.asks):
                 continue
@@ -386,8 +605,8 @@ class Bank:
 
     def pick(self, rng: Random, setting: Setting, who: str, act: str, topics: Sequence[str], parts: Sequence[str] = ("core", "whole"),
              where: Callable[[Line], bool] | None = None, thin: int = 4) -> Line | None:
-        """The most specific topic wins; a topic with fewer than `thin` fitting lines is mixed with the next one. First voice and mood must
-        fit, then others are let in. What cannot be bent: channel, slots, facts, and that a line is used once in a conversation."""
+        """The most specific topic wins; a topic with fewer than `thin` fitting lines is mixed with the next one. First the register must
+        fit, then another register is let in, which `bent` counts. What cannot be bent: product, channel, mood, facts, and that a line is used once."""
         found: list[tuple[Line, float, bool]] = []
         for topic in topics:
             before = len(found)
@@ -395,11 +614,13 @@ class Bank:
                 for line in self.index.get((who, act, topic, part), ()):
                     if setting.allows(line) and (where is None or where(line)):
                         found.append((line, *setting.weight(line)))
-            if len(found) - before >= thin:
+            if sum(fits for _, _, fits in found[before:]) >= thin:
                 break
         for strict in (True, False):
             chosen = [(line, w) for line, w, fits in found if fits or not strict]
             if chosen:
+                if not strict:
+                    self.bent[who, act, topics[0], setting.voice] += 1
                 return rng.choices([line for line, _ in chosen], cum_weights=list(accumulate(w for _, w in chosen)))[0]
         return None
 

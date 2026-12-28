@@ -33,7 +33,7 @@ Every figure uses only what the shop knew **before** the order's moment. An appr
 ## How settings are chosen
 
 - Four stretches of 90 days, the last year before the test period. Each is judged on a quarter of the customers, who are left out of what is learned.
-- Both GBMs get the same grid of 15 settings, the same stretches, early stopping and an average of 3 boosters. The regression chooses among 6 penalties.
+- Both GBMs get the same grid of 15 settings, the same stretches, early stopping and an average of 3 boosters. The regression chooses among 7 penalties.
 - The lowest log loss wins. The estimates are then calibrated on the same stretches (a shift and a slope).
 - For past orders, which GBM + Google learns from, each estimate comes from a copy that never saw the customer (5 groups).
 - Nothing was chosen on test orders or on Google's answers.

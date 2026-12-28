@@ -3,6 +3,7 @@ import { THREE, V, group, put, rng, lum } from './util.js';
 import { wear } from './wear.js';
 import { kitchen, furniture, packs } from './home.js';
 import { kindOf } from './kinds.js';
+import { boxed } from './title.js';
 import { electronics, play, play2, pets, yard, care } from './misc.js';
 
 export const FAMILIES = { ...wear, ...kitchen, ...furniture, ...packs, ...electronics, ...play, ...play2, ...pets, ...yard, ...care };
@@ -27,7 +28,7 @@ export const HANGS = new Set(['top', 'dress', 'coat', 'pants', 'towel']);
 
 /** The product as a group on y = 0, plus what the builder said about its loose parts. */
 export function build({ family, hex, title = '', colour = '', params = {} }, R, opts = {}) {
-  const make = kindOf(family, `${title} ${params.hint ?? ''}`) ?? FAMILIES[family] ?? FAMILIES.other, parts = [];
+  const make = boxed(family, title) ? packs.box_pack : kindOf(family, `${title} ${params.hint ?? ''}`) ?? FAMILIES[family] ?? FAMILIES.other, parts = [];
   const words = title.trim() || family.replace(/_/g, ' ');
   const c = { R: R.sub('build'), hex, title: `${title} ${params.hint ?? ''}`, label: words, colour, p: params, part: (obj, o = {}) => parts.push({ obj, ...o }), ...opts };
   const g = group(make(c)); g.updateWorldMatrix(true, true);

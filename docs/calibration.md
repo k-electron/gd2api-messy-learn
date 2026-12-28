@@ -57,6 +57,11 @@ for attempts moved to 14.5-19% with them (spec.md).
 **No change after a small sample.** The website's trial shop (720 people) had three rates out: denied for lateness 42.2%, for condition 22.9%, beauty 7.1%. The first two rest on 83
 denials, where one standard error is about 5 points. Rounds with 6,000 people have about 750 denials and all three inside. Nothing was changed.
 
+**Round 6**, seed 110, 4,000 people, after the reviews of the first full shop. Out: goods that cannot go back, 20.0% of the denials (23-37). Not chance: a rule had changed.
+- The review found pajamas refused for a broken seal. Socks, pajamas, robes, hair dryers, goggles and the like now count as worn or not worn, like other clothes and devices. Food and
+  sealed care are no longer refused as damaged by the customer. That took a third of the denials for hygiene away.
+- Of the sealed care and food that people do not want, half has now been opened before they ask (34% to 50%). Opening is how most people find out that a cream or a coffee is not for them.
+
 ## Size of the shop
 
 The plan was 12,000 people. At the rates of round 5 that gives about 2,700 everyday and 5,800 past orders, below the floors of 3,000 and 6,000 in spec.md, so the shop has 16,000.
@@ -84,3 +89,19 @@ Seed 1, 16,000 people, built once with the values of round 5 and reported as it 
 
 Among the twins, 144 of 1,362 clash sides told the shop by a photo alone (11%) and 165 in a denied return (12%). The aim for the second was 15-20%. It was left as it is: more would
 have meant denying more returns, or choosing pairs for it. The pairs are in random order, so any first part of them is a fair sample.
+
+## Do the data follow the chains?
+
+`python -m gd2.shop.chains` counts every chain back and compares it with the rows we wrote. The pass mark is from research.md, section 2: no gap above 0.02 in a row that was left at
+least 1,000 times. In the first full shop (v1) all 14 chains pass:
+
+| Chain | Widest gap |
+|---|---|
+| Relationship with the shop | 0.004 |
+| Channel / shopping | 0.006 / 0.016 |
+| Dialogue / mood / case | 0.019 / 0.006 / 0.009 |
+| Work / partnership / moving / home | 0.009 / 0.000 / 0.000 / 0.012 |
+| Children, planned / at home / health / pets | 0.000 / 0.000 / 0.004 / 0.000 |
+
+The life chains are walked afresh for the check. With 24,000 lives the chain of homes failed: a gap of 0.021 in a row left 1,661 times, where one standard error is about 0.012. With
+60,000 lives its widest gap is 0.012. The threshold was not changed, and the check now always uses 60,000.

@@ -167,3 +167,31 @@ def test_relationship_reacts_to_a_refusal():
     for rebuffed in (False, True):
         after[rebuffed] = sum(RELATIONSHIP_CHAIN.step(rng, "loyal", rebuffed=rebuffed) in ("wary", "annoyed") for _ in range(4000))
     assert after[True] > 8 * after[False]
+
+
+def test_briefs_agree_with_the_parcel_and_with_themselves():
+    world, briefs = fake_world(), []
+    spy = shopping.World(world.shelf, world.agents, lambda b: (briefs.append(b), world.converse(b))[1], world.defects, world.can_end)
+    lives = [Shopper(p, spy).live() for p in fake_people(250, world.shelf.kinds, seed=12)]
+    came, paths, torn = {}, Counter(), Counter()
+    for b in briefs:
+        there, at = b.order.get("delivered_at"), b.started_at
+        assert [x["at"] for x in b.before] == [x["at"] for x in b.before if x["at"] <= at.isoformat()] or len(b.before) < 40
+        if there:
+            assert b.order["ordered_at"] < there < at.isoformat()
+            assert came.setdefault(b.order["order_id"], there) == there
+        if b.topic == "advice":
+            torn[b.compares is not None] += 1
+            assert b.compares is None or b.compares["subcategory"] == b.product["subcategory"] and b.compares["sku"] != b.product["sku"]
+        elif b.topic == "delivery":
+            paths[b.delivery["path"]] += 1
+            assert (there is not None) == (b.delivery["path"] in ("damaged_box", "split"))
+        elif b.topic != "refund_dispute":
+            days = (at - datetime.fromisoformat(there)).total_seconds() / 86400
+            assert days > 30 if b.denial == "window" else b.denial or days <= 30
+            assert b.condition and (b.denial or b.true_cause in ("defect", "not_as_described") or b.condition in ("unused", "tried"))
+            if b.true_cause == "late":
+                assert b.order["promised_by"] < there
+    assert len(paths) >= 9 and 0.05 < torn[True] / torn.total() < 0.25
+    for h in lives:
+        assert not any(o.delivered is None and any(x.asked for x in o.lines) for o in h.orders)

@@ -52,7 +52,7 @@ WINDOWS = 4  # stretches of the last year on which settings are judged
 WINDOW_DAYS = 90
 MOST_TREES, PATIENCE = 3000, 100
 CLIP = 0.001  # chances are moved this far from 0 and 1 before taking the logit
-RIDGES = (3.0, 30.0, 100.0, 300.0, 1000.0, 3000.0)
+RIDGES = (30.0, 100.0, 300.0, 1000.0, 3000.0, 10_000.0, 30_000.0)
 STACK_RIDGES = (0.3, 1.0, 3.0, 10.0, 30.0, 100.0)
 CONTESTANTS = ("regression", "gbm", "gbm_tables", "gbm_facts", "product_rate")
 

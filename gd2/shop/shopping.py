@@ -109,13 +109,16 @@ def cause_weights(terms: Mapping[str, float], off: float) -> dict[str, float]:
 # Chances that a wish to return ends in a no, given why the thing should go back. Our judgement, set so that 4-6% of all attempts are denied, about a
 # third each for being late, for goods that cannot go back, and for the condition they are in (docs/research.md). `final_sale` never happens: neither listing nor order has a place to say it.
 OUR_FAULT = {"defect", "not_as_described", "late"}  # then it does not matter that it was opened or used
+WINDOW = 30  # days from the delivery
 TOO_LATE = {"base": 0.004, "burst": 0.018, "indecisive": 0.011}  # those who buy in bursts or cannot decide sit on things past the 30 days
 HOLIDAYS = 1.7  # times that for what was ordered from Black Friday to Christmas
 WORN = {"Clothing & Shoes": 0.021, "Sports & Outdoors": 0.021, "Garden, DIY & Car": 0.016, "Home & Kitchen": 0.013, "Baby & Kids": 0.012, "Electronics": 0.008,
-        "Books & Hobbies": 0.008, "Pets": 0.012}  # fmt: skip
+        "Books & Hobbies": 0.008, "Pets": 0.012, "Beauty & Health": 0.010}  # fmt: skip
 FOUND_IN_USE = 2.0  # times that where the thing clashes with the person, which often shows only in use
 HYGIENE = {"Skincare", "Makeup", "Underwear & Sleepwear", "Personal & Oral Care", "Fragrance", "Haircare", "Shaving & Grooming", "Swimming"}
-OPENED = 0.34  # of personal care and food that is not wanted, the part that was opened
+NOT_SEALED = re.compile(  # neighbors on the shelf that have no seal, and are worn or used like anything else
+    r"Pajama|Night(shirt|gown)|[Rr]obe|Socks|Bonnet|Paddle Board|Kickboard|Goggles|Swim Vest|Reed Diffuser|First Aid|Flat Iron|Hair Dryer|Styler")
+OPENED = 0.50  # of personal care and food that is not wanted, the part that was opened
 FOOD = {"Pantry", "Snacks & Sweets", "Coffee & Tea", "Vitamins & Supplements"}
 OWN_DAMAGE = {"defect": 0.022, "not_as_described": 0.005}  # they say it is broken; it looks dropped
 PARTS = {"Electronics": 0.010, "Books & Hobbies": 0.010, "Baby & Kids": 0.010, "Home & Kitchen": 0.006}  # box, cable or pieces are gone
@@ -127,9 +130,10 @@ DENIED_BY_TALK = 0.80  # the other denials are a form that comes back with "refu
 def denials(shelf: Shelf, i: int, cause: str, late: float, clash: bool) -> dict[str, float]:
     """Chance of each reason for a no. All of it is known when the order is placed, so the odds of a completed return are exact."""
     p = shelf.products[i]
-    out = {"window": late, "customer_damage": OWN_DAMAGE.get(cause, 0.0), "incomplete": PARTS.get(p.category, 0.0)}
+    personal = p.subcategory in HYGIENE and not NOT_SEALED.search(p.store["title"])
+    out = {"window": late, "customer_damage": 0.0 if personal or p.subcategory in FOOD else OWN_DAMAGE.get(cause, 0.0), "incomplete": PARTS.get(p.category, 0.0)}
     if cause not in OUR_FAULT and cause != "spare":
-        if p.subcategory in HYGIENE:
+        if personal:
             out["hygiene"] = OPENED
         elif p.subcategory in FOOD:
             out["opened_food"] = OPENED
@@ -272,13 +276,18 @@ BY_TALK = {  # share of returns that go through a conversation; about 40% over a
     "defect": 0.56, "not_as_described": 0.46, "late": 0.50, "misfit_small": 0.34, "misfit_large": 0.34, "regret": 0.30, "price": 0.28,
     "gift": 0.36, "spare": 0.16, "clash": 0.50,
 }  # fmt: skip
-DELIVERY = 0.05  # chance per order of a question about the parcel: late, lost, or only part of it arrived
+DELIVERY = 0.05  # chance per order of a question about the parcel
+PATHS = {"late": 28, "stuck": 14, "not_there": 16, "wrong_door": 8, "damaged_box": 8, "address_before": 5, "address_after": 5, "signature": 8, "split": 8,
+         "holiday": 25}  # what it is about, as far as it can be true of the order
+TORN = 1 / 6  # of those who ask for advice, the ones who hesitate between two things
+RELATIVES = {"kids": ("nephew", "niece", "godson", "goddaughter"), "womens": ("sister", "cousin", "friend", "coworker"),
+             "mens": ("brother", "cousin", "friend", "coworker")}  # fmt: skip
 ADVICE = {"wary": 0.15}  # chance per order that they ask before buying; elsewhere:
 ADVICE_ELSE = 0.08
 ADVISED = (0.55, 0.12)  # chance that they then buy what they asked about; the second where they know of a circumstance that it clashes with
 DISPUTE = 0.03  # chance per return by form that they have to ask where the money is
 EXCHANGE = 0.35  # of misfits in a conversation, those that want the other size
-TELL = {"cause": (0.60, 0.32), "asked": (0.55, 0.40), "near": (0.45, 0.45), "passing": (0.12, 0.40), "ended": (0.15, 0.40), "ended_told": 0.2}
+TELL = {"cause": (0.60, 0.32), "asked": (0.55, 0.40), "near": (0.50, 0.45), "passing": (0.08, 0.28), "ended": (0.15, 0.40), "ended_told": 0.2}
 # chance to bring a circumstance up: base, plus this times openness. "cause": it is why the thing goes back. "asked": advice on a product it
 # bears on. "near": the talk is about a product it bears on, or about a parcel and it is about the home. "passing": about anything else.
 # "ended_told": added if the shop had been told. Set so that about half of what people know about themselves comes up over the years
@@ -328,6 +337,7 @@ class Line:
     denied: str | None = None  # asked, and the policy said no: one of DENIALS
     safe: tuple[str, ...] = ()  # the person's circumstances that the product is made for, or is fine with
     unsent: bool = False  # asked, the shop said yes, and it never came back
+    opened: datetime | None = None  # when they ask for the return
 
     @property
     def asked(self) -> bool:
@@ -342,6 +352,10 @@ class Order:
     ship_to: str
     state: str
     lines: list[Line]
+    gift_for: str | None = None
+    delivered: datetime | None = None  # None: it never came
+    promised: datetime | None = None
+    trouble: str | None = None  # what the talk about the delivery is about, if there is one: a key of PATHS
 
 
 @dataclass
@@ -388,6 +402,7 @@ class World:
                  defects: Callable[[dict[str, Any], str], list[str]], can_end: Collection[str]) -> None:  # fmt: skip
         """`defects(product, cause)`: what can be wrong with it, among what customers have words for. `can_end`: kinds with words for "not any more"."""
         self.shelf, self.agents, self.converse, self.defects, self.can_end = shelf, agents, converse, defects, can_end
+        self.names = {a.agent_id: a.name for a in agents}
         self.chain = shopping_chain(shelf)
         self.tallies: dict[str, Tally] = {"shopping": Tally()}
 
@@ -406,6 +421,11 @@ class World:
     def agent(self, rng: Random, channel: str, day: date) -> ServiceAgent:
         there = [a for a in self.agents if channel in a.channels and a.hired <= day and (a.left is None or day < a.left)]
         return rng.choice(there or [a for a in self.agents if channel in a.channels])
+
+
+def door_photo(number: str) -> str | None:
+    """Whether the driver took a photo of the right door, where nothing was found."""
+    return "own" if stream(number, "door").random() < 0.4 else None
 
 
 def opaque(prefix: str, *parts: Any, length: int = 8) -> str:
@@ -454,7 +474,7 @@ class Shopper:
         self.state = choose(rng, NEW if self.opened >= FIRST_DAY else OLD)
         self.care = {c.kind: rng.uniform(*CARE) for c in person.circumstances}
         self.known: dict[str, date] = {c.kind: c.known_from for c in person.circumstances if c.known_from}
-        self.recipients = [self._recipient(rng) for _ in range(rng.choice((1, 2, 2, 3)))]
+        self.recipients = [self._recipient(rng, n) for n in range(rng.choice((1, 2, 2, 3)))]
         self.partner_size = {"top": rng.choice("SMML"), "bottom": rng.choice("SMML"), "shoe": None}
         self.partner_foot = rng.randint(0, 4)
         taste = person.channel_taste
@@ -480,18 +500,19 @@ class Shopper:
         return {"customer_id": opaque("C", self.id), "account_opened": self.opened.isoformat(), "region": str(self.p.demography.get("region")),
                 "marketing_opt_in": rng.random() < 0.3 + 0.4 * self.t["thrift"]}  # fmt: skip
 
-    def _recipient(self, rng: Random) -> np.ndarray:
-        """What a relative or friend would be glad of."""
+    def _recipient(self, rng: Random, number: int) -> tuple[np.ndarray, str]:
+        """What a relative or friend would be glad of, and who that is."""
+        who = lambda group: stream(self.id, "recipient", number).choice(RELATIVES[group])
         s = self.shelf
         if rng.random() < 0.3:
             age = rng.uniform(1, 14)
             fit = np.where(s.for_child & (s.child_low <= age) & (age <= s.child_high), 0.8, 0.0)
-            return np.where(np.array([k is not None for k in s.size_kind]), 0.3, 1.0) * fit
+            return np.where(np.array([k is not None for k in s.size_kind]), 0.3, 1.0) * fit, who("kids")
         department, other = rng.choice((("womens", "mens"), ("mens", "womens")))
         tags = set(rng.sample(s.tag_names, 6))
         fit = np.array([max([w for t, w in p.tags.items() if t in tags], default=0.0) for p in s.products])
         fit = np.where(s.is_wear[department], np.maximum(fit, 0.35), fit)
-        return np.where(s.is_wear[other] | s.is_wear["kids"] | s.pets, 0.0, fit)
+        return np.where(s.is_wear[other] | s.is_wear["kids"] | s.pets, 0.0, fit), who(department)
 
     # --- the years ---
 
@@ -565,7 +586,7 @@ class Shopper:
         order_id = opaque("O", self.id, at.isoformat())
         picked: list[tuple[int, str | None, str, float]] = []  # (product, size, source, size steps off)
         if gift:
-            fit = rng.choice(self.recipients)
+            fit, gift_for = rng.choice(self.recipients)
             for _ in range(min(size, 2)):
                 if found := self._gift(rng, day, fit, picked):
                     picked.append(found)
@@ -582,13 +603,60 @@ class Shopper:
         compared = {self.shelf.products[i].subcategory for i, _, source, _ in picked if source == "spare"}
         lines = [self._line(rng, f"L{n}", at, *x, compared) for n, x in enumerate(picked, 1)]
         option, other = gift and rng.random() < 0.6, rng.random() < (0.5 if gift else 0.04)
-        order = Order(order_id, at, option, "other" if other else "home", self.state, lines)
+        order = Order(order_id, at, option, "other" if other else "home", self.state, lines, gift_for if gift else None)
         self.h.orders.append(order)
         for line in lines:
             self._after(order, line)
-        if rng.random() < DELIVERY:
-            line = rng.choice(lines)
-            self._at(at + timedelta(days=rng.uniform(4, 12)), lambda when: self._parcel(when, order, line))
+        call = at + timedelta(days=rng.uniform(4, 12)) if rng.random() < DELIVERY else None
+        if found := self._deliver(order, call):
+            self._at(found[0], lambda when: self._parcel(when, order, found[1]))
+
+    def _deliver(self, order: Order, call: datetime | None) -> tuple[datetime, Line] | None:
+        """When the parcel comes, and what the customer who calls about it at `call` has to say: (when they do, about which line).
+
+        Whoever sends something back has got it before, and the policy counts its 30 days from the delivery. So the returns come first here."""
+        rng, days = stream(self.id, "parcel", order.order_id), lambda n: timedelta(days=n)
+        asked = [x for x in order.lines if x.opened]
+        due = min((x.opened - days(WINDOW + 1.2 if x.denied == "window" else 1.0) for x in asked), default=None)  # it is there by then
+        order.promised, order.delivered = order.at + days(rng.uniform(2.5, 5)), order.at + days(rng.triangular(1.2, 5, 2.8))
+        if slow := [x for x in asked if x.cause == "late"]:
+            order.delivered = max(order.at + days(rng.uniform(7, 16)), min(x.opened for x in slow) - days(rng.uniform(1, 3)))
+        if due:
+            order.delivered = min(order.delivered, due)
+        if slow:
+            order.promised = min(order.promised, order.delivered - days(1))
+        found = self._trouble(rng, order, call, due, bool(slow)) if call else None
+        if order.delivered:
+            day = max(order.delivered.date(), order.at.date() + days(1))
+            order.delivered = datetime.combine(day, datetime.min.time()) + timedelta(minutes=rng.randint(9 * 60, 19 * 60))
+        return found
+
+    def _trouble(self, rng: Random, order: Order, call: datetime, due: datetime | None, slow: bool) -> tuple[datetime, Line] | None:
+        days, free = lambda n: timedelta(days=n), [x for x in order.lines if not x.opened]
+        waits = due is None or due > call + days(1)
+        if not waits and slow and due > order.at + days(5):  # they ask where it is before it comes, and send it back after
+            call, waits = order.at + (due - order.at) * rng.uniform(0.6, 0.8), True
+        can = dict.fromkeys(("late", "stuck", "signature", "address_before"), waits) | dict.fromkeys(("not_there", "wrong_door", "address_after"), due is None)
+        can |= {"holiday": waits and (11, 22) <= (order.at.month, order.at.day) <= (12, 24), "damaged_box": bool(free) and not slow,
+                "split": bool(free) and len(order.lines) > 1 and not slow}  # fmt: skip
+        if slow:
+            can |= dict.fromkeys(("signature", "address_before"), False)
+        if not (paths := {k: w for k, w in PATHS.items() if can[k]}):
+            return None
+        order.trouble = path = choose(rng, paths)
+        line = rng.choice(free or order.lines)
+        if path in ("late", "stuck", "holiday", "signature", "address_before"):
+            if path == "address_before":
+                call = order.at + days(rng.uniform(0.1, 1.2))
+            order.promised = min(order.promised, call - days(0.5)) if path != "address_before" else order.promised
+            if not slow:
+                order.delivered = max(order.delivered, call + days(rng.uniform(1, 6)))
+                order.delivered = min(order.delivered, due) if due else order.delivered
+        elif path in ("not_there", "wrong_door", "address_after"):
+            order.delivered = None
+        else:
+            order.delivered = min(order.delivered, call - days(1))
+        return call, line
 
     def _line(self, rng: Random, line_id: str, at: datetime, i: int, size: str | None, source: str, off: float, compared: set[str]) -> Line:
         s, day = self.shelf, at.date()
@@ -806,7 +874,7 @@ class Shopper:
         rng, s, i, n = self.rng, self.shelf, line.i, order.at.toordinal()
         self._remember(line, n)
         if line.asked:
-            opened = self._opened(rng, order, line)
+            line.opened = opened = self._opened(rng, order, line)
             self._at(opened, lambda when: self._send_back(when, order, line))
         else:
             for k in line.clash:
@@ -837,12 +905,12 @@ class Shopper:
     def _opened(self, rng: Random, order: Order, line: Line) -> datetime:
         """When they ask to send it back: within 30 days, but presents are only looked at on Christmas Day."""
         if line.denied == "window":
-            return order.at + timedelta(days=rng.triangular(36, 95, 42))
+            return order.at + timedelta(days=rng.triangular(50, 105, 58) if line.cause == "late" else rng.triangular(36, 95, 42))
         wait = rng.triangular(2.5, 26, 7) if line.cause != "late" else rng.triangular(5, 18, 8)
         christmas = (date(order.at.year, 12, 26) - order.at.date()).days
         presents = line.source == "gift" or self.shelf.calendars[self.shelf.calendar[line.i]].december > 2.3
         if presents and 3 < christmas < 26:
-            wait = christmas + wait * (1 - christmas / 40)
+            wait = min(christmas + wait * (1 - christmas / 40), WINDOW)
         return order.at + timedelta(days=wait)
 
     def _send_back(self, at: datetime, order: Order, line: Line) -> None:
@@ -942,19 +1010,62 @@ class Shopper:
         clash = () if order is None else line.clash
         paid = product.price if order is None else line.price
         photo, role = self._photo(rng, number, at.date(), channel, order, cause, i, size, paid, clash)
-        tells = self._tells(rng, at.date(), topic, cause, i, size, clash, photo, role)
+        tells = self._tells(stream(number, "tells"), at.date(), topic, cause, i, size, clash, photo, role)
         facts = {"order_id": None, "line_id": None, "ordered_at": None, "size": size, "qty": 1, "unit_price": product.price}
+        about: dict[str, Any] = {"before": self._before()}
+        if topic == "advice":
+            about["compares"] = self._torn(stream(number, "torn"), i, at.date())
         if order is not None:
             facts = {"order_id": order.order_id, "line_id": line.line_id, "ordered_at": order.at.isoformat(timespec="seconds"), "size": size,
                      "qty": line.qty, "unit_price": line.price}  # fmt: skip
-        brief = Brief(number, self.p, self.world.agent(rng, channel, at.date()), channel, at, topic, cause, dict(product.store), facts, tells,
-                      self._mood(rng, topic), denial is None, denial, photo, f"{SEED}:{number}")  # fmt: skip
+            facts |= self._delivery(order, topic, cause, at)
+            about["gift"] = order.gift_for if line.source == "gift" else None
+            if topic == "delivery":
+                late = max(0, (at.date() - order.promised.date()).days) if order.trouble in ("late", "stuck", "holiday", "signature") else 0
+                photo_of_door = {"wrong_door": "other", "not_there": door_photo(number)}.get(order.trouble)
+                about["delivery"] = {"path": order.trouble, "days_late": late, "photo": photo_of_door}
+            elif topic != "refund_dispute":
+                about["condition"] = self._condition(stream(number, "condition"), line)
+        brief = Brief(number, self.p, self.world.agent(rng, channel, at.date()), channel, at, topic, cause, self._shown(i), facts, tells,
+                      self._mood(rng, topic), denial is None, denial, photo, f"{SEED}:{number}", **about)  # fmt: skip
         talk = self.world.converse(brief)
         record = self._keep(brief, talk, role)
         self.went = "well" if talk.satisfaction >= 0.5 else "badly"
         self.kick[0] |= talk.satisfaction >= 0.6 and topic != "advice"
         self.kick[2] |= talk.satisfaction < (0.45 if denial else 0.25)  # a kind agent softens a no
         return talk, record
+
+    def _shown(self, i: int) -> dict[str, Any]:
+        return dict(self.shelf.products[i].store) | {"family": self.shelf.products[i].family}
+
+    def _delivery(self, order: Order, topic: str, cause: str, at: datetime) -> dict[str, Any]:
+        """What the agent sees of the parcel on that day."""
+        there = order.delivered if order.delivered and order.delivered < at else None
+        slow = cause == "late" or topic == "delivery" and order.trouble in ("late", "holiday")
+        return {"delivered_at": there and there.isoformat(timespec="seconds"), "promised_by": order.promised.isoformat(timespec="seconds") if slow else None}
+
+    def _before(self) -> list[dict[str, Any]]:
+        names = self.world.names
+        return [{"topic": n["topic"], "at": t["started_at"], "channel": t["channel"], "sku": t["sku"], "order_id": t["order_id"], "agent": names[t["agent_id"]],
+                 "told": [k for k, _, _ in n["told"]]} for t, n in zip(self.h.talks, self.h.notes, strict=True)]  # fmt: skip
+
+    def _torn(self, rng: Random, i: int, day: date) -> dict[str, Any] | None:
+        """The other one that they look at: of the same kind, on sale, for the same people, and at a price not far off."""
+        s = self.shelf
+        near = (s.sub == s.sub[i]) & s.on_sale(day) & (self.wants.fit(day) > 0) & (abs(np.log(s.price / s.price[i])) < 0.8)
+        near[i] = False
+        if rng.random() >= TORN or (other := draw(rng, near * s.popularity)) is None:
+            return None
+        return self._shown(other)
+
+    def _condition(self, rng: Random, line: Line) -> str:
+        if line.denied in ("worn", "opened_food", "hygiene", "customer_damage"):
+            return {"worn": "used", "customer_damage": "damaged"}.get(line.denied, "opened")
+        if line.cause in ("defect", "not_as_described"):
+            return rng.choices(("unused", "tried", "used"), (2, 5, 3))[0]
+        p = self.shelf.products[line.i]
+        sealed = p.subcategory in FOOD or p.subcategory in HYGIENE or line.cause == "late"
+        return "unused" if sealed or rng.random() < 0.6 else "tried"
 
     def _channel(self, at: datetime, urgent: bool) -> str:
         given = {"age": age_band(age_in(self.p.born, at.date())), "went": self.went, "urgent": urgent, "likes": self.likes_channel}
@@ -973,6 +1084,10 @@ class Shopper:
         s = self.shelf
         if channel == "phone":
             return None, ""
+        if cause == "delivery":  # there is nothing to show but a crushed box
+            if order.trouble != "damaged_box" or rng.random() > PHOTO["not_as_described"]:
+                return None, ""
+            return self.world.photograph(stream(number, "photo"), opaque("P", number), i, size, price, "defect", "crushed_box", self.p), "repeats"
         likely, subjects = PHOTO.get(cause, PHOTO["else"]), []
         if cause == "clash":
             subjects = [k for k in clash if s.kinds[k].photo]
@@ -1048,7 +1163,7 @@ class Shopper:
             "conversation_id": brief.conversation_id, "person_id": self.id, "topic": brief.topic, "true_cause": brief.true_cause, "tells": brief.tells,
             "told": [list(x) for x in talk.told], "acts": [m.act for m in talk.messages], "moods": [m.mood for m in talk.messages],
             "states": talk.states, "satisfaction": round(talk.satisfaction, 3), "start_mood": brief.mood, "photo_role": role if used else "",
-            "denial": brief.denial, "relationship": self.state,
+            "denial": brief.denial, "condition": brief.condition, "path": brief.delivery and brief.delivery["path"], "relationship": self.state,
         })  # fmt: skip
         ways: dict[str, set[str]] = {}
         for kind, how, _ in talk.told:

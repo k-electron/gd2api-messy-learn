@@ -117,6 +117,11 @@ class Brief:
     denial: str | None  # why the policy says no, one of DENIALS; None when refundable
     photo: Scene | None
     seed: str
+    gift: str | None = None  # whom it was bought for: "sister", "nephew". The customer is always the buyer
+    before: list[dict[str, Any]] = field(default_factory=list)  # earlier contacts, oldest first: topic, at, channel, sku, order_id, agent, told
+    delivery: dict[str, Any] | None = None  # for topic "delivery": path, days_late, photo ("own", "other" or None: the driver's photo of the door)
+    compares: dict[str, Any] | None = None  # advice: the other product they cannot choose between
+    condition: str | None = None  # returns and exchanges: unused, tried, opened, used or damaged
 
 
 @dataclass

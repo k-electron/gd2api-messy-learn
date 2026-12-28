@@ -2,9 +2,10 @@
 import { THREE, V, mat, box, cyl, ball, tube, rod, print, blob, group, put, words, darker, lighter, blend, contrast, lum, mesh, deform, clamp, mix } from './util.js';
 import { build } from './build.js';
 import { packArt } from './home.js';
+import { quantity, setCount, outfit, boxed } from './title.js';
 import { size, spot, stick, strands, drawTear } from './defects.js';
 
-const HALF = Math.PI / 2, WORN = ['top', 'coat', 'dress', 'pants'], FILLED = ['coat', 'pillow', 'bed_linen', 'plush'], PAIRED = { headphones: 'NO DEVICE FOUND', speaker: 'NO DEVICE FOUND', keyboard: 'NO DEVICE FOUND', controller: 'NO DEVICE FOUND', camera: 'CAMERA OFFLINE', watch: 'WATCH NOT CONNECTED', gadget: 'DEVICE OFFLINE', cable: 'NOT CHARGING', phone_case: 'NOT CHARGING', shoe: 'BATTERY EMPTY' }, DRY = ['bottle', 'tube', 'stationery', 'jar', 'paint_craft'];
+const HALF = Math.PI / 2, WORN = ['top', 'coat', 'dress', 'pants'], FILLED = ['coat', 'pillow', 'bed_linen', 'plush'], PAIRED = { headphones: 'No device found', speaker: 'No device found', keyboard: 'No device found', controller: 'No device found', camera: 'Not connected', watch: 'Not connected', gadget: 'Not connected', cable: 'Not charging', phone_case: 'Not charging' }, DRY = ['bottle', 'tube', 'stationery', 'jar', 'paint_craft'];
 const drop = (o, x, z, turn = 0) => { o.rotation.y = turn; o.position.set(x, 0, z); return o; };
 const top = (p) => { const b = new THREE.Box3().setFromObject(p, true); return b.getCenter(V()).setY(b.max.y); };
 
@@ -70,24 +71,48 @@ function dryTest(spec, R) {
 function phoneSays(text) {
   const face = print(7.2, 14.6, 60, (g, w, h) => {
     g.fillStyle = '#f6f7f9'; g.fillRect(0, 0, w, h); g.fillStyle = '#22262c'; words(g, '10:24', w * 0.1, h * 0.03, w * 0.4, h * 0.04); g.strokeStyle = '#c8322b'; g.lineWidth = w * 0.045; g.beginPath(); g.arc(w / 2, h * 0.3, w * 0.22, 0, 7); g.moveTo(w * 0.36, h * 0.23); g.lineTo(w * 0.64, h * 0.37); g.stroke();
-    g.fillStyle = '#c8322b'; words(g, text, w / 2, h * 0.48, w * 0.88, h * 0.075, { align: 'center', lines: 3 }); g.fillStyle = '#2f6fd0'; g.fillRect(w * 0.15, h * 0.8, w * 0.7, h * 0.09); g.fillStyle = '#fff'; words(g, 'TRY AGAIN', w / 2, h * 0.825, w * 0.6, h * 0.045, { align: 'center' });
+    g.fillStyle = '#c8322b'; words(g, text, w / 2, h * 0.5, w * 0.7, h * 0.042, { align: 'center', lines: 2, weight: 'normal' }); g.fillStyle = '#2f6fd0'; g.fillRect(w * 0.15, h * 0.8, w * 0.7, h * 0.09); g.fillStyle = '#fff'; words(g, 'TRY AGAIN', w / 2, h * 0.825, w * 0.6, h * 0.045, { align: 'center' });
   }, { pos: [0, 7.8, 0.43], kind: 'gloss', glow: 0.9 });
   return group(put(group(box(7.8, 15.6, 0.8, mat('gloss', '#1c1e22'), [0, 7.8, 0], 0.4), face), [0, 0.8, 0], [-0.42, 0, 0]), box(6, 1, 6, mat('plastic', '#d8d6d0'), [0, 0.5, -1.4], 0.4), box(4, 7, 0.8, mat('plastic', '#d8d6d0'), [0, 4, -3], 0.3));
 }
 const burntMatch = (R) => group(rod([-2.4, 0.2, 0], [1.1, 0.2, 0], 0.16, mat('wood', '#dcc093')), rod([1.1, 0.2, 0], [2.4, 0.35, R.u(-0.3, 0.3)], 0.15, mat('matte', '#1c1917')), ball(0.28, mat('matte', '#0f0d0c'), [2.4, 0.38, 0]));
 
+/** An opened pack: a moulded tray with six places, `gone` of them empty. */
+function openPack(spec, gone, R) {
+  const base = lum(spec.hex) > 0.12 ? spec.hex : '#8a7f70', w = 34, d = 23, g = group(box(w, 0.6, d, mat('paper', base), [0, 0.3, 0], 0.2)), wall = mat('paper', base), insert = mat('matte', '#e9e5da');
+  for (const s of [-1, 1]) g.add(box(w, 6, 0.6, wall, [0, 3, s * d / 2], 0.2), box(0.6, 6, d, wall, [s * w / 2, 3, 0], 0.2)); for (const z of [-d / 2 + 1, 0, d / 2 - 1]) g.add(box(w - 1, 4.4, 1.6, insert, [0, 2.6, z], 0.3)); for (const x of [-w / 2 + 1, -w / 6, w / 6, w / 2 - 1]) g.add(box(1.6, 4.4, d - 1, insert, [x, 2.6, 0], 0.3));
+  for (let i = 0; i < 6; i++) { const x = ((i % 3) - 1) * (w / 3 - 0.2), z = i < 3 ? -5.6 : 5.6, empty = gone.includes(i); g.add(box(9, 0.3, 8.6, mat('matte', empty ? '#3a352e' : '#d8d2c4'), [x, 0.75, z], 0.1)); if (!empty) g.add(box(8, 5, 7.6, mat('gloss', i % 2 ? lighter(base, 0.35) : darker(base, 0.15)), [x, 3.4, z], 1), box(5, 0.2, 4, mat('paper', '#f7f4ec'), [x, 5.95, z], 0.05)); }
+  const face = print(w - 2, d - 2, 26, packArt({ hex: base, label: spec.title || spec.family.replace(/_/g, ' '), colour: '' }, {}), { pos: [0, d / 2, 0.35] }); g.add(put(group(box(w, d, 0.6, wall, [0, d / 2, 0], 0.2), face), [0, 5.6, -d / 2 - 0.4], [-0.24, 0, 0])); return g;
+}
+/** An opened pack with one of its things lying before it, snapped in two. */
+function brokenPiece(spec, R) {
+  const base = lum(spec.hex) > 0.12 ? spec.hex : '#8a7f70', m = mat('gloss', lighter(base, 0.2)), raw = mat('matte', '#d9cdb8'), half = (s) => group(blob([{ box: [s * 2.4, 2.4, 0], s: [2.3, 2.3, 3.6], r: 0.9 }, { ell: [0, 3.6, 1.4], s: [0.9, 1.4, 1.2], sub: s > 0, k: 0.2 }, { ell: [0, 1.6, -1.2], s: [0.8, 1.2, 1.3], sub: s < 0, k: 0.2 }], m, { res: 44 }), box(0.12, 3.4, 5.6, raw, [s * 0.14, 2.4, 0], 0.05));
+  const crumbs = Array.from({ length: 7 }, () => put(blob([{ box: [0, 0, 0], s: [R.u(0.2, 0.6), 0.2, R.u(0.2, 0.5)], r: 0.1 }], m, { res: 10 }), [R.u(-4, 5), 0.2, 19 + R.u(-3, 5)], [0, R.u(0, 3), 0])); return group(openPack(spec, [R.int(3, 5)], R), put(half(-1), [-2.6, 0, 18], [0, 0.35, 0]), put(half(1), [2.2, 0, 19], [0, -0.3, 0]), crumbs);
+}
+/** What came and what should have come, when things of a set are missing; null when a part of the product itself is. */
+function shortSet(spec, R, parts) {
+  const n = setCount(spec.title), wear = outfit(spec.family, spec.title), f = spec.family; if (f === 'shoe' || f === 'boot') return null;
+  if (wear) { const all = wear.map(([family, title]) => ({ family, title })); return { all, got: all.slice(0, -1), says: ['Set', `${all.length} pieces`] }; }
+  if (n && f !== 'tool' && n > 1 && n <= (WORN.includes(f) ? 10 : 6)) return { all: n, got: n - 1, says: ['Set', `${n} pieces`] };
+  if (parts || f === 'book' || (WORN.includes(f) && !n)) return null;
+  const a = R.int(0, 5); return { all: [openPack(spec, [], R)], got: [openPack(spec, [a, (a + R.int(1, 5)) % 6], R)], says: quantity(spec.title) ? ['Contents', quantity(spec.title)] : ['Set', 'complete'], tray: true };
+}
+
 /** What else to do for this defect on this product, or null for the general way: `swap` builds another object, `after` works on it. */
 export function special(spec, p, R) {
   const kind = spec.subject, f = spec.family, S = R.sub('case');
+  const short = kind === 'missing_part' ? shortSet(spec, S, p.userData.parts.length > 0) : null; if (short) return { short, view: short.tray ? { el: S.u(40, 58), az: S.u(-16, 16) } : {} };
   if (f === 'book' && kind === 'missing_part') return { swap: () => openBook(spec, S), size: 1 };
   if (f === 'book' && kind === 'loose_part') return { swap: () => looseBook(spec, S), size: 1 };
   if (p.userData.sole && ['loose_part', 'peeling'].includes(kind)) return { before: () => soleOff(p, S), view: { el: S.u(12, 24), az: S.u(-24, 24) } };
   if (WORN.includes(f) && kind === 'loose_part') return { near: (st) => looseButton(st, p, S, false) };
-  if (kind === 'missing_part' && !p.userData.parts.length) return { short: true };
+  if (WORN.includes(f) && kind === 'missing_part') return { near: (st) => looseButton(st, p, S, true) };
   if (kind === 'leak' && FILLED.includes(f)) return { near: (st) => stuffing(st, p, S), after: true };
   if (kind === 'leak' && f === 'ball') return { before: () => { const d = size(p), r = d.y / 2; deform(p, (v) => { const t = clamp(v.y / d.y), cave = clamp(1 - Math.hypot(v.x + r * 0.15, v.z - r * 0.2) / (r * 0.95)); const w = 1 + 0.2 * Math.sin(t * Math.PI); v.x *= w; v.z *= w; v.y = v.y * 0.62 - (t > 0.5 ? r * 0.75 * cave * cave * (3 - 2 * cave) : 0); }); } };
   if (kind === 'dead' && f === 'grill') return { before: (st) => { const d = size(p); for (let i = 0; i < 8; i++) st.add(drop(put(burntMatch(S), null, null, 2.2), S.u(-0.3, 0.3) * d.x, d.z / 2 + S.u(6, 22), S.u(0, 6))); } };
   if (kind === 'dead' && DRY.includes(f)) return { before: (st) => { const d = size(p), o = group(dryTest(spec, S)); st.add(drop(o, d.x / 2 + 15, d.z * 0.1 + 2, S.u(-0.2, 0.2))); } };
-  if (kind === 'dead' && PAIRED[f]) return { before: (st) => { const d = size(p), side = S.sign(); st.add(drop(phoneSays(PAIRED[f]), side * (d.x / 2 + 6.5), Math.min(d.z * 0.3, 8), -side * 0.25)); } };
+  if (kind === 'loose_part' && (['box_pack', 'other'].includes(f) || boxed(f, spec.title)) && !p.userData.parts.length) return { swap: () => brokenPiece(spec, S), size: 1 };
+  const online = f !== 'gadget' || /smart|tracker|doorbell|hub|bluetooth|wireless|projector|robot|wi-fi|dongle|thermostat/i.test(spec.title);
+  if (kind === 'dead' && PAIRED[f] && online) return { before: (st) => { const d = size(p), side = S.sign(); st.add(drop(phoneSays(PAIRED[f]), side * (d.x / 2 + 6.5), Math.min(d.z * 0.3, 8), -side * 0.25)); } };
   return null;
 }

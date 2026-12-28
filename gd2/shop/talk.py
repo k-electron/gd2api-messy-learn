@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import math
 import re
+import zlib
 from collections.abc import Mapping, Sequence
 from datetime import datetime, timedelta
 from random import Random
@@ -33,6 +34,7 @@ from .phrases import (
     is_plural,
     lower_first,
     plants,
+    product_tags,
     spoken_name,
     upper_first,
     words,
@@ -166,6 +168,16 @@ CASE = Chain("case", tuple(CASE_ROWS) + ("closed",), CASE_ROWS, absorbing=("clos
                  "evidence": {True: {ANY: {"photo_asked": 1.2}}}, "settled": {True: {ANY: {"info_asked": -.6}}}},
              slope={"strictness": {ANY: {"info_asked": .6, "escalated": -1.0}}, "detail": {ANY: {"info_asked": -.8}}})
 
+PATHS = ("late", "stuck", "not_there", "wrong_door", "damaged_box", "address_before", "address_after", "signature", "split", "holiday")
+FAULTS = {"defect", "not_as_described"}  # used or not, these go back
+PRIVATE = {"friend", "neighbor", "street", "city", "place", "number", "years", "weekday"}  # what only the customer can say
+FRIENDS = tuple("Dana Marcy Rob Teresa Glen Yolanda Pete Carla Vince Joanne Luis Bev Nate Corinne Ray Tanya Stu Marisol Greg Lorna Andre Patty Hugh Simone".split())
+NEIGHBORS = ("Mrs. Ortiz", "Mr. Kowalski", "Mrs. Bell", "Mr. Tran", "Mrs. Hadley", "Mr. Osei", "Mrs. Fontaine", "Mr. Brandt", "Mrs. Nakamura", "Mr. Doyle", "Mrs. Pruitt", "Mr. Salas")
+STREETS = ("Maple Street", "Harbor Road", "Linden Avenue", "Third Street", "Quarry Lane", "Willow Court", "Garfield Avenue", "Mill Road", "Dogwood Drive", "Union Street", "Prospect Avenue", "Creek Road")
+PLACES = ("the hardware store", "the library", "the farmers market", "the laundromat", "the diner", "the feed store", "the community center", "the post office", "the garden center", "church", "the gym", "the thrift store")
+NUMBERS = ("two", "three", "four", "five", "six", "eight", "ten", "a dozen")
+WEEKDAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
+
 # --- what the shop's rules say about a product --------------------------------------------------------------------------------------
 
 POWERED = {"Audio", "Phones & Accessories", "Computers & Accessories", "Smart Home", "TV & Streaming", "Wearables", "Cameras", "Gaming",
@@ -205,6 +217,7 @@ NOT_THEIR_FAULT = re.compile(  # out of place when the customer has broken it
 EITHER = re.compile(r"^me$|\bboth\b", re.IGNORECASE)  # makes sense only after "this or that?"
 UNBROKEN = {"size_off", "wrong_item", "colour_off", "missing_part", "dead", "leak"}
 QUICK = {"Books & Hobbies", "Grocery & Household", "Beauty & Health"}  # things nobody sets up somewhere or replaces an old one with
+PAIRED = {"advice", "delivery"}  # whose lines come in small exchanges, see "Tags, version 2" in docs/spec.md
 KNOWN = {"used": "used", "sealed": "used", "when": "noticed", "instead": "swap", "still_want": "want", "cheaper_where": "cheaper", "gift_role": "gift", "box": "outside", "neighbors": "asked_around"}
 TELLING = {"reason", "where", "kind", "hoped", "suits", "used", "use", "now", "who", "before"}  # questions that invite a circumstance
 INVITES = re.compile(r"\b(what|how) (can|may|do|are)\b|\?|ask away|go ahead|tell me|what's|take your time|I'm listening", re.IGNORECASE)
@@ -286,15 +299,15 @@ class _Conversation:
         self.answered_once = self.waiting = self.held = self.escalating = self.escalated = self.checked = self.photo_later = False
         self.curious = True
         self.receipt: tuple[str, str] | None = None  # what the agent acknowledges first
-        self.news: str | None = None  # a circumstance just told
-        self.noun = self.noun_kind = ""
+        self.news: tuple[str, bool] | None = None  # a circumstance just told, and whether it was only an aside
         self.habits: set[str] = set()
         self.goal_with: dict[str, Any] = {}
         self.later: list[tuple[str, dict[str, Any]]] = []  # what the agent still has to say once all is settled
         self.tried: Sequence[str] = ()
         self.denial = b.denial
         self.established = b.denial is None  # does the agent know what the policy turns on?
-        self.repeated = False
+        self.repeated = self.checked_case = False
+        self.pair = self.path = ""  # the question of an advice talk, what happened to a parcel
         self.admits = self.mercy = self.manager = self.goodwill = self.settled_credit = False
         self._gap: timedelta | None = None
         self._people(b)
@@ -308,6 +321,7 @@ class _Conversation:
         self.home_noise, self.home_quotes = .4 + 1.2 * self.home.random(), self.home.random() < .22
         name, attributes = spoken_name(b.product), b.product.get("attributes") or {}
         order, price = b.order, b.order.get("unit_price") or b.product["price"]
+        self.delivered = day
         slots = {"item": name, "subcat": _short(self.sub), "price": f"${price:,.2f}".removesuffix(".00"), "name": p.name, "agent": b.agent.name,
                  "brand": b.product.get("brand") or "", "sku": b.product["sku"], "colour": attributes.get("colour") or "", "size": order.get("size") or "",
                  "city": self.home.choice(CITIES.get(p.demography.get("region"), CITIES["Midwest"])), "relative": self.home.choice(RELATIVES), "month": ""}
@@ -318,7 +332,10 @@ class _Conversation:
             if self.topic == "late" or b.true_cause == "late":
                 shipping = max(6, gone - rng.randint(1, 3))
             shipping = min(shipping, max(1, gone - (31 if b.denial == "window" else 1)))
+            if order.get("delivered_at"):
+                shipping = max(0, (datetime.fromisoformat(str(order["delivered_at"])).date() - at.date()).days)
             self.late = gone - shipping
+            self.delivered = at.date() + timedelta(days=shipping)
             days = {"late": shipping, "delivery": gone, "price": max(2, min(gone, rng.randint(3, 12))), "refund_dispute": rng.randint(8, 16)}.get(self.topic, self.late)
             slots |= {"order_id": order["order_id"], "order_date": f"{at:%B} {at.day}", "month": f"{at:%B}", "days": str(days) if days >= 2 else ""}
             self.shipping = shipping
@@ -332,39 +349,83 @@ class _Conversation:
                 slots["size_other"] = str(sizes[j])
         voice = p.voice
         self.casual = voice in ("terse", "chatty", "blunt") and p.typing > .35 or p.typing > .75 and voice != "formal"
-        ever = frozenset(c.kind for c in p.circumstances)
-        holds = _person_facts(p, day) | _product_facts(b.product, name) | {"after" if order.get("order_id") else "before"}
+        ever, now = frozenset(c.kind for c in p.circumstances), {k for k, how in b.tells if how != "ended"}
+        tags = product_tags(b.product)
+        holds = _person_facts(p, day) | _product_facts(b.product, name) | tags | {"after" if order.get("order_id") else "before"} | {f"has:{k}" for k in now}
         if "vegan" not in ever:
             holds.add("not:vegan")
-        common = dict(month=day.month, circumstances=ever, title=b.product["title"].lower(), plural=is_plural(name), slots={k: str(v) for k, v in slots.items() if v},
-                      facts={"gift": "none"}, told=set(), openings=[], used=set())
-        self.bulky = self.sub == "Furniture" and price > 120
+        slots |= {"friend": self.home.choice(FRIENDS), "neighbor": self.home.choice(NEIGHBORS), "street": self.home.choice(STREETS), "place": self.home.choice(PLACES),
+                  "number": self.home.choice(NUMBERS), "years": str(self.home.randint(4, 23)), "weekday": self.home.choice(WEEKDAYS)}
+        if b.gift:
+            slots["relative"] = b.gift
+        if b.compares:
+            slots["item2"] = spoken_name(b.compares)
+        slots = {k: str(v) for k, v in slots.items() if v}
+        listing = [*(b.product.get("details") or ()), *(f"{key}: {', '.join(map(str, value)) if isinstance(value, list) else value}" for key, value in attributes.items()), b.product["title"]]
+        family = {"advice": "advice", "delivery": "delivery", "refund_dispute": "refund", "exchange": "exchange"}.get(self.topic, "refused" if b.denial else "return")
+        common = dict(channel=b.channel, mood=self.mood, month=day.month, circumstances=ever, title=b.product["title"].lower(), plural=is_plural(name), sub=self.sub, on=family,
+                      listing=tuple(listing), rng=rng, holds=holds)
+        self.bulky = "bulky" in tags
         level = 1 + 2 * p.detail + {"email": .4, "chat": -.5, "phone": 0}[b.channel]
-        seen = self.bank.heard.setdefault(p.person_id, set())
-        self.customer = Setting(voice=voice, channel=b.channel, mood=self.mood, detail=min(3, max(1, level)), holds=holds, heard=seen, **common)
-        self.agent = Setting(voice=b.agent.style, channel=b.channel, mood=self.mood, detail=1.6 + (.4 if self.email else 0), holds=holds, **common)
-        facts = common["facts"]
-        if self.topic == "gift":
-            facts["gift"] = "receiver" if rng.random() < .2 else "giver"
-        elif self.topic == "exchange":
-            facts["swap"] = "size" if b.true_cause.startswith("misfit") and "size_other" in slots else "other"
-        elif self.topic == "delivery":
-            facts["parcel"] = rng.choices(("moving", "delivered", "address", "hold", "partial", "exception"), (52, 28, 5, 5, 5, 5))[0]
-        elif self.topic == "refund_dispute":
-            facts["refund"] = rng.choices(("late", "short", "credit"), (70, 20, 10))[0]
-        elif self.topic == "late":
-            facts["want"] = "refund"
-        if b.denial in ("worn", "hygiene", "opened_food", "customer_damage"):
-            facts["used"] = "yes"
-        elif b.denial == "incomplete":
-            facts["box"] = "no"
-        if b.denial == "customer_damage":
-            facts["noticed"] = "later"
-        if self.late > 14:
-            facts["came"] = "long ago"
-        self.facts = facts
+        theirs = {k: v for k, v in slots.items() if k != "agent"}  # nobody knows a name before it is given
+        self.customer = Setting(voice=voice, detail=min(3, max(1, level)), heard=self.bank.heard.setdefault(p.person_id, set()), slots=theirs, taste=zlib.crc32(p.person_id.encode()), **common)
+        ours = {k: v for k, v in slots.items() if k not in PRIVATE}
+        if order.get("order_id"):
+            ours |= {"days": str(self.late) if self.late > 1 else "", "delivered": f"{self.delivered:%B} {self.delivered.day}"}
+        self.agent = Setting(voice=b.agent.style, detail=1.6 + (.4 if self.email else 0), slots={k: v for k, v in ours.items() if v}, taste=zlib.crc32(b.agent.agent_id.encode()), **common)
+        self.facts, self.known = self.customer.facts, self.agent.facts  # how things are, and what the agent knows of it
+        self._scene(b, tags)
         if b.photo and b.photo.shows == "defect":
             self.customer.defect = b.photo.subject or None
+
+    def _scene(self, b: Brief, tags: frozenset[str]) -> None:
+        """How things are, settled before anybody speaks, so that no line can say otherwise."""
+        rng, facts, topic, denial = self.rng, self.facts, self.topic, b.denial
+        condition = b.condition
+        if condition is None and topic in RETURNS:
+            faulty = topic in FAULTS
+            condition = {"worn": "used", "hygiene": "opened", "opened_food": "opened", "customer_damage": "damaged"}.get(denial or "") or (
+                "used" if faulty and rng.random() < .55 else "tried" if faulty or topic.startswith("misfit") or topic in ("exchange", "clash") and not tags & {"sealed", "book"} else "unused")
+        if condition:
+            facts["condition"] = condition
+            facts["used"] = "yes" if condition in ("used", "damaged") else "no"
+            facts["opened"] = "no" if condition == "unused" and rng.random() < .45 else "yes"
+        if topic in FAULTS or denial == "customer_damage":
+            late = denial == "customer_damage" or facts.get("used") == "yes" and rng.random() < .6
+            facts["noticed"] = "later" if late else "first"
+            facts["outside"] = "bad" if not late and not denial and rng.random() < .25 else "fine"
+        if topic in RETURNS:
+            facts["box"] = "no" if denial == "incomplete" or topic in FAULTS and rng.random() < .15 else "yes"
+            facts["dropped"] = "yes" if denial == "customer_damage" else "no"
+        facts["gift"] = "giver" if b.gift or topic == "gift" else "none"
+        facts["before"] = self.known["before"] = "yes" if any(x.get("order_id") and x.get("order_id") == b.order.get("order_id") for x in b.before or ()) else "no"
+        facts["bought"] = self.known["bought"] = "yes" if b.order.get("order_id") else "no"
+        if topic == "price":
+            facts["cheaper"] = "here" if rng.random() < .6 else "else"
+        elif topic == "exchange":
+            facts["swap"] = "size" if b.true_cause.startswith("misfit") and "size_other" in self.customer.slots else "other"
+        elif topic == "delivery":
+            self._parcel(b)
+        elif topic == "refund_dispute":
+            facts["refund"] = rng.choices(("late", "short", "credit"), (70, 20, 10))[0]
+        elif topic == "late":
+            facts["want"] = "refund"
+        if self.late > 14:
+            facts["came"] = "long ago"
+
+    def _parcel(self, b: Brief) -> None:
+        """What happened to the parcel, and what the driver's photo shows."""
+        given = b.delivery or {}
+        self.path = given.get("path") or self.rng.choices(PATHS, (30, 14, 14, 6, 8, 4, 6, 6, 8, 4))[0]
+        door = given["photo"] if "photo" in given else "other" if self.path == "wrong_door" else None
+        days, promised = given.get("days_late"), b.order.get("promised_by")
+        for person in (self.customer, self.agent):
+            person.facts |= {"path": self.path, "door": door or "none"}
+            if days:
+                person.slots["days_late"] = str(days)
+            if promised:
+                at = datetime.fromisoformat(str(promised))
+                person.slots["promised"] = f"{at:%B} {at.day}"
 
     def _plan(self, b: Brief) -> None:
         rng, topic = self.rng, self.topic
@@ -380,13 +441,11 @@ class _Conversation:
         for kind, how in b.tells:
             if how != GONE:
                 main = kind in self.clashing
-                place = rng.choices(("open", "asked", "aside", "late"), (52, 46, 2, 0) if main else (18, 28, 38, 16))[0]
+                place = rng.choices(("open", "asked"), (55, 45))[0] if main else rng.choices(("open", "late"), (72, 28))[0]
                 asides.append({"kind": kind, "how": how, "main": main, "place": place})
-        # Red herrings do not know whether there is something to tell.
-        for chance in (.3 + .35 * b.person.detail, .25):
-            if rng.random() >= chance:
-                break
-            asides.append({"kind": None, "how": "", "main": False, "place": rng.choices(("open", "asked", "aside", "late"), (18, 28, 38, 16))[0]})
+        # Red herrings do not know whether there is something to tell. The furious do not chat.
+        if rng.random() < .22 + .3 * b.person.detail and self.mood != "angry":
+            asides.append({"kind": None, "how": "", "main": False, "place": rng.choices(("open", "late"), (72, 28))[0]})
         rng.shuffle(asides)
         self.asides = asides
         facts = self.facts
@@ -402,12 +461,14 @@ class _Conversation:
         self.left = {"give_detail": rng.choices((1, 2, 3), (1.7 - 1.5 * budget, 2, 1.2 + 2 * budget))[0], "ask_policy": rng.choices((0, 1, 2), (18, 47, 35))[0],
                      "vent": 2, "push_back": rng.choices((1, 2, 3), (45, 35, 20))[0], "empathise": 2, "explain": 1, "advise": 1, "tip": rng.random() < .3}
         self.tryable = topic == "defect" and rng.random() < .25 and self.bank.has("agent", "advise", f"defect/{self.sub}")
-        self.credit_first = topic == "gift" and facts["gift"] == "receiver" or topic in ("regret", "price", "spare") and rng.random() < .13
+        self.credit_first = topic in ("regret", "price", "spare") and rng.random() < .13
         self.why = b.denial or ""
         if b.denial:
             self._plan_denial(b.agent)
         self.ask_order = not self.order_known and rng.random() < {"phone": .9, "chat": .75, "email": .2}[b.channel]
         self.agent.slots.pop("month", None)
+        if not self.ask_order and b.order.get("order_id"):
+            self.known["order"] = "given"
 
     def _plan_denial(self, agent: Any) -> None:
         """How the no comes about, and what may follow it. It depends on both people."""
@@ -522,21 +583,19 @@ class _Conversation:
     # --- what the customer can sensibly do ---
 
     def _aside(self) -> tuple[dict[str, Any], float] | None:
-        """The next thing to be told in passing, if this is a moment for it, and how pressing it is."""
+        """The next thing to be told in passing, if this is a moment for it, and how pressing it is. Never in the place of an answer."""
         if not self.problem or self.due:
             return None
-        opening, late, waiting = not self.answered_once, self.stage != "talk", self.waiting
+        opening = not self.answered_once
         for a in self.asides:
-            place = a["place"]
-            if a.get("again"):
+            if a.get("again") or opening and (a["place"] == "open" or self.email):
                 return a, 40.0
-            if opening:
-                if place == "open" or self.email and a["how"] and place == "asked":
-                    return a, 40.0
-            elif self.email or self.closed or self.last[-1:] == ["close"] or self.just == "question" and place in ("asked", "open") or self.just == "else":
+            if not opening and a["place"] == "asked" and a["main"]:
                 return a, 40.0
-            elif waiting or late or place != "late":
-                return a, 5.0 if waiting or late else .8
+            if not opening and a["place"] != "asked":
+                last_chance = self.closed or self.email or self.last[-1:] == ["close"] or self.stage in ("settled", "refused")
+                if last_chance or self.waiting:
+                    return a, 40.0 if self.closed or self.email or self.last[-1:] == ["close"] else 6.0
         return None
 
     def _options(self) -> dict[str, float]:
@@ -581,7 +640,7 @@ class _Conversation:
         kind, what = self.due
         main = next((a for a in self.asides if a["main"]), None)
         if kind == "question":
-            if main and TELLING & set(what) and main["how"] != "ended":
+            if main and TELLING & set(what):
                 return {"give_circumstance": 1}
             if what[0] == "reason" and self.left["give_detail"] and self.topic != "clash":
                 return {"give_detail": 1.0, "answer": .02}
@@ -591,9 +650,6 @@ class _Conversation:
             return {"push_back": 1}
         elif kind == "offer":
             return {"accept" if self._agrees(what) else "decline": 1}
-        elif kind == "else" and self.asides:
-            self.due, self.just = None, "else"
-            return {"give_detail" if self.asides[0]["kind"] is None else "give_circumstance": 1}
         return {"answer": 1}
 
     def _last(self) -> str:
@@ -604,7 +660,7 @@ class _Conversation:
     def _agrees(self, offer: str) -> bool:
         if self.denial:
             return self.mood != "angry" and self.rng.random() < .75
-        if self.offers >= 2 or offer == "offer_credit" and self.facts["gift"] == "receiver":  # they have no card to refund
+        if self.offers >= 2:
             return True
         if self.agrees is None:
             wanted = "swap" if offer == "offer_exchange" else "refund"
@@ -627,26 +683,26 @@ class _Conversation:
             q.append(("greet", {}))
             if self.phone or not self.problem:
                 return
-        elif self.email and not self.waiting and rng.random() < .8 or self.email and self.waiting:
+        elif self.email and not self.waiting and rng.random() < .85 or self.email and self.waiting:
             q.append(("greet", {"topics": ["reply"], "again": self.waiting}))
         if self.waiting and not self.email and not self.escalating and rng.random() < .55:
             q.append(("hold", {"topics": ["back"]}))
         if self.receipt:
             act, topic = self.receipt
-            if topic != "found" or rng.random() < .75:
-                if topic == "found" and rng.random() < .5:
+            if rng.random() < {"found": .8, "gotphoto": .75}.get(topic, .6):
+                if topic == "found" and rng.random() < .6:
                     act = "confirm"
                 q.append((act, {"topics": [topic]}))
             self.receipt = None
         if self.news:
-            kind = self.news
+            kind, off = self.news
             self.news = None
-            if rng.random() < b.agent.listening:
+            if self.stage == "talk" and rng.random() < b.agent.listening * (.2 if off else .4):
+                q.append(("empathise", {"topics": ["heard/aside" if off else "heard"], "may": True}))
+            if not off and rng.random() < .35 * b.agent.listening:
                 noun = self.bank.pick(rng, self.agent, "agent", "give_circumstance", [f"{kind}/noun"], ("core",))
                 if noun:
-                    self.noun, self.noun_kind = noun.text, kind
-                    self.count["told"] = 0
-                    q.append(("confirm", {"topics": ["told"] if kind in self.clashing else ["note"], "slots": {"told": noun.text}}))
+                    self.agent.slots["told"] = noun.text  # it may come back once, where it matters for the offer or the answer
         if self.policy:
             q.append(("explain_policy", {}))
         self.waiting = False
@@ -663,7 +719,7 @@ class _Conversation:
         if self.stage == "offered":
             if self.goodwill:
                 return self._goodwill("accept" in heard)
-            if "accept" in heard:
+            if "accept" in heard or self.offers >= 3:
                 return self._settle("replaced" if self.offer == "offer_exchange" else "refunded")
             other = "offer_refund" if self.offer != "offer_refund" else "offer_exchange"
             self.goal, self.goal_with = other, {"topics": ["after_decline", topic, "any"]}
@@ -676,7 +732,7 @@ class _Conversation:
         if self.stage == "settled" or self.stage == "refused" and "push_back" not in heard:
             if self.stage == "refused" and self.policy and not self.email:
                 return None
-            if self.asides and not self.email or not self.email and not self.checked and self.stage == "settled" and not {"goodbye"} & set(heard) and rng.random() < .75:
+            if not self.email and not self.checked and self.stage == "settled" and "goodbye" not in heard and rng.random() < .35:
                 self.checked = True
                 q.append(("confirm", {"topics": ["else"], "due": ("else", ())}))
             else:
@@ -698,6 +754,8 @@ class _Conversation:
                 self.goal, self.goal_with = "ask_detail", {"topics": [f"denied/{self.why}"]}
             else:
                 self.goal, self.goal_with = "ask_detail", {}
+                if self.topic in PAIRED:
+                    return self._inform(ask=True)
                 if self.tryable and self._answerable("tried") and "tried" not in self.asked:
                     self.tryable = False
                     self.goal, self.goal_with = "advise", {"topics": [f"defect/{self.sub}"], "due": ("question", ("tried",)), "try": True}
@@ -716,16 +774,10 @@ class _Conversation:
         elif decision == "approved":
             if topic == "refund_dispute":
                 self.goal, self.goal_with = "advise", {"topics": ["case/refund_dispute"], "settles": "refunded"}
-            elif self.email and self.want == "refund" and rng.random() < .45:
-                self._settle("refunded")
             else:
-                self.goal, self.goal_with = self._first_offer(), {}
+                self._approve()
         else:  # closed: a question was answered
-            if topic == "advice" and "/" not in self.first_problem.topic and self.facts.get("about") != "more":
-                topics = ["advice"]
-            else:
-                topics = [f"case/{topic}"]
-            self.goal, self.goal_with = "advise", {"topics": topics, "settles": "closed"}
+            self._inform()
         return None
 
     def _soften(self, heard: Sequence[str]) -> bool:
@@ -754,15 +806,49 @@ class _Conversation:
         if self.email:
             self.queue.append(("close", {})) if accepted else None
 
-    def _first_offer(self) -> str:
-        if self.credit_first:
-            return "offer_credit"
-        if self.topic == "exchange":
-            return "offer_exchange"
-        swap = {"misfit_small": .5, "misfit_large": .5, "defect": .5, "not_as_described": .25, "gift": .1, "clash": .0}.get(self.topic, .0)
-        if self.want == "swap":
-            swap = max(.75, swap)
-        return "offer_exchange" if self.rng.random() < swap else "offer_refund"
+    def _approve(self) -> None:
+        """The way to a yes: the condition is known, date and condition are held against the policy where the customer can hear it, and it is
+        clear whether they want the money or another one."""
+        rng, topic, known, email = self.rng, self.topic, self.known, self.email
+        if topic not in FAULTS and "used" not in known and not (email and rng.random() < .75):
+            self.goal, self.goal_with = "ask_detail", {"topics": ["condition"], "again": "approved"}
+            return
+        if not self.checked_case:
+            self.checked_case = True
+            self.queue.append(("confirm", {"topics": ["check"]}))
+        swappable = topic == "exchange" or topic in FAULTS or topic.startswith("misfit") and "size_other" in self.customer.slots
+        wanted = known.get("want") or ("swap" if topic == "exchange" else None)
+        if wanted is None and swappable and not email and rng.random() < .55:
+            self.goal, self.goal_with = "ask_detail", {"topics": ["want"], "again": "approved"}
+        elif wanted == "swap" or wanted is None and swappable and self.want == "swap" and rng.random() < .7:
+            if wanted and (topic != "exchange" or rng.random() < .6):
+                self.queue.append(("offer_exchange", {"topics": ["chosen"]}))
+                self.offer = "offer_exchange"
+                self._settle("replaced")
+            else:
+                self.goal, self.goal_with = "offer_exchange", {}
+        elif self.credit_first:
+            self.goal, self.goal_with = "offer_credit", {}
+        elif wanted == "refund" or rng.random() < (.65 if email else .4):
+            self._settle("refunded")
+        else:
+            self.goal, self.goal_with = "offer_refund", {}
+
+    def _inform(self, ask: bool = False) -> None:
+        """Advice and deliveries: perhaps one question back, then the answer."""
+        self.curious = False
+        if ask and self._paired("ask_back"):
+            self.goal, self.goal_with = "ask_detail", {"say": "ask_back", "due": ("question", ("reply",))}
+        elif self.topic == "delivery":
+            self.queue.append(("confirm", {"say": "seen"}))
+            self.goal, self.goal_with = "advise", {"say": "do", "settles": "closed"}
+        else:
+            self.goal, self.goal_with = "advise", {"say": "answer", "settles": "closed"}
+
+    def _paired(self, act: str) -> bool:
+        """Does the bank have such a line of the agent's for this question or parcel?"""
+        key = "pair" if self.topic == "advice" else "path"
+        return any(getattr(l, key) == getattr(self, key) and self.agent.allows(l) for l in self.bank.index.get(("agent", act, self.topic, "core"), ()))
 
     def _gates(self) -> dict[str, float]:
         """Which steps of the case are open now, and how pressing."""
@@ -781,16 +867,16 @@ class _Conversation:
             gates["info_asked"] = 1.0
             if self.ask_order:
                 gates["info_asked"] = 6.0
-            elif topic == "delivery":
-                gates["info_asked"] = .5
+            elif topic in PAIRED:
+                gates["info_asked"] = 8.0
         if gates and any(a["main"] for a in self.asides):
             gates["info_asked"] = 9.0  # they have not said yet what is wrong: ask
         if self.curious and not self.photo_sent and not self.photo_asked and topic in PICTURES and not (self.phone and not b.photo and self.count.get("asked", 0) < 1):
             gates["photo_asked"] = (6.0 if b.photo else .5) * PICTURES[topic] * (.4 if self.phone else 1)
         if self.by_photo and not self.photo_sent and not self.photo_asked and not self.phone:
             return {k: v for k, v in gates.items() if k != "info_asked" or self.ask_order} | {"photo_asked": 5.0}
-        if topic in ("delivery", "advice"):
-            gates["closed"] = 14.0
+        if topic in PAIRED:
+            gates["closed"] = 10.0
         elif topic == "refund_dispute":
             gates |= {"approved": 1.0, "refused": 2.0, "escalated": 5.0}
         else:
@@ -848,7 +934,7 @@ class _Conversation:
     def _agent_options(self) -> dict[str, float]:
         said, o = self._acts(), {}
         upset = {"vent", "push_back"} & set(self.heard) or self.mood in ("annoyed", "angry")
-        if self.left["empathise"] and not set(said) - {"greet"} and self.problem and self.topic != "advice" and (self.queue or self.goal) \
+        if self.left["empathise"] and self._last_said() not in ("ask_policy", "accept", "thank") and not set(said) - {"greet"} and self.problem and self.topic != "advice" and (self.queue or self.goal) \
                 and not (self.queue and self.queue[0][0] in ("greet", "close")) and self.stage in ("talk", "refused") and (upset or not self.count.get("empathise")):
             o["empathise"] = 2.0 if upset else 1.2
         if self.queue:
@@ -858,6 +944,9 @@ class _Conversation:
                 o["explain_policy"] = 1.0
             return o | {self.goal: 3.0}
         return {}
+
+    def _last_said(self) -> str:
+        return self.heard[-1] if self.heard else ""
 
     # --- saying it ---
 
@@ -894,17 +983,17 @@ class _Conversation:
             fits = where
             where = lambda l: self._sober(l.text) and (fits is None or fits(l))
         self.tried = topics
-        setting = self.customer if self.speaker == "customer" else self.agent
-        setting.mood = self.mood
-        setting.most = 2 if self.spoken > 420 or self.chat and self.speaker == "agent" and self.rng.random() < .8 else 3
+        setting = self._set(self.customer if self.speaker == "customer" else self.agent)
         return self.bank.pick(self.rng, setting, self.speaker, act, topics, parts, where, thin)
 
     def _agent_says(self, act: str, with_: dict[str, Any]) -> tuple[str, Line] | None:
         rng, s, topic, sub = self.rng, self.agent, self.topic, self.sub
         topics, where, thin = with_.get("topics"), None, 3
-        slots = dict(s.slots)
-        s.slots = slots | with_.get("slots", {})
         parts = ("core", "whole")
+        if with_.get("topics") == ["check"]:
+            return self._check()
+        if say := with_.get("say") or (topic == "delivery" and act == "empathise" and "sorry") or (topic in PAIRED and act == "explain_policy" and ("answer" if topic == "advice" else "do")):
+            return self._say_paired(say)
         if act == "greet" and not topics:
             topics = [topic, "any"] if topic in ("advice", "delivery", "exchange", "refund_dispute") and self.problem else ["any"]
             invites = not self.problem
@@ -913,13 +1002,11 @@ class _Conversation:
             where = lambda l: not (with_.get("again") and re.search(r"back|reply", l.text))
         elif act == "ask_detail":
             topics = [f"{topic}/{sub}", topic, "any"] if topic != "exchange" else ["exchange"]
-            fits = lambda l: l.asks and not set(l.asks) & self.asked and not any(KNOWN.get(a) in self.facts and self.facts[KNOWN[a]] != "none" for a in l.asks) and all(self._answerable(a) for a in l.asks)
+            fits = lambda l: l.asks and not set(l.asks) & self.asked and not any(KNOWN.get(a, a) in self.known for a in l.asks) and all(self._answerable(a) for a in l.asks)
             open_ = any(a["main"] for a in self.asides)
             where = lambda l: fits(l) and (not open_ or TELLING & set(l.asks))
             if with_.get("topics"):
                 topics, where = with_["topics"], None
-            if self.noun and rng.random() < .3:
-                s.slots["told"] = self.noun
         elif act == "ask_photo":
             topics = [f"{topic}/{sub}", topic, "any"]
         elif act == "ask_order":
@@ -930,10 +1017,7 @@ class _Conversation:
         elif act == "explain_policy":
             topics = [f"policy/{self.why}"] if self.goal == "refuse" else [topic, "any"]
         elif act == "refuse" and self.denial and self.stage == "refused" and topics:
-            if self.noun and self.noun_kind in self.clashing and rng.random() < .5:
-                s.slots["told"] = self.noun
-                topics, thin = ["denied/again"], 1
-                where = lambda l: "told" in l.slots
+            thin = 3
         elif act == "refuse" and topics and topics[0] == "policy/window" and self.count.get("explain_policy"):
             topics = ["any", "policy/window"]  # the days were just counted
             where = lambda l: "{days}" not in l.text and "hirty" not in l.text
@@ -966,7 +1050,7 @@ class _Conversation:
             where = lambda l: not SMALL_TALK.search(l.text)
         elif act == "confirm" and topics == ["outcome/refund"] and topic != "refund_dispute":
             thin = 1
-        if act == "confirm" and topics and topics[0].startswith("outcome/send_by"):
+        if act == "confirm" and str((topics or [""])[0]).startswith("outcome/send_by"):
             self.asked.add("send_by")
         habit = self._habit(act, topics)
         if habit:
@@ -975,7 +1059,6 @@ class _Conversation:
         else:
             line = self._pick(act, topics or ["any"], parts, where, thin)
             if line is None:
-                s.slots = slots
                 return None
             text = s.say(line)
             if line.part == "core" and "any" in (topics or ()) and line.detail < 3 and words(text) < 22:
@@ -984,12 +1067,47 @@ class _Conversation:
                     text = attach(s.say(lead), text)
                 elif extra > .88 and act not in ("greet", "ask_photo", "close") and (tail := self._pick(act, ["any"], ("tail",))) and not (act == "ask_order" and "number" not in text) and not (tail.text.endswith("?") and text.endswith("?")):
                     text = attach(close_sentence(text), s.say(tail))
-        s.slots = slots
         if line is not None and "told" in line.slots:
-            self.count["told"] = 1
+            s.slots.pop("told", None)  # once is enough
         if line is not None and line.slots & {"order_id", "item", "order_date"} and act != "ask_order":
             self.ask_order = False
         return text, line
+
+    def _check(self) -> tuple[str, Line] | None:
+        """Date and condition against the policy, aloud."""
+        known, topic = self.known, self.topic
+        date = self._pick("confirm", ["check/date"], ("core",))
+        state = {"defect": "fault", "not_as_described": "wrong"}.get(topic) or ("if" if "used" not in known else "tried" if topic.startswith("misfit") or topic == "exchange" else "unused")
+        if topic == "defect" and "noticed" in known:
+            state = known["noticed"]
+        line = self._pick("confirm", [f"check/{state}"], ("core",), thin=1)
+        if date is None or line is None:
+            return None
+        first, second = self.agent.say(date), self.agent.say(line)
+        return (attach(first, second) if first.endswith(",") else f"{close_sentence(first)} {upper_first(second)}"), line
+
+    def _say_paired(self, act: str) -> tuple[str, Line] | None:
+        """A line of advice.jsonl or delivery.jsonl: from the same pair or path, and an answer to what was asked."""
+        s, me, open_ = self.agent if self.speaker == "agent" else self.customer, self.speaker, self.policy
+        key, value = ("pair", self.pair) if self.topic == "advice" else ("path", self.path)
+        same = lambda l: getattr(l, key) == value and (l.answers is None or act not in ("answer", "do", "seen") or not open_ and self.topic == "delivery" and False or l.answers in (open_ or (l.answers,)))
+        if open_ and self.topic == "delivery":
+            where = lambda l: l.path == value and l.answers in open_
+            acts = ("do", "seen")
+        else:
+            where, acts = (lambda l: same(l) and (self.topic == "advice" or l.answers is None)), (act,)
+        for a in acts:
+            told = [f for f in ("reply",) if f in s.facts]
+            line = self.bank.pick(self.rng, self._set(s), me, a, [self.topic], ("core", "whole"), (lambda l: where(l) and any(f == "reply" for f, _ in l.wants)) if told else where, 1)
+            line = line or self.bank.pick(self.rng, s, me, a, [self.topic], ("core", "whole"), where, 1)
+            if line:
+                return s.say(line), line
+        return None
+
+    def _set(self, setting: Setting) -> Setting:
+        setting.mood = self.mood
+        setting.most = 2 if self.spoken > 420 or self.chat and self.speaker == "agent" and self.rng.random() < .8 else 3
+        return setting
 
     def _habit(self, act: str, topics: Sequence[str] | None) -> str | None:
         if act not in ("greet", "empathise", "close", "offer_refund", "ask_order", "refuse") or self.rng.random() > .3 or act == "refuse" and self.stage == "refused":
@@ -1030,8 +1148,6 @@ class _Conversation:
             return False
         if ask in ("where", "now", "use", "before", "every_time", "tried") and (self.b.product["category"] in QUICK or "hard" not in self.customer.holds or ask == "where" and self.facts.get("used") == "no"):
             return False
-        if ask == "told":
-            return bool(self.noun) and not self.count.get("told")  # once is enough
         return self.bank.has("customer", "answer", f"to/ask_detail/{ask}") 
 
     def _establish(self) -> None:
@@ -1052,6 +1168,8 @@ class _Conversation:
                 self.left["explain"] = 0
         if act == "greet":
             self.greeted["agent"] = True
+            if line is None or "agent" in line.slots or self.email:
+                self.customer.slots["agent"] = self.b.agent.name
         elif act == "empathise":
             self.left["empathise"] -= 1
         elif act == "ask_detail" and line and line.asks == ("denial",):
@@ -1068,6 +1186,8 @@ class _Conversation:
             self.count["asked"] = self.count.get("asked", 0) + 1
         elif act == "ask_photo":
             self.photo_asked, self.due = True, ("photo", ())
+        elif act.startswith("offer_") and with_.get("topics") == ["chosen"]:
+            pass  # they have said what they want
         elif act.startswith("offer_"):
             self.offer, self.stage, self.offers, self.agrees = act, "offered", self.offers + 1, None
             self.due = ("offer", act)
@@ -1077,6 +1197,8 @@ class _Conversation:
             self.escalated = self.escalating = self.waiting = True
         elif act == "close":
             self.closed = True
+        if with_.get("again"):
+            self.pending = with_["again"]
         if with_.get("due"):
             self.due = with_["due"]
             self.asked |= set(with_["due"][1])
@@ -1113,6 +1235,8 @@ class _Conversation:
                 if line and "order_id" in line.slots:
                     self.ask_order = False
             self.greeted["customer"] = True
+        elif topic in PAIRED and act in ("state_problem", "ask_policy", "answer", "ack") and (act != "ack" or topic == "delivery"):
+            return self._customer_paired(act)
         elif act == "state_problem":
             topics = [topic]
             if self.bank.has("customer", act, specific) and rng.random() < .8:
@@ -1126,9 +1250,6 @@ class _Conversation:
             self.problem, self.first_problem, self.greeted["customer"] = True, line, True
             if line.defect == "crack":
                 self.agent.holds.add("cracked")
-            if topic == "defect" and self.facts.get("noticed") != "first":
-                self.facts.setdefault("used", "yes")
-            self.facts.setdefault("about", "which") if topic == "advice" and "/" not in line.topic else None
             if m := re.search(r"\bmy (sister|brother|mom|dad|cousin|neighbor|aunt|uncle|friend|niece|nephew|husband|wife|mother|father)\b", line.text):
                 s.slots["relative"] = m[1]
         elif act == "give_detail":
@@ -1207,10 +1328,68 @@ class _Conversation:
             s.slots = slots | {"days": str(self.late)}  # since it was delivered, whatever else the talk is about
         text = s.say(line)
         s.slots = slots
-        self.bank.heard[self.b.person.person_id].add(line.number)
+        self._heard(line)
         if act == "give_detail" and line.part == "core" and not line.starts and line.topic != "any" and rng.random() < .22 and (first := self._pick(act, ["any"], ("lead",), PLAIN_LEAD)):
             lead = s.say(first)
         return attach(lead, text) if lead else text, line
+
+    def _heard(self, line: Line) -> None:
+        """Remember what a customer's line has made known."""
+        self.bank.heard[self.b.person.person_id].add(line.number)
+        for fact, value in line.facts:
+            self.facts.setdefault(fact, value)
+            self.known[fact] = value
+
+    def _customer_paired(self, act: str) -> tuple[str, Line] | None:
+        """Advice and deliveries: the question or the report, a second question, a reply, and what they say to the outcome."""
+        s, advice = self._set(self.customer), self.topic == "advice"
+        say, where = {"state_problem": "ask" if advice else "tell", "ask_policy": "ask", "answer": "reply", "ack": "react"}[act], None
+        if advice and act == "state_problem":
+            where = lambda l: l.starts
+        elif advice and act == "ask_policy":
+            where = lambda l: l.pair != self.pair and self._has_answer(l)
+        elif advice:
+            where = lambda l: l.pair == self.pair
+        else:
+            where = lambda l: l.path == self.path and (act != "ask_policy" or bool(l.asks) and not set(l.asks) & self.asked and self._has_answer(l))
+        if act == "state_problem" and advice:
+            fits = where
+            where = lambda l: fits(l) and self._has_answer(l)
+        if act == "ask_policy":
+            self.left["ask_policy"] -= 1
+        line = None
+        if advice and act == "ask_policy":
+            line = self.bank.pick(self.rng, s, "customer", say, [self.topic], ("core", "whole"), lambda l: where(l) and not l.starts, 1)
+        line = line or self.bank.pick(self.rng, s, "customer", say, [self.topic], ("core", "whole"), where, 1)
+        if line is None:
+            return None
+        if act == "state_problem":
+            self.problem, self.first_problem, self.greeted["customer"] = True, line, True
+        if advice and say == "ask":
+            self.pair = line.pair or ""
+            for facts in (self.facts, self.known):
+                facts.pop("reply", None)
+        if act == "ask_policy":
+            self.policy = line.asks or (line.pair or "",)
+            self.asked |= set(self.policy)
+        if line.shows:
+            self.turn_told.append((line.shows, "now"))
+            self.asides = [a for a in self.asides if a["kind"] != line.shows]
+            self.agent.told.add(line.shows)
+        if act == "answer":
+            self.due, self.just = None, "question"
+        text = s.say(line)
+        self._heard(line)
+        return text, line
+
+    def _has_answer(self, line: Line) -> bool:
+        acts, key = (("answer",), "pair") if self.topic == "advice" else (("do", "seen"), "path")
+        return any(getattr(l, key) == getattr(line, key) and (key == "pair" or l.answers in line.asks) and self._could(l)
+                   for a in acts for l in self.bank.index.get(("agent", a, self.topic, "core"), ()))
+
+    def _could(self, line: Line) -> bool:
+        """Can the agent say it, now or once the question back is answered?"""
+        return self.agent.allows(line) or any(f == "reply" for f, _ in line.wants) and line.needs <= self.agent.holds and not line.bars & self.agent.holds
 
     def _object(self) -> Line | None:
         """What they say to a no: argue about the rule, plead, or ask for somebody else. Those who plead may come back to what is behind it."""
@@ -1222,7 +1401,7 @@ class _Conversation:
         line = self._pick("push_back", [first, *(k for k in rest if k != first)], ("whole",), lambda l: (self.why == "window" or "{days}" not in l.text)
                           and not (self.escalated and MANAGER.search(l.text)), 1)
         self.manager = bool(line and MANAGER.search(line.text))
-        told = [k for k, how, _ in self.told if how == "now" and k in self.clashing and (self.b.person.person_id, k) in self.bank.kept]
+        told = [k for k, how, _ in self.told if how == "now" and k in self.clashing]
         if told and not self.repeated and rng.random() < (.55 if first == "denied/plead" else .35):
             self.repeated = True
             self.asides.insert(0, {"kind": told[0], "how": "now", "main": False, "place": "open", "again": True})
@@ -1279,34 +1458,41 @@ class _Conversation:
             line = self._pick(act, ["red_herring"], ("core",), lambda l: self.spoken < 380 or l.detail < 3)
             if line is None:
                 return self._customer_says("give_detail") if self.left["give_detail"] > 0 else None
+            if not self.asides or True:
+                self.asides = [a for a in self.asides if a["kind"]]
             if line.near:
                 self.turn_told.append((line.near, "near_miss"))
         else:
-            key, topic = (b.person.person_id, kind + ("/ended" if how == "ended" else "")), kind + ("/ended" if how == "ended" else "")
-            told = key in self.bank.kept
-            line = (self._pick(act, [topic], ("core", "whole"), lambda l: not l.counted and l.detail < 3) if told else None) or self._pick(act, [topic])
+            topic = kind + ("/ended" if how == "ended" else "")
+            links = ("reason",) if aside["main"] else ("matter",)
+            told = topic in {k for x in b.before or () for k in x.get("told") or ()}
+            fits = (lambda l: not l.counted and l.detail < 3) if aside.get("again") else (lambda l: True)
+            line = self._pick(act, [topic], ("core", "whole"), lambda l: l.link in links and fits(l), 1) or self._pick(act, [topic], ("core", "whole"), fits, 1) or self._pick(act, [topic])
             if line is None:
                 self._fail(act, (topic,))
             if aside.get("again"):
                 if again := self._pick("give_detail", ["denied/repeat"], ("lead",)):
                     lead = s.say(again)
-            elif told and not line.starts and rng.random() < .5 and (again := self._pick("give_detail", ["repeat"], ("lead",))):
+            elif told and not line.starts and rng.random() < .4 and (again := self._pick("give_detail", ["repeat"], ("lead",))):
                 lead = s.say(again)
-            self.bank.kept.setdefault(key, line.number)
+            off = line.link == "aside"
+            if off:
+                self.asides = [a for a in self.asides if a["kind"]]  # one stray remark is enough
             self.turn_told.append((kind, how))
             if aside["main"]:
                 self.asked |= {"reason", "kind", "suits", "hoped"}
             if how != "ended" and not aside.get("again"):
-                self.news = kind
+                self.news = (kind, not aside["main"])
                 self.agent.told.add(kind)
                 self.customer.told.add(kind)
         text = s.say(line)
-        self.bank.heard[b.person.person_id].add(line.number)
-        if not lead and not line.starts and rng.random() < (.12 if aside["main"] or answering else .5) and (
-                first := self._pick("give_detail", ["any"], ("lead",), PLAIN_LEAD if aside["main"] else lambda l: ASIDE_LEAD.search(l.text))):
+        self._heard(line)
+        stray = kind is None or line.link == "aside"
+        if not lead and not line.starts and rng.random() < (.7 if stray else .1) and (
+                first := self._pick("give_detail", ["any"], ("lead",), (lambda l: ASIDE_LEAD.search(l.text)) if stray else PLAIN_LEAD)):
             lead = s.say(first)
         text = attach(lead, text) if lead else text
-        if line.detail < 3 and rng.random() < .13 and not aside["main"] and (tail := self._pick("give_detail", ["any"], ("tail",), lambda l: not EXPLAINS.search(l.text))):
+        if line.detail < 3 and rng.random() < .08 and stray and (tail := self._pick("give_detail", ["any"], ("tail",), lambda l: not EXPLAINS.search(l.text))):
             text = attach(text if tail.text[0].islower() else close_sentence(text), s.say(tail))
         return text, line
 

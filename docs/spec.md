@@ -270,6 +270,55 @@ Keys that only some lines have:
   from the delivery, except for a parcel that is late or missing (from the order), a price that fell, and a refund that is awaited.
 - US English, as people in the US write and talk. No real brands, people, firms or addresses.
 
+### Tags, version 2
+
+A line says what it takes for granted. The engine checks every tag and never bends one: any word that assumes something needs its tag.
+
+| Key | Holds | Rule |
+|---|---|---|
+| `item` | product conditions: `["powered", "!worn"]` | all must hold; `!x`: x must not |
+| `subs` | subcategories: `["Cookware"]` | one must match, where conditions are too coarse. `fits` (words of the title) stays |
+| `listing`, `unless` | a regular expression each, searched without case in the title, in every entry of `details` and in `"key: value"` of every attribute | `listing` must match one entry: its named groups become slots, `{detail}` is the whole entry. `unless` must match none |
+| `on` | families of talks: `return refused exchange refund advice delivery` | one must match; missing: any |
+| `needs`, `forbids` | facts of the talk: `{"used": "yes"}`, also a list of values | must (must not) be known to be so at that moment |
+| `sets` | facts that a line makes known (used to be `facets`) | a line that contradicts a known fact is not allowed |
+| `asks`, `answers` | one short name of a question: `"used"` | what is answered is not asked again; an open question is answered next, by a line that `answers` it |
+| `pair` | a name shared by a question and its answers: `"audio/battery"` | a question is answered only from its own pair |
+| `path`, `step` | delivery only, see below | one path per talk |
+| `link` | circumstance lines: `reason`, `matter`, `aside`, see below | replaces `about_item` (which still means `reason`) |
+| `kind` | circumstances | agent's lines: only after one of them was told |
+| `shows` | one circumstance | customer's lines: only for a person who has it now; it then counts as told |
+| `voices` | registers | null means neutral: fits everybody **except** `second_language` and `formal` customers, `formal` and `scripted` agents. For those four name the voice. A speaker keeps one register from the first line to the last |
+| `moods` | `calm confused annoyed angry relieved` | must match if given; sympathy and complaints always carry it |
+
+**Product conditions.** `powered` (any electricity), `mains` (has a plug), `battery`, `wireless` (pairs or goes online); `food` (people eat or drink it), `feed` (animals do),
+`care` (goes on the body, no return once opened: skincare, makeup, haircare, oral care, shaving, fragrance), `sealed` (sold with a seal), `liquid`, `consumable` (gets used up);
+`clothing`, `shoes`, `worn` (clothing, shoes, jewelry, watches, wearables), `sized` (sold in sizes), `textile` (cloth that is not worn: bedding, towels, rugs); `breakable` (can crack or shatter
+when dropped), `hard` (rigid), `placed` (stands in a room: furniture, appliances, large decor), `mounted` (on a wall or ceiling), `bulky` (needs a truck), `assembly`, `set` (several pieces);
+`book`, `game`, `toy`, `craft`, `instrument`, `kitchen`, `tool`, `outdoor`, `sport`, `car`; `pets`, `kids`, `baby` (whom it is for).
+
+**Facts of the talk.** `condition` (unused, tried, opened, used, damaged), `used` (yes, no), `opened` (yes, no), `noticed` (first, later), `box` (yes, no: the packaging is still there), `outside` (fine, bad:
+the shipping box), `gift` (giver, none: the customer is always the buyer), `cheaper` (here, else), `want` (refund, swap), `order`, `agent_name`, `verdict` (given), `before` (yes: this customer has asked about it earlier),
+`bought` (yes, no: advice before or after the purchase), `reply` (free, set by an answer inside a pair).
+
+**Circumstance lines** carry `link`:
+
+- `reason`: the fact is why this item does not suit. It speaks about `{item}`.
+- `matter`: not the reason, but it belongs to this purchase or talk: "I ordered it to track my sleep, because I wake up soaked every night." Needs `item`, `subs` or `on`. This is the usual case.
+  Said while asking for advice before buying ("will it work on induction? that's what I cook on"): `link: matter`, `on: ["advice"]`, `needs: {"bought": "no"}`.
+- `aside`: off topic, one short clause, never the answer to a question. Rare, so few lines.
+
+**Slots that belong to the customer.** The same in every talk of one customer, always filled: `{relative} {friend} {neighbor} {street} {city} {place} {number} {years} {weekday}` ("sister", "Dana",
+"Mrs. Ortiz", "Maple Street", "Dayton", "the hardware store", "four", "11", "Tuesday"). They keep an anecdote from being the same for two people.
+
+**Advice** (`advice.jsonl`). A talk is one or two pairs. Acts: customer `ask` (names the item, `asks`), agent `ask_back` (at most one, `asks`), customer `reply` (`answers`, `sets` a `reply`), agent `answer`
+(`answers`, with `needs` on the `reply` if it was asked for). All carry `topic: "advice"` and `pair`. An answer from the listing is a fact of the product, not a claim about the customer. Nothing is claimed that
+listing, title or conditions do not guarantee: otherwise the agent says where to look or that the page does not say. With two items to compare, `{item2}` is the second.
+
+**Delivery** (`delivery.jsonl`). `path` is fixed at the start: `late stuck not_there wrong_door damaged_box address_before address_after signature split holiday`. `wrong_door` only when the driver's photo
+shows another door. Acts: customer `tell` (the first message), `ask`, `reply`, `react` (to the outcome); agent `sorry` (sympathy that fits the path), `ask_back`, `seen` (what tracking or the photo shows),
+`do` (what happens next). All carry `topic: "delivery"` and `path`. The end follows from what was seen; the agent knows no more than tracking and photo show. Slots: `{days_late} {promised}`.
+
 ## Order of work
 
 1. Goals and pass marks are fixed in `goals.md` before the first live request.

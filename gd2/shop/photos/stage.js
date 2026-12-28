@@ -200,10 +200,11 @@ export class Stage {
   }
 
   /** Everything after the lens: exposure, white balance, noise, sharpening, thumb. Returns a canvas. */
-  shoot({ samples = 14, blur = null, defocus = 0, thumb = null } = {}) {
+  shoot({ samples = 14, blur = null, defocus = null, thumb = null } = {}) {
     const q = this.quality, P = this.R.sub('phone'), { w, h } = this;
     const shake = blur ?? (q < 0.5 ? P.u(0.5, 1) * (0.5 - q) * 12 : P.u(0, 0.8));
-    const lin = this.expose(samples, { blur: shake, defocus });
+    const F = this.R.sub('focus'), miss = F.chance(0.1 + 0.25 * (1 - q)) ? F.u(0.003, 0.009) : 0, tilt = F.chance(0.55) ? F.u(0.12, 0.42) : 0, ta = F.u(0, 6.28), tx = Math.cos(ta) * tilt, ty = Math.sin(ta) * tilt; // missed focus; light that falls off to one side
+    const lin = this.expose(samples, { blur: shake, defocus: defocus ?? miss });
     // Exposure: a phone meters the middle of the frame.
     let sum = 0, weight = 0;
     for (let y = 0; y < h; y += 4) for (let x = 0; x < w; x += 4) { const i = (y * w + x) * 4, d = Math.hypot(x / w - 0.5, y / h - 0.5), k = Math.max(0.1, 1 - 1.4 * d), l = 0.3 * lin[i] + 0.59 * lin[i + 1] + 0.11 * lin[i + 2]; sum += k * Math.log(l + 0.003); weight += k; }
@@ -214,7 +215,7 @@ export class Stage {
     for (let i = 0; i <= 4096; i++) { const x = (i / 4096) * 8 * 1.05; lut[i] = Math.pow(clamp((x * (2.51 * x + 0.12)) / (x * (2.43 * x + 0.59) + 0.14)), 1 / 2.12); }
     const curve = (v) => { const t = v * 512; if (t >= 4096) return lut[4096]; const i = t | 0; return lut[i] + (lut[i + 1] - lut[i]) * (t - i); };
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-      const i = ((h - 1 - y) * w + x) * 4, o = (y * w + x) * 3, dx = (x / w - 0.5) * 2, dy = (y / h - 0.5) * 2, v = 1 - vig * (dx * dx + dy * dy) * 0.5;
+      const i = ((h - 1 - y) * w + x) * 4, o = (y * w + x) * 3, dx = (x / w - 0.5) * 2, dy = (y / h - 0.5) * 2, v = (1 - vig * (dx * dx + dy * dy) * 0.5) * (1 + tx * dx + ty * dy);
       const r = curve(lin[i] * v * wb[0]), g = curve(lin[i + 1] * v * wb[1]), b = curve(lin[i + 2] * v * wb[2]), l = 0.3 * r + 0.59 * g + 0.11 * b;
       out[o] = l + (r - l) * 0.84; out[o + 1] = l + (g - l) * 0.84; out[o + 2] = l + (b - l) * 0.84;
     }
