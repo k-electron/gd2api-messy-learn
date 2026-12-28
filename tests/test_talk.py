@@ -388,11 +388,11 @@ def test_the_dates_of_a_late_request_agree():
 
 
 def test_people_take_a_no_in_different_ways():
-    n, seen = len(denied()), Counter()
+    n, seen = len(denied()), Counter()  # "advise" is a tip about the item, or the answer to a question about another one
     for _, talk in denied():
         seen.update({act for m in talk.messages for act in m.act.split("+")})
         seen["told again"] += len(talk.told) > len({(kind, how) for kind, how, _ in talk.told})
-    for act, low, high in (("push_back", .3, .7), ("escalate", .08, .35), ("offer_credit", .06, .3), ("advise", .15, .5), ("told again", .008, .15)):
+    for act, low, high in (("push_back", .3, .7), ("escalate", .08, .35), ("offer_credit", .06, .3), ("advise", .15, .75), ("told again", .008, .15)):
         assert low < seen[act] / n < high, (act, seen[act] / n)
 
 
@@ -599,8 +599,8 @@ def test_a_fact_and_small_talk_come_up_in_the_same_ways():
     routes = {"fact": Counter(), "small talk": Counter()}
     real, rng = talk_module._Conversation._place, random.Random(4)
 
-    def spy(self, kind, how):
-        aside = real(self, kind, how)
+    def spy(self, kind, how, taken=()):
+        aside = real(self, kind, how, taken)
         routes["fact" if kind else "small talk"]["matter" if aside["place"] in ("open", "asked", "late") else aside["place"]] += 1
         return aside
 

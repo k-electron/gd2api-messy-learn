@@ -435,14 +435,14 @@ Q.b how_long | I need a day, not a story.
 Q.f how_long | On what day may I expect it?
 Q.e how_long | How many days more?
 Q.c how_long | Is that two real days, or two of those days that turn into a week?
-D@how_long | I can't give you a day I'd bet on. My guess is two, three at the outside.
-D@how_long | Honestly, two or three days. I'd be making it up if I said more than that.
-D@how_long | They don't give me a day either, only "in transit". Most like this take two more days.
-D@how_long | If it goes the way it usually does, the day after tomorrow.
-D.w@how_long | I wish I could promise you one. Two or three days is what I'd plan for.
-D.b@how_long | Two or three days. No guarantee.
-D.s@how_long | I cannot guarantee a date. Two to three days is usual.
-D.f@how_long | I cannot name a day with certainty. Two to three days would be usual.
+D@how_long | I can't give you a day I'd bet on, the carrier doesn't give me one either.
+D@how_long | Not an exact day, no. All I get to see is "in transit".
+D@how_long | I'd be making it up if I named you a day.
+D@how_long | An exact day, I don't have. When it's on the truck, you get an email that morning.
+D.w@how_long | I wish I could promise you a day. They just don't tell me.
+D.b@how_long | No exact day. Can't promise one.
+D.s@how_long | I cannot guarantee a date. The carrier does not give us one.
+D.f@how_long | I cannot name a day with certainty. The carrier gives us none.
 Q new_one | Can't you just send me another one?
 Q new_one | Why don't you send a new one, and I send this one back when it shows up?
 Q.t new_one | can you send another?

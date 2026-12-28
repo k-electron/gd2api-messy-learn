@@ -130,8 +130,34 @@ There are also conversations without a return: advice, delivery, exchange, and *
 - Red herrings are common: weather, a holiday, a neighbour's dog. Many conversations hold nothing useful.
 - The reason code in the table is what the agent or the form ticked. It is coarse and sometimes wrong.
 
-`store/conversations.jsonl`: `conversation_id, customer_id, agent_id, channel, started_at, order_id, line_id, sku, case_outcome,
+- **One story, one verdict.** What happened (when it was noticed, how, used or not, sizes, opened, photo, when it was sent back, what the customer wants) is drawn before anybody speaks, and every line has to agree with
+  it. The agent learns the deciding fact before the verdict, gives the verdict once and asks nothing after it. What the customer asks is answered or put off before the goodbye.
+- **How a circumstance comes up.** As the reason for the return where it is the cause; otherwise as part of the matter at hand, with a question about another kind of product, or as the answer to "anything for your
+  notes?". Red herrings and near misses take the same three ways in about the same proportions, so the way says nothing. The other product is drawn from the circumstance alone, never from the customer's
+  later orders, and the agent answers only with what a listing shows, never with a verdict on whether it suits this person.
+
+`store/conversations.jsonl`: `conversation_id, customer_id, agent_id, channel, topic_code, started_at, ended_at, order_id, line_id, sku, outcome,
 messages[{at, from, text, photos[]}]`.
+
+**The shop's return policy** *(our decision, as authors of the shop; one table for every kind of talk)*. The first row that applies decides.
+
+| Situation | Answer | Outcome |
+|---|---|---|
+| More than 30 days since delivery, whatever the reason | no (`window`) | `refused` |
+| Broken by the customer (`customer_damage`); parts that came with it are gone (`incomplete`) | no | `refused` |
+| Faulty, not as described, arrived too late | yes, used or not, also food and personal care | `approved` |
+| Food or personal care, underwear and swimwear, opened or worn, and nothing is wrong with it | no (`opened_food`, `hygiene`) | `refused` |
+| The same, unopened, for any reason (a second one, too late for the occasion, changed my mind) | yes | `approved` |
+| Anything else that has been worn or used | no (`worn`) | `refused` |
+| Anything else unused, or only tried on or unpacked | yes, for any reason | `approved` |
+| Clearance sold as final (`final_sale`) | no | `refused`; the words exist, but it does not happen in this shop, because no table has a place to show it |
+| The price fell after buying | no difference is paid and no price is matched; if the item is unused and in time it can go back like any other | `approved` |
+| Refund awaited, the parcel is checked in | the money is sent now | `refunded` |
+| Refund awaited, the parcel is not checked in yet | pending: a trace or a colleague follows, no money is promised | `escalated` |
+| Refund too small | the missing part is sent if we were wrong; a shipping charge the customer chose stays | `refunded`, `refused` or `escalated` |
+| Refund came as store credit though nobody asked for it | always our mistake, changed to money | `refunded` |
+
+Free shipping back in every case. The refund goes to the card used, 5 to 7 days after the check-in. A complaint about a refund is no attempt to return: it never counts among the denied.
 
 ## Photos
 
@@ -257,7 +283,9 @@ Topics. The engine goes from the specific to the general, and an act without any
 - `to/<act>` and `to/ask_detail/<question>`: the customer's reply; `to/ask_policy/<question>`: the agent's answer;
 - `policy/<rule>`: naming or applying one rule. `denied/...`: denied returns, with `denied/<reason>` for the question about the deciding fact,
   its answers and the objections, and `again plead manager repeat credit above_credit advice` for what follows the no;
-- `case/<topic>`, `outcome/<result>` (with `send_by` and `send_by_bulky` for the 30 days to send it), `approved`, `subject/<topic>` (email subjects), and small moments such as `found back reply above again else`.
+- `case/<topic>` (with `case/pending` for a refund that nobody can settle yet), `outcome/<result>` (with `send_by` and `send_by_bulky` for the 30 days to send it), `approved`, `subject/<topic>` (email subjects);
+- `check/<rule>` (the date is fine, the condition is fine), `condition` (the agent asks for it), `chosen` (after refund or exchange was picked), `side/<id>`, `side/<id>/ended`, `side/red_herring` (the agent's
+  answer to a question about another product), `notes` (the agent asks what to write down) and `noted` (it is written down), and small moments such as `found back reply above again else`.
 
 Keys that only some lines have:
 
@@ -292,7 +320,8 @@ A line says what it takes for granted. The engine checks every tag and never ben
 | `asks`, `answers` | one short name of a question: `"used"` | what is answered is not asked again; an open question is answered next, by a line that `answers` it |
 | `pair` | a name shared by a question and its answers: `"audio/battery"` | a question is answered only from its own pair |
 | `path`, `step` | delivery only, see below | one path per talk |
-| `link` | circumstance lines: `reason`, `matter`, `aside`, see below | replaces `about_item` (which still means `reason`) |
+| `goods` | subcategories that a question about another product, or the agent's answer, is about | an answer needs one in common with the question |
+| `link` | circumstance lines: `reason`, `matter`, `side`, `note`, `aside`, see below | replaces `about_item` (which still means `reason`) |
 | `kind` | circumstances | agent's lines: only after one of them was told |
 | `shows` | one circumstance | customer's lines: only for a person who has it now; it then counts as told |
 | `voices` | registers | null means neutral: fits everybody **except** `second_language` and `formal` customers, `formal` and `scripted` agents. For those four name the voice. A speaker keeps one register from the first line to the last |
@@ -313,6 +342,8 @@ the shipping box), `gift` (giver, none: the customer is always the buyer), `chea
 - `reason`: the fact is why this item does not suit. It speaks about `{item}`.
 - `matter`: not the reason, but it belongs to this purchase or talk: "I ordered it to track my sleep, because I wake up soaked every night." Needs `item`, `subs` or `on`. This is the usual case.
   Said while asking for advice before buying ("will it work on induction? that's what I cook on"): `link: matter`, `on: ["advice"]`, `needs: {"bought": "no"}`.
+- `side`: a question about another product, with the fact as its reason: "Do you have pans for induction? We switched last year." Needs `goods`.
+- `note`: the answer to "anything for your notes?".
 - `aside`: off topic, one short clause, never the answer to a question. Rare, so few lines.
 
 **Slots that belong to the customer.** The same in every talk of one customer, always filled: `{relative} {friend} {neighbor} {street} {city} {place} {number} {years} {weekday}` ("sister", "Dana",

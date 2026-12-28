@@ -194,7 +194,7 @@ b | Look it up on the site, the details are on the page.
 s | You can find our full selection on the site. The details of each article are listed on its page.
 s | Please use the search on our site. Each page shows the price, the details and the delivery date.
 x | The search on the site is the quickest way, and there's a filter for size and price on the left.
-x | See what the site shows for it, and read under details for size and material. If something's missing there, write to me.
+x | See what the site shows for it, and read what it says under details. If something's missing there, write to me.
 y | It'd be on the site. The search is better than it used to be, I promise.
 y | Try the search, and if it gives you forty of them, sort by reviews.
 f | I invite you to consult the search on our site. The details are stated on the page of each article.

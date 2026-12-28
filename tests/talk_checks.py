@@ -18,6 +18,10 @@ NO = re.compile(r"\b(can't|cannot|can not|unable to|not able to|won't) (approve|
 RIGHT = re.compile(r"^(yes|yeah|yep|mm-hm)\b.{0,12}(that's (right|it|the one)|correct)", I)
 CASE_ARGUMENT = re.compile(r"make a fair case|follow your point|see your point|appreciate your point", I)
 
+SEALED = re.compile(r"never opened|not opened|unopened|hasn't been opened|haven't opened|still (sealed|in the box, closed)", I)
+SECOND_PARCEL = re.compile(r"both (come|show up)|if I get two|which box\?|with the first box|charged for two|pay shipping t(wice|wo times)|the first one (arrives|shows)", I)
+BITTER = re.compile(r"expected better|last (thing|order)|not shopping|won't be back|letdown|appeal|complain", I)
+
 
 def acts_of(talk):
     return [(m.who, act, i) for i, m in enumerate(talk.messages) for act in m.act.split("+")]
@@ -87,6 +91,16 @@ def breaks(brief, talk):
         if who == "agent" and CASE_ARGUMENT.search(talk.messages[i].text) and not any(a == "push_back" for w, a, j in acts if j < i):
             found.append(("fair case without a case", talk.messages[i].text[:80]))
             break
+
+        if who == "customer" and act.startswith("give_") and i and talk.messages[i - 1].who == "agent" and "close" in talk.messages[i - 1].act and "?" not in own(talk.messages[i - 1]):
+            found.append(("an answer to no question", own(talk.messages[i - 1])[-80:], talk.messages[i].text[:60]))
+    if brief.topic.startswith("misfit") and SEALED.search(said):
+        found.append(("does not fit, never opened", SEALED.search(said)[0]))
+    if brief.topic == "delivery" and SECOND_PARCEL.search(theirs[0][1]):
+        found.append(("asks about news still to come", SECOND_PARCEL.search(theirs[0][1])[0]))
+    taken = next((i for who, act, i in acts if brief.denial and who == "customer" and act == "accept"), None)
+    if taken is not None and (late := next((t for i, t in theirs if i > taken and BITTER.search(t)), None)):
+        found.append(("bitter after a credit accepted", late[:80]))
 
     # days
     if brief.order.get("ordered_at"):

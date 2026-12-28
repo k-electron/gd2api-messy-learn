@@ -254,13 +254,13 @@ b|Measure your spot.
 s|Please measure the space before you order.
 f|I would measure the space before ordering.
 % jew/size craft/size feed/size phone/size cam/screen game/screen wear/screen tool/size make/size fish2/size home/size
-[\d+ ?(oz|qt|gal|lb|sq)]
+[^(?!.*\d ?in\b).*\d+ ?(oz|qt|gal|lb|sq)]
 So you know how much you're getting.
 Compare that with what you use now.
 b|That's how much you get.
 s|You can compare this with what you use now.
 f|You may compare that with what you use now.
-[(text|menu|number|digits)]
+[(small|tiny).*(text|menu|number)]
 So don't expect much of a picture on there.
 That's a small one.
 b|Small.
@@ -606,7 +606,7 @@ So it stretches, and it wants to stay out of the sun.
 b|Stretchy. Keep it out of the sun.
 s|Please keep it out of the sun.
 f|I would keep it out of the sun.
-[glass|ceramic|stoneware|porcelain|marble]
+[(?<!not )(?<!plexi)(?<!fiber)glass\b(?! beads)|glass beads and|ceramic|stoneware|porcelain|\bmarble\b]
 So don't drop <it|them>.
 So <that's|those are> breakable.
 b|Don't drop <it|them>.
@@ -617,7 +617,7 @@ So that's the real thing, not a coating.
 b|The real thing.
 s|It is therefore not a coating.
 f|It is therefore no mere coating.
-[gold-plated|plated|alloy|\btone\b]
+[(?<!not )(?<!not gold-)\b(gold-|silver-)?plated|alloy|\btone\b]
 So it's a coating, not solid all the way through.
 So the color can wear off in time.
 b|It's a coating.
@@ -635,20 +635,20 @@ So it can take a knock.
 b|Metal.
 s|It is therefore a metal product.
 f|It is made of metal, therefore.
-[oak|pine|walnut|maple|beech|birch|cedar|wood|acacia|bamboo|spruce|mahogany|rosewood]
+[^(?!.*(candle|wax)).*(oak|pine|walnut|maple|beech|birch|cedar|wood|acacia|bamboo|spruce|mahogany|rosewood)]
 So that's wood, and no two look quite the same.
 So keep it dry, wood doesn't like water.
 b|Wood. Keep it dry.
 s|Please keep the wood dry.
 f|I would keep the wood dry.
-[plastic|polyester|nylon|foam|PVC|EVA|acrylic|silicone|polycarbonate|plexiglass]
+[plastic|polyester|nylon|foam|PVC|\bEVA\b|acrylic|silicone|polycarbonate|plexiglass|polyurethane|neoprene|\bTPE\b|synthetic|fiberglass|rayon]
 So it's light, and it won't break if it falls.
 So it's a synthetic, nothing natural.
 So it's not going to rust.
 b|Synthetic.
 s|It is therefore a synthetic material.
 f|It is a synthetic material, then.
-[cotton|linen|wool|canvas|leather|suede|velvet|jute|seagrass|rattan|rope]
+[cotton|linen|wool|merino|canvas|leather|suede|jute|seagrass|rattan|rope]
 So that's a natural one, and it likes to stay dry.
 b|Keep it dry.
 s|Please keep it dry.
@@ -1676,7 +1676,7 @@ b|So yes.
 s|You can therefore see what is inside.
 f|One can see what is inside, then.
 % vac/run
-[cord]
+[\bcord\b]
 So it's got a cord, and it runs as long as you do.
 b|Corded.
 s|It therefore runs without a time limit.
@@ -2315,3 +2315,1124 @@ Measure just above your ears, then you'll know.
 b|Measure your head first.
 s|Please measure your head before you order.
 f|I would measure your head before ordering.
+% hair/heat
+[settings]
+A temperature, they don't give.
+b|No temperature given.
+s|A temperature is not stated.
+f|A temperature is not given.
+[.]
+So start at the low end and work up.
+Fine hair needs less, thick hair more.
+b|Start low.
+s|Please begin with the lowest setting.
+f|I would begin at the lower end.
+% skin/much oral/long groom/last pet/amount
+[\d ?(oz|lb|gal|qt|L|ml)\b]
+So look at how much you use in a week, and do the math from there.
+It depends on how much you use each time.
+b|Depends how much you use.
+s|This depends on the amount used each time.
+f|That depends on how much is used each time.
+[.]
+So count how many you use in a week, and you'll know how long that lasts.
+So it comes down to how many you go through in a day.
+b|Count what you use in a week.
+s|Please divide this by the number used per day.
+f|I would divide that by the number used per day.
+% house/count
+[\d ?(oz|lb|gal|qt|L|ml)\b]
+So look at how much you use in a week, and do the math from there.
+It depends on how much you use each time.
+b|Depends how much you use.
+s|This depends on the amount used each time.
+f|That depends on how much is used each time.
+[.]
+So count how many you use in a week, and you'll know how long that lasts.
+So it comes down to how many you go through in a day.
+b|Count what you use in a week.
+s|Please divide this by the number used per week.
+f|I would divide that by the number used per week.
+% vit/months
+[servings|tablets|capsules|softgels|gummies|caps]
+Take the dose from the label and divide, then you've got your number.
+So divide that by how many you take a day.
+b|Divide by what the label says per day.
+s|Please divide this by the daily amount on the label.
+f|I would divide that by the daily amount on the label.
+[.]
+So count how many you use in a week, and you'll know how long that lasts.
+b|Count what you use in a week.
+s|Please divide this by the number used per week.
+f|I would divide that by the number used per week.
+% tool/paint
+[.]
+So measure what you've got to cover, and you'll know how many you need.
+Add up what you've got to do and divide by that.
+b|Measure first, then divide.
+s|Please measure the area or length first.
+f|I would measure first and then divide.
+% party/count
+[.]
+Count your guests, and you'll know if it's enough.
+So put the number of people next to that, and you'll see.
+b|Count your guests.
+s|Please compare this with the number of guests.
+f|I would compare that with the number of guests.
+% tea/many
+[bags|pods|sachets|count]
+So that's about one cup each.
+Count what you drink in a week, and you'll know how long that lasts.
+b|One cup each.
+s|That is about one cup each.
+f|That is about one cup each.
+[.]
+So how many cups depends on how strong you make it.
+Check the size of the one you buy now, and compare.
+b|Depends how strong you make it.
+s|The number of cups depends on the strength.
+f|The number of cups depends upon the strength.
+% bag/fit
+[.]
+So lay out what you carry and compare it with that.
+Put your things next to a tape measure, and you'll see.
+What else goes in, they don't say.
+b|Compare it with what you carry.
+s|Please compare this with what you carry.
+f|I would compare that with what you carry.
+% bag/close
+[\block]
+So yes, there's a lock on it.
+b|Yes, there's a lock.
+s|It has a lock.
+f|It does have a lock.
+[.]
+So that's how it closes. There's nothing about a lock.
+A lock isn't mentioned.
+b|No lock listed.
+s|A lock is not listed.
+f|A lock is not mentioned.
+% jew/clasp
+[no clasp|stretch]
+So you just pull <it|them> on.
+So there's nothing to fiddle with.
+b|Pull it on.
+s|There is no clasp to close.
+f|There is no clasp to close.
+[.]
+So that's the way <it goes|they go> on and off.
+So give yourself a second for it the first time.
+b|That's how.
+s|This is how <it closes|they close>.
+f|That is how <it closes|they close>.
+% kids/size
+[.]
+So it goes by age here. Measure a shirt that fits and compare.
+By age, then. Height isn't listed.
+b|By age.
+s|The size is given by age.
+f|The size is given by age, then.
+% shoe/size
+[narrow|slim|snug|tight|small]
+So if you could go either way on the size, take the bigger one.
+b|In doubt, go up.
+s|If two sizes could fit, we suggest the larger one.
+f|If two sizes could fit, I would take the larger.
+[wide|roomy|loose|large]
+So if you could go either way on the size, take the smaller one.
+b|In doubt, go down.
+s|If two sizes could fit, we suggest the smaller one.
+f|If two sizes could fit, I would take the smaller.
+[.]
+So take the size you always take.
+So nothing special there, your usual size should do.
+b|Take your usual size.
+s|Please order the usual size.
+f|I would order your usual size.
+% shoe/upper
+[faux|vegan|synthetic|man-?made|\bEVA\b]
+So no, that's not real leather.
+Not real leather, then.
+b|Not real leather.
+s|It is not real leather.
+f|It is not real leather, then.
+[leather|suede|nubuck]
+So yes, that's the real thing.
+Real, yes, so keep it dry.
+b|Yes, real.
+s|It is real leather.
+f|It is real leather, then.
+[.]
+So no leather, going by that.
+b|No leather.
+s|Leather is not listed.
+f|Leather is not mentioned.
+% shoe/wet
+[machine wash]
+So a little water won't hurt them.
+b|Water's fine.
+s|Water does not harm them.
+f|Water should do them no harm.
+[indoor]
+So not for a real downpour.
+b|Not in the rain.
+s|They are not made for rain.
+f|They are not made for rain, then.
+[.]
+So I'd stay out of the puddles.
+b|Stay out of puddles.
+s|Please keep them away from heavy rain.
+f|I would keep them out of heavy rain.
+% cloth/shrink
+[shrinks]
+So stay away from high heat, or go a bit bigger.
+b|No high heat.
+s|Please avoid high heat.
+f|I would avoid high heat.
+[garment.washed|prewashed|pre-?shrunk]
+So <it's|they're> been through the wash once already.
+b|Already washed once.
+s|<It has|They have> already been washed once.
+f|<It has|They have> been washed once already.
+[.]
+So wash <it|them> the way they say, and stay away from high heat.
+Whether <it shrinks|they shrink>, they don't say, so go easy on the heat.
+b|Go easy on the heat.
+s|Please avoid high heat.
+f|I would avoid high heat.
+% knit/warm
+[no hood|light|layering]
+So plan on a jacket over it when it's cold.
+b|Not alone in winter.
+s|A jacket is needed in cold weather.
+f|I would wear a jacket over it in the cold.
+[wool|cashmere|merino|mohair|alpaca|heavy|double|chunky|fleece|thick]
+So that's one for the cold months.
+So that's a warm one.
+b|Warm.
+s|It is meant for the cold months.
+f|It is meant for the cold months, then.
+[.]
+How cold you can go with that, they don't say.
+There's nothing about winter on the page.
+b|Nothing about winter.
+s|The warmth is not stated.
+f|The warmth is not given.
+% under/warm
+[very warm|fleece|flannel|plush|thick|wool|sherpa]
+So that's for the cold months.
+So that's not a summer one.
+b|For winter.
+s|It is meant for the cold months.
+f|It is meant for the cold months, then.
+[linen|cool|light|breath|bamboo|wicks|silk]
+So that's more of a summer one.
+So that should be fine for a warm night.
+b|More for summer.
+s|It is more suitable for summer.
+f|It is more of a summer item.
+[.]
+How warm that is, they don't say.
+So that's in the middle, I'd say.
+b|In the middle.
+s|The warmth is not stated.
+f|The warmth is not given.
+% bed/feel
+[crisp|cool]
+So that's smooth and a little cool.
+So that's how it feels, going by their words.
+b|Smooth.
+s|It feels smooth and rather cool.
+f|It feels smooth and rather cool.
+[soft|brushed|plush|lofty|flannel|fleece]
+So that's a soft one.
+So that's how it feels, going by their words.
+b|Soft.
+s|It feels soft.
+f|It feels soft, then.
+[.]
+If you've got something like that at home, you know how it feels.
+So that's how it feels, going by their words.
+b|That's the feel of it.
+s|This describes how it feels.
+f|That is how it feels, by their account.
+% bed/made
+[.]
+So that's the whole list, as far as I can see.
+If you've got something like that at home, you know how it feels.
+They don't list anything else.
+b|That's all of it.
+s|No other material is listed.
+f|No other material is listed.
+% bed/new
+[rolled|vacuum|packed]
+So give it a day or two to come up.
+b|Give it a day or two.
+s|Please allow it a day or two.
+f|I would allow it a day or two.
+[expand|days?]
+So give it that time before you worry.
+b|Give it time.
+s|Please allow for that time.
+f|I would allow for that time.
+[.]
+So don't force anything the first few times.
+b|Go easy at first.
+s|Please be gentle with it at first.
+f|I would be gentle with it at first.
+% game/stand
+[app|account]
+So have your phone and your password ready.
+b|Have your phone ready.
+s|A phone or tablet is needed for this.
+f|You would need a telephone or tablet for that.
+[two (people|persons)]
+So ask somebody to help you before you open the box.
+So that's a job for two, not for you alone on a weeknight.
+You'll need a second pair of hands.
+w|So invite somebody over and feed them after.
+b|Get a second person.
+s|A second person is needed.
+f|A second person will be necessary.
+[no tools|without tools|no assembly|fully assembled|assembled in one|arrives assembled|on its own|in one piece|no screws|unfold|in seconds|folds flat]
+So you can leave the toolbox where it is.
+So there's next to nothing to do.
+So you take it out of the box and that's about it.
+w|So no screwdriver, no swearing.
+b|No tools.
+s|Tools are not needed.
+f|No tools are necessary.
+[drill|studs]
+So you'll need a drill for that.
+Mark the holes first, then drill.
+So it's not a job for tape and good luck.
+b|You need a drill.
+s|A drill is needed.
+f|A drill will be necessary.
+[(hour|[4-9]\d minutes|90)]
+So don't start after dinner.
+So that's part of an afternoon.
+I'd leave it for a day when you've got time.
+w|So put some music on and take your time.
+b|Plan some time for it.
+s|Please plan enough time for it.
+f|I would set aside some time for it.
+[(\d\d) minutes]
+So you can do that in an evening.
+So that's not too bad.
+You'd be done before dinner.
+b|That's quick.
+s|This can be done in an evening.
+f|That can be done in an evening.
+[assembly required]
+So there's some work before you can use <it|them>.
+So <it doesn't|they don't> come ready to use.
+So have a screwdriver ready, just in case.
+b|<It doesn't|They don't> come ready.
+s|<It is|They are> therefore not ready to use on arrival.
+f|<It does|They do> therefore not arrive ready to use.
+[.]
+So there's not much more to it than that.
+That's the part you do yourself.
+b|That part's on you.
+s|This is the part that remains to be done.
+f|That is what remains to be done.
+% home/setup
+[no (\bapp\b|wi-fi)|turn the dial|without|offline|built-in|no subscription|free]
+So there's not much to set up.
+b|Not much to set up.
+s|There is little to set up.
+f|There is little to set up, then.
+[no (\bapp\b|wi-fi)|turn the dial]
+So there's not much to set up.
+b|Not much to set up.
+s|There is little to set up.
+f|There is little to set up, then.
+[subscription required|a month|subscription and]
+So count that in, every month.
+b|That's extra, every month.
+s|Please note the monthly cost.
+f|Please note the monthly expense.
+[no subscription|free|no (\bapp\b|wi-fi)|without|offline|built-in]
+So there's nothing extra to pay for that.
+b|Nothing extra.
+s|No further payment is listed for that.
+f|No further payment is mentioned.
+[hub]
+So without that box it won't do much.
+b|You need the hub.
+s|Please make sure that you have a hub.
+f|You would need a hub, then.
+[account|\bapp\b]
+So have your phone and your password ready.
+If you don't like apps, this one's not for you.
+So plan ten minutes with your phone for that.
+b|You need a phone for it.
+s|A phone or tablet is needed for this.
+f|A telephone or tablet is needed for that.
+[.]
+So have that ready when you start.
+b|Have that ready.
+s|Please have this ready.
+f|I would have that ready.
+% pc/setup
+[no (\bapp\b|wi-fi)|turn the dial|without|offline|built-in|no subscription|free]
+So there's not much to set up.
+b|Not much to set up.
+s|There is little to set up.
+f|There is little to set up, then.
+[no (\bapp\b|wi-fi)|turn the dial]
+So there's not much to set up.
+b|Not much to set up.
+s|There is little to set up.
+f|There is little to set up, then.
+[subscription required|a month|subscription and]
+So count that in, every month.
+b|That's extra, every month.
+s|Please note the monthly cost.
+f|Please note the monthly expense.
+[no subscription|free|no (\bapp\b|wi-fi)|without|offline|built-in]
+So there's nothing extra to pay for that.
+b|Nothing extra.
+s|No further payment is listed for that.
+f|No further payment is mentioned.
+[hub]
+So without that box it won't do much.
+b|You need the hub.
+s|Please make sure that you have a hub.
+f|You would need a hub, then.
+[account|\bapp\b]
+So have your phone and your password ready.
+If you don't like apps, this one's not for you.
+So plan ten minutes with your phone for that.
+b|You need a phone for it.
+s|A phone or tablet is needed for this.
+f|A telephone or tablet is needed for that.
+[.]
+So have that ready when you start.
+b|Have that ready.
+s|Please have this ready.
+f|I would have that ready.
+% tv/apps
+[built-in|preinstalled]
+So yes, they're on there.
+b|Yes, they're on there.
+s|The apps are built in.
+f|The apps are built in, then.
+[free account]
+So you need an account, but it doesn't cost anything.
+b|Free account needed.
+s|A free account is needed.
+f|You would need a free account.
+[smart tv|through an app]
+So they run on your TV or your phone, not on this.
+b|Not on this one.
+s|The apps run on another device.
+f|The apps run on another device, then.
+[subscription required|a month|subscription and]
+So count that in, every month.
+b|That's extra, every month.
+s|Please note the monthly cost.
+f|Please note the monthly expense.
+[no subscription|free|no (\bapp\b|wi-fi)|without|offline|built-in]
+So there's nothing extra to pay for that.
+b|Nothing extra.
+s|No further payment is listed for that.
+f|No further payment is mentioned.
+[hub]
+So without that box it won't do much.
+b|You need the hub.
+s|Please make sure that you have a hub.
+f|You would need a hub, then.
+[account|\bapp\b]
+So have your phone and your password ready.
+If you don't like apps, this one's not for you.
+So plan ten minutes with your phone for that.
+b|You need a phone for it.
+s|A phone or tablet is needed for this.
+f|A telephone or tablet is needed for that.
+[.]
+So have that ready when you start.
+b|Have that ready.
+s|Please have this ready.
+f|I would have that ready.
+% wear/screen
+[digits|large|big]
+So the time's easy to read.
+b|Easy to read.
+s|It is easy to read.
+f|It should be easy to read.
+[^(?!.*\d ?in\b).*\d+ ?(oz|qt|gal|lb|sq)]
+So you know how much you're getting.
+Compare that with what you use now.
+b|That's how much you get.
+s|You can compare this with what you use now.
+f|You may compare that with what you use now.
+[(small|tiny).*(text|menu|number)]
+So don't expect much of a picture on there.
+That's a small one.
+b|Small.
+s|It is rather small.
+f|It is rather small.
+[\d ?(in|mm|ft|cm)]
+Get a ruler and hold it up, that tells you more than the photo.
+On a ruler you'll see right away if that's big enough.
+Draw that on a piece of paper and you'll have a good idea.
+Compare that with one you own and like.
+w|Hold a ruler up and you'll see it right in front of you.
+b|Look at that on a ruler.
+s|A ruler will show you the actual size.
+f|A ruler will give you a good idea of it.
+[.]
+So that's the size you'd get.
+If you need another size, this isn't the one.
+b|That's the size.
+s|Please compare this with the size you need.
+f|You may compare that with the size you require.
+% cam/files
+[no \bapp\b.*|^usb.*]
+So plug it into the computer and copy them over.
+b|Plug it in.
+s|Please connect it to your computer.
+f|I would connect it to your computer.
+[\bapp\b|wi-fi]
+So get the app on your phone first, and do it at home.
+b|Get the app.
+s|Please install the app first.
+f|I would install the application first.
+[cable]
+So plug it into the computer and copy them over.
+b|Plug it in.
+s|Please connect it to your computer.
+f|I would connect it to your computer.
+[.]
+So you read it right there, no computer.
+b|Right there on it.
+s|A computer is not needed.
+f|No computer is needed.
+% car/shows
+[no \bapp\b.*|^usb.*]
+So plug it into the computer and copy them over.
+b|Plug it in.
+s|Please connect it to your computer.
+f|I would connect it to your computer.
+[\bapp\b|wi-fi]
+So get the app on your phone first, and do it at home.
+b|Get the app.
+s|Please install the app first.
+f|I would install the application first.
+[cable]
+So plug it into the computer and copy them over.
+b|Plug it in.
+s|Please connect it to your computer.
+f|I would connect it to your computer.
+[.]
+So you read it right there, no computer.
+b|Right there on it.
+s|A computer is not needed.
+f|No computer is needed.
+% mus/quiet
+[headphone]
+So yes, just plug them in.
+So nobody else has to listen.
+b|Yes. Plug them in.
+s|Headphones can be connected.
+f|You can connect headphones to it.
+[.]
+About headphones, that's all they say.
+b|That's all it says.
+s|Nothing more is listed about headphones.
+f|Nothing more is said about headphones.
+% phone/power
+[\d ?W\b]
+The more watts, the faster it goes, so compare that with the one you use now.
+b|More watts, faster.
+s|A higher number of watts charges faster.
+f|A higher number of watts charges faster.
+[.]
+How many minutes that takes, they don't say.
+b|Minutes aren't listed.
+s|The charging time is not stated.
+f|The charging time is not given.
+% game/cable
+[2\.4|bluetooth|wireless|wi-fi|dongle|rechargeable]
+So yes, you can play without a cord.
+No cord while you play, then.
+b|Yes, wireless.
+s|It works without a cable.
+f|It works without a cable, then.
+[detach]
+So there's a cord, but it comes off.
+b|Cord, but it comes off.
+s|It has a cable that can be removed.
+f|It has a cable that can be removed.
+[usb|cable|cord]
+So there's a cord on it.
+b|There's a cord.
+s|It has a cable.
+f|It has a cable, then.
+[unlocked]
+So you should be able to put your own SIM in it.
+b|Your own SIM should work.
+s|Your own SIM card should therefore work.
+f|You should be able to use your own SIM card.
+[no phone]
+So it doesn't need one.
+b|No phone needed.
+s|A phone is not required.
+f|It does not need a phone, then.
+[in many cars]
+Many isn't all of them, though, so measure yours.
+b|Many isn't all. Measure.
+s|Please measure your car, as this does not cover every model.
+f|I would measure the car, as that does not cover every model.
+[rechargeable]
+So you'd charge it between games.
+b|You charge it.
+s|It must be charged from time to time.
+f|You would have to charge it now and then.
+[not (for|suitable|pair|on)|only|no ARC]
+So if yours is something else, this isn't the one.
+So check yours before you order.
+b|Check yours first.
+s|Please check your model before you order.
+f|I would check your own model before ordering.
+[\ball\b|\bany\b|\bevery|induction included|including induction]
+So you should be fine with whatever you've got.
+So that covers yours, too.
+b|You're covered.
+s|It should therefore work with yours.
+f|It should therefore work with yours.
+[needs|amplifier|adapter|dongle]
+So make sure you've got that at home, too.
+b|You need that, too.
+s|Please make sure that you have this.
+f|Please make sure that you have that.
+[HDMI|USB|Bluetooth|optical|plug|cable|jack|RCA|Wi-Fi]
+Look at the back of yours and see if you've got that.
+If yours has that, you're good.
+So check what yours has before you order.
+b|Check if yours has that.
+s|Please check whether your device has this.
+f|I would check whether your device has that.
+[.]
+If yours is on that line, you're good.
+Compare that with what you've got at home.
+So look at yours first. If it matches, go ahead.
+b|Compare it with yours.
+s|Please compare this with your own model.
+f|You may compare that with your own model.
+% vac/parts
+[change|months]
+So put the next change on your calendar.
+b|Put it on your calendar.
+s|Please note the date of the next change.
+f|I would note the date of the next change.
+[washable|refillable]
+So you don't have to buy new ones all the time.
+b|Use it again.
+s|<It|They> can be used again.
+f|<It|They> can be used again, then.
+[.]
+Compare that with the number on your old one.
+b|Check your old one.
+s|Please compare this with your old one.
+f|I would compare that with your old one.
+% vac/stand
+[.]
+So it's got its own place when you're done.
+So look for a corner where that fits.
+b|That's where it goes.
+s|Please choose a suitable corner for it.
+f|I would choose a corner for it.
+% vac/fit
+[sq ft]
+So for a bigger place than that, it's not the one.
+b|Not for a bigger place.
+s|It is not meant for a larger area.
+f|It is not meant for a larger area, then.
+[sq ft]
+Which machine it goes with, that line doesn't say.
+b|The machine isn't named.
+s|The machine is not named there.
+f|The machine itself is not named.
+So for anything else, it's the wrong one.
+b|Only that.
+s|It is not meant for other models or uses.
+f|It is not meant for other uses.
+% party/power
+[batter]
+So no cord in the way.
+So you can use it where there's no outlet.
+b|No outlet needed.
+s|An outlet is not needed.
+f|You need no outlet for it.
+[\d ?W\b|plug|outlet]
+So yes, and any outlet will do for that.
+b|Yes. Any outlet.
+s|Any household outlet is sufficient.
+f|Any household outlet will do.
+[.]
+How it gets its power, they don't say.
+b|Not listed.
+s|The power source is not listed.
+f|The power source is not given.
+% dec/rent
+[.]
+So measure twice and use a level before you make a hole.
+Pencil marks first, then a level, then the hardware.
+b|Use a level.
+s|Please use a level before you fix it.
+f|I would use a level before fixing it.
+% gp/players
+[(for|^) ?2 players]
+So that's for the two of you, not for a full table.
+b|Two people, no more.
+s|It is meant for two people.
+f|It is meant for two people.
+[\b1 to]
+So you can also play it alone.
+Count who's coming, and you'll know if it's enough.
+b|Alone works, too.
+s|It can also be played alone.
+f|It can also be played alone.
+[.]
+Count who's coming, and you'll know if it's enough.
+If there are more of you than that, somebody has to watch.
+b|Count who's coming.
+s|Please compare this with the number of players.
+f|I would count who is coming.
+% oral/taste
+[unscented|unflavored|no (added )?(fragrance|flavor)]
+So there's nothing added for the taste or the smell.
+b|Nothing added.
+s|Nothing is added for taste or smell.
+f|Nothing is added for taste or smell.
+[strong|mint|cinnamon]
+So you'll notice that, first thing in the morning.
+So that's a fresh one.
+b|You'll notice it.
+s|The taste is noticeable.
+f|One would notice it, then.
+[.]
+How strong, they don't say.
+If you like that, you'll be happy with <it|them>.
+b|If you like that, good.
+s|How strong it is, is not stated.
+f|How strong it is, is not stated.
+% frag/smell
+[strong|intense]
+So go easy on it, a little's enough.
+So people will notice when you walk in.
+b|Strong. Use a little.
+s|A small amount is therefore enough.
+f|A small amount should be enough.
+[light|faint|soft]
+So you'd notice it up close, not across the room.
+b|Not much, then.
+s|It is therefore not strong.
+f|It is therefore not strong.
+[.]
+If you like that, you'll be happy with <it|them>.
+So if that's not your thing, better to pick another one.
+How strong, they don't say.
+b|If you like that, good.
+s|How strong it is, is not stated.
+f|If that is not to your taste, I would choose another.
+% tea/form
+[whole.bean]
+So you'll need a grinder.
+b|You need a grinder.
+s|A grinder is needed.
+f|You would need a grinder.
+[ground]
+So <it's|they're> ready to brew.
+b|Ready to brew.
+s|No grinder is needed.
+f|You need no grinder.
+[pods|capsules]
+So you need a machine that takes those.
+b|You need the machine.
+s|A suitable machine is needed.
+f|You would need a suitable machine.
+[bags|sachets]
+So a cup and hot water is all you need.
+b|Cup and hot water.
+s|Hot water is sufficient.
+f|Hot water is all you need.
+[loose]
+So you'll want a strainer.
+b|Get a strainer.
+s|A strainer is needed.
+f|You would need a strainer.
+[.]
+So that's how <it comes|they come>.
+b|That's how.
+s|This is how <it is|they are> sold.
+f|That is how <it is|they are> sold.
+% frag/bottle
+[spray]
+So yes, it sprays.
+b|Yes, a spray.
+s|It is a spray.
+f|It is a spray, then.
+[vial|sample]
+So those are the little ones, to try.
+b|Little ones.
+s|These are small bottles for trying.
+f|Those are small bottles for trying.
+[.]
+So that's how it comes. Nothing about a spray.
+b|No word on a spray.
+s|A spray is not mentioned.
+f|A spray is not mentioned.
+% make/mirror
+[.]
+So yes, there's one on it.
+Yes, you've got a mirror there.
+b|Yes.
+s|It has a mirror.
+f|It does have a mirror.
+% cyc/light
+[.]
+So yes, there's one on it.
+Yes, there's a light.
+b|Yes.
+s|It has a light.
+f|It does have a light.
+% cook/sharp
+[.]
+So wash it by hand, dry it, and don't let it knock around in a drawer.
+So the dishwasher is what you want to stay away from.
+b|Hand wash. Dry it.
+s|Please do not put <it|them> in the dishwasher.
+f|I would keep <it|them> out of the dishwasher.
+% gril/move
+[carry|carrying|handle|folds]
+So it's made to be carried.
+b|Yes, you can carry it.
+s|It is made to be carried.
+f|It is made to be carried, then.
+[(?<![\d.,])[0-2](\.\d+)? lb]
+So that's nothing to carry.
+You'd have that in one hand and forget about it.
+That's about what a book or two weighs.
+That's light.
+w|So your arms are safe.
+b|Light.
+s|This is a light item.
+f|One would hardly notice it.
+[(?<![\d.,])[3-6](\.\d+)? lb]
+So one hand will do.
+A bag of flour is five, so picture that.
+You can carry that around the house easily.
+w|You can lift that without calling anybody.
+b|One hand is enough.
+s|This can be lifted with one hand.
+f|That can be managed with one hand.
+[(?<![\d.,])([7-9]|[12]\d)(\.\d+)? lb]
+You can carry that, but you'll know you did.
+That's two hands, but one person.
+So once it's in its place, you'll probably leave it there.
+Fine for a few steps, not for a long walk.
+w|One person can do that, just take it slow.
+b|Two hands, one person.
+s|One person can lift this with both hands.
+f|One person can manage that, preferably with both hands.
+[(?<![\d.,])[3-5]\d(\.\d+)? lb]
+That's a lot for one person, so clear the way first.
+You can move that alone, but you won't enjoy it.
+That's about a full suitcase, or more.
+Better to have somebody hold the door.
+w|Please don't be a hero, get somebody to help.
+b|Heavy. Lift with two if you can.
+s|We suggest a second person for carrying it.
+f|I would suggest a second person for the carrying.
+[(?<![\d.,])([6-9]\d|\d{3,})(\.\d+)? lb]
+You'll want a second person for that.
+Don't lift that by yourself.
+So decide where it goes before it comes in.
+That one takes two people, no question.
+w|Please ask somebody to help you with it, that's too much for one back.
+b|Two people. Not one.
+s|Two people are needed to move this safely.
+f|That requires two people.
+[.]
+So you can compare it with the one you use now.
+Put your old one on the scale and you'll know if that's more or less.
+If you know what yours weighs now, you've got your answer.
+b|Compare it with yours.
+s|You can compare this with the one you own.
+f|You may wish to compare that with the one you own.
+% off/paper
+[gsm|\d+ ?lb]
+So a little thicker than what's in your printer.
+b|Thicker than printer paper.
+s|It is thicker than ordinary printer paper.
+f|It is thicker than ordinary printer paper.
+[leather|cover]
+So that's the cover. About the paper, they don't say.
+b|That's the cover.
+s|The paper itself is not described.
+f|The paper itself is not described.
+[.]
+How thick the paper is, they don't say.
+b|Thickness isn't listed.
+s|The thickness is not stated.
+f|The thickness is not given.
+% str/limit
+[.]
+So weigh the kid first, and you'll know how long it'll do.
+So add the diaper bag if you hang it on there.
+b|Weigh the kid first.
+s|Please weigh your child first.
+f|I would weigh the child first.
+% camp/hold
+[person]
+So count heads, and leave room for the bags.
+So that's people lying side by side, no bags.
+b|Count heads.
+s|Please count the people and their bags.
+f|I would count the people and their bags.
+[(?<![\d.,])[1-3]?\d lb]
+So don't hang anything heavy on it.
+Weigh what you've got in mind, and stay under that.
+So keep it to the lighter things.
+b|Stay under that.
+s|Please do not go above this weight.
+f|I would not exceed that weight.
+[(?<![\d.,])\d{3} lb]
+So count the person and everything that goes with them.
+I'd stay a good bit under that.
+Stay under that and you're fine.
+That's the most it should ever carry.
+b|Stay under that.
+s|Please do not go above this weight.
+f|I would not exceed that weight.
+[.]
+So think about what you want to put in there, and you'll know if it's enough.
+If you need more room than that, it's not the one.
+Put your things in a pile next to a tape measure, that'll tell you.
+w|So you can picture if your things go in.
+b|If that's enough for you, good.
+s|Please compare this with what you want to put in.
+f|You may compare that with what you intend to put in it.
+% bird/for
+[.]
+So look at what yours eats now, and compare.
+If yours is on that line, you're good.
+b|If yours is on there, good.
+s|Please compare this with what your bird has now.
+f|I would compare that with what your bird has now.
+% lawn/battery
+[^(?!.*(min|hour|\bh\b)).*\d ?V\b]
+How long it runs, they don't say.
+b|Minutes aren't listed.
+s|The running time is not listed.
+f|The running time is not given.
+[(?<!\d)[1-4] days]
+So you'd be charging it a few times a week.
+b|You charge it a few times a week.
+s|It must be charged several times a week.
+f|You would charge it several times a week.
+[wattage|\b9 W\b]
+How long it runs, they don't say.
+b|Hours aren't listed.
+s|The running time is not listed.
+f|The running time is not given.
+[(?<!\d)(1\d|2\d|3\d) days|months|last a year]
+So you won't think about it much.
+So the charger can stay in the drawer.
+b|That's long.
+s|It therefore needs charging only rarely.
+f|One would rarely need to charge it.
+[(?<!\d)[5-9] days]
+So pick an evening in the week for it.
+So a few times a month, more or less.
+b|Weekly, about.
+s|Please plan to charge it regularly.
+f|One would charge it every few days.
+[hours| h\b|h battery]
+So that gets you through a day, and then you charge it overnight.
+So plug it in at night and you're fine.
+b|Charge it overnight.
+s|Charging overnight is sufficient.
+f|Charging it overnight should be enough.
+[AA|coin|batteries]
+So keep a few spare ones in the drawer.
+So no charger, but you'll need new ones now and then.
+b|Keep spares.
+s|Please keep spare batteries.
+f|I would keep spare batteries at hand.
+[.]
+Once it's older, expect a bit less.
+So charge it before you need it for something long.
+b|Charge it first.
+s|Please charge it fully before the first use.
+f|I would charge it fully before the first use.
+% pet/inside
+[^no\b]
+So that's what's not in it.
+b|None in it.
+s|It is made without that.
+f|It is made without that, then.
+[chicken|beef|turkey|tuna|salmon|duck|lamb|fish|egg|barley|rice|corn|wheat|malt]
+So if yours has trouble with any of that, leave this one.
+So look at the bag you've got now and see if that's the same.
+The full list is on the bag.
+b|Check it against the bag you've got now.
+s|The full list is on the package.
+f|The full list is on the package.
+[.]
+If yours takes any medicine, ask the vet first.
+The full list is on the package.
+b|The full list is on the package.
+s|The complete list is printed on the package.
+f|The complete list is printed on the package.
+% groom/inside
+[^no\b]
+So that's what's not in it.
+b|None in it.
+s|It is made without that.
+f|It is made without that, then.
+[chicken|beef|turkey|tuna|salmon|duck|lamb|fish|egg|barley|rice|corn|wheat|malt]
+So if yours has trouble with any of that, leave this one.
+So look at the bag you've got now and see if that's the same.
+The full list is on the bag.
+b|Check it against the bag you've got now.
+s|The full list is on the package.
+f|The full list is on the package.
+[.]
+If yours takes any medicine, ask the vet first.
+The full list is on the package.
+b|The full list is on the package.
+s|The complete list is printed on the package.
+f|The complete list is printed on the package.
+% cat/dust
+[low dust]
+So there's some, but not a cloud of it.
+b|Some, not much.
+s|There is little dust.
+f|There is little dust, then.
+[dust when wet]
+So the dust comes when it gets wet, and that's how it's supposed to work.
+b|Some, when it's wet.
+s|Some dust is therefore normal.
+f|Some dust is normal, then.
+[.]
+So with fine grains I'd pour slowly.
+b|Pour slowly.
+s|Please pour it slowly.
+f|I would pour it slowly.
+% camp/setup
+[\b\d ?0? ?minutes|\bup in]
+So you'd have it up before the water boils.
+So that's quick.
+b|Quick.
+s|It is quick to set up.
+f|It is quick to set up, then.
+[two (people|persons)]
+So ask somebody to help you before you open the box.
+So that's a job for two, not for you alone on a weeknight.
+You'll need a second pair of hands.
+w|So invite somebody over and feed them after.
+b|Get a second person.
+s|A second person is needed.
+f|A second person will be necessary.
+[no tools|without tools|no assembly|fully assembled|assembled in one|arrives assembled|on its own|in one piece|no screws|unfold|in seconds|folds flat]
+So you can leave the toolbox where it is.
+So there's next to nothing to do.
+So you take it out of the box and that's about it.
+w|So no screwdriver, no swearing.
+b|No tools.
+s|Tools are not needed.
+f|No tools are necessary.
+[drill|studs]
+So you'll need a drill for that.
+Mark the holes first, then drill.
+So it's not a job for tape and good luck.
+b|You need a drill.
+s|A drill is needed.
+f|A drill will be necessary.
+[(hour|[4-9]\d minutes|90)]
+So don't start after dinner.
+So that's part of an afternoon.
+I'd leave it for a day when you've got time.
+w|So put some music on and take your time.
+b|Plan some time for it.
+s|Please plan enough time for it.
+f|I would set aside some time for it.
+[(\d\d) minutes]
+So you can do that in an evening.
+So that's not too bad.
+You'd be done before dinner.
+b|That's quick.
+s|This can be done in an evening.
+f|That can be done in an evening.
+[assembly required]
+So there's some work before you can use <it|them>.
+So <it doesn't|they don't> come ready to use.
+So have a screwdriver ready, just in case.
+b|<It doesn't|They don't> come ready.
+s|<It is|They are> therefore not ready to use on arrival.
+f|<It does|They do> therefore not arrive ready to use.
+[.]
+So there's not much more to it than that.
+That's the part you do yourself.
+b|That part's on you.
+s|This is the part that remains to be done.
+f|That is what remains to be done.
+% fish2/battery
+[.]
+So charge it the night before, and you've got that long on the water.
+b|Charge it the night before.
+s|Please charge it the night before.
+f|I would charge it the night before.
+% golf/height
+[.]
+So if that's about your height, you're fine.
+Stand against the door frame and measure, then compare.
+b|Compare it with your height.
+s|Please compare this with your height.
+f|I would compare that with your height.
+% yoga/slip
+[slippery|slide]
+So the first few times it can slide. That gets better.
+b|At first, yes.
+s|It can slide at first.
+f|It may slide at first.
+[.]
+Whether it slips on your floor, they don't say.
+b|They don't say.
+s|Whether it slips is not stated.
+f|Whether it slips is not stated.
+% team/air
+[.]
+So play with it a while, that's what softens it.
+So give <it|them> some time, that's normal.
+b|Give it time.
+s|Please allow some time for this.
+f|I would allow some time for that.
+% pc/offline game/online
+[offline|without|no internet|no wi-fi]
+So you can use it where there's no internet.
+b|Works without.
+s|It works without the internet.
+f|It works without the internet, then.
+[.]
+So you need the internet for that part.
+b|You need internet.
+s|The internet is needed for this.
+f|You would need the internet for that.
+% bird/mount
+[wing|clip|hook|bolt]
+So you can do that by hand, right on the bars.
+b|By hand.
+s|It is fastened to the bars by hand.
+f|You fasten it to the bars by hand.
+[.]
+So there's some work before you can use <it|them>.
+So have a screwdriver ready, just in case.
+b|Get a screwdriver.
+s|Some work is needed first.
+f|There is some work to be done first.

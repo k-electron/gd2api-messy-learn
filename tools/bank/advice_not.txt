@@ -22,19 +22,19 @@ audio/box|tip sizes|silicone tips|^remote
 audio/fit|tip sizes|silicone tips
 audio/connect|needs an amplifier|needs a headphone
 cam/beginner|APS-C|60 frames
-cam/weight|6 L
+cam/weight|6 L|^holds
 cam/fits|6 L|holds 17
 cam/files|app needed to activate
-pc/fits|1080p
+pc/fits|1080p|screen:|gb ram
 pc/setup|reading works offline
 game/include|400 games|account required|assembly required
-game/stand|400 games|stand screws
+game/stand|400 games|stand screws|offline
 phone/carrier|two sim
 phone/stick|kit, magnetic|battery pack|magnetic flap
-home/power|^9 W|E26
+home/power|^9 W|E26|wattage
 home/size|fits one half
 home/install|E26
-home/offline|bluetooth, no
+home/offline|bluetooth, no|no \bapp\b
 home/picture|^2.4 GHz
 wear/tracks|^maps
 wear/band|^plastic case
@@ -42,22 +42,22 @@ skin/pack|two 6 oz
 skin/much|^three sizes
 skin/type|oil free
 skin/inside|light modes
-skin/burn|white cast
+skin/burn|white cast|pregnancy
 make/shade|^six matte
 make/feel|^felt tip
 make/lasts|comes off with
 hair/type|keratin|no sulfates|dark brown|bond repair
-hair/size|one application
+hair/size|one application|nozzle
 frag/lasts|dries fast
 frag/bottle|gift box|refillable|three 4 oz
 oral/heads|with wings
 oral/inside|with wings|clear stick
-shave/count|bowl and stand|oil and balm
+shave/count|bowl and stand|oil and balm|lengths
 shave/fits|slim plastic|double-edge
 shave/oil|bowl and stand
 diaper/night|wetness
 diaper/tub|hangs to dry
-aid/hold|weighs
+aid/hold|weighs|^weight:
 aid/size|four tip|adds 5
 aid/easy|push-button lids
 aid/fold|weighs|legs click|carbon|aluminum
@@ -108,10 +108,10 @@ house/machine|hard water|cold water
 house/on|glass spray|cold water|dilute
 house/size|alkaline|E26|loose cuff
 house/use|unwrap|1,000 loads
-toy/build|microscope|3 ft tall|folds flat
+toy/build|microscope|3 ft tall|folds flat|results
 toy/clean|six washable|water-based paint
 toy/box|not included
-toy/power|with the free app
+toy/power|with the free app|^runs
 feed/clean|comes off with one hand|zips off
 feed/age|slow-flow
 feed/size|flanges|puree
@@ -141,7 +141,7 @@ gp/size|1,500|spiral
 gp/pieces|holds up|deck|folds with pieces
 gp/hard|gluing|rules for six|rewritten|answers at|solutions
 mus/begin|clips to|full size|no drivers|stand and stool|silent practice
-mus/size|boom arm
+mus/size|boom arm|^weighs
 mus/box|boom arm|tuner$|ukulele with
 mus/quiet|loud rooms|mute
 mus/strings|wide 1.75
@@ -153,7 +153,7 @@ car/set|80%|eight cards|front and rear
 car/power|1996
 car/noise|hook-type|hooks underneath|non-slip|two-piece|suction
 gar/cuts|trowel
-gar/size|weighs
+gar/size|weighs|cuts
 gar/start|18 W|24 W|covers
 gar/made|brass fittings
 gar/leak|weighs|safety latch|turns green|cedar|sleeve
@@ -161,7 +161,7 @@ gril/size|four probes|14 pieces
 gril/build|hood|lid clips
 gril/heat|1 lb propane|dial sets
 gril/kit|oak|stainless steel$
-lawn/size|holds
+lawn/size|holds|^weighs
 lawn/yard|poly blade|branch|any window
 lawn/battery|one battery for both|1/4 acre
 lawn/build|folds
@@ -171,7 +171,7 @@ tool/holds|drywall|by hand
 tool/safe|300 lb|rust|10-year
 tool/paint|sorted slots|roller|90 days|16 lb
 bird/for|bars|foraging
-bird/size|wing bolts
+bird/size|wing bolts|^weighs
 bird/inside|bars
 bird/safe|pepperwood
 bird/mount|paper and rope
@@ -179,13 +179,13 @@ bird/clean|on wheels
 dog/tough|buckle
 dog/wash|^waterproof
 dog/gps|assembly|folds|leakproof|six layers|wing nuts
-cat/size|holds
+cat/size|holds|up to \d+ lb
 cat/clean|covered|no lid
 fish/size|finquarry
 fish/set|finquarry|silent
 fish/heavy|lava
 fish/water|ammonia
-fish/often|tests
+fish/often|tests|rinse
 groom/inside|chemical|malt
 groom/hand|pump|two speeds
 groom/often|30 lb
@@ -195,9 +195,9 @@ camp/hold|cold for
 cyc/size|24 in wheels|aluminum frame
 cyc/fast|pad sets
 fish2/for|pieces with|lures, hooks
-fish2/size|test|three trays|328
+fish2/size|test|three trays|328|^pieces
 fish2/set|neoprene|phone app|two pieces
-fish2/hand|short handle
+fish2/hand|short handle|cork
 fish2/water|plastic box|as 8 lb
 golf/who|AAA|one button|rolls the ball|soft core|standard length
 golf/play|6x|flat overnight|AAA
@@ -218,11 +218,13 @@ team/size|4.25
 team/build|net 20
 team/handle|71 lb|weeks
 yoga/thick|cork blocks|14 in across
-yoga/slip|latex
+yoga/slip|latex|alignment
 yoga/set|cork
 house/count|1,000 loads
 cat/up|turn over
 book/type|large format
 nurs/age|heights|toddler rail
-fish/often|rinse
-home/setup|no android
+home/setup|no android|^robot vacuum|bluetooth smart lamp
+gar/weight|load
+frag/size|small print
+tv/mount|wide without

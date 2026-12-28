@@ -85,17 +85,20 @@ e DR | The dresses are always too long for me, I am very short. Is there a petit
 p DR | I'm between a 10 and a 12 in everything. Which of your dresses have some stretch in them?
 t PJ | stretch jeans? I'm between sizes
 c DR | My top half's a small and my bottom half has other plans, so a dress either hangs or it won't zip. Do you have a wrap dress?
-f TT,SU | My measurements fall between two sizes, larger at the hip than at the shoulder. Do you offer blouses in a more forgiving cut?
+f TT | My measurements fall between two sizes, larger at the hip than at the shoulder. Do you offer blouses in a more forgiving cut?
 b UN | I'm a medium up top and an extra large below. Can I buy pajamas with two different sizes in the set?
 a PJ,DR | I never know which size to click, I'm always in between, and one half of me doesn't fit whichever I pick. Is there anything of yours that gives a little?
 w TT,KN | I'm a pear, always have been, small on top and generous below. Would you have a tunic that's cut loose over the hips?
 e PJ | On top I am small, on the bottom I am large. Do you have pants with elastic?
 e DR | I have always two sizes, one for up and one for down. Is there a dress that stretches?
-> w | The material line on each page says if there's stretch in it, and the size chart gives chest, waist and hip. That should tell you more than the letter does.
-> b | Material line on the page. Elastane or spandex means it gives.
-> x | Compare your hip and chest with the size chart, and look for a few percent elastane under material. The cut is usually under details.
-> y | The charts are on the pages, for what they're worth. Look for the word stretch or relaxed in the details.
-> f | The composition and the size chart are on each page. I suggest that you compare both measurements before ordering.
+> w PJ,DR,TT,KN | The material line on each page says if there's stretch in it, and the size chart gives chest, waist and hip. That should tell you more than the letter does.
+> b PJ,DR,TT,KN | Material line on the page. Elastane or spandex means it gives.
+> x PJ,DR,TT,KN | Compare your hip and chest with the size chart, and look for a few percent elastane under material. The cut is usually under details.
+> y PJ,DR,TT,KN | The charts are on the pages, for what they're worth. Look for the word stretch or relaxed in the details.
+> f PJ,DR,TT,KN | The composition and the size chart are on each page. I suggest that you compare both measurements before ordering.
+> w SU,SW,UN | If the pieces are sold one by one, each has its own page and its own sizes. If it's a set, the page says so, and then it's one size for both.
+> b SU,SW,UN | Sold as a set or by the piece, that's on the page.
+> f SU,SW,UN | Whether the pieces may be ordered separately is stated on the page of each article.
 ~ - PJ | I've lost thirty pounds and I'm the same size top and bottom now, first time in my life. Do you have plain straight-leg jeans, no stretch?
 ~ - SU | I used to need two sizes to make one suit, but the weight's gone and I'm an even medium. Do you sell a suit that comes as a set?
 ~ t DR | I'm one size all over now, lost the weight. any fitted dresses?
@@ -128,7 +131,7 @@ e GD,TL | Do you sell gloves for small hands? In size M my fingers are not until
 > b | Sizes and measurements are on the page. Compare with one you've got.
 > x | Look under details for the width or the grip, and at the weight. A picture with a hand in it helps, if there is one.
 > y | Most pages give the size of the thing, not many say how it sits in your hand. I can ask about one.
-> f GD,TL | The dimensions are stated under the details, and gloves are listed by size.
+> f | The dimensions are stated under the details of each article.
 * - | I hoped I could get my hand around it, mine are small and most things are built for bigger ones
 * e | I wanted a small one, my hands are little and I can not hold the big things
 # big_head
@@ -146,7 +149,7 @@ e KN | My head is very big, the hats do not go down over the ears. Do you have a
 e CY | I need a helmet for a very big head, 64 centimeters. Is there one?
 > w GO,SW,CY,KN,CO,CP,TS | Hats and helmets have a range in inches or centimeters on their pages. Put a tape around your head just above the eyebrows and compare.
 > b GO,SW,CY,KN,CO,CP,TS | The range is on each page, in cm or inches. Measure first.
-> x | Compare your measurement with the range under details. For headphones the page rarely gives one, so I'd have to ask.
+> x GO,SW,CY,KN,CO,CP,TS | Compare your measurement with the range under details. If there's no range, I'd have to ask how far it goes.
 > y | If they give a head size, it's under details. If they just say one size, I'd want to ask before I told you anything.
 > f GO,SW,CY,KN,CO,CP,TS | The head circumference, where known, is stated on the page of each hat and helmet.
 * - | I was hoping it'd go on at all, my head's 25 inches around
@@ -228,7 +231,7 @@ e HS | I have allergy to latex. Do you have other gloves for the kitchen?
 e SW | Is there a swimming cap from silicone? Latex I can not have on the skin.
 > w | The material's on the page of each one. If it says rubber and nothing more, send me the name and I'll find out which kind.
 > b HS,HM,SW,GD,TL,MK,HA,YO,SG | Check the material line. Nitrile, vinyl and silicone are named there.
-> x | Under details you'll see latex, nitrile, vinyl or silicone. Watch for "natural rubber" too, that's the same source.
+> x HS,HM,SW,GD,TL,MK,HA,YO,SG | Under details you'll see latex, nitrile, vinyl or silicone. Watch for "natural rubber" too, that's the same source.
 > y | It should be under material. If they were lazy and wrote "rubber", I'd have to ask them.
 > f | The material of each article is stated on its page. We can request a confirmation from the maker if you require one.
 * - | I was hoping for one without latex, I'm allergic to it
@@ -246,28 +249,29 @@ a BE,UN | I haven't slept through in weeks, I wake up boiling and then I'm up. I
 w BE | I'm a little furnace once the lights go out, always was. Would you have some nice cotton sheets that don't hold the heat?
 e BE | In the night I am always too hot. Do you have a thin blanket?
 e UN | I sweat a lot when I sleep. Is there a nightshirt that is light?
-> w BE,UN | The material and the weave are on each page, and for comforters the fill. The buyers' notes underneath sometimes mention how warm it is.
+> w BE | The material and the weave are on each page, and for comforters the fill. The buyers' notes underneath sometimes mention how warm it is.
 > b BE,UN | Material and weight are on the page.
-> x BE,UN | Look for the fabric and the weave: linen and percale are named as such, and so are flannel and fleece. Fill weight tells you about a comforter.
+> x BE | Look for the fabric and the weave: linen and percale are named as such, and so are flannel and fleece. Fill weight tells you about a comforter.
 > y BE,UN | It says what it's made of, and sometimes how warm. "Cooling" is their word, so I'd read what's behind it.
-> f BE,UN | You will find the material, the weave and the filling under the details of each article.
+> f BE | You will find the material, the weave and the filling under the details of each article.
 ~ - BE | I used to sleep hot, but that passed, and now I'm the one with cold feet. Do you have flannel sheets?
 ~ - BE | The night sweats are over, thank goodness, so I can have a real comforter again. Which one's your warmest?
 ~ t BE | don't overheat at night anymore. got a down comforter?
-~ c UN,BE | For two years I slept with the window open in January, and then one day it just stopped, and now I steal the blankets. Do you sell some thick pajamas?
+~ c UN | For two years I slept with the window open in January, and then one day it just stopped, and now I steal the blankets. Do you sell some thick pajamas?
 ~ f BE | I no longer become overheated at night, as I did for some years. Do you carry a heavier winter blanket?
 ~ b BE | I don't run hot at night anymore. What have you got in fleece?
 ~ a BE | I'm not waking up soaked anymore, and I'm almost afraid to say it out loud. Would a wool blanket be a good start, do you have one?
 ~ w UN | My hot nights are behind me, and I'm back to being a cold little thing. Do you have a cozy long nightgown?
 ~ e BE | Before I was hot in the night, now not more. Do you have a warm blanket?
 ~> w | Oh, that must be a relief. How warm it is usually shows from the material and the weight, both are on the page.
-~> b BE | Weight and filling are on each page.
+~> b | Weight and material are on each page.
 ~> x BE | For a comforter compare the fill weight, for sheets the weave. Both are under details.
-~> f BE | The filling and the weight are stated under the details of each article.
+~> f | The material and the weight are stated under the details of each article.
 * - | I was after something that breathes, I overheat every night
 * e | I wanted something cool, in the night I am always sweating
 > w DE,KA | The size and the speeds are on each page, and some give the noise in decibels, which matters in a bedroom.
 > b DE,KA | Speeds and size are under details.
+> x UN | The fabric and its weight are under details. Linen and thin cotton are named as such.
 ~> x UN | The fabric and its weight are under details. Flannel and fleece are named as such.
 # noise_sensitive
 - VA | Do any of your vacuums say how loud they are? Loud machines actually hurt my ears.
@@ -282,10 +286,16 @@ a KA,DE | Sudden loud noise makes me shake, it really does. Is there a fan that 
 w PC,OF | My ears are awfully tender, I have to leave the room when things get loud. Would you have a keyboard that doesn't clack?
 e VA | I can not support loud machines. Is there a vacuum cleaner that is silent?
 e KA | The noise hurts me in the ears. Which mixer is quiet?
-> w | Some pages give the noise in decibels, under details. Where it's missing, I can ask the maker for the number.
-> b | Look for dB under details. Lower's quieter.
-> x | The number to compare is the decibels under details. Ten more sounds about twice as loud, so small differences count.
-> y | They like to write "quiet" and leave the number out. If there's a dB figure, it's under details.
-> f | The sound level is stated in decibels under the details, where the maker provides it.
+> w VA,KA,HA,CT,DE,PC,OF | Some pages give the noise in decibels, under details. Where it's missing, I can ask the maker for the number.
+> b VA,KA,HA,CT,DE,PC,OF | Look for dB under details. Lower's quieter.
+> x VA,KA,HA,CT,DE,PC,OF | The number to compare is the decibels under details. Ten more sounds about twice as loud, so small differences count.
+> y VA,KA,HA,CT,DE,PC,OF | They like to write "quiet" and leave the number out. If there's a dB figure, it's under details.
+> f VA,KA,HA,CT,DE,PC,OF | The sound level is stated in decibels under the details, where the maker provides it.
+> w AU | The page says whether they close off the ear, and some give the number of decibels they take away. If it isn't there, I can ask.
+> b AU | Under details: how many decibels they block.
+> x AU | Look for the noise reduction in decibels, under details. For blocking noise, higher is better.
+> w LA,GD | The page says what drives it: gas, a battery, a cord, or just you.
+> b LA,GD | Motor or no motor, it's under details.
+> f LA,GD | The type of drive is stated under the details of each article.
 * - | I was hoping it'd be quiet, loud machines are more than I can take
 * e | I wanted a silent one, the noise hurts me
