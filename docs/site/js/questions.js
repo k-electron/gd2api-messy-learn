@@ -18,7 +18,7 @@ export const QUESTIONS = [
     text: 'If Google says 30%, about 30 of 100 such orders should come back. The gap is how far it is off on average, in percentage points. Above 5 points it also falls short if it is too high at every level, or too low.',
     zones: [['good', 'close', 33.3], ['open', 'mixed', 33.3], ['bad', 'off', 33.4]], ticks: [[0, '0', 'l'], [33.3, '5 points'], [66.6, '10 points']] },
   { id: '6', title: 'Does it see what only a photo shows?',
-    text: 'Pairs in which nobody wrote the fact down and only a picture gives it away. We ask with the photos and without, and count how many more pairs come out right. A gain that is surely under 5 points falls short. On the hard pairs, Google also has to beat guessing with the photos.',
+    text: 'Pairs in which nobody wrote the fact down and only a picture gives it away. We ask with the photos and without, and count how many more pairs come out right. A gain that is surely under 5 points falls short. On the hard pairs, Google also has to beat guessing with the photos. Noticing that a photo was sent can already help, so we also look at the hard pairs in which both customers had sent one.',
     zones: [['bad', 'no gain', 50], ['good', 'more pairs right', 50]], ticks: [[50, 'no difference']] },
   { id: '7', title: 'Is it fooled by old news and other people’s problems?',
     text: 'The back that has healed, the brother’s stove. How much riskier does Google rate such an order than comparable ones whose customers never mentioned the subject? It is measured in log-odds, where 0.3 turns a chance of 20% into about 25%.',

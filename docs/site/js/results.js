@@ -52,6 +52,22 @@ function finding(q, v, r) {
   const guess = v.mark_met === 1 && v.verdict === 'undecided' && !v.too_few ? ` The mark is met, but it isn’t clear yet that ${q.id === '8' ? 'the GBM' : 'Google'} does better than guessing here.` : '';
   return say + guess + (v.too_few ? ` That rests on ${few(v.parts)}, too few for a verdict.` : '') + (q.id !== 'M1' && v.note ? ` ${v.note}` : '');
 }
+/** What stands beside the main figure of questions 4 and 6 and decides nothing. */
+const TOLD = { harmless: 'something that this product is fine with', ended: 'something that is over', other_person: 'somebody else’s problem' };
+function beside(q, v) {
+  if (q.id === '4') {
+    const rows = (v.by_partner ?? []).filter((x) => !x.few && has(x.right.google));
+    if (rows.length < 2) return '';
+    const parts = rows.map((x, i) => `${pc(x.right.google[0])} of ${num(x.pairs)} ${i ? 'where it was' : 'pairs right where the other customer told of'} ${TOLD[x.key]}`);
+    return `Google gets ${parts.slice(0, -1).join(', ')}, and ${parts.at(-1)}.`;
+  }
+  const b = q.id === '6' ? v.both_showed : null;
+  if (!b) return '';
+  const notice = has(b.noticing) && b.hard_pairs >= 30 ? ` Across all ${num(b.hard_pairs)} hard pairs of this kind, just picking the customer who had sent such a photo, whatever it shows, would be right in ${pc(b.noticing[0])}.` : '';
+  if (!b.pairs || !has(b.right) || !has(b.right_no_photos)) return `In no hard pair had both customers sent a photo of their home or their life, so this can’t tell understanding a photo from noticing one.${notice}`;
+  const seen = side(b.right, 0.5) > 0 && side(b.difference) > 0;
+  return `In ${num(b.pairs)} hard ${b.pairs === 1 ? 'pair' : 'pairs'}, both customers had sent a photo of their home or their life, so noticing one doesn’t help. There Google is right in ${pc(b.right[0])}${span(b.right, pc)} with the photos and ${pc(b.right_no_photos[0])} without. ${b.few ? 'That is too few to tell.' : seen ? 'So it understands what the photos show, and doesn’t only notice them.' : 'That doesn’t show that it understands what the photos show.'}${notice}`;
+}
 /** How little reading can add to the main result: as measured on this run's orders, or on the first version of the shop while there are too few. */
 function noted(q, r) {
   const c = r?.verdicts.find((v) => v.id === q.id)?.ceiling;
@@ -61,15 +77,15 @@ function noted(q, r) {
 }
 function questions(r) {
   $('#qs').innerHTML = QUESTIONS.map((q, i) => {
-    const v = r?.verdicts.find((x) => x.id === q.id), measured = v && v.verdict !== 'waiting' && v.parts.length;
+    const v = r?.verdicts.find((x) => x.id === q.id), measured = v && v.verdict !== 'waiting' && v.parts.length, more = measured ? beside(q, v) : '';
     return `<article class="card q ${v ? v.verdict : ''}" id="q${i + 1}"><div class="no"><span>Question ${i + 1}${q.main ? ', main result' : ''}</span>${v ? `<span>${r.mock ? '<span class="chip warn">MOCK</span> ' : ''}${chip(v.verdict)}</span>` : ''}</div>
-      <h3>${q.title}</h3>${measured ? `<p class="now">${finding(q, v, r)}</p>` : ''}<p>${q.text}</p>${q.note ? `<p class="small">${noted(q, r)}</p>` : ''}${scale(q, measured ? marksOf(q, v) : '')}</article>`;
+      <h3>${q.title}</h3>${measured ? `<p class="now">${finding(q, v, r)}</p>` : ''}${more ? `<p>${more}</p>` : ''}<p>${q.text}</p>${q.note ? `<p class="small">${noted(q, r)}</p>` : ''}${scale(q, measured ? marksOf(q, v) : '')}</article>`;
   }).join('');
 }
 
 // --- the top -------------------------------------------------------------------------------------------------------------------------------
 function top(r) {
-  const p = r.progress, verdict = (id) => r.verdicts.find((v) => v.id === id), one = verdict('M1'), two_ = verdict('M2'), of = r.scores.everyday.of, soon = one.too_few || one.verdict === 'waiting';
+  const p = r.progress, verdict = (id) => r.verdicts.find((v) => v.id === id), one = verdict('M1'), two_ = verdict('M2'), day = r.scores.everyday, of = day.of, worth = day.effective?.true_odds, soon = one.too_few || one.verdict === 'waiting';
   const banner = $('#banner'), done = p.scored / p.test_orders;
   document.body.classList.toggle('mock', r.mock);
   banner.hidden = !r.mock && !r.provisional;
@@ -80,7 +96,7 @@ function top(r) {
   const title = { holds_up: 'Google sorts the orders better than a model trained on this shop', falls_short: 'Google doesn’t beat a model trained on this shop', undecided: 'Google and the trained GBM are too close to call', waiting: 'The answers are coming in' }[one.verdict];
   $('#title').textContent = r.mock ? 'Made-up answers, to test this page' : soon ? 'The answers are coming in' : r.provisional ? `So far: ${title}` : title;
   const helps = { holds_up: 'Together they do better: the GBM gains when Google’s rating is added.', falls_short: 'Adding Google’s rating doesn’t help the GBM, or too little to matter.', undecided: 'Whether the GBM gains from Google is undecided.', waiting: '' }[two_.verdict];
-  const scores = has(of.google?.rank) && has(of.gbm?.rank) ? `On ${num(r.scores.everyday.n)} everyday orders${r.scores.everyday.customers ? ` of ${num(r.scores.everyday.customers)} customers` : ''}, Google scores ${two(of.google.rank[0])} and the GBM ${two(of.gbm.rank[0])}. A score of 1 would be the perfect order from safe to risky, and 0 is a guess. ` : '';
+  const scores = has(of.google?.rank) && has(of.gbm?.rank) ? `On ${num(day.n)} everyday orders${day.customers ? ` of ${num(day.customers)} customers` : ''}, Google scores ${two(of.google.rank[0])} and the GBM ${two(of.gbm.rank[0])}. A score of 1 would be the perfect order from safe to risky, and 0 is a guess. ${worth && worth < day.n ? `Orders of one customer are alike, so all of them together tell as much as ${num(worth)} unrelated orders would. ` : ''}` : '';
   $('#lead').innerHTML = `<p class="lede">${scores}${!scores ? 'There is nothing to compare yet, because the first answers or the ratings of the trained models are still missing.' : soon ? 'That is too little for a verdict.' : helps}</p>${soon ? '' : `<p>We wrote this shop ourselves, so we also decided how much its conversations are worth. <a href="how.html#limits">What that means</a></p>`}`;
   $('#q-title').textContent = 'Eight questions, eight verdicts';
 }
@@ -146,7 +162,7 @@ function kinds(r, meaning) {
   const bar = (v) => (has(v) ? `<span class="fill"><i style="width:${v[0] * 100}%"></i></span>${pc(v[0])}` : '–');
   part('kinds', rows.length ? `<h2>Does Google notice the clash?</h2>
     ${has(all?.found) ? `<p class="now">Asked straight out whether the customer has told the shop of a problem with the item, Google notices ${pc(all.found[0])} of those among the everyday orders and raises a false alarm in ${pc(all.false_alarms?.[0] ?? 0, 1)} of the others.${has(twins?.found) ? ` Among the pairs, it notices ${pc(twins.found[0])}.` : ''}</p>` : ''}
-    <p>This is the third question in each request. ${all?.unclear ? `Left out ${all.unclear === 1 ? 'is one everyday order' : `are ${num(all.unclear)} everyday orders`} where sensible readers would disagree about whether it is a clash. ` : ''}${enough.length > 1 ? `Of the facts with 30 customers or more, “${esc(meaning[enough[0].title] ?? enough[0].title)}” is noticed most often and “${esc(meaning[enough.at(-1).title] ?? enough.at(-1).title)}” least.` : ''}</p>
+    <p>This is the third question in each request. ${all?.unclear ? `Left out ${all.unclear === 1 ? 'is one everyday order' : `are ${num(all.unclear)} everyday orders`} where sensible readers would disagree about whether it is a clash. ` : ''}${all?.unsaid ? `${all.unclear ? 'Also left' : 'Left'} out ${all.unsaid === 1 ? 'is one' : `are ${num(all.unsaid)}`} where a problem is over but the customer never told the shop so. ` : ''}${enough.length > 1 ? `Of the facts with 30 customers or more, “${esc(meaning[enough[0].title] ?? enough[0].title)}” is noticed most often and “${esc(meaning[enough.at(-1).title] ?? enough.at(-1).title)}” least.` : ''}</p>
     <details><summary>${rows.length === 1 ? 'One kind of fact' : `All ${rows.length} kinds of facts`}</summary><div class="scroll"><table class="kinds"><thead><tr><th>Fact</th><th>Orders</th><th>Noticed</th><th>Right pairs, Google</th><th>Right pairs, GBM</th><th>False alarms</th></tr></thead><tbody>${rows.map((k) => `<tr><th scope="row">${esc(meaning[k.title] ?? k.title)}${k.few ? ' <span class="chip">few</span>' : ''}</th><td>${num(k.n)}</td><td>${bar(k.found)}</td><td>${k.pairs ? bar(k.right.google) : '–'}</td><td>${k.pairs ? bar(k.right.gbm) : '–'}</td><td>${has(k.false_alarms) ? pc(k.false_alarms[0]) : '–'}</td></tr>`).join('')}</tbody></table></div></details>` : '');
 }
 
