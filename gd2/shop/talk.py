@@ -221,7 +221,7 @@ PAIRED = {"advice", "delivery"}  # whose lines come in small exchanges, see "Tag
 KNOWN = {"used": "used", "sealed": "used", "when": "noticed", "instead": "swap", "want": "want", "cheaper_where": "cheaper", "gift_role": "gift", "box": "outside", "neighbors": "asked_around"}
 TELLING = {"reason", "wrong", "where", "kind", "hoped", "suits", "used", "use", "now", "who", "before"}  # questions that invite a circumstance
 INVITES = re.compile(r"\b(what|how) (can|may|do|are)\b|\?|ask away|go ahead|tell me|what's|take your time|I'm listening", re.IGNORECASE)
-CHEERFUL = re.compile(r"glad|enjoy|all set|sorted|happy|great|earned it|awesome|wonderful|good to go|should do it|covers it|gives you|literally|calling the shots|rate this|survey|a million|for shopping", re.IGNORECASE)
+CHEERFUL = re.compile(r"glad|enjoy|all set|sorted|happy|great|some water|earned it|awesome|wonderful|good to go|should do it|covers it|gives you|literally|calling the shots|rate this|survey|a million|for shopping", re.IGNORECASE)
 LATER = re.compile(r"send|model number|for you\?$", re.IGNORECASE)
 GONE = "photo"  # a tell that only the picture makes
 BLAME = re.compile(r"our (fault|mistake|error)|shouldn't have (happened|left)|let you down|on us\b|that's on me|we got it wrong|that isn't right", re.IGNORECASE)
@@ -1028,7 +1028,19 @@ class _Conversation:
         """No word of a return that works out, as long as nobody has looked, or if it will not."""
         return not PROMISES.search(text) and not (self.denial == "customer_damage" and NOT_THEIR_FAULT.search(text))
 
+    def _openings(self) -> set[str]:
+        """How the sentences of this turn begin: "I know, I'm sorry. I know, and ..." is one "I know" too many."""
+        return {opening(part) for _, text in self.turn for part in re.split(r"(?<=[.!?]) ", text)}
+
     def _pick(self, act: str, topics: Sequence[str], parts: Sequence[str] = ("core", "whole"), where: Any = None, thin: int = 4) -> Line | None:
+        if self.speaker == "agent" and act in ("empathise", "refuse", "close") and self.turn:
+            used, suits = self._openings(), where
+            fresh = lambda l: opening(l.text) not in used and (suits is None or suits(l))
+            if line := self._choose(act, topics, parts, fresh, thin):
+                return line
+        return self._choose(act, topics, parts, where, thin)
+
+    def _choose(self, act: str, topics: Sequence[str], parts: Sequence[str], where: Any, thin: int) -> Line | None:
         if self.speaker == "agent" and act not in ("refuse", "escalate") and (self.denial or self.stage == "talk" and self.ask_order and act != "explain_policy"):
             fits = where
             where = lambda l: self._sober(l.text) and (fits is None or fits(l))
@@ -1201,8 +1213,10 @@ class _Conversation:
         vague = self.topic == "defect" and not self.photo_sent and not self.explained and self.first_problem is not None and self.first_problem.topic == "defect" and self.first_problem.defect is None
         if ask == "wrong" or vague and "wrong" not in self.asked:  # first of all, what is it?
             return ask == "wrong" and vague
+        if ask == "amount" and self.first_problem and "{price}" in self.first_problem.text:
+            return False  # they have said it
         if ask == "reason":
-            return self.topic == "clash" or not self.explained and not (self.first_problem and "/" in self.first_problem.topic)
+            return self.topic == "clash" or not self.explained and not self.count.get("give_detail") and not (self.first_problem and "/" in self.first_problem.topic)
         fault = self.first_problem.defect if self.first_problem else None
         if ask == "part" and (fault in UNBROKEN or self.first_problem is None or words(self.first_problem.text) > 6 or fault is None and not HARM.search(self.first_problem.text)) or ask in ("every_time", "tried") and fault not in (None, "dead", "leak", "loose_part"):
             return False
@@ -1828,6 +1842,11 @@ def _capitals(text: str) -> str:
 
 
 _AFTER_STOP = re.compile(r"(?<=[a-z][.?!] )[a-z]")
+
+
+def opening(text: str) -> str:
+    """The first two words, without punctuation."""
+    return " ".join(re.findall(r"[\w']+", text.lower())[:2])
 
 
 def _closed(parts: Sequence[str]) -> list[str]:

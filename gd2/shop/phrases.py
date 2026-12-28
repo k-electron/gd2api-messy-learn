@@ -58,12 +58,6 @@ _FACTS = [(re.compile(topic), fact, value, re.compile(text, re.IGNORECASE)) for 
                                           r"|didn't see it|scan is not|sign for a package"),
     (r"^delivery", "parcel", "moving", r"tracking|waiting|where|supposed to be here|map|road trip|on its way|still coming|not arrive|label created|out for delivery|last scan"
                                        r"|not here|truck|attempted|seen more|never moves|crawling|whole week around|turn up"),
-    (r"^refund_dispute", "refund", "credit", r"store credit"),
-    (r"^refund_dispute", "refund", "short", r"less than|short|took shipping|does not match|cut the refund|wrong amount|other amount|one amount|separately|deduction"
-                                            r"|take money off|figure|outstanding balance|refund is wrong|amount is"),
-    (r"^refund_dispute", "refund", "late", r"haven't seen|nothing|no refund|still|every morning|hide and seek|lost|did not come|didn't put|waiting|isn't there|not on there"
-                                           r"|where|would take|not all set|different date|under review|have my money|take a month|few more days|this long|found me|not received"
-                                           r"|money hasn't|never went through|clock for|own money|see it land|pick one"),
     (r"^exchange", "swap", "size", r"\{size_other\}|other size|\{size\}"),
     (r"^exchange", "swap", "colour", r"other color|different color"),
     (r"^exchange", "swap", "other", r"one that works|the right one"),
@@ -752,6 +746,8 @@ def attach(first: str, second: str) -> str:
     """A lead with its core, or a core with its tail: one flowing sentence if the first part is left open, two if it is closed."""
     if not first or not second:
         return first or second
+    if first.endswith(" that") and re.match(r"(wore|used|paid|got|returned|sent|opened|tried|bought|ordered|never|still|no|not|just|refund)\b", second, re.IGNORECASE):
+        return second  # "part of it is that wore it once"
     if ended(first):
         return f"{first} {upper_first(second)}"
     if first[-1] in ",:;-" or first.endswith((" that", " but", " and", " that is")) or len(second) < 2:

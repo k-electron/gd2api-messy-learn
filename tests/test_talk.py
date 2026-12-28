@@ -472,3 +472,108 @@ def test_the_defects_a_picture_may_show_can_all_be_told():
         for defect in bank.defects(product.store):
             found[defect] += 1
     assert len(found) >= 8 and sum(bool(bank.defects(p.store)) for p in products) > .8 * len(products)
+
+
+# --- what follows from what: conditions, open questions, facts, repetition -------------------------------------------------
+
+DISPUTES = {  # words that belong to one kind of trouble with a refund only
+    "late": r"hasn't turned up|haven't seen the refund|hide and seek|take this long|got stuck in the queue|wasn't triggered|had not been released|not (yet )?been registered|hasn't been checked in|nothing (back so far|yet)",
+    "short": r"less than the|a little short|less than that back|deduction|off a refund|took the shipping|in error\. the difference|cut the amount|express shipping charge|amount's right",
+    "credit": r"store credit|taken the credit off|credit was all|the credit be changed"}
+
+
+def test_a_refund_dispute_is_about_one_thing():
+    """Not arrived, too little, or credit in place of money: opening, answers and outcome follow one of them."""
+    kinds = Counter()
+    for brief, talk in talks(400, 31, Bank.load(), topic="refund_dispute"):
+        if brief.channel == "phone":  # the transcript is not exact
+            continue
+        text = " ".join(m.text.lower() for m in talk.messages)
+        found = {kind for kind, words in DISPUTES.items() if re.search(words, text)}
+        assert len(found) <= 1, (brief.conversation_id, found, text)
+        kinds.update(found)
+    assert set(kinds) == set(DISPUTES)
+
+
+def test_every_line_of_a_dispute_that_names_a_kind_is_tagged():
+    for item in Bank.load().lines:
+        if item.topic.split("/")[-1] == "refund_dispute":
+            for kind, words in DISPUTES.items():
+                assert not re.search(words, item.text.lower()) or dict(item.needs).get("refund") in (kind, (kind,)), (item.topic, item.text)
+
+
+PROMISED = re.compile(  # money or a label promised, not a question ("would you rather have the money back?") and not a rule
+    r"\bi('ll| will| am going to|'m going to|'ve|'m| am| have) (now )?(refund(ed|ing)?|approved?|approving|sen[dt](ing)?|email(ed|ing)?|issued?|issuing) (you|it|your|the|a) ?(the |a |your |full )*(refund|money|return|label|exchange|replacement)?"
+    r"|your (return|refund|exchange) is approved|you'll (get|have) (your|the) (money|refund)", re.IGNORECASE)
+
+
+def test_nobody_promises_money_and_then_refuses():
+    """"Would you rather have the money back?" is a question and no promise. "I'll refund you" is one."""
+    assert PROMISED.search("Okay, I'll refund you.") and PROMISED.search("I've approved the return.") and not PROMISED.search("Would you rather have the money back?")
+    for brief, talk in denied():
+        if talk.outcome != "refused":
+            continue
+        for m in talk.messages:
+            for sentence in re.split(r"(?<=[.!?])\s+|\n+", m.text) if m.who == "agent" else ():
+                assert sentence.endswith("?") or not PROMISED.search(sentence) or "credit" in m.text, (brief.conversation_id, m.act, sentence)
+
+
+def test_a_line_is_only_said_of_products_that_it_fits():
+    bank, products, _, _ = setup()
+    known = {}
+    for item in bank.lines:
+        if item.subs:
+            known.setdefault(item.text, set()).update(item.subs)
+    checked = 0
+    for brief, talk in many()[0]:
+        if brief.channel != "chat" or brief.person.typing > .3:
+            continue
+        for m in talk.messages:
+            for text in (t for t in (m.text, m.text.rstrip(".")) if t in known):
+                checked += 1
+                assert brief.product["subcategory"] in known[text], (brief.product["title"], text)
+    assert checked > 5
+
+
+def test_no_agent_asks_the_same_thing_twice():
+    asks = {}
+    for item in Bank.load().lines:
+        if item.act == "ask_detail" and item.who == "agent" and not item.slots:
+            asks.setdefault(item.text.lower().rstrip("?."), item.asks)
+    for brief, talk in many()[0]:
+        asked = Counter(a for m in talk.messages if m.who == "agent" for s in re.split(r"(?<=[.!?])\s+|\n+", re.split(r"\n\n\w+ wrote on", m.text)[0]) for a in asks.get(s.lower().rstrip("?."), ()) or ())
+        assert not [a for a, n in asked.items() if n > 1 and a not in ("told", "denial")], (brief.conversation_id, asked)
+
+
+def test_a_question_about_a_product_is_answered_before_the_goodbye():
+    for brief, talk in talks(250, 41, Bank.load(), topic="advice"):
+        acts = [(m.who, act) for m in talk.messages for act in m.act.split("+")]
+        questions = [i for i, (who, act) in enumerate(acts) if who == "customer" and act in ("state_problem", "ask")]
+        answered = [i for i, (who, act) in enumerate(acts) if who == "agent" and act in ("explain_policy", "advise", "answer", "escalate", "refuse")]
+        assert questions and answered and answered[-1] > questions[-1], (brief.conversation_id, acts)
+
+
+def test_damage_is_not_refused_before_somebody_has_said_how_it_came():
+    """The verdict rests on a fact that is on the page."""
+    said = 0
+    for brief, talk in talks(250, 51, Bank.load(), deny="customer_damage", topic="defect"):
+        acts = [(m.who, act) for m in talk.messages for act in m.act.split("+")]
+        no = next(i for i, (_, act) in enumerate(acts) if act == "refuse")
+        said += any(who == "customer" and act in ("answer", "give_detail", "state_problem") for who, act in acts[:no])
+    assert said == 250
+
+
+def test_there_is_one_goodbye_and_nothing_about_oneself_after_it():
+    for brief, talk in many()[0]:
+        acts = [(m.who, act) for m in talk.messages for act in m.act.split("+")]
+        assert acts.count(("agent", "close")) == 1, (brief.conversation_id, acts)
+        assert ("customer", "give_circumstance") not in acts[acts.index(("agent", "close")):], (brief.conversation_id, acts)
+
+
+def test_no_sentence_is_everywhere():
+    """The bound for a sentence over 32 characters is 1.5% of all talks. A small sample needs some room."""
+    found, n = Counter(), 0
+    for _, talk in many()[0]:
+        n += 1
+        found.update({(m.who, s) for m in talk.messages for s in re.split(r"(?<=[.!?])\s+|\n+", re.split(r"\n\n\w+ wrote on", m.text)[0]) if len(s) > 32})
+    assert found.most_common(1)[0][1] / n < .03, found.most_common(3)
