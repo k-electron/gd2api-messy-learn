@@ -357,7 +357,6 @@
 {"who": "customer", "act": "state_problem", "topic": "price", "part": "core", "detail": 2, "voices": ["plain"], "channels": null, "moods": null, "text": "you lowered the price {days} days after I bought it"}
 {"who": "customer", "act": "state_problem", "topic": "price", "part": "core", "detail": 2, "voices": ["plain"], "channels": ["email"], "moods": null, "text": "I paid {price} for the {item} and it's now listed for less on your own site"}
 {"who": "customer", "act": "state_problem", "topic": "price", "part": "core", "detail": 2, "voices": ["plain"], "channels": null, "moods": null, "text": "I'm not sure it's worth {price}"}
-{"who": "customer", "act": "state_problem", "topic": "price", "part": "core", "detail": 2, "voices": ["plain"], "channels": null, "moods": null, "text": "for {price} I expected more"}
 {"who": "customer", "act": "state_problem", "topic": "price", "part": "core", "detail": 2, "voices": ["blunt"], "channels": null, "moods": ["annoyed"], "text": "{price} is a joke for this"}
 {"who": "customer", "act": "state_problem", "topic": "price", "part": "core", "detail": 2, "voices": ["blunt"], "channels": null, "moods": ["angry"], "text": "I bought it on {order_date} and you put it on sale right after, come on"}
 {"who": "customer", "act": "state_problem", "topic": "price", "part": "core", "detail": 2, "voices": ["blunt"], "channels": null, "moods": null, "text": "it's a twenty dollar thing with a {price} sticker on it"}

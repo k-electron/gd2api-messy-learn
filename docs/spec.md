@@ -98,10 +98,12 @@ walk-up, a wool allergy, a mother with arthritis for whom they buy, ordering two
 ```
 
 - `clash` may only use what the **listing** shows, so that a careful reader of conversation and listing can tell.
+- `unclear` names products where sensible readers could disagree. They cause no clash, are used in no twin pair for a person to whom the fact applies, and are left out where
+  the scoring judges whether Google noticed a clash.
 - `effect` is added to the log-odds of a return. Range 1.0 to 2.4, set before any live request and not changed afterwards.
 - Circumstances **end** (they move, the arm heals, the child grows). A later conversation can say so. An old complaint is then a false lead.
 - People who know a circumstance avoid clashing products, but not always.
-- About half of the customers' circumstances ever come up in a conversation. The rest stay unknown to everybody.
+- About three in ten circumstances ever come up in a conversation (31% in dataset v1). The rest stay unknown to everybody.
 
 ## Conversations
 

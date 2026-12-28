@@ -236,7 +236,7 @@ _NEIGHBOURS = {  # whose lines a speaker can also say without sounding like some
     "formal": {"formal"}, "second_language": {"second_language"}, "brisk": {"brisk"}, "scripted": {"scripted"}, "expert": {"expert"}, "weary": {"weary"}}
 _LOOSE = re.compile(
     r"\b(yeah|yep|yup|nope|nah|gonna|gotta|kinda|wanna|lol|haha|ugh|oof|hey|y'all|'cause|um|uh|uhh|ok|okay|stuff|guys?|folks|darn|shoot|heck|junk|awesome|cool|super|totally"
-    r"|btw|fyi|fwiw|brb|pic|sec|bummer|stinks?|lousy|dumb|sucks|bless|anyhow|honey|hon|dear|dang|oops|welp|whatever|a bunch|no biggie|you know|picky|stuck|toss(ed)?|grab"
+    r"|i get it|get this moving|btw|fyi|fwiw|brb|pic|sec|bummer|stinks?|lousy|dumb|sucks|bless|anyhow|honey|hon|dear|dang|oops|welp|whatever|a bunch|no biggie|you know|picky|stuck|toss(ed)?|grab"
     r"|sooo*|huh|aw|oh|well|sure|so|anyway|bucks?|a lot of|pretty (much|sure)|kind of|sort of|way (too|more|less)|tops|squared away|poor thing|gut|crazy|nuts|hate|mad)\b|:\)|\.\.\.|!!", re.IGNORECASE)
 _TURNED = re.compile(r"n't (you|I|it|they|we|he|she|that|this|there|your|my|the)\b|'d've|\bain't\b|\bwhat're\b", re.IGNORECASE)
 _WHOLE = [(re.compile(a, re.IGNORECASE), b) for a, b in (

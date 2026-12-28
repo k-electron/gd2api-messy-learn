@@ -113,6 +113,24 @@ def test_the_facts_help_where_they_matter(tmp_path):
     assert rank["gbm_facts"] > rank["gbm"] + 0.02 and rank["gbm_facts"] > 0.98
 
 
+def test_halving_keeps_the_best_and_gives_estimates_for_all():
+    r = np.random.default_rng(0)
+    n = 6000
+    frame = pd.DataFrame(r.normal(size=(n, 4)), columns=list("abcd"), dtype=np.float32)
+    hit, customers = r.random(n) < models.sigmoid(2 * frame["a"] * frame["b"]).to_numpy(), np.array([f"c{i % 1500}" for i in range(n)])
+    part = models.Window(np.arange(4000), hit[:4000], np.arange(4000, n), hit[4000:])
+    grid = tuple(models.Settings(leaves, 20, 1.0, 1.0, 0.1, codes=False, trees=60) for leaves in (2, 3, 6, 12, 20))  # two leaves cannot see a product of two columns
+    seen = []
+
+    def make(parts):
+        seen.append([len(w.rows) for w in parts])
+        return [frame] * len(parts)
+
+    chosen, tried, p = models.choose_by_halving(make, [part], customers, grid, rungs=((1 / 4, 3), (1 / 2, 2)))
+    assert [t["customers"] for t in tried] == [0.25] * 5 + [0.5] * 3 + [1] * 2 and chosen.num_leaves > 3 and len(p) == 2000
+    assert seen[0][0] < seen[1][0] < seen[2][0] == 4000
+
+
 def test_what_columns_add_is_judged_on_the_past(shop):
     made = models.what_columns_add(shop[0], (models.Settings(4, 30, 0.3, 10, 0.1, trees=30),))
     assert set(made["models"]) == {"tables", "words", "said", "both"} and made["columns"]["words"] > made["columns"]["tables"]

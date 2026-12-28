@@ -9,8 +9,7 @@ For an order, the text is everything that was said in the customer's conversatio
 - a pairing of text and listing: a penalised logistic regression on all products of the two reduced forms.
 
 The last two learn from outcomes. A row that is learned from gets its value from a copy that did not see that customer. No word or topic is
-named here, and the words of the listings are chosen by frequency, not with the patterns of listing.py, whose author had seen the hidden list of
-circumstances. The author of this file had, too, when choosing its parts (docs/models.md).
+named here, and the words of the listings are chosen by frequency. The author had seen the hidden list of circumstances when choosing the parts (docs/models.md).
 
 The facts that said.py finds by rule are added as they are.
 """
@@ -58,7 +57,7 @@ class Words:
         self.products = [store.products[s] for s in store.products]
         place = {s: i for i, s in enumerate(store.products)}
         self.product = np.array([place[s] for s in table.skus])
-        self.listed = listing.terms(self.products)
+        self.listed = np.stack([*listing.terms(self.products).values()], axis=1)
 
         # Terms are chosen from what was said before the first test order.
         by_talk = pd.Series([m[3] for m in said])[at < table.cutoff].groupby(talk[at < table.cutoff]).agg(" ".join)

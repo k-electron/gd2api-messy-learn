@@ -1,6 +1,7 @@
 """The columns of the trained models agree with the as-of functions, and the future changes none of them."""
 
 import copy
+import re
 import math
 
 import numpy as np
@@ -164,13 +165,25 @@ def test_same_store_same_table_and_no_words(tables, world):
     assert not np.isinf(t.frame.to_numpy()).any()
 
 
-def test_listing_facts():
-    products = [{"title": "Skillet, 12 in", "attributes": {"material": "aluminum"}, "details": ["Not for induction", "Weighs 5.2 lb", "Assembly required, 30 minutes"]},
-                {"title": "Candle", "attributes": {"sizes": ["S"]}, "details": ["Fragrance free", "1,350 W"]}, {"title": "Rug", "attributes": {}, "details": ["Works on induction", "No assembly"]}]  # fmt: skip
-    numbers, flags = listing.facts(products)
-    says = lambda i: {k for k, v in zip(listing.FLAGS, flags[i]) if v}  # noqa: E731
-    assert (numbers["weighs_lb"][0], numbers["minutes"][0], numbers["watts"][1]) == (5.2, 30, 1350)
-    assert {"not_induction", "assembly"} <= says(0) and "induction" not in says(0)
-    assert "fragrance_free" in says(1) and "scented" not in says(1)
-    assert "induction" in says(2) and "assembly" not in says(2)
+def test_listing_columns():
+    products = [{"title": "Skillet, 12 in", "attributes": {"material": "aluminum"}, "details": ["Not for induction", "Weighs 5.2 lb", "Between 20 and 1,350 minutes"]},
+                {"title": "Candle", "attributes": {"material": "wax", "sizes": ["S"]}, "details": ["80% cotton"]}, {"title": "Rug", "attributes": {}, "details": ["Works on induction"]}]  # fmt: skip
+    amounts, fields, terms = listing.amounts(products), listing.fields(products), listing.terms(products)
+    assert (amounts["lb"][0], amounts["minutes"][0], amounts["% cotton"][1]) == (5.2, 1350, 80) and np.isnan(amounts["lb"][1])
+    assert fields["material: wax"].tolist() == [0, 1, 0] and fields["sizes: s"].tolist() == [0, 1, 0]
+    assert [1, 0, 0] in [v.tolist() for v in terms.values()] and len({tuple(v) for v in terms.values()}) == len(terms)
     assert listing.places(products).shape == (3, listing.CLOSE)
+
+
+def test_no_word_of_a_listing_was_chosen_by_hand(monkeypatch):
+    """Patterns by an author who had seen the hidden list were here once (docs/models.md). Now a listing in a made-up language gives the same columns."""
+    from sklearn.feature_extraction.text import ENGLISH_STOP_WORDS
+
+    assert not {"FLAGS", "NUMBERS", "facts"} & set(vars(listing))
+    odd = lambda text: re.sub(r"[A-Za-z]+", lambda m: m[0] if m[0].lower() in ENGLISH_STOP_WORDS else "zq" + m[0], text)  # noqa: E731
+    products = list(st.load_store(MINI).products.values())
+    columns = lambda made: sorted(tuple(np.nan_to_num(v, nan=-1)) for v in made.values())  # noqa: E731
+    make = lambda: (columns(listing.terms(products, 10**6)), columns(listing.amounts(products, 10**6)))  # noqa: E731
+    plain, original = make(), listing.words
+    monkeypatch.setattr(listing, "words", lambda p: odd(original(p)))
+    assert "zq" in listing.words(products[0]) and make() == plain

@@ -50,6 +50,7 @@ FOLDS = 5  # for estimates of past lines from copies that never saw the customer
 BAG = 3  # boosters that share the final settings and are averaged
 WINDOWS = 4  # stretches of the last year on which settings are judged
 WINDOW_DAYS = 90
+RUNGS = ((1 / 8, 6), (1 / 3, 3))  # share of the customers that settings are first tried on, and how many go on
 MOST_TREES, PATIENCE = 3000, 100
 CLIP = 0.001  # chances are moved this far from 0 and 1 before taking the logit
 RIDGES = (30.0, 100.0, 300.0, 1000.0, 3000.0, 10_000.0, 30_000.0)
@@ -276,8 +277,10 @@ def windows(table: Table, count: int = WINDOWS, days: int = WINDOW_DAYS) -> list
 
 def choose_settings(frames: Sequence[Any], parts: Sequence[Window], grid: Sequence[Settings] = GRID, workers: int = 0) -> tuple[Settings, list[dict[str, Any]], Array]:
     """The settings and number of trees with the lowest log loss over all windows (the first of the grid if level), everything tried, and the winner's estimates.
-    Instead of a table, `frames` may hold a function that makes it and its window. They are made one at a time and dropped once binned, to save memory."""
-    making = Lock()
+    Instead of a table, `frames` may hold a function that makes it and its window. Tables are made one at a time and dropped once binned, and the boosters of a
+    window share its data. That, and few windows at once, saves memory."""
+    making, threads = Lock(), workers or os.cpu_count() or 1
+    at_once = max(1, threads // len(grid))
 
     def one(frame: Any, w: Window) -> tuple[list[Any], dict[bool, Array]]:
         data, asked = {}, {}
@@ -289,9 +292,9 @@ def choose_settings(frames: Sequence[Any], parts: Sequence[Window], grid: Sequen
                 data[codes] = known, dataset(frame, w.asked, w.truth, codes, known)
                 asked[codes] = matrix(frame, w.asked, columns_for(frame, codes))
             del frame
-        return [boosted(data[s.codes][0], s, data[s.codes][1]) for s in grid], asked
+        return side_by_side(lambda s: boosted(data[s.codes][0], s, data[s.codes][1]), grid, workers=max(1, threads // at_once)), asked
 
-    by_window, sizes = side_by_side(one, frames, parts, workers=workers), [len(w.asked) for w in parts]
+    by_window, sizes = side_by_side(one, frames, parts, workers=at_once), [len(w.asked) for w in parts]
     tried, best = [], None
     for i, settings in enumerate(grid):
         curves = [models[i].losses for models, _ in by_window]
@@ -303,6 +306,24 @@ def choose_settings(frames: Sequence[Any], parts: Sequence[Window], grid: Sequen
             best = mean.min(), done, i
     _, settings, i = best
     return settings, tried, np.concatenate([average([models[i]], asked[settings.codes], settings) for models, asked in by_window])
+
+
+def choose_by_halving(make: Callable[[Sequence[Window]], Sequence[Any]], parts: Sequence[Window], customers: Array, grid: Sequence[Settings] = GRID, workers: int = 0,
+                      rungs: Sequence[tuple[float, int]] = RUNGS) -> tuple[Settings, list[dict[str, Any]], Array]:  # fmt: skip
+    """Successive halving: all settings learn from few customers, the best of them from more, and the last few from all. `make` gives the frames for windows."""
+    from .words import customer_folds
+
+    place, tried = customer_folds(customers, 24, seed=3), []
+    for share, keep in rungs:
+        if len(grid) <= keep:
+            continue
+        some = [replace(w, rows=w.rows[inside], hit=w.hit[inside]) for w in parts for inside in [place[w.rows] < 24 * share]]
+        _, now, _ = choose_settings(make(some), some, grid, workers)
+        tried += [t | {"customers": round(share, 3)} for t in now]
+        best = sorted(range(len(grid)), key=lambda i: now[i]["log_loss"])[:keep]
+        grid = tuple(grid[i] for i in sorted(best))
+    settings, now, p = choose_settings(make(parts), parts, grid, workers)
+    return settings, tried + [t | {"customers": 1} for t in now], p
 
 
 def choose_ridge(frame: pd.DataFrame, parts: Sequence[Window], ridges: Sequence[float] = RIDGES, workers: int = 0) -> tuple[float, list[dict[str, Any]], Array]:
@@ -383,24 +404,27 @@ def build(store_dir: Path = STORE_DIR, grid: Sequence[Settings] = GRID, ridges: 
     truth = np.concatenate([w.truth for w in parts])
     ridge, ridges_tried, by_line = choose_ridge(frame, parts, ridges, workers)
     tell(f"regression: penalty {ridge:g}")
-    plain, plain_tried, by_tables = choose_settings([frame] * len(parts), parts, grid, workers)
+    plain, plain_tried, by_tables = choose_by_halving(lambda some: [frame] * len(some), parts, table.customers, grid, workers)
     tell(f"gbm_tables: {plain}")
-    settings, tried, by_gbm = choose_settings(with_conversations(frame, words, parts), parts, grid, workers)
+    settings, tried, by_gbm = choose_by_halving(lambda some: with_conversations(frame, words, some), parts, table.customers, grid, workers)
     tell(f"gbm: {settings}")
     judged = {"regression": by_line, "gbm": by_gbm, "gbm_tables": by_tables}
     fixes = {name: calibrate(p, truth) for name, p in judged.items()}
 
     def fit(rows: Array, hit: Array, asked: Array) -> dict[str, Array]:
-        """All three, learned from `rows`, for `asked`."""
+        """All three, learned from `rows`, for `asked`. One after the other, to save memory."""
+        bags = lambda data, s: side_by_side(lambda i: boosted(data, s, seed=SEED + i), range(bag), workers=workers)  # noqa: E731
+        out = {"regression": regression(frame, rows, hit, asked, ridge)}
         joined, w = _with_words(frame, words, rows, hit, asked)
         names = columns_for(joined, settings.codes)
         data, wanted = dataset(joined, w.rows, w.hit, settings.codes), matrix(joined, w.asked, names)
         del joined
-        bare = dataset(frame, rows, hit, plain.codes)
-        jobs = [(d, s, SEED + i) for d, s in ((data, settings), (bare, plain)) for i in range(bag)]
-        line, *trees = side_by_side(lambda job: job(), [lambda: regression(frame, rows, hit, asked, ridge), *(partial(boosted, d, s, seed=k) for d, s, k in jobs)], workers=workers)
-        gain.append(_importance(trees[:bag], names))
-        return {"regression": line, "gbm": average(trees[:bag], wanted, settings), "gbm_tables": estimate(trees[bag:], frame, asked, plain)}
+        trees = bags(data, settings)
+        del data
+        gain.append(_importance(trees, names))
+        out["gbm"] = average(trees, wanted, settings)
+        out["gbm_tables"] = estimate(bags(dataset(frame, rows, hit, plain.codes), plain), frame, asked, plain)
+        return out
 
     gain: list[dict[str, float]] = []
     final = fit(rows, hit, test)

@@ -593,8 +593,8 @@ def _contacts(store: Store, x: _Lines) -> dict[str, Array]:
 
 def _listing(store: Store, x: _Lines) -> dict[str, Array]:
     """What the listing says, and how this customer has fared with products whose listings say the same."""
-    numbers, flags = listing.facts(x.products)
-    out = {f"listing_{k}": v[x.product] for k, v in numbers.items()} | {f"says_{k}": flags[x.product, i] for i, k in enumerate(listing.FLAGS)}
+    says = {f"says_{k}": v for k, v in listing.terms(x.products).items()} | {f"field_{k}": v for k, v in listing.fields(x.products).items()}
+    out = {k: v[x.product] for k, v in says.items()} | {f"amount_{k}": v[x.product] for k, v in listing.amounts(x.products).items()}
     where = listing.places(x.products).astype(float)
     out |= {f"listing_place_{i + 1}": where[x.product, i] for i in range(listing.SHOWN)}
 
@@ -609,7 +609,8 @@ def _listing(store: Store, x: _Lines) -> dict[str, Array]:
     wanted = Log(x.past(x.customer), x.unhappy_at).before(x.customer, x.at)  # sent back, refused or never sent
     out["alike_unhappy"] = divide(np.einsum("ij,ij->i", wanted.sum(bought), asked), wanted.count)
 
-    # For every fact in this listing: returns above expectation among the customer's purchases with the same fact.
+    # For every common word and field value in this listing: returns above expectation among the customer's purchases with the same one.
+    flags = np.stack([*says.values()], axis=1)
     row, flag = np.nonzero(flags[x.product])
     group = x.customer[row] * flags.shape[1] + flag
     past = row < x.m
@@ -622,5 +623,5 @@ def _listing(store: Store, x: _Lines) -> dict[str, Array]:
     for how, name in (("excess", "max"), ("excess", "min"), ("excess", "mean"), ("came", "max"), ("surplus", "max"), ("surplus", "sum"), ("unhappy", "max"), ("unhappy", "sum")):
         column = np.zeros(x.n)
         column[by_row.index] = by_row[how, name]
-        out[f"same_facts_{how}_{name}"] = column
+        out[f"same_words_{how}_{name}"] = column
     return out

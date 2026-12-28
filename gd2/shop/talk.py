@@ -197,7 +197,7 @@ REASON = {"misfit_small": "too_small", "misfit_large": "too_large", "defect": "d
 RETURNS = frozenset(REASON) | {"clash", "exchange"}
 ASKS = {  # what an agent may ask, by topic. Condition and "refund or another one?" are asked on the way to a yes.
     "defect": "wrong when tried every_time box part", "not_as_described": "reason differs went_by", "misfit_small": "tight usual snug",
-    "misfit_large": "how_big big_where usual", "regret": "reason kind", "price": "cheaper_where price_now", "clash": "reason kind", "late": "needed", "gift": "reason",
+    "misfit_large": "how_big big_where usual", "regret": "reason kind", "price": "cheaper_where price_now", "clash": "reason kind", "late": "needed", "gift": "",
     "spare": "which", "exchange": "instead colour usual", "delivery": "", "refund_dispute": "amount dropoff pending", "advice": ""}
 ASKS = {topic: frozenset(names.split()) | {"told"} for topic, names in ASKS.items()}
 MANAGER = re.compile(r"supervisor|manager|somebody who can", re.IGNORECASE)
@@ -231,6 +231,8 @@ BYE_ODD = re.compile(r"got this|email|waiting|I wait\b|look(ing)? forward|expect
 EXPLAINS = re.compile(r"situation|into account|helps|before I ordered|in your notes|whole thing|have it|the story|off my chest|end of story", re.IGNORECASE)
 GRUFF = re.compile(r"whatever|nothing more to say|we done", re.IGNORECASE)
 HELD = re.compile(r"\b(use|used|box|boxes|tags?|opened|worn|wore|returned|still have|kept|packaging|here in|arrived|came)\b", re.IGNORECASE)  # details of an item that they have at home
+HARM = re.compile(r"broken|damage|crack|apart|flaw", re.IGNORECASE)
+DISLIKE = re.compile(r"agree with you|liking the taste|your taste", re.IGNORECASE)
 BROKE = re.compile(r"broke|damage|crack|apart|quit|stopped|flaw|loose|last", re.IGNORECASE)
 SUBJECT_ODD = re.compile(r"won't print|not working|can't open|charged twice|wrong \{item\}|someone else's|two problems|clarification|thank you|different size", re.IGNORECASE)
 LISTING = re.compile(r"listing|this kind of thing|easy one", re.IGNORECASE)
@@ -470,7 +472,7 @@ class _Conversation:
         self.flexible = rng.random() < .55
         budget = b.person.detail
         self.left = {"give_detail": rng.choices((1, 2, 3), (1.7 - 1.5 * budget, 2, 1.2 + 2 * budget))[0], "ask_policy": rng.choices((0, 1, 2), (18, 47, 35))[0],
-                     "vent": 2, "push_back": rng.choices((1, 2, 3), (45, 35, 20))[0], "empathise": 2, "explain": 1, "advise": 1, "tip": rng.random() < .15}
+                     "vent": 2 if b.denial or self.mood == "angry" else 1, "push_back": rng.choices((1, 2, 3), (45, 35, 20))[0], "empathise": 2, "explain": 1, "advise": 1, "tip": rng.random() < .15}
         self.tryable = topic == "defect" and rng.random() < .25 and self.bank.has("agent", "advise", f"defect/{self.sub}")
         self.credit_first = topic in ("regret", "price", "spare") and rng.random() < .13
         self.why = b.denial or ""
@@ -595,6 +597,8 @@ class _Conversation:
             return False
         if not self.problem:
             return self.chat and not self.greeted["agent"]
+        if self.topic in PAIRED and self.by_photo and not self.photo_sent and not self.phone:
+            return False
         aside = self._aside()
         return aside is None or aside[1] < 20
 
@@ -622,6 +626,8 @@ class _Conversation:
         if self.due:
             return self._reply()
         said, left, last = self._acts(), self.left, self._last()
+        if self.topic in PAIRED and self.by_photo and self.problem and not self.photo_sent and not self.phone:
+            return {"send_photo": 1}  # nobody would ask for one
         if not self.greeted["customer"] and not (self.phone and self.rng.random() < .3):
             return {"greet": 1}
         if not self.problem:
@@ -640,7 +646,7 @@ class _Conversation:
             left["give_detail"] = max(1, left["give_detail"])
         if left["ask_policy"] and not self.policy and "goodbye" not in said and "ask_policy" not in said and last not in ("close", "hold", "escalate"):
             o["ask_policy"] = .5 if opening or self.stage == "refused" else 1.0
-        if left["vent"] and "vent" not in said and (bad or opening and self.rng.random() < .1) and not (self.stage == "settled" and last != "refuse") and last != "close":
+        if left["vent"] and "vent" not in said and self.topic != "advice" and (bad or opening and self.topic in TROUBLE and self.rng.random() < .1) and not (self.stage == "settled" and last != "refuse") and last != "close":
             o["vent"] = 1.0
         if last == "refuse" and left["push_back"] and not said:
             o["push_back"] = 6.0 if self.denial else 3.0
@@ -921,12 +927,13 @@ class _Conversation:
         if self.case != "approved":
             self._case({"approved": 1.0})
         self.outcome, self.stage, self.form = "approved", "settled", "store_credit" if self.offer == "offer_credit" else form
+        self.known["form"] = self.form
         credit = self.form == "store_credit"
         q.append(("confirm", {"topics": [OUTCOME[self.form]]}))
         more: list[tuple[str, dict[str, Any]]] = []
         if self.bulky:
             more.append(("confirm", {"topics": ["policy/bulky", "outcome/label"]}))
-        elif rng.random() < .6 and not credit:
+        elif rng.random() < .6 and not credit and "label" not in self.asked:
             more.append(("confirm", {"topics": ["outcome/label"]}))
         if rng.random() < .35:
             more.append(("confirm", {"topics": ["outcome/send_by_bulky" if self.bulky else "outcome/send_by"]}))
@@ -1065,6 +1072,8 @@ class _Conversation:
             thin = 3
         elif act == "refuse" and topics and topics[0] == "policy/window" and self.count.get("explain_policy"):  # the days were just counted
             where = lambda l: "{days}" not in l.text and "hirty" not in l.text
+        elif act == "refuse" and topic != "clash":
+            where = lambda l: not DISLIKE.search(l.text)
         elif act in ("offer_refund", "offer_exchange", "offer_credit") and not topics:
             topics = [f"{topic}/{sub}", topic, "any"]
             if topic == "gift" and act == "offer_exchange":
@@ -1113,7 +1122,7 @@ class _Conversation:
                 extra = rng.random()
                 if extra < .10 and act != "greet" and (lead := self._pick(act, ["any"], ("lead",))) and not text.startswith(("Okay", "Alright")):
                     text = attach(s.say(lead), text)
-                elif extra > .88 and act not in ("greet", "ask_photo", "close") and (tail := self._pick(act, ["any"], ("tail",))) and not (act == "ask_order" and "number" not in text) and not (tail.text.endswith("?") and text.endswith("?")):
+                elif extra > .88 and act not in ("greet", "ask_photo", "close") and (tail := self._pick(act, ["any"], ("tail",))) and not (act == "ask_order" and ("number" not in text or "email" in text)) and not (tail.text.endswith("?") and text.endswith("?")):
                     text = attach(close_sentence(text), s.say(tail))
         if line is not None and line.slots & {"order_id", "item", "order_date"} and act != "ask_order":
             self.ask_order = False
@@ -1169,7 +1178,7 @@ class _Conversation:
                 continue
             if h.get("subcats") and self.sub not in h["subcats"] or h.get("topics") and not {self.topic, f"policy/{self.why}"} & set(h["topics"]):
                 continue
-            if plants(text) or "{" in text:
+            if plants(text) or "{" in text or act == "ask_order" and "number" not in text:
                 continue
             if (self.denial or self.ask_order) and not self._sober(text) or self.topic in RETURNS and DONE.search(text):
                 continue
@@ -1195,7 +1204,7 @@ class _Conversation:
         if ask == "reason":
             return self.topic == "clash" or not self.explained and not (self.first_problem and "/" in self.first_problem.topic)
         fault = self.first_problem.defect if self.first_problem else None
-        if ask == "part" and (fault in UNBROKEN or fault is not None and words(self.first_problem.text) > 6) or ask in ("every_time", "tried") and fault not in (None, "dead", "leak", "loose_part"):
+        if ask == "part" and (fault in UNBROKEN or self.first_problem is None or words(self.first_problem.text) > 6 or fault is None and not HARM.search(self.first_problem.text)) or ask in ("every_time", "tried") and fault not in (None, "dead", "leak", "loose_part"):
             return False
         if ask in ("where", "now", "use", "before", "every_time", "tried") and (self.b.product["category"] in QUICK or "hard" not in self.customer.holds or ask == "where" and self.facts.get("used") == "no"):
             return False
@@ -1203,7 +1212,7 @@ class _Conversation:
 
     def _establish(self) -> None:
         """The agent knows now which rule applies, and does not ask about it once more."""
-        self.established = True
+        self.established, self.admits = True, False
         self.asked |= {"worn": {"used", "sealed"}, "hygiene": {"used", "sealed"}, "opened_food": {"used", "sealed"}, "customer_damage": {"part", "when", "box", "kind", "used", "sealed"},
                        "incomplete": {"sealed"}}.get(self.why, set())
 
@@ -1347,7 +1356,7 @@ class _Conversation:
         elif act == "vent":
             self.left["vent"] -= 1
             line = self._pick(act, ["denied"]) if self.denial and refused else self._pick(act, [topic, "any"] + (["again"] if topic in ("refund_dispute", "delivery") else []),
-                              where=lambda l: topic in ("late", "delivery") or topic in RETURNS and "delivery" not in l.text or not ODD_VENT.search(l.text), thin=30)
+                              where=lambda l: "send" not in l.text and "project" not in l.text if topic == "delivery" else topic == "late" or topic in RETURNS and "delivery" not in l.text or not ODD_VENT.search(l.text), thin=30)
         elif act == "push_back":
             self.left["push_back"] -= 1
             if due and due[0] == "photo":
@@ -1739,7 +1748,7 @@ KEYBOARD = {"a": "s", "e": "r", "i": "o", "o": "i", "t": "r", "n": "m", "r": "t"
 SMALL = {"the", "a", "to", "it", "is", "I", "of", "for"}  # words that hurried people leave out
 SLIPS = ("known", "drop", "double", "swap", "neighbour", "missing", "corrected")
 MISHEARD = {"your": "you're", "you're": "your", "their": "there", "there": "their", "too": "to", "its": "it's", "whole": "hole", "wait": "weight", "here": "hear",
-            "write": "right", "would": "wood", "we'll": "will", "I'll": "all", "then": "than", "and": "in", "our": "are", "been": "bin", "are": "our", "it's": "its", "one": "won",
+            "write": "right", "would": "wood", "we'll": "will", "then": "than", "and": "in", "our": "are", "been": "bin", "are": "our", "it's": "its", "one": "won",
             "seam": "seem", "by": "buy", "new": "knew", "see": "sea", "hi": "high", "find": "fined", "mail": "male", "sent": "cent", "through": "threw"}
 del MISHEARD["one"]  # this would change a number
 REPEATED = {"I", "it", "the", "a", "and", "so", "we", "my", "you", "that", "is", "but", "to", "in"}
