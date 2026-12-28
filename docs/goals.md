@@ -129,3 +129,6 @@ in 5, if two contestants agree at 0.80. The first dataset had 3,612. No test ord
 - A difference of 0.004 is too small for this test to find. **So if Google clearly wins M1, it is mostly because it reads the tables better, not the conversations.** Whether it can read is question 4, on the hard pairs.
 
 We leave the marks and the shop's share of told clashes as they are. The figure is measured again on the final shop.
+
+**2026-12-28, the final shop.** Built once from seed 1 (commit 7c54a4e), before any test order was sent: 17,000 customers, 15,626 everyday order lines of 4,516 customers, 1,295 pairs of twins (1,036 hard, 322 told by
+photo only, 442 with nothing but old news or other people's problems, 80 told in a refused return) and 9,406 past orders. All 22 rates are in band ([calibration.md](calibration.md)).
