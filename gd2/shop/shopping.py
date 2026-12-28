@@ -433,6 +433,12 @@ def opaque(prefix: str, *parts: Any, length: int = 8) -> str:
     return prefix + "".join("23456789ABCDEFGHJKMNPQRSTVWXYZ"[b % 30] for b in digest[:length])
 
 
+def dents(p: Any) -> bool:
+    """Metal cookware does not crack, it dents."""
+    metal = re.search(r"steel|alumin|copper", p.title, re.IGNORECASE) and not re.search(r"cast iron|enamel", p.title, re.IGNORECASE)
+    return bool(metal) and p.family in ("pan", "pot", "baking_tin", "kettle")
+
+
 def active(c: Circumstance, day: date) -> bool:
     return c.since <= day and (c.until is None or day < c.until)
 
@@ -1103,6 +1109,8 @@ class Shopper:
             return None, ""
         role = choose(rng, PHOTO_ROLE)
         faults = self.world.defects(dict(s.products[i].store), cause) if cause in ("defect", "not_as_described") else []
+        if dents(s.products[i]):  # photos/defects.js would draw a dent for it
+            faults = [x for x in faults if x != "crack"]
         if role != "off" and not subjects and not faults:
             role = "off"
         if role == "off":

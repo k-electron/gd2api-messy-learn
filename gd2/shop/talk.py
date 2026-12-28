@@ -203,7 +203,7 @@ ASKS = {topic: frozenset(names.split()) | {"told"} for topic, names in ASKS.item
 MANAGER = re.compile(r"supervisor|manager|somebody who can", re.IGNORECASE)
 ROUTES = {"matter": 72, "side": 13, "note": 15}  # how a fact comes up, where there is a choice
 SMALL_TALK_ROUTES = {"matter": 13, "side": 46, "note": 41}  # what that comes to for facts, so that the way it is told says nothing
-MATTERS = {"misfit_small", "misfit_large", "exchange", "clash", "regret", "gift", "advice", "not_as_described", "delivery"}  # where a fact about the person can bear on the item
+MATTERS = {"misfit_small", "misfit_large", "exchange", "clash", "regret", "gift", "advice", "not_as_described"}  # where a fact about the person can bear on the item
 ASKED = ("side", "note")
 EITHER_OR = re.compile(r"\bor\b[^.?!]*\?\s*$", re.IGNORECASE)
 YES_NO = re.compile(r"^(no|nope|yes|yeah|yep)\b", re.IGNORECASE)
@@ -670,8 +670,12 @@ class _Conversation:
         s, topic = self.customer, "red_herring" if kind is None else kind + ("/ended" if how == "ended" else "")
         lines = self.bank.index.get(("customer", "give_detail" if kind is None else "give_circumstance", topic, "core"), []) \
             + self.bank.index.get(("customer", "give_detail" if kind is None else "give_circumstance", topic, "whole"), [])
-        matter = self.topic in MATTERS and any(l.placed and l.link in ("matter", None) and s.allows(l) for l in lines)
+        matter = any(l.link in ("matter", None) and self._bears(l) and s.allows(l) for l in lines)
         return {"matter": matter} | {link: any(l.link == link and s.allows(l) for l in lines) for link in ("side", "note")}
+
+    def _bears(self, line: Line) -> bool:
+        """Does it have to do with this product, and with what the talk is about? Short sleeves are no news in a complaint about a zipper."""
+        return line.placed and (self.topic in MATTERS or line.on is not None)
 
     def _place(self, kind: str | None, how: str) -> dict[str, Any]:
         """The way in which something is told that did not cause the return, drawn alike for facts and for small talk."""
@@ -1673,7 +1677,7 @@ class _Conversation:
         if side:
             self.elsewhere = f"side/{kind or 'red_herring'}" + ("/ended" if how == "ended" else "")
         if kind is None:
-            suits = (lambda l: l.link == aside["place"]) if side or note else lambda l: l.link not in ASKED and l.placed
+            suits = (lambda l: l.link == aside["place"]) if side or note else lambda l: l.link not in ASKED and self._bears(l)
             line = self._pick(act, ["red_herring"], ("core", "whole"), suits)
             if line is None and answering:
                 self.due, self.elsewhere = answering, ""
@@ -1688,7 +1692,7 @@ class _Conversation:
             links = (aside["place"],) if side or note else ("reason",) if aside["main"] else ("matter",)
             told = topic in {k for x in b.before or () for k in x.get("told") or ()}
             fits = (lambda l: not l.counted and l.detail < 3) if aside.get("again") else (lambda l: True)
-            line = self._pick(act, [topic], ("core", "whole"), lambda l: l.link in links and fits(l) and (l.placed or l.link != "matter"), 1)
+            line = self._pick(act, [topic], ("core", "whole"), lambda l: l.link in links and fits(l) and (l.link != "matter" or self._bears(l)), 1)
             line = line or self._pick(act, [topic], ("core", "whole"), lambda l: l.link not in ASKED and fits(l), 1) or self._pick(act, [topic])
             if line is None:
                 self._fail(act, (topic,))

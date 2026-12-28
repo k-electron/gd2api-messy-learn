@@ -448,10 +448,10 @@ fit: case|protector|cable|charger|stand|pack|earbuds|lens|bank|grip
 >unsure> f|I would suggest finding out first. The listing says "{detail}".
 *
 = 6\.1 in
->told> "{detail}". The size is right, so if it's an iPhone, you're good.
->told> It says "{detail}". 6.1 matches. Is it an iPhone? Then yes.
->told> s|The listing states "{detail}". The size matches, provided that it is an iPhone.
->told> f|The listing gives "{detail}". The size matches, provided that it is an iPhone.
+>told> "{detail}". The size is right, so if the model's right, too, you're good.
+>told> It says "{detail}". 6.1 matches. If the model matches, too, then yes.
+>told> s|The listing states "{detail}". The size matches, provided that the model does, too.
+>told> f|The listing gives "{detail}". The size matches, provided that the model does, too.
 >unsure> Then have a peek at it when nobody's looking. The page says "{detail}", so you need the size and the kind of plug.
 >unsure> I'd find out first. It says "{detail}", and with these it either fits or it doesn't.
 >unsure> s|I would recommend checking the model first. The listing states "{detail}".
@@ -706,7 +706,7 @@ fit: tv|stick|remote|soundbar|projector
 ? f|The remote control of my new {item} does not respond. What do you suggest?
 ? e|The remote of the {item} does nothing. What I do?
 ? c|I've pointed the {item} remote at everything but the dog. Nothing. Is there a trick?
-< Did you pull the little plastic tab out of the battery slot?
+< Did you pull the little pull tab out of the battery slot?
 < Are fresh batteries in, and the plus and minus the right way around?
 < s|Have you already replaced the batteries?
 < f|May I ask whether the batteries have been checked?

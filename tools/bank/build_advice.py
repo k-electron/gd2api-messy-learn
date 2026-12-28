@@ -214,7 +214,7 @@ def ends_for(name):
 def plain(t):
     """Conclusions read stiffly when each begins or ends the same way."""
     if t.startswith('So ') and not re.match(r'So (none|as|less|not|better|for|with|within|metal|wood)\b',t) and R.random()<.6: t=re.sub(r'^<(.)([^|>]*)\|(.)',lambda m:f'<{m[1].upper()}{m[2]}|{m[3].upper()}',t[3:]) if t[3]=='<' else t[3].upper()+t[4:]
-    if 'therefore' in t and R.random()<.7: t=re.sub(r' therefore\b','',t)
+    if 'therefore' in t and R.random()<.7: t=re.sub(r',? therefore\b','',t)
     if t.endswith(', then.') and R.random()<.6: t=t[:-7]+'.'
     return t
 def concluded(p,b,lines):

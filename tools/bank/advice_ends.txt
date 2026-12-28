@@ -28,11 +28,11 @@ s|One person can lift this with both hands.
 f|One person can manage that, preferably with both hands.
 [(?<![\d.,])[3-5]\d(\.\d+)? lb]
 That's a lot for one person, so clear the way first.
-You can move that alone, but not up a lot of stairs.
+You can move that alone, but you won't enjoy it.
 That's about a full suitcase, or more.
 Better to have somebody hold the door.
 w|Please don't be a hero, get somebody to help.
-b|Heavy. Get help on the stairs.
+b|Heavy. Lift with two if you can.
 s|We suggest a second person for carrying it.
 f|I would suggest a second person for the carrying.
 [(?<![\d.,])([6-9]\d|\d{3,})(\.\d+)? lb]
@@ -81,9 +81,9 @@ f|That is about the level of a conversation.
 [(?<!\d)(6[5-9]|7\d) dB]
 That's louder than talking, so you'd turn the TV up.
 You'll have to raise your voice next to it.
-I wouldn't run it while somebody's asleep in the next room.
+You'd hear that in the next room.
 So not the thing for a phone call.
-w|So maybe not during the baby's nap.
+w|So you'll hear it when it's on.
 b|Louder than talking.
 s|This is louder than a normal conversation.
 f|One would have to raise one's voice beside it.
@@ -137,7 +137,7 @@ s|Tools are not needed.
 f|No tools are necessary.
 [drill|studs]
 So you'll need a drill for that.
-If you don't own a drill, borrow one first.
+Mark the holes first, then drill.
 So it's not a job for tape and good luck.
 b|You need a drill.
 s|A drill is needed.
@@ -151,12 +151,12 @@ b|Plan some time for it.
 s|Please plan enough time for it.
 f|I would set aside some time for it.
 [(\d\d) minutes]
-So you can do that in one evening.
+So you can do that in an evening.
 So that's not too bad.
 You'd be done before dinner.
 b|That's quick.
-s|This can be done in one evening.
-f|That can be done in one evening.
+s|This can be done in an evening.
+f|That can be done in an evening.
 [assembly required]
 So there's some work before you can use <it|them>.
 So <it doesn't|they don't> come ready to use.
@@ -261,11 +261,11 @@ b|That's how much you get.
 s|You can compare this with what you use now.
 f|You may compare that with what you use now.
 [(text|menu|number|digits)]
-So look at the pictures with your own glasses on, so to speak.
-If small print is a problem for you, think about that one.
-b|Keep that in mind if you read with glasses.
-s|Please consider this if small print is difficult for you.
-f|Please bear that in mind if small print troubles you.
+So don't expect much of a picture on there.
+That's a small one.
+b|Small.
+s|It is rather small.
+f|It is rather small.
 [\d ?(in|mm|ft|cm)]
 Get a ruler and hold it up, that tells you more than the photo.
 On a ruler you'll see right away if that's big enough.
@@ -323,9 +323,9 @@ b|Be gentle with it.
 s|Please do not use anything stronger.
 f|I would not use anything stronger.
 % shape:noscent
-So <it won't|they won't> get in the way of your perfume.
+So there's nothing to smell, going by that.
 So you shouldn't smell much of anything.
-If strong smells bother you, that's a good sign.
+There's nothing added, going by that.
 w|So nobody in the house will notice.
 b|No scent.
 s|<It is|They are> therefore not scented.
@@ -339,8 +339,8 @@ s|<It is|They are> therefore not scented.
 f|<It is|They are> therefore not scented.
 [strong|chemical|ammonia|medicin]
 So you'll notice it. I'd open a window.
-If you don't like strong smells, I'd look at another one.
-So that's not one for a sensitive nose.
+You'd notice that one in the room.
+So you'd notice that.
 b|You'll smell it.
 s|A noticeable smell is therefore to be expected.
 f|One should therefore expect to notice it.
@@ -360,10 +360,9 @@ f|It is therefore not strong.
 If you like that, you'll be happy with <it|them>.
 So if that's not your thing, better to pick another one.
 How strong, they don't say.
-If somebody in the house can't stand that, take a different one.
 w|I like the sound of that, but it's your nose that counts.
 b|If you don't like that, pick another one.
-s|If you do not care for this scent, we suggest another product.
+s|It is noticeable when the product is used.
 f|If that is not to your taste, I would choose another.
 % shape:players shape:minutes gp/players gp/long
 [(for|^) ?2 players]
@@ -427,7 +426,7 @@ f|You may compare that with other models.
 % shape:ageyears shape:agerange */age toy/age school/age gp/age fic/age
 [not (for|under)|choking|small parts]
 So not for a little one who still puts things in the mouth.
-If there's a baby in the house, I'd keep that one away.
+They mean small children by that.
 b|Not for the little ones.
 s|It is not suitable for small children.
 f|It is not suitable for small children.
@@ -437,7 +436,7 @@ b|Not for a kid.
 s|We do not suggest it for children.
 f|I would not give it to a child.
 [infant|months|birth]
-So go by how old the baby is right now.
+So it's the age that decides.
 Count the months, and you'll know.
 b|Go by the age.
 s|Please compare this with the child's age.
@@ -477,7 +476,7 @@ b|That's long.
 s|It therefore needs charging only rarely.
 f|One would rarely need to charge it.
 [(?<!\d)[5-9] days]
-So pick one evening in the week for it.
+So pick an evening in the week for it.
 So a few times a month, more or less.
 b|Weekly, about.
 s|Please plan to charge it regularly.
@@ -502,7 +501,7 @@ s|Please charge it fully before the first use.
 f|I would charge it fully before the first use.
 % cloth/material shoe/upper run/tights knit/warm
 [wool|cashmere|mohair|alpaca]
-So if wool scratches you, think twice.
+So wash that one cold, or it comes out a size smaller.
 So that's a warm one, and it wants gentle washing.
 b|Warm, that one.
 s|This is a warm material.
@@ -543,11 +542,11 @@ So if you've got something like that in your closet, you know how it feels.
 If that's not for you, there's your answer.
 So now you know what you'd have on.
 b|That's all of it.
-s|Please consider this if you avoid certain materials.
-f|You may wish to consider that if you avoid certain materials.
+s|No other material is listed.
+f|No other material is listed.
 % bed/made bed/feel under/warm
 [wool|cashmere|mohair|alpaca]
-So if wool scratches you, think twice.
+So wash that one cold, or it comes out a size smaller.
 So that's a warm one, and it wants gentle washing.
 b|Warm, that one.
 s|This is a warm material.
@@ -577,10 +576,10 @@ s|Linen is light and wrinkles easily.
 f|Linen is light, and it does crease.
 [down|fleece|flannel|plush|gel|cool|warm|foam]
 So you can guess what it's like at night.
-So it depends on whether you sleep hot or cold.
-b|Depends how you sleep.
-s|Please consider whether you sleep warm or cold.
-f|It depends upon whether one sleeps warm or cold.
+So that's how it feels, going by their words.
+b|That's the feel of it.
+s|This describes how it feels.
+f|That is how it feels, by their account.
 [cotton]
 So it breathes, and there's nothing fancy about it.
 So that's easy on the skin for most people.
@@ -594,14 +593,19 @@ So if you've got something like that in your closet, you know how it feels.
 If that's not for you, there's your answer.
 So now you know what you'd have on.
 b|That's all of it.
-s|Please consider this if you avoid certain materials.
-f|You may wish to consider that if you avoid certain materials.
+s|No other material is listed.
+f|No other material is listed.
 % */made */material bag/tough mus/wood aid/material wear/band team/made str2/made yoga/made off/paper car/made jew/material
+[no latex|latex[- ]free|without latex]
+So there isn't any in it.
+b|None in it.
+s|It contains none.
+f|It contains none, then.
 [latex]
-If anybody in the house reacts to latex, read that twice.
-b|Check that if latex is a problem.
-s|Please note this in case of a latex allergy.
-f|Please note that if latex is a concern.
+So it stretches, and it wants to stay out of the sun.
+b|Stretchy. Keep it out of the sun.
+s|Please keep it out of the sun.
+f|I would keep it out of the sun.
 [glass|ceramic|stoneware|porcelain|marble]
 So don't drop <it|them>.
 So <that's|those are> breakable.
@@ -643,7 +647,7 @@ So it's a synthetic, nothing natural.
 So it's not going to rust.
 b|Synthetic.
 s|It is therefore a synthetic material.
-f|It is a synthetic material, therefore.
+f|It is a synthetic material, then.
 [cotton|linen|wool|canvas|leather|suede|velvet|jute|seagrass|rattan|rope]
 So that's a natural one, and it likes to stay dry.
 b|Keep it dry.
@@ -651,35 +655,38 @@ s|Please keep it dry.
 f|I would keep it dry.
 [.]
 If that's what you want, you're set.
-So if there's something in there you avoid, now you know.
+So that's the whole list, as far as I can see.
 b|That's the whole list.
-s|Please check this if you avoid certain materials.
-f|You may wish to check that if you avoid certain materials.
+s|No other material is listed.
+f|No other material is listed.
 % */inside pet/taste snack/inside pan/inside skin/inside vit/inside oral/inside diaper/inside bird/inside
+[no nuts|nut[- ]free|gluten[- ]free|no gluten|dairy[- ]free|no milk|\bfree from]
+So that's what's not in it.
+b|None in it.
+s|It is therefore made without that.
+f|It is made without that, then.
 [milk|wheat|soy|peanut|almond|nut|egg|gluten|cashew|pecan]
-So if anybody has an allergy, that's the line to read.
-If that's something you can't have, leave this one.
-So keep it away from anybody with an allergy.
-w|So please check that if there's an allergy in the family.
-b|Check that if you've got allergies.
-s|Please note this in case of an allergy.
-f|Please note that in the case of an allergy.
+So that's in there for sure.
+So it's in there, or it could be.
+w|So that's in there, and they say so.
+b|It's in there.
+s|The rest is on the package.
+f|The rest is on the package.
 [gelatin|lanolin|collagen|beef]
 So that comes from animals, in case that matters to you.
 b|Comes from animals.
 s|Please note that this is of animal origin.
 f|Please note that this is of animal origin.
 [retinol|acid|vitamin C]
-So start slow and see how your skin likes it.
+So start with a little.
 Try it on a small spot first.
 b|Start slow.
 s|We suggest trying a small amount first.
 f|I would try a small amount first.
 [.]
-If there's something in there you avoid, now you know.
+That's what they list, and nothing else.
 The full list is on the back of the package.
-If you've got an allergy, wait for the package and read the back before you open it.
-b|If you avoid any of that, skip it.
+b|That's what's in it.
 s|The complete list is printed on the package.
 f|The complete list is printed on the package.
 % */set */include */box */kit hair/tools oral/heads audio/box mus/box fish/set golf/set craft/need craft/much bag/fit party/extra game/include phone/box
@@ -764,10 +771,10 @@ b|No phone needed.
 s|A phone is not required.
 f|It does not need a phone, then.
 [in many cars]
-Many isn't all of them, though, so measure your back seat.
+Many isn't all of them, though, so measure yours.
 b|Many isn't all. Measure.
-s|Please measure your back seat, as this does not cover every car.
-f|I would measure the back seat, as that does not cover every car.
+s|Please measure your car, as this does not cover every model.
+f|I would measure the car, as that does not cover every model.
 [rechargeable]
 So you'd charge it between games.
 b|You charge it.
@@ -1028,7 +1035,7 @@ b|Check it with your site's rules.
 s|Please compare this with the rules at your site.
 f|I would compare that with the rules at your place of work.
 % shoe/heel
-So you know if your feet are good for an evening of that.
+So look at a pair you own, and compare.
 Put a pair you own next to a ruler and compare.
 b|Compare it with a pair you own.
 s|Please compare this with a pair you own.
@@ -1227,12 +1234,12 @@ s|Please compare this with what you use now.
 f|You may compare that with what you use now.
 % game/feel
 [small]
-So better for small hands than for big ones.
-b|Small hands.
-s|It is therefore made for smaller hands.
-f|It is made for smaller hands, then.
+So that's a small one to hold.
+b|Small.
+s|It is therefore on the small side.
+f|It is on the small side, then.
 [large|full-size]
-So that's for bigger hands.
+So that's a big one to hold.
 b|Big hands.
 s|It is therefore made for larger hands.
 f|It is made for larger hands, then.
@@ -1291,7 +1298,7 @@ s|No tools are needed.
 f|You need no tools for it.
 [drill|bolts|studs]
 So you'll need a drill, and it leaves holes.
-If you rent, ask your landlord first.
+The holes stay when you take it down.
 b|You need a drill.
 s|A drill is therefore needed.
 f|A drill is needed, then.
@@ -1345,7 +1352,6 @@ s|It is therefore meant for oily skin.
 f|It is meant for oily skin, then.
 [.]
 So if that sounds like you, go ahead.
-If you react easily, try a small spot first.
 b|If that's you, fine.
 s|Please try a small amount first.
 f|I would try a small amount first.
@@ -1506,7 +1512,7 @@ s|Please ask your doctor whether this amount is right for you.
 f|I would ask your doctor whether that amount suits you.
 % vit/size
 [large]
-So if big ones get stuck, take something else.
+So count on a big one.
 b|Big ones.
 s|They are therefore rather large.
 f|They are rather large, then.
@@ -1628,10 +1634,10 @@ s|The light can therefore be dimmed.
 f|The light can be dimmed, then.
 % furn/boxes
 [one piece|assembled|does not come apart|one crate]
-So measure your door and your stairs first.
+So it has to get through the door like that. Measure first.
 b|Measure your door.
-s|Please measure your doors and stairs first.
-f|I would measure the doors and stairs first.
+s|Please measure your doors first.
+f|I would measure the doors first.
 [.]
 So it should get through the door without much trouble.
 b|Gets through the door.
@@ -1650,7 +1656,7 @@ s|Please compare this with your needs.
 f|You may compare that with your needs.
 % party/break
 [glass|breakable|fragile]
-So yes, keep it away from kids and tails.
+So yes, if you drop it, that's it.
 b|So yes.
 s|Please handle it with care.
 f|It should be handled with care.
@@ -1687,10 +1693,10 @@ s|Please compare this with your floor space.
 f|You may compare that with your floor space.
 % vac/hold
 [must|foot]
-So if your hands get tired, think about that.
+So you hold it down the whole time.
 b|That's how it works.
-s|Please consider this if your hands tire easily.
-f|Please consider that if your hands tire easily.
+s|It must be held down during use.
+f|One has to hold it down the whole time.
 [.]
 So you don't have to squeeze the whole time.
 b|No holding.
@@ -1708,10 +1714,10 @@ s|It is not meant for other models or uses.
 f|It is not meant for other uses.
 % tea/strong
 [caffeine]
-So if you're sensitive to that, not after lunch.
+So it'll wake you up.
 b|Not late in the day.
-s|Please consider this if you are sensitive to caffeine.
-f|Please consider that if caffeine troubles you.
+s|It will keep you awake.
+f|It will keep you awake, then.
 [dark|full bodied|strong]
 So that's a strong one.
 b|Strong.
@@ -1781,16 +1787,16 @@ s|This is therefore a possible next book.
 f|That would be a possible next book, then.
 % book/type
 [large|generous|big]
-So you should be fine without the strong glasses.
+So it's easy to read.
 b|Easy to read.
 s|It is therefore easy to read.
 f|It should be easy to read, then.
 [small|tiny|mass]
-So have your glasses and a good lamp ready.
-If you get tired of small print, look for a large print one.
-b|Small. Get your glasses.
-s|Please consider this if small print is difficult for you.
-f|Please bear that in mind if small print tires you.
+So have a good lamp ready.
+It's small, and there's no way around it.
+b|Small.
+s|It is rather small.
+f|The type is small.
 [.]
 So that's all they say about the print.
 b|That's all it says.
@@ -2119,12 +2125,12 @@ s|Please do not rub the inside.
 f|I would not rub the inside.
 % yoga/thick
 [1/2]
-So that's a thick one, easy on the knees.
+So that's a thick one, and soft.
 b|Thick.
 s|It is therefore rather thick.
 f|It is rather thick, then.
 [.]
-If your knees need more than that, put a towel under them.
+A towel under it helps if that's too thin.
 b|Not thick.
 s|It is therefore of normal thickness.
 f|It is of ordinary thickness, then.
@@ -2155,10 +2161,10 @@ f|I would check your own model before ordering.
 [chicken|beef|turkey|tuna|salmon|duck|lamb|fish|egg|barley|rice|corn|wheat|malt]
 So if yours has trouble with any of that, leave this one.
 So look at the bag you've got now and see if that's the same.
-If yours is allergic to something, check the back of the bag, too.
+The full list is on the bag.
 b|Check it against the bag you've got now.
-s|Please note this if your pet has an allergy.
-f|Please note that if your pet has an allergy.
+s|The full list is on the package.
+f|The full list is on the package.
 [.]
 If yours takes any medicine, ask the vet first.
 The full list is on the package.
@@ -2178,16 +2184,16 @@ s|Please measure your trunk first.
 f|I would measure the trunk first.
 % shoe/width
 [wide|\dE\b|roomy|loose]
-So if regular ones pinch, that's the one to try.
+So there's more room than in a regular one.
 So there's room in the front.
 b|Wide.
 s|They are therefore wider than usual.
 f|They are wider than usual, then.
 [narrow|slim|snug|\(2A\)|sleek]
-So if your feet are wide, these will pinch.
-b|Not for wide feet.
-s|They are therefore not suitable for wide feet.
-f|They are not suited to wide feet, then.
+So there's not much room in there.
+b|Not much room.
+s|They are therefore cut close.
+f|They are cut close, then.
 [.]
 So that's the normal width. If those usually fit you, you're fine.
 b|Normal width.
@@ -2228,10 +2234,10 @@ b|That's a whole evening.
 s|Please plan an evening for it.
 f|I would set aside an evening for it.
 [minutes]
-So you can fit two in one evening, if the first one ends well.
-b|You can play twice in one evening.
-s|Two games fit into one evening.
-f|You could play twice in one evening.
+So you can fit two in an evening, if the first one ends well.
+b|You can play twice in an evening.
+s|Two games fit into an evening.
+f|You could play twice in an evening.
 [.]
 How long that takes depends on who's playing.
 b|Depends on who's playing.

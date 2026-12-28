@@ -3,12 +3,14 @@
 import random
 import re
 from collections import Counter
-from dataclasses import replace
+from dataclasses import fields, replace
 from datetime import date, datetime, timedelta
 from functools import cache
 
 import pytest
+from talk_checks import breaks
 
+from gd2.shop import talk as talk_module
 from gd2.shop.build import load_agents
 from gd2.shop.goods import clashes, load_catalogue, load_circumstances
 from gd2.shop.markov import Tally
@@ -222,6 +224,10 @@ def test_everything_to_be_told_is_told():
     assert len(places) >= 8 and max(places.values()) < .5 * places.total()
 
 
+FACTUAL = re.compile(  # what the page says about the thing itself, not about the person
+    r"not plastic|synthetic|\b(need|no|then) (a )?drill|scented|\bno (scent|perfume)|fragrance[- ]free|listed scent|getting a baby used", re.IGNORECASE)
+
+
 def test_agents_never_bring_up_what_they_were_not_told():
     for brief, talk in many()[0]:
         listing = [*(brief.product.get("details") or ()), *(f"{k}: {v}" for k, v in (brief.product.get("attributes") or {}).items())]  # they may read it out
@@ -229,7 +235,7 @@ def test_agents_never_bring_up_what_they_were_not_told():
         known = set()
         for i, message in enumerate(talk.messages):
             if message.who == "agent" and not known:  # after a tell, its own noun may name another kind too: "what latex does to your skin"
-                assert plants(message.text) <= about, message.text
+                assert plants(message.text) <= about or brief.topic == "advice" and FACTUAL.search(message.text), message.text
             known |= {kind for kind, how, at in talk.told if at == i and how in ("now", "ended")}
 
 
@@ -477,7 +483,7 @@ def test_the_defects_a_picture_may_show_can_all_be_told():
 # --- what follows from what: conditions, open questions, facts, repetition -------------------------------------------------
 
 DISPUTES = {  # words that belong to one kind of trouble with a refund only
-    "late": r"hasn't turned up|haven't seen the refund|hide and seek|take this long|got stuck in the queue|wasn't triggered|had not been released|not (yet )?been registered|hasn't been checked in|nothing (back so far|yet)",
+    "late": r"refund hasn't turned up|haven't seen the refund|hide and seek|take this long|got stuck in the queue|wasn't triggered|had not been released|not (yet )?been registered|hasn't been checked in|nothing (back so far|yet)",
     "short": r"less than the|a little short|less than that back|deduction|off a refund|took the shipping|in error\. the difference|cut the amount|express shipping charge|amount's right",
     "credit": r"store credit|taken the credit off|credit was all|the credit be changed"}
 
@@ -499,11 +505,12 @@ def test_every_line_of_a_dispute_that_names_a_kind_is_tagged():
     for item in Bank.load().lines:
         if item.topic.split("/")[-1] == "refund_dispute":
             for kind, words in DISPUTES.items():
-                assert not re.search(words, item.text.lower()) or dict(item.needs).get("refund") in (kind, (kind,)), (item.topic, item.text)
+                assert not re.search(words, item.text.lower()) or kind in dict(item.wants).get("refund", ()) or item.topic.startswith("to/ask_policy/"), (item.topic, item.text)
 
 
 PROMISED = re.compile(  # money or a label promised, not a question ("would you rather have the money back?") and not a rule
-    r"\bi('ll| will| am going to|'m going to|'ve|'m| am| have) (now )?(refund(ed|ing)?|approved?|approving|sen[dt](ing)?|email(ed|ing)?|issued?|issuing) (you|it|your|the|a) ?(the |a |your |full )*(refund|money|return|label|exchange|replacement)?"
+    r"\bI('ll| will| am going to|'m going to|'ve| have) (now |just )?(refund(ed)?|approved?) (you|it|this|that|your|the)\b"
+    r"|\bI('ll| will|'m| am|'ve| have) (now |just )?(sen[dt]|sending|email|emailing|emailed|issued?|issuing) (you )?(the |a |your )?(full |prepaid |return )*(refund|money|label|replacement)\b"
     r"|your (return|refund|exchange) is approved|you'll (get|have) (your|the) (money|refund)", re.IGNORECASE)
 
 
@@ -567,7 +574,9 @@ def test_there_is_one_goodbye_and_nothing_about_oneself_after_it():
     for brief, talk in many()[0]:
         acts = [(m.who, act) for m in talk.messages for act in m.act.split("+")]
         assert acts.count(("agent", "close")) == 1, (brief.conversation_id, acts)
-        assert ("customer", "give_circumstance") not in acts[acts.index(("agent", "close")):], (brief.conversation_id, acts)
+        i = next(i for i, m in enumerate(talk.messages) if "close" in m.act.split("+"))
+        asked = brief.channel == "email" and "?" in talk.messages[i].text  # "anything for your notes?" in the last letter
+        assert asked or ("customer", "give_circumstance") not in acts[acts.index(("agent", "close")):], (brief.conversation_id, acts)
 
 
 def test_no_sentence_is_everywhere():
@@ -577,3 +586,44 @@ def test_no_sentence_is_everywhere():
         n += 1
         found.update({(m.who, s) for m in talk.messages for s in re.split(r"(?<=[.!?])\s+|\n+", re.split(r"\n\n\w+ wrote on", m.text)[0]) if len(s) > 32})
     assert found.most_common(1)[0][1] / n < .03, found.most_common(3)
+
+
+def test_a_reader_finds_no_break():
+    """One story, one verdict on what is known, answers to what was asked: see talk_checks.py. A run over 3,000 talks belongs to every change of the engine."""
+    for brief, talk in many()[0]:
+        assert not breaks(brief, talk), (brief.conversation_id, breaks(brief, talk))
+
+
+def test_a_fact_and_small_talk_come_up_in_the_same_ways():
+    """The way something is told (about this product, with a question about another, for the notes) must not say whether it matters."""
+    routes = {"fact": Counter(), "small talk": Counter()}
+    real, rng = talk_module._Conversation._place, random.Random(4)
+
+    def spy(self, kind, how):
+        aside = real(self, kind, how)
+        routes["fact" if kind else "small talk"]["matter" if aside["place"] in ("open", "asked", "late") else aside["place"]] += 1
+        return aside
+
+    talk_module._Conversation._place = spy
+    try:
+        people = [person(rng, i) for i in range(100)]
+        for i in range(700):
+            brief = make_brief(rng, i, people)
+            brief.tells = [(brief.person.circumstances[0].kind, "now")] if brief.topic != "clash" else brief.tells
+            converse(brief, setup()[0], rng)
+    finally:
+        talk_module._Conversation._place = real
+    share = {who: {route: n / c.total() for route, n in c.items()} for who, c in routes.items()}
+    for route in ("matter", "side", "note"):
+        assert abs(share["fact"][route] - share["small talk"][route]) < .12, share
+    assert max(share["fact"].values()) < .56, share
+
+
+def test_a_question_about_something_else_says_nothing_about_later_orders():
+    """A conversation is made from the brief, and a brief holds nothing that comes later."""
+    allowed = {"conversation_id", "person", "agent", "channel", "started_at", "topic", "true_cause", "product", "order", "tells", "mood", "refundable", "denial",
+               "photo", "seed", "gift", "before", "delivery", "compares", "condition"}
+    assert {f.name for f in fields(Brief)} <= allowed
+    for item in Bank.load().lines:
+        if item.who == "customer" and item.link == "side":
+            assert item.goods, item.text

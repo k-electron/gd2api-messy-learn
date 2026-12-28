@@ -14,6 +14,7 @@ from gd2.shop.shopping import (
     Shopper,
     cause_weights,
     chance,
+    dents,
     return_terms,
 )
 from gd2.shop.types import CAUSES, REASON_CODES
@@ -202,3 +203,10 @@ def test_region_is_that_of_the_day_the_account_was_opened():
     before, after = person.account_opened.replace(year=2005), person.account_opened.replace(year=2026, month=12)
     person.demography |= {"region": "West", "homes": [{"from": before, "region": "Midwest"}, {"from": after, "region": "West"}]}
     assert Shopper(person, world).h.customer["region"] == "Midwest"
+
+
+def test_metal_pans_do_not_crack_in_photos():
+    product = lambda title, family: type("P", (), {"title": title, "family": family})  # noqa: E731
+    assert dents(product("Aluminum Skillet Set, 3 Pieces", "pan"))
+    assert not dents(product("Enameled Steel Saucepan, 2.5 qt", "pot"))
+    assert not dents(product("Stainless Steel Shelf", "shelf"))

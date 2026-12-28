@@ -103,7 +103,7 @@
 {"who": "agent", "act": "do", "topic": "delivery", "path": "late", "part": "whole", "detail": 1, "text": "One or two days. Express fee goes back to you if you paid it.", "voices": ["brisk"]}
 {"who": "agent", "act": "do", "topic": "delivery", "path": "late", "part": "whole", "detail": 1, "text": "Should be there tomorrow. If not, write back.", "voices": ["brisk"]}
 {"who": "agent", "act": "do", "topic": "delivery", "path": "late", "part": "whole", "detail": 2, "text": "Two days, most likely. I'd love to give you an hour, but they don't give me one either.", "voices": ["weary"]}
-{"who": "agent", "act": "do", "topic": "delivery", "path": "late", "part": "whole", "detail": 3, "text": "From that hub it's normally one night to {city}, then the local truck. So tomorrow or the day after.", "voices": ["expert"]}
+{"who": "agent", "act": "do", "topic": "delivery", "path": "late", "part": "whole", "detail": 3, "text": "From that hub it's normally a night to {city}, then the local truck. So tomorrow or the day after.", "voices": ["expert"]}
 {"who": "agent", "act": "do", "topic": "delivery", "path": "late", "part": "whole", "detail": 2, "text": "Please allow two more days. If you paid for express shipping, that charge will be returned.", "voices": ["scripted"]}
 {"who": "agent", "act": "do", "topic": "delivery", "path": "late", "part": "whole", "detail": 3, "text": "The package should arrive within two days. If it does not, please contact us again and we will follow up with the carrier.", "voices": ["scripted"]}
 {"who": "agent", "act": "do", "topic": "delivery", "path": "late", "part": "whole", "detail": 3, "text": "I would expect it within two days. Any express charge will be returned to you, as the date was missed.", "voices": ["formal"]}
