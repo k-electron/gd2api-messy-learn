@@ -103,3 +103,11 @@ def test_photos_can_be_rendered_from_the_files_alone(built, monkeypatch):
     monkeypatch.setattr(build.camera, "render", lambda scenes, folder, workers, resume: asked.extend(scenes))
     assert build.render(one, say=lambda _: None) == len(result["scenes"])
     assert asked == result["scenes"]
+
+
+def test_the_real_shop_can_be_built(tmp_path):
+    """With the real catalogue, agents and phrases: a small one, from the command line's own parts."""
+    assert len(build.load_agents()) >= 5
+    result = build.build(build.trial_people(40, seed=9), tmp_path, processes=1, say=lambda _: None)
+    assert len(result["histories"]) == 40
+    assert (tmp_path / "hidden" / "truth.jsonl").exists()
