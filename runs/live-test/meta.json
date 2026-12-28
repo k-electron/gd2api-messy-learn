@@ -1,0 +1,26 @@
+{
+  "model": "gemini-decision-2",
+  "mock": false,
+  "started": 1798480354.6614075,
+  "updated": 1798480367.534675,
+  "finished": null,
+  "planned_items": 43868,
+  "answered": 7,
+  "blocked": 0,
+  "errors": 0,
+  "stopped_early": null,
+  "requests_sent": 7,
+  "answers_from_cache": 0,
+  "input_tokens": 47212,
+  "input_tokens_by_modality": {
+    "text": 46672,
+    "image": 540
+  },
+  "recipe": {
+    "past": false,
+    "conditions": null,
+    "limit": null,
+    "tables_share": null,
+    "store": null
+  }
+}
