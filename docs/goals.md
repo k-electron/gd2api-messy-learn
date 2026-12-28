@@ -183,5 +183,7 @@ twin orders. No mark changes.
 - **Question 6, how to read it.** The mark stays. On the 179 pairs, picture statistics such as colour and contrast get 58% to 61% without any understanding, and the two outward signs 70%. Somebody who learned from the hidden answers how to weigh
   signs and statistics would get 78%. Google never sees those answers, so 70% stays the line above which we say that it understood the pictures, and the 78% is shown next to it.
 - **A flaw in our shop:** in 269 of 2,044 circumstance photos (13%) the customer's words describe another view than the picture, for example "the hem when I stand up" with a photo of sleeves. The circumstance shown is still the right one, and the
-  flaw favours neither side of a pair (49.7% +-3.7). It touches 48 of the 179 pairs. The store stays as it is, because new wording would void every check made on it. Question 6 is also shown without these 48 pairs; the verdict stays on all 179.
+  flaw favours neither side of a pair (49.7% +-3.7). In 48 of the 179 pairs it
+  touches the latest such photo of either customer, in 53 any of them ([list](reviews/mismatched-photos.json)). Google sees them all, so question 6 is also shown without the 53 pairs, on the 126 that remain. The verdict stays on all 179.
+  The store stays as it is, because new wording would void every check made on it.
 - **What question 6 can't show:** the pictures are rendered scenes that follow few patterns. A good result means that Google recognises these scenes, not that it would do as well on real customers' photos.

@@ -189,6 +189,8 @@ drawn much alike. A good result in question 6 shows that Google recognises these
   - "Me with my arm out", but it shows trouser legs that are too short: 27 of 174. Example: `PKSGY5BZCPE`.
   - "Me with one on", but the thing lies on a bed: all 115.
   - It favours neither side (49.7% ± 3.7) and touches 48 of the 179 pairs. It makes question 6 a little harder for Google and looks careless to a reader.
+  - **The list:** [mismatched-photos.json](mismatched-photos.json), written by `tools/mismatched_photos.py`. It holds the rule, the 269 photos and the pairs by `twin_id`, so that question 6 can also be shown without them.
+    `pairs` are the 48 in which the latest circumstance photo of either customer is mismatched. `pairs_any_photo` are the 53 in which any of their circumstance photos is.
   - The remedy is in the words, not the photos. But changing sentences changes the store, and with it every check made on it. I would leave it and say so.
 - Smaller things: the wool label also lies beside a down parka (`P82E9FJZJ9W`). "The elastic is unraveling" goes with a frayed shirt hem (`PNTXXDGFFPF`). Plaid boxers are plain orange (`P799CB4ZDDB`).
 
