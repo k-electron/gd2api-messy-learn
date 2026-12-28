@@ -71,22 +71,24 @@ function dryTest(spec, R) {
 function phoneSays(text) {
   const face = print(7.2, 14.6, 60, (g, w, h) => {
     g.fillStyle = '#f6f7f9'; g.fillRect(0, 0, w, h); g.fillStyle = '#22262c'; words(g, '10:24', w * 0.1, h * 0.03, w * 0.4, h * 0.04); g.strokeStyle = '#c8322b'; g.lineWidth = w * 0.045; g.beginPath(); g.arc(w / 2, h * 0.3, w * 0.22, 0, 7); g.moveTo(w * 0.36, h * 0.23); g.lineTo(w * 0.64, h * 0.37); g.stroke();
-    g.fillStyle = '#c8322b'; words(g, text, w / 2, h * 0.5, w * 0.7, h * 0.042, { align: 'center', lines: 2, weight: 'normal' }); g.fillStyle = '#2f6fd0'; g.fillRect(w * 0.15, h * 0.8, w * 0.7, h * 0.09); g.fillStyle = '#fff'; words(g, 'TRY AGAIN', w / 2, h * 0.825, w * 0.6, h * 0.045, { align: 'center' });
+    g.fillStyle = '#3a3f46'; words(g, text, w / 2, h * 0.5, w * 0.7, h * 0.05, { align: 'center', lines: 2, weight: 'normal' }); g.fillStyle = '#2f6fd0'; g.fillRect(w * 0.15, h * 0.8, w * 0.7, h * 0.09); g.fillStyle = '#fff'; words(g, 'OK', w / 2, h * 0.825, w * 0.6, h * 0.045, { align: 'center' });
   }, { pos: [0, 7.8, 0.43], kind: 'gloss', glow: 0.9 });
   return group(put(group(box(7.8, 15.6, 0.8, mat('gloss', '#1c1e22'), [0, 7.8, 0], 0.4), face), [0, 0.8, 0], [-0.42, 0, 0]), box(6, 1, 6, mat('plastic', '#d8d6d0'), [0, 0.5, -1.4], 0.4), box(4, 7, 0.8, mat('plastic', '#d8d6d0'), [0, 4, -3], 0.3));
 }
 const burntMatch = (R) => group(rod([-2.4, 0.2, 0], [1.1, 0.2, 0], 0.16, mat('wood', '#dcc093')), rod([1.1, 0.2, 0], [2.4, 0.35, R.u(-0.3, 0.3)], 0.15, mat('matte', '#1c1917')), ball(0.28, mat('matte', '#0f0d0c'), [2.4, 0.38, 0]));
 
+/** Things as they lie in a new pack: a white carton, a kraft carton, a bag, a wrapped block. */
+const packed = (kind, x, z) => kind === 0 ? [box(8, 5, 7.4, mat('paper', '#f1efe9'), [x, 3.4, z], 0.2), box(1.6, 0.06, 7.4, mat('paper', '#cfcabd'), [x, 5.93, z], 0.02)] : kind === 1 ? [box(8.2, 4.4, 7.6, mat('cardboard', '#b8935f'), [x, 3.1, z], 0.2), box(8.2, 0.06, 1.5, mat('satin', '#d9c49a'), [x, 5.33, z], 0.02)] : kind === 2 ? [blob([{ ell: [x, 3.2, z], s: [4.1, 2.6, 3.8] }, { box: [x, 5.2, z - 2.4], s: [3.4, 0.5, 0.8], r: 0.3, k: 1.2 }], mat('foil', '#c9ccd0'), { res: 34 })] : [box(7.6, 4.6, 7, mat('satin', '#8f959c'), [x, 3.2, z], 1.2), box(7.9, 0.5, 1.2, mat('paper', '#e9e5da'), [x, 5.3, z], 0.1)];
 /** An opened pack: a moulded tray with six places, `gone` of them empty. */
 function openPack(spec, gone, R) {
   const base = lum(spec.hex) > 0.12 ? spec.hex : '#8a7f70', w = 34, d = 23, g = group(box(w, 0.6, d, mat('paper', base), [0, 0.3, 0], 0.2)), wall = mat('paper', base), insert = mat('matte', '#e9e5da');
   for (const s of [-1, 1]) g.add(box(w, 6, 0.6, wall, [0, 3, s * d / 2], 0.2), box(0.6, 6, d, wall, [s * w / 2, 3, 0], 0.2)); for (const z of [-d / 2 + 1, 0, d / 2 - 1]) g.add(box(w - 1, 4.4, 1.6, insert, [0, 2.6, z], 0.3)); for (const x of [-w / 2 + 1, -w / 6, w / 6, w / 2 - 1]) g.add(box(1.6, 4.4, d - 1, insert, [x, 2.6, 0], 0.3));
-  for (let i = 0; i < 6; i++) { const x = ((i % 3) - 1) * (w / 3 - 0.2), z = i < 3 ? -5.6 : 5.6, empty = gone.includes(i); g.add(box(9, 0.3, 8.6, mat('matte', empty ? '#3a352e' : '#d8d2c4'), [x, 0.75, z], 0.1)); if (!empty) g.add(box(8, 5, 7.6, mat('gloss', i % 2 ? lighter(base, 0.35) : darker(base, 0.15)), [x, 3.4, z], 1), box(5, 0.2, 4, mat('paper', '#f7f4ec'), [x, 5.95, z], 0.05)); }
+  for (let i = 0; i < 6; i++) { const x = ((i % 3) - 1) * (w / 3 - 0.2), z = i < 3 ? -5.6 : 5.6, empty = gone.includes(i); g.add(box(9, 0.3, 8.6, mat('matte', empty ? '#3a352e' : '#d8d2c4'), [x, 0.75, z], 0.1)); if (!empty) g.add(...packed((i * 5 + R.int(0, 3)) % 4, x, z)); }
   const face = print(w - 2, d - 2, 26, packArt({ hex: base, label: spec.title || spec.family.replace(/_/g, ' '), colour: '' }, {}), { pos: [0, d / 2, 0.35] }); g.add(put(group(box(w, d, 0.6, wall, [0, d / 2, 0], 0.2), face), [0, 5.6, -d / 2 - 0.4], [-0.24, 0, 0])); return g;
 }
 /** An opened pack with one of its things lying before it, snapped in two. */
 function brokenPiece(spec, R) {
-  const base = lum(spec.hex) > 0.12 ? spec.hex : '#8a7f70', m = mat('gloss', lighter(base, 0.2)), raw = mat('matte', '#d9cdb8'), half = (s) => group(blob([{ box: [s * 2.4, 2.4, 0], s: [2.3, 2.3, 3.6], r: 0.9 }, { ell: [0, 3.6, 1.4], s: [0.9, 1.4, 1.2], sub: s > 0, k: 0.2 }, { ell: [0, 1.6, -1.2], s: [0.8, 1.2, 1.3], sub: s < 0, k: 0.2 }], m, { res: 44 }), box(0.12, 3.4, 5.6, raw, [s * 0.14, 2.4, 0], 0.05));
+  const m = mat('satin', '#8f959c'), raw = mat('matte', '#d9cdb8'), half = (s) => group(blob([{ box: [s * 2.4, 2.4, 0], s: [2.3, 2.3, 3.6], r: 0.9 }, { ell: [0, 3.6, 1.4], s: [0.9, 1.4, 1.2], sub: s > 0, k: 0.2 }, { ell: [0, 1.6, -1.2], s: [0.8, 1.2, 1.3], sub: s < 0, k: 0.2 }], m, { res: 44 }), box(0.12, 3.4, 5.6, raw, [s * 0.14, 2.4, 0], 0.05));
   const crumbs = Array.from({ length: 7 }, () => put(blob([{ box: [0, 0, 0], s: [R.u(0.2, 0.6), 0.2, R.u(0.2, 0.5)], r: 0.1 }], m, { res: 10 }), [R.u(-4, 5), 0.2, 19 + R.u(-3, 5)], [0, R.u(0, 3), 0])); return group(openPack(spec, [R.int(3, 5)], R), put(half(-1), [-2.6, 0, 18], [0, 0.35, 0]), put(half(1), [2.2, 0, 19], [0, -0.3, 0]), crumbs);
 }
 /** What came and what should have come, when things of a set are missing; null when a part of the product itself is. */

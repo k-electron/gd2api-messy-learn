@@ -180,7 +180,7 @@ pace; the run takes as many days as that needs.
 | Set | Orders | How drawn | Used for |
 |---|---|---|---|
 | **Everyday** | at least 3,000 | at random from the orders of customers with at least one earlier conversation | the main result |
-| **Twins** | at least 600 pairs | the same product, price and date for two customers, both with earlier conversations. For one it clashes with something they told the shop; for the other it does not, though many of those mention the same subject | can it read? |
+| **Twins** | at least 600 pairs | the same product, price and date for two customers, both with earlier conversations. For one it clashes with something they told the shop; for the other it does not. In at least 60% of the pairs, the **hard** ones, the other customer also told the shop something that sounds relevant to the product but does no harm: it is over, it is somebody else's, or this product is fine with it. The sides are matched on earlier orders, conversations, photos and refusals, and no single count or kind of circumstance may tell them apart (checked in `tools/attacks/`) | can it read? |
 | **Past** | at least 6,000 | at random from settled orders of the 12 months before the test period, other customers than the test's, at most two each | GBM + Google learns how far to trust Google |
 
 One test order per customer. Test period: September to December 2026. No test customer's rows after `as_of` are used for training.

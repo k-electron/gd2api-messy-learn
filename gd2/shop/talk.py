@@ -195,11 +195,10 @@ RELATIVES = ("sister", "brother", "mom", "dad", "cousin", "neighbor", "aunt", "f
 REASON = {"misfit_small": "too_small", "misfit_large": "too_large", "defect": "defective", "not_as_described": "not_as_described", "late": "arrived_late",
           "regret": "changed_mind", "price": "changed_mind", "gift": "changed_mind", "spare": "changed_mind"}
 RETURNS = frozenset(REASON) | {"clash", "exchange"}
-ASKS = {  # what an agent may ask, by topic
-    "defect": "reason when tried every_time box part where", "not_as_described": "reason differs went_by used part", "misfit_small": "tight usual snug used who",
-    "misfit_large": "how_big big_where usual used who", "regret": "reason kind used sealed hoped before", "price": "cheaper_where price_now used", "clash": "reason kind suits used where hoped who",
-    "late": "arrived needed still_want sealed", "gift": "gift_role gift_receipt used sealed", "spare": "which sealed used", "exchange": "instead colour usual used",
-    "delivery": "neighbors address delivery_photo", "refund_dispute": "amount dropoff pending", "advice": "use now who"}
+ASKS = {  # what an agent may ask, by topic. Condition and "refund or another one?" are asked on the way to a yes.
+    "defect": "reason when tried every_time box part", "not_as_described": "reason differs went_by", "misfit_small": "tight usual snug",
+    "misfit_large": "how_big big_where usual", "regret": "reason kind", "price": "cheaper_where price_now", "clash": "reason kind", "late": "needed", "gift": "reason",
+    "spare": "which", "exchange": "instead colour usual", "delivery": "", "refund_dispute": "amount dropoff pending", "advice": ""}
 ASKS = {topic: frozenset(names.split()) | {"told"} for topic, names in ASKS.items()}
 MANAGER = re.compile(r"supervisor|manager|somebody who can", re.IGNORECASE)
 MISLEADING = {"opened", "try", "judged_used", "how", "box", "can_swap", "swap_first", "swap_stock", "label", "pickup", "shipping", "method", "refund_time", "two_boxes",
@@ -217,8 +216,9 @@ NOT_THEIR_FAULT = re.compile(  # out of place when the customer has broken it
 EITHER = re.compile(r"^me$|\bboth\b", re.IGNORECASE)  # makes sense only after "this or that?"
 UNBROKEN = {"size_off", "wrong_item", "colour_off", "missing_part", "dead", "leak"}
 QUICK = {"Books & Hobbies", "Grocery & Household", "Beauty & Health"}  # things nobody sets up somewhere or replaces an old one with
+TROUBLE = {"defect", "not_as_described", "late", "delivery", "refund_dispute", "misfit_small", "misfit_large"}  # somebody or something let them down
 PAIRED = {"advice", "delivery"}  # whose lines come in small exchanges, see "Tags, version 2" in docs/spec.md
-KNOWN = {"used": "used", "sealed": "used", "when": "noticed", "instead": "swap", "still_want": "want", "cheaper_where": "cheaper", "gift_role": "gift", "box": "outside", "neighbors": "asked_around"}
+KNOWN = {"used": "used", "sealed": "used", "when": "noticed", "instead": "swap", "want": "want", "cheaper_where": "cheaper", "gift_role": "gift", "box": "outside", "neighbors": "asked_around"}
 TELLING = {"reason", "where", "kind", "hoped", "suits", "used", "use", "now", "who", "before"}  # questions that invite a circumstance
 INVITES = re.compile(r"\b(what|how) (can|may|do|are)\b|\?|ask away|go ahead|tell me|what's|take your time|I'm listening", re.IGNORECASE)
 CHEERFUL = re.compile(r"glad|enjoy|all set|sorted|happy|great|earned it|awesome|wonderful|good to go|should do it|covers it|gives you|literally|calling the shots|rate this|survey|a million|for shopping", re.IGNORECASE)
@@ -297,7 +297,8 @@ class _Conversation:
         self.heard: list[str] = []  # the acts of the customer's last turn
         self.last: list[str] = []  # and of the agent's
         self.answered_once = self.waiting = self.held = self.escalating = self.escalated = self.checked = self.photo_later = False
-        self.curious = True
+        self.curious, self.skipped = True, False
+        self.heat = False  # has the customer let their anger show?
         self.receipt: tuple[str, str] | None = None  # what the agent acknowledges first
         self.news: tuple[str, bool] | None = None  # a circumstance just told, and whether it was only an aside
         self.habits: set[str] = set()
@@ -388,7 +389,7 @@ class _Conversation:
                 "used" if faulty and rng.random() < .55 else "tried" if faulty or topic.startswith("misfit") or topic in ("exchange", "clash") and not tags & {"sealed", "book"} else "unused")
         if condition:
             facts["condition"] = condition
-            facts["used"] = "yes" if condition in ("used", "damaged") else "no"
+            facts["used"] = "yes" if condition in ("used", "damaged") or denial in ("hygiene", "opened_food") else "no"
             facts["opened"] = "no" if condition == "unused" and rng.random() < .45 else "yes"
         if topic in FAULTS or denial == "customer_damage":
             late = denial == "customer_damage" or facts.get("used") == "yes" and rng.random() < .6
@@ -407,7 +408,7 @@ class _Conversation:
         elif topic == "delivery":
             self._parcel(b)
         elif topic == "refund_dispute":
-            facts["refund"] = rng.choices(("late", "short", "credit"), (70, 20, 10))[0]
+            facts["refund"] = self.known["refund"] = rng.choices(("late", "short", "credit"), (70, 20, 10))[0]
         elif topic == "late":
             facts["want"] = "refund"
         if self.late > 14:
@@ -417,7 +418,7 @@ class _Conversation:
         """What happened to the parcel, and what the driver's photo shows."""
         given = b.delivery or {}
         self.path = given.get("path") or self.rng.choices(PATHS, (30, 14, 14, 6, 8, 4, 6, 6, 8, 4))[0]
-        door = given["photo"] if "photo" in given else "other" if self.path == "wrong_door" else None
+        door = given.get("photo", "other" if self.path == "wrong_door" else None)
         days, promised = given.get("days_late"), b.order.get("promised_by")
         for person in (self.customer, self.agent):
             person.facts |= {"path": self.path, "door": door or "none"}
@@ -456,14 +457,17 @@ class _Conversation:
             self.want = "refund"
         if self.want == "swap":
             facts.setdefault("swap", "size" if topic.startswith("misfit") else "other")
+        if topic in RETURNS:
+            facts["want"] = self.want
         self.flexible = rng.random() < .55
         budget = b.person.detail
         self.left = {"give_detail": rng.choices((1, 2, 3), (1.7 - 1.5 * budget, 2, 1.2 + 2 * budget))[0], "ask_policy": rng.choices((0, 1, 2), (18, 47, 35))[0],
-                     "vent": 2, "push_back": rng.choices((1, 2, 3), (45, 35, 20))[0], "empathise": 2, "explain": 1, "advise": 1, "tip": rng.random() < .3}
+                     "vent": 2, "push_back": rng.choices((1, 2, 3), (45, 35, 20))[0], "empathise": 2, "explain": 1, "advise": 1, "tip": rng.random() < .15}
         self.tryable = topic == "defect" and rng.random() < .25 and self.bank.has("agent", "advise", f"defect/{self.sub}")
         self.credit_first = topic in ("regret", "price", "spare") and rng.random() < .13
         self.why = b.denial or ""
         if b.denial:
+            facts["verdict"] = "no"
             self._plan_denial(b.agent)
         self.ask_order = not self.order_known and rng.random() < {"phone": .9, "chat": .75, "email": .2}[b.channel]
         self.agent.slots.pop("month", None)
@@ -507,6 +511,9 @@ class _Conversation:
                 act = self._step({self._name(a): f for a, f in own.items()}, self.tally.get("dialogue")) if self.act else self._name(next(iter(own)))
                 if self._perform(act[2:]):
                     self.act = act
+                    break
+                if self.skipped:
+                    self.skipped = False  # the next in the queue
                     break
                 del own[act[2:]]
                 if act[2:] == self.goal and self.speaker == "agent" and (act[2:].startswith("ask_") or "try" in self.goal_with):
@@ -695,14 +702,10 @@ class _Conversation:
                 q.append((act, {"topics": [topic]}))
             self.receipt = None
         if self.news:
-            kind, off = self.news
+            off = self.news[1]
             self.news = None
             if self.stage == "talk" and rng.random() < b.agent.listening * (.2 if off else .4):
                 q.append(("empathise", {"topics": ["heard/aside" if off else "heard"], "may": True}))
-            if not off and rng.random() < .35 * b.agent.listening:
-                noun = self.bank.pick(rng, self.agent, "agent", "give_circumstance", [f"{kind}/noun"], ("core",))
-                if noun:
-                    self.agent.slots["told"] = noun.text  # it may come back once, where it matters for the offer or the answer
         if self.policy:
             q.append(("explain_policy", {}))
         self.waiting = False
@@ -756,7 +759,7 @@ class _Conversation:
                 self.goal, self.goal_with = "ask_detail", {}
                 if self.topic in PAIRED:
                     return self._inform(ask=True)
-                if self.tryable and self._answerable("tried") and "tried" not in self.asked:
+                if self.tryable and self.first_problem and self.first_problem.defect == "dead" and self._answerable("tried") and "tried" not in self.asked:
                     self.tryable = False
                     self.goal, self.goal_with = "advise", {"topics": [f"defect/{self.sub}"], "due": ("question", ("tried",)), "try": True}
         elif decision == "photo_asked":
@@ -769,7 +772,7 @@ class _Conversation:
                 self.goal_with = {"topics": ["again"] if again else ["case/refund_dispute"]}
             else:
                 self.goal_with = {"topics": [f"denied/again/{self.why}", "denied/again", "again"] if again
-                                  else [f"policy/{self.why}"] + ["any"] * (not self.left["explain"])}  # the rule must be named once
+                                  else [f"policy/{self.why}"]}  # the rule must be named once
             self.goal = "refuse"
         elif decision == "approved":
             if topic == "refund_dispute":
@@ -869,6 +872,8 @@ class _Conversation:
                 gates["info_asked"] = 6.0
             elif topic in PAIRED:
                 gates["info_asked"] = 8.0
+        if gates and self.denial:
+            gates["info_asked"] = .2  # it is decided
         if gates and any(a["main"] for a in self.asides):
             gates["info_asked"] = 9.0  # they have not said yet what is wrong: ask
         if self.curious and not self.photo_sent and not self.photo_asked and topic in PICTURES and not (self.phone and not b.photo and self.count.get("asked", 0) < 1):
@@ -898,7 +903,7 @@ class _Conversation:
             more.append(("confirm", {"topics": ["outcome/label"]}))
         if rng.random() < .35:
             more.append(("confirm", {"topics": ["outcome/send_by_bulky" if self.bulky else "outcome/send_by"]}))
-        if self.left["tip"] and self.form == "refunded" and self.topic not in ("defect", "exchange", "gift"):
+        if self.left["tip"] and self.form == "refunded" and self.topic not in ("defect", "exchange", "clash", "regret"):
             more.append(("advise", {"topics": [f"{self.topic}/{self.sub}", self.topic], "may": True}))
         if self.email:
             q += [*more, ("close", {})]
@@ -940,7 +945,7 @@ class _Conversation:
         if self.queue:
             return o | {self.queue[0][0]: 3.0}
         if self.goal:
-            if self.goal in ("refuse", "offer_refund", "offer_exchange") and self.left["explain"] and self.stage == "talk" and self.topic != "refund_dispute":
+            if self.goal == "refuse" and self.left["explain"] and self.stage == "talk" and self.topic != "refund_dispute":
                 o["explain_policy"] = 1.0
             return o | {self.goal: 3.0}
         return {}
@@ -964,7 +969,7 @@ class _Conversation:
         if not spoken:
             if with_ and self.queue and self.queue[0][1] is with_ and (with_.get("may") or act in ("hold", "confirm", "greet", "explain_policy") and len(self.queue) + bool(self.goal) > 1):
                 self.queue.pop(0)  # it can do without
-                return False
+                self.skipped = True
             return False
         text, line = spoken
         self.turn.append((act, text))
@@ -1014,12 +1019,13 @@ class _Conversation:
         elif act == "explain_policy" and self.policy and self.queue and self.queue[0][0] == act:
             intents = self.policy
             topics = [f"policy/{i}" if i == "refund_time" else "any" if i == "window" else f"to/ask_policy/{i}" for i in intents]
+            if "window" in intents:
+                where = lambda l: "hirty" in l.text or "30" in l.text or l.topic != "any"
         elif act == "explain_policy":
             topics = [f"policy/{self.why}"] if self.goal == "refuse" else [topic, "any"]
         elif act == "refuse" and self.denial and self.stage == "refused" and topics:
             thin = 3
-        elif act == "refuse" and topics and topics[0] == "policy/window" and self.count.get("explain_policy"):
-            topics = ["any", "policy/window"]  # the days were just counted
+        elif act == "refuse" and topics and topics[0] == "policy/window" and self.count.get("explain_policy"):  # the days were just counted
             where = lambda l: "{days}" not in l.text and "hirty" not in l.text
         elif act in ("offer_refund", "offer_exchange", "offer_credit") and not topics:
             topics = [f"{topic}/{sub}", topic, "any"]
@@ -1028,7 +1034,11 @@ class _Conversation:
             if self.bulky and act != "offer_credit" and rng.random() < .5:
                 topics.insert(0, "policy/bulky")
         elif act == "empathise":
-            topics = [topic, "any"]
+            if not topics and self.stage == "refused":
+                topics = ["after_no"]
+            elif not topics and self.heat and self.mood in ("annoyed", "angry"):  # they have let it show
+                topics = ["upset/angry" if self.mood == "angry" else "upset"]
+            topics = topics or [topic, "any" if topic in TROUBLE else "mild"]
             thin = 9
             refusing = not self.b.refundable
             where = lambda l: not (refusing and BLAME.search(l.text)) and not (self.phone and "note" in l.text)
@@ -1044,7 +1054,7 @@ class _Conversation:
             thin = 40 if self.outcome != "refused" else 3
             unhappy = self.outcome in ("refused", "escalated") or self.mood in ("annoyed", "angry")
             thanked = self.phone and self.greeted["agent"]
-            where = lambda l: not (thanked and "for calling Hollis" in l.text) and not (unhappy and CHEERFUL.search(l.text)) and not (self.checked and "?" in l.text) and "told" not in l.slots and not LATER.search(l.text)
+            where = lambda l: not (thanked and "for calling Hollis" in l.text) and not (unhappy and CHEERFUL.search(l.text)) and not (self.checked and "?" in l.text) and not LATER.search(l.text)
         elif act == "hold" and not topics:
             topics = [topic, "any"]
             where = lambda l: not SMALL_TALK.search(l.text)
@@ -1067,8 +1077,6 @@ class _Conversation:
                     text = attach(s.say(lead), text)
                 elif extra > .88 and act not in ("greet", "ask_photo", "close") and (tail := self._pick(act, ["any"], ("tail",))) and not (act == "ask_order" and "number" not in text) and not (tail.text.endswith("?") and text.endswith("?")):
                     text = attach(close_sentence(text), s.say(tail))
-        if line is not None and "told" in line.slots:
-            s.slots.pop("told", None)  # once is enough
         if line is not None and line.slots & {"order_id", "item", "order_date"} and act != "ask_order":
             self.ask_order = False
         return text, line
@@ -1089,19 +1097,16 @@ class _Conversation:
     def _say_paired(self, act: str) -> tuple[str, Line] | None:
         """A line of advice.jsonl or delivery.jsonl: from the same pair or path, and an answer to what was asked."""
         s, me, open_ = self.agent if self.speaker == "agent" else self.customer, self.speaker, self.policy
-        key, value = ("pair", self.pair) if self.topic == "advice" else ("path", self.path)
-        same = lambda l: getattr(l, key) == value and (l.answers is None or act not in ("answer", "do", "seen") or not open_ and self.topic == "delivery" and False or l.answers in (open_ or (l.answers,)))
-        if open_ and self.topic == "delivery":
-            where = lambda l: l.path == value and l.answers in open_
-            acts = ("do", "seen")
-        else:
-            where, acts = (lambda l: same(l) and (self.topic == "advice" or l.answers is None)), (act,)
-        for a in acts:
-            told = [f for f in ("reply",) if f in s.facts]
-            line = self.bank.pick(self.rng, self._set(s), me, a, [self.topic], ("core", "whole"), (lambda l: where(l) and any(f == "reply" for f, _ in l.wants)) if told else where, 1)
-            line = line or self.bank.pick(self.rng, s, me, a, [self.topic], ("core", "whole"), where, 1)
-            if line:
-                return s.say(line), line
+        advice, asks = self.topic == "advice", open_ if self.speaker == "agent" else None
+        key, value = ("pair", self.pair) if advice else ("path", self.path)
+
+        def fits(l: Line) -> bool:
+            return getattr(l, key) == value and (advice or act not in ("do", "seen") or (l.answers in asks if asks else l.answers is None))
+        for a in ("do", "seen") if asks and not advice else (act,):
+            replied = (lambda l: fits(l) and any(f == "reply" for f, _ in l.wants)) if "reply" in s.facts else None  # what they just said matters most
+            for where in filter(None, (replied, fits)):
+                if line := self.bank.pick(self.rng, self._set(s), me, a, [self.topic], ("core", "whole"), where, 1):
+                    return s.say(line), line
         return None
 
     def _set(self, setting: Setting) -> Setting:
@@ -1110,9 +1115,9 @@ class _Conversation:
         return setting
 
     def _habit(self, act: str, topics: Sequence[str] | None) -> str | None:
-        if act not in ("greet", "empathise", "close", "offer_refund", "ask_order", "refuse") or self.rng.random() > .3 or act == "refuse" and self.stage == "refused":
+        if act not in ("greet", "close", "ask_order") or self.rng.random() > .25:
             return None
-        if act in ("greet", "offer_refund") and topics and topics[0] in ("reply", "after_decline"):
+        if act == "greet" and topics and topics[0] == "reply":
             return None
         month, unhappy, found = self.agent.month, self.outcome in ("refused", "escalated"), []
         for h in self.b.agent.habits:
@@ -1121,7 +1126,7 @@ class _Conversation:
                 continue
             if h.get("subcats") and self.sub not in h["subcats"] or h.get("topics") and not {self.topic, f"policy/{self.why}"} & set(h["topics"]):
                 continue
-            if act == "refuse" and not h.get("topics") and "wear" in text or plants(text) or "{" in text:
+            if plants(text) or "{" in text:
                 continue
             if (self.denial or self.ask_order) and not self._sober(text) or self.topic in RETURNS and DONE.search(text):
                 continue
@@ -1142,13 +1147,13 @@ class _Conversation:
         if ask not in ASKS[self.topic]:
             return False
         if ask == "reason":
-            return not self.count.get("give_detail") or self.topic == "clash"
+            return self.topic == "clash" or not self.count.get("give_detail") and not (self.first_problem and "/" in self.first_problem.topic)
         fault = self.first_problem.defect if self.first_problem else None
         if ask == "part" and fault in UNBROKEN or ask in ("every_time", "tried") and fault not in (None, "dead", "leak", "loose_part"):
             return False
         if ask in ("where", "now", "use", "before", "every_time", "tried") and (self.b.product["category"] in QUICK or "hard" not in self.customer.holds or ask == "where" and self.facts.get("used") == "no"):
             return False
-        return self.bank.has("customer", "answer", f"to/ask_detail/{ask}") 
+        return self.bank.has("customer", "answer", f"to/ask_detail/{ask}")
 
     def _establish(self) -> None:
         """The agent knows now which rule applies, and does not ask about it once more."""
@@ -1308,7 +1313,8 @@ class _Conversation:
             where = {"refuse": "to/refuse", "hold": "to/hold", "escalate": "to/hold", "explain_policy": "to/explain_policy", "empathise": "to/empathise"}.get(last)
             if where == "to/refuse" and self.denial and rng.random() < .6:
                 where = "denied"
-            line = self._pick(act, [where] if where in ("denied", "to/refuse", "to/hold", "to/empathise") else [where, "any"] if where else ["any"], thin=12)
+            no = where == "to/explain_policy" and self.denial and not self.left["explain"]  # they have just heard the rule that decides it
+            line = self._pick(act, [where], where=lambda l: bool(l.wants)) if no else self._pick(act, [where] if where in ("denied", "to/refuse", "to/hold", "to/empathise") else [where, "any"] if where else ["any"], where=lambda l: not l.wants, thin=12)
         elif act == "thank":
             line = self._pick(act, ["to/refuse"] if refused or self.outcome == "escalated" else ["to/advise", "any"] if last in ("advise", "explain_policy") else ["any"], thin=12)
         elif act == "goodbye" and self.denial and refused and rng.random() < .75:
@@ -1336,6 +1342,7 @@ class _Conversation:
     def _heard(self, line: Line) -> None:
         """Remember what a customer's line has made known."""
         self.bank.heard[self.b.person.person_id].add(line.number)
+        self.heat = self.heat or line.act in ("vent", "push_back") or bool(line.moods and not line.moods & {"calm", "relieved"} and "confused" not in line.moods)
         for fact, value in line.facts:
             self.facts.setdefault(fact, value)
             self.known[fact] = value
@@ -1458,8 +1465,6 @@ class _Conversation:
             line = self._pick(act, ["red_herring"], ("core",), lambda l: self.spoken < 380 or l.detail < 3)
             if line is None:
                 return self._customer_says("give_detail") if self.left["give_detail"] > 0 else None
-            if not self.asides or True:
-                self.asides = [a for a in self.asides if a["kind"]]
             if line.near:
                 self.turn_told.append((line.near, "near_miss"))
         else:
@@ -1538,7 +1543,7 @@ class _Conversation:
         if self.phone:
             step = timedelta(seconds=.6 + words(self.messages[-1].text) / 2.6 + rng.random() * 2)
             if self.last[-1:] == ["hold"] and self.speaker == "agent" and self.waiting:
-                step += timedelta(seconds=rng.uniform(20, 150))
+                step += timedelta(seconds=rng.uniform(15, 60))
         elif self.chat:
             step = timedelta(seconds=(2 if same else rng.uniform(4, 35)) + n * rng.uniform(.7, 1.8))
         else:
@@ -1558,7 +1563,7 @@ class _Conversation:
             return hear(text, rng, .25 * self.home_noise) if self.phone else text
         if self.phone:
             return hear(_capitals(" ".join(upper_first(close_sentence(p)) for p in parts)), rng, self.home_noise)
-        return mistype(self._typed(parts), rng, self.b.person.typing)
+        return mistype(self._typed(parts), rng, self.b.person.typing, self.b.person.person_id)
 
     def _typed(self, parts: list[str]) -> str:
         if self.casual:
@@ -1579,7 +1584,7 @@ class _Conversation:
                 blocks.append([])
             blocks[-1].append(text)
         join = self._typed if customer else lambda ps: " ".join(upper_first(close_sentence(p)) for p in ps)
-        noisy = (lambda t: mistype(t, rng, self.b.person.typing)) if customer else (lambda t: t)
+        noisy = (lambda t: mistype(t, rng, self.b.person.typing, self.b.person.person_id)) if customer else (lambda t: t)
         if head:
             top.append(head[0] if head[0].endswith((",", ":", "!")) else upper_first(close_sentence(head[0])) if not self.casual or not customer else head[0])
         paragraphs = top + [noisy(join(block)) for block in blocks if block]
@@ -1587,7 +1592,9 @@ class _Conversation:
         if not customer:
             paragraphs.append(f"{name}\nHollis & Finch")
         else:
-            sign = self._pick("goodbye", ["any"], ("whole",), lambda l: (l.text.endswith(",") and (sum(map(words, body)) > 60 or not re.search(r"long email|reading all|novel", l.text))) or "{name}" in l.text and words(l.text) <= 6)
+            thanked, long = "thank" in " ".join(body[-1:]).lower(), sum(map(words, body)) > 60
+            sign = self._pick("goodbye", ["any"], ("whole",), lambda l: (l.text.endswith(",") or "{name}" in l.text and words(l.text) <= 6) and not (thanked and "hank" in l.text)
+                              and (long or not re.search(r"long email|reading all|novel", l.text)))
             if sign and (self.b.person.voice not in ("terse", "blunt") or rng.random() < .4):
                 text = self.customer.say(sign)
                 paragraphs.append(text if name in text else f"{text}\n{name}")
@@ -1667,50 +1674,91 @@ class _Conversation:
 # noise there is depends on the person and the channel, never on what the message says.
 
 TYPOS = {"the": "teh", "that": "taht", "and": "adn", "with": "wiht", "just": "jsut", "because": "becuase", "really": "realy", "received": "recieved",
-         "definitely": "definately", "until": "untill", "which": "wich", "would": "woud", "should": "shoud", "could": "coud", "about": "abotu", "thought": "thougt",
-         "thanks": "thansk", "thank": "thnak", "please": "plese", "it's": "its", "don't": "dont", "didn't": "didnt", "doesn't": "doesnt", "can't": "cant",
-         "won't": "wont", "I'm": "im", "I've": "ive", "I'd": "id", "you're": "your", "their": "thier", "there": "ther", "have": "ahve", "from": "form",
-         "went": "wnet", "before": "befor", "tomorrow": "tommorow", "already": "alredy", "something": "somthing", "probably": "probaly", "believe": "beleive",
-         "wasn't": "wasnt", "isn't": "isnt", "what": "waht", "when": "wehn", "they": "tehy", "this": "htis", "problem": "probelm", "again": "agian", "where": "wehre",
-         "always": "alwasy", "actually": "actualy", "whole": "hole", "though": "thouhg", "people": "poeple", "without": "wihtout", "waiting": "waitng", "know": "konw"}
+         "definitely": "definately", "until": "untill", "which": "wich", "should": "shoud", "tomorrow": "tommorow", "already": "alredy", "something": "somthing",
+         "probably": "probly", "believe": "beleive", "their": "thier", "before": "befor", "separate": "seperate", "again": "agian"}
+SWAPPED = {"their": "there", "there": "their", "your": "you're", "you're": "your", "too": "to", "then": "than", "than": "then", "its": "it's", "definitely": "defiantly", "were": "where",
+           "quite": "quiet", "from": "form", "lose": "loose", "whole": "hole", "through": "threw", "of": "off", "we're": "were"}  # what a phone's correction does
+SAFE = frozenset(re.findall(  # words that can lose or gain a letter without anybody missing anything
+    r"\w+", "that this with just because really about would could should thought there their they them what when where which while after before until again already always something everything anything probably"
+    " please thanks thank want wanted need needed looks looked look seems seemed think figured tried trying said says tell told send sent sending back come came comes going gone great good right still"
+    " maybe other another people know from have been were some much more very than then into only even also here every little problem happened happens really actually pretty waiting working started"
+    " returned return refund order ordered exchange package picture photo website somebody nobody together through around since though either else keep kept make made being doing having called"))
+KEYBOARD = {"a": "s", "e": "r", "i": "o", "o": "i", "t": "r", "n": "m", "r": "t", "s": "a", "h": "j", "l": "k", "u": "y", "d": "f", "g": "h", "c": "v", "m": "n", "w": "e", "y": "t", "b": "v", "p": "o", "k": "l"}
+SMALL = {"the", "a", "to", "it", "is", "I", "of", "for"}  # words that hurried people leave out
+SLIPS = ("known", "drop", "double", "swap", "neighbour", "missing", "corrected")
 MISHEARD = {"your": "you're", "you're": "your", "their": "there", "there": "their", "too": "to", "its": "it's", "whole": "hole", "wait": "weight", "here": "hear",
-            "know": "no", "write": "right", "would": "wood", "we'll": "will", "I'll": "all", "then": "than", "and": "in", "our": "are", "for": "four", "been": "bin"}
-del MISHEARD["for"], MISHEARD["know"]  # these would change a number or turn a sentence around
+            "write": "right", "would": "wood", "we'll": "will", "I'll": "all", "then": "than", "and": "in", "our": "are", "been": "bin", "are": "our", "it's": "its", "one": "won",
+            "seam": "seem", "by": "buy", "new": "knew", "see": "sea", "hi": "high", "find": "fined", "mail": "male", "sent": "cent", "through": "threw"}
+del MISHEARD["one"]  # this would change a number
 REPEATED = {"I", "it", "the", "a", "and", "so", "we", "my", "you", "that", "is", "but", "to", "in"}
 LOST = {"just", "really", "actually", "maybe", "probably", "honestly", "well", "okay"}
 _START = re.compile(r"(I|I'm|I've|It|It's|The|That|This|My|We|You|They|There|What|How|Is|Can|Do|When|If|But)\b")
 _WORD = re.compile(r"[A-Za-z']+")
 
 
-def mistype(text: str, rng: Random, typing: float) -> str:
-    rate = .16 * typing ** 2
-    if rate < .004:
+def mistype(text: str, rng: Random, typing: float, hand: str = "") -> str:
+    """Slips of the keyboard. `hand` is whose: everybody has their own two or three kinds. Careful writers make none."""
+    rate = .15 * typing ** 2
+    if rate < .006:
         return text
+    own = Random(hand)
+    habits = own.sample(SLIPS, 3)
+    apostrophes = own.random() < .5
 
     def slip(m: re.Match[str]) -> str:
-        wrong = TYPOS.get(m[0])
-        return wrong if wrong and rng.random() < (rate * 2.2 if "'" in m[0] else rate) else m[0]
-    return _WORD.sub(slip, text)
+        word = m[0]
+        if "'" in word and word not in ("we're", "you're", "I'll", "we'll", "it's", "she'll", "he'll"):
+            return word.replace("'", "") if rng.random() < (.55 * typing if apostrophes else rate) else word
+        if rng.random() >= rate:
+            return word
+        return _slip(word, rng.choice(habits), rng)
+    out = _WORD.sub(slip, text)
+    if rng.random() < rate:
+        out = re.sub(r"(?<=[a-z])([.,]) (?=[a-z])", r"\1", out, count=1)
+    return re.sub(r" (?=[,.!?])", "", re.sub(r"(?<=\S)  +", " ", out)).strip()
+
+
+def _slip(word: str, kind: str, rng: Random) -> str:
+    if kind == "known":
+        return TYPOS.get(word, word)
+    if kind == "corrected":
+        return SWAPPED.get(word, word)
+    if kind == "missing":
+        return "" if word in SMALL and rng.random() < .5 else word
+    if word not in SAFE or len(word) < 4:
+        return word
+    at = rng.randrange(1, len(word) - 1)
+    if kind == "drop":
+        return word[:at] + word[at + 1:]
+    if kind == "double":
+        return word[:at] + word[at] + word[at:]
+    if kind == "swap":
+        return word[:at] + word[at + 1] + word[at] + word[at + 2:]
+    return word[:at] + KEYBOARD.get(word[at], word[at]) + word[at + 1:]
 
 
 def hear(text: str, rng: Random, noise: float) -> str:
     """What the automatic transcript makes of it."""
     def slip(m: re.Match[str]) -> str:
         word, x = m[0], rng.random()
-        if word in MISHEARD and x < .05 * noise:
+        if word in MISHEARD and x < .04 * noise:
             return MISHEARD[word]
-        if word in REPEATED and x > 1 - .05 * noise:
+        if word in REPEATED and x > 1 - .04 * noise:
             return f"{word}, {word[0].lower() + word[1:] if word != 'I' else word}"
-        if word in LOST and .4 < x < .4 + .06 * noise:
-            return "[inaudible]"
+        if word in LOST and .4 < x < .4 + .05 * noise:
+            return rng.choice(("[inaudible]", "[inaudible]", "[crosstalk]", ""))
+        if word in SAFE and len(word) > 3 and .6 < x < .6 + .012 * noise:
+            return f"{word[:rng.randint(1, 3)]}-- {word}"
         return word
-    text = _WORD.sub(slip, text)
-    if rng.random() < .35 * noise and _START.match(text) and len(text) > 25:
-        text = f"{rng.choice(('Uh', 'Um', 'So', 'Yeah', 'Well'))}, {lower_first(text)}"
+    text = re.sub(r"  +", " ", re.sub(r" ,", ",", _WORD.sub(slip, text))).strip()
+    if rng.random() < .2 * noise and _START.match(text) and len(text) > 25:
+        text = f"{rng.choice(('Uh', 'Um', 'So', 'Yeah', 'Well', 'Yeah, so', 'I mean', 'Right, so', 'Okay, so'))}, {lower_first(text)}"
     pauses = [m.start() for m in re.finditer(r", (?!uh|um|I mean)", text)]
-    if pauses and rng.random() < .3 * noise:
+    if pauses and rng.random() < .25 * noise:
         at = rng.choice(pauses)
-        text = f"{text[:at]}, {rng.choice(('uh', 'um', 'you know'))}{text[at:]}"
+        text = f"{text[:at]}, {rng.choice(('uh', 'um', 'you know', 'like', 'uh, uh'))}{text[at:]}"
+    if rng.random() < .12 * noise:  # it misses where a sentence ends
+        text = re.sub(r"(?<=[a-z])\. ([A-Z])(?=[a-z' ])", lambda m: " " + (m[1] if m[1] == "I" else m[1].lower()), text, count=1)
     return text
 
 

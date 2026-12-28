@@ -34,6 +34,8 @@ _FACTS = [(re.compile(topic), fact, value, re.compile(text, re.IGNORECASE)) for 
     (r".", "used", "no", r"never (used|opened)|\bunused|\bunopened|not used|haven't (touched|used)|hasn't been (opened|used)|\bsealed\b|(not|never|haven't|hasn't) opened|did not use it"
                          r"|tags are still on|haven't even broken the seal|put it right back|still closed|never cooked in it|as good as new|only opened the box|still in the box"),
     (r".", "used", "yes", r"used once|\bused it\b|I've used|lasted|stopped working after|ordinary use|stopped day|couple of times|wore (it|them)"),
+    (r".", "opened", "no", r"hasn't been opened|\bunopened|never (been )?opened|still (sealed|closed)|the seal\b.*\b(on|intact)|haven't even (opened|broken)|didn't even open"),
+    (r".", "opened", "yes", r"only opened|got it out\b|put it right back|took it out|tried (it|them) on|opened (it|the box|the package|them)\b"),
     (r"defect|any|to/", "noticed", "first", r"day one|from the start|right out of the box|first (day|use|time)|before I even|(came|arrived) (damaged|broken|defective)"
                                             r"|with a (crack|flaw|defect)|on arrival|pre-broken|opened the package|the whole time|from the beginning"),
     (r"defect|any|to/", "noticed", "later", r"after about a week|\{days\} days|worked fine at first|acting up|day \{days\}|worse every day|first it was"),
@@ -79,6 +81,9 @@ _FEATURES = [(need, re.compile(text, re.IGNORECASE)) for need, text in (
     ("clothes", r"shoulders|\bwaist|tags off|tags on\b|the tags|through the wash|washed or worn|no face needed|the cut's|hot wash|garment|unworn|\bpetite\b|the label inside"),
     ("hard", r"measure twice|measure the spot|old one lasted|most durable|bells and whistles|held together with|durability"),
     ("cracked", r"cracked when"),
+    ("sealed", r"\bseal(ed|'s)?\b"), ("consumable", r"\b(half|most|nearly all|practically) (of it|full|still)\b"),
+    ("breakable", r"\b(shatter|cracked)"), ("worn", r"\b(wear|wearing|try (it|them) on|tried (it|them) on)\b"), ("clothing", r"tailor|hemmed|closet full"),
+    ("placed", r"living room|(place|space) for it"), ("powered", r"warranty|reset|\bapp\b|\bswitch"), ("hard", r"\b(manual|booklet)\b"),
     ("shoes", r"\bsocks\b|\bshoes?\b|your foot|your toes"),
     ("hard", r"(all the|every|any) parts?\b|\bscrews?\b|\bbolts?\b|model number"),
     ("shoes", r"across the toe|living room, fine"),
@@ -385,6 +390,7 @@ class Line:
     path: str | None
     answers: str | None
     shows: str | None
+    kin: str | None  # whose present it was, if the words say so
 
 
 def _known(facts: Mapping[str, str], wants: Sequence[tuple[str, frozenset[str]]]) -> bool:
@@ -431,6 +437,8 @@ class Setting:
             return False
         if line.fits and not any(word in self.title for word in line.fits) or line.subs and self.sub not in line.subs or line.on and self.on not in line.on:
             return False
+        if line.kin and line.kin != self.slots.get("relative", line.kin):
+            return False
         if not _known(self.facts, line.wants) or line.avoids and any(self.facts.get(fact) in values for fact, values in line.avoids):
             return False
         if line.listing and not self.match(line) or line.unless and any(line.unless.search(entry) for entry in self.listing):
@@ -466,7 +474,7 @@ class Setting:
         if self.plural and line.awkward:
             w *= 0.1
         favour = (line.number * 2654435761 ^ self.taste) * 40503 & 0xFFFF
-        return w * (.05 + (favour / 0xFFFF) ** 3 * 4), voiced
+        return w * (.4 + favour / 0xFFFF), voiced
 
     def say(self, line: Line) -> str:
         """Fill the line and remember it."""
@@ -522,6 +530,9 @@ def _serves(raw: dict[str, Any], text: str, basic: frozenset[str]) -> frozenset[
     return frozenset(serves)
 
 
+_KIN = re.compile(r"\bmy (sister|brother|mom|dad|mother|father|cousin|neighbor|aunt|uncle|friend|coworker|niece|nephew|husband|wife|son|daughter|grandson|granddaughter|grandmother|grandfather|goddaughter|godson|boss)\b", re.IGNORECASE)
+
+
 def _line(number: int, raw: dict[str, Any], basic: frozenset[str] = frozenset()) -> Line:
     if unknown := raw.keys() - KEYS:
         raise BankError(f"unknown keys {sorted(unknown)} in {raw}")
@@ -565,18 +576,18 @@ def _line(number: int, raw: dict[str, Any], basic: frozenset[str] = frozenset())
                 raw.get("defect"), raw.get("fault"), asks, opening(text), bool(raw.get("starts")), bool(_AWKWARD.search(text)), bool(_NUMBER.search(text)),
                 _serves(raw, text, basic), frozenset(tag[1:] for tag in item if tag[0] == "!"), _wants(raw.get("needs")), _wants(raw.get("forbids")),
                 _names(raw.get("subs")), frozenset([raw["on"]] if isinstance(raw["on"], str) else raw["on"]) if raw.get("on") else None, listing, unless,
-                link, raw.get("pair"), raw.get("path"), raw.get("answers"), raw.get("shows"))
+                link, raw.get("pair"), raw.get("path"), raw.get("answers"), raw.get("shows"),
+                m[1].lower() if who == "customer" and raw["topic"].startswith(("gift", "to/ask_detail")) and (m := _KIN.search(text)) else None)
 
 
 class Bank:
-    """All lines by who, act, topic and part. `heard` remembers which lines each customer has met, and `kept` which line tells which
-    circumstance, so make one customer's conversations in order of time and with the same bank."""
+    """All lines by who, act, topic and part. `heard` remembers which lines each customer has met,
+    so make one customer's conversations in order of time and with the same bank."""
 
     def __init__(self, lines: Iterable[dict[str, Any]]) -> None:
         self.lines: list[Line] = []
         self.index: dict[tuple[str, str, str, str], list[Line]] = {}
         self.heard: dict[str, set[int]] = {}
-        self.kept: dict[tuple[str, str], int] = {}
         self.bent: Counter[tuple[str, ...]] = Counter()  # where no line in the speaker's own register was left
         rows = list(lines)
         basic = _BASIC | {w for raw in rows if (raw.get("voices") or [""])[0] == "second_language" for w in re.findall(r"[a-z']+", spell_out(str(raw.get("text"))).lower())}
@@ -632,6 +643,7 @@ _WHOSE = re.compile(r"^(women's|men's|kids'|boys'|girls'|toddler|baby|infant|tee
 _KEEP = {"TV", "GPS", "LED", "USB", "HDMI", "USB-C", "PC", "UV", "SPF", "HEPA", "T-Shirt", "T-Shirts", "ARC", "BBQ", "RC"}
 _SINGULAR_S = ("ss", "us", "is", "lens", "gps", "canvas", "atlas", "series")
 _BUNDLE = {"set", "kit", "pack", "trio", "bundle", "assortment", "concentrate"}
+_HALF = {"leg", "toe", "neck", "rise", "sleeve", "heel", "waist", "fit", "free", "wall", "arm", "top", "knit", "size", "down", "zip", "door", "iron", "bag", "tip"}  # "straight leg jeans", never "leg jeans"
 _STOCK = {("cast", "iron"), ("cold", "brew"), ("moc", "toe"), ("rope", "toys")}  # words that stay together
 
 
@@ -657,7 +669,7 @@ def spoken_name(product: dict[str, Any]) -> str:
     if small & {w.lower() for w in words}:
         words = words if len(words) <= 6 else words[:next(i for i, w in enumerate(words) if w.lower() in small)]
     else:
-        long = words[-1].lower() in _BUNDLE or len(words) > 2 and (words[-3].lower(), words[-2].lower()) in _STOCK
+        long = words[-1].lower() in _BUNDLE or len(words) > 2 and (words[-2].lower() in _HALF or (words[-3].lower(), words[-2].lower()) in _STOCK)
         words = words[-3:] if long else words[-2:]
     return " ".join(w if w in _KEEP or w.isupper() and len(w) > 1 else w.lower() for w in words)
 

@@ -76,7 +76,7 @@ const field = (f, n = 300) => canvas(n, n, (g) => { const img = g.createImageDat
 const ease = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 const drawStain = (R, hex) => {
   const dark = lum(hex) < 0.3, core = hexRgb(dark ? '#d8d0bd' : R.pick(['#5d3318', '#4a2a16', '#6d2430'])), s = R.int(1, 900), way = R.u(0, 6.28), spots = [[0, 0, R.u(0.5, 0.6)], [Math.cos(way) * 0.24, Math.sin(way) * 0.2, R.u(0.3, 0.42)]]; for (let i = R.int(2, 7); i > 0; i--) { const a = way + R.n() * 0.7, d = R.u(0.62, 0.9); spots.push([Math.cos(a) * d, Math.sin(a) * d, R.u(0.015, 0.07)]); }
-  return field((u, v) => { let d = 9; for (const [x, y, r] of spots) d = Math.min(d, 1 + (Math.hypot(u - x, v - y) - r) / 0.5); const e = d + 0.62 * (fbm(u * 2 + s, v * 2 + s, 5, 3) - 0.5) + 0.12 * (fbm(u * 11 + s, v * 11, 8, 2) - 0.5), edge = ease(0.7, 0.96, e), a = (1 - ease(0.93, 1.05, e)) * (0.5 + 0.34 * fbm(u * 3 + s, v * 3, 9, 3) + 0.14 * edge), k = 1 - 0.18 * edge; return [core[0] * k, core[1] * k, core[2] * k, a]; });
+  return field((u, v) => { let d = 9; for (const [x, y, r] of spots) d = Math.min(d, 1 + (Math.hypot(u - x, v - y) - r) / 0.5); const e = d + 0.62 * (fbm(u * 2 + s, v * 2 + s, 5, 3) - 0.5) + 0.12 * (fbm(u * 11 + s, v * 11, 8, 2) - 0.5), edge = ease(0.7, 0.96, e), a = (1 - ease(0.93, 1.05, e)) * (dark ? 0.16 + 0.42 * fbm(u * 3 + s, v * 3, 9, 3) + 0.24 * edge : 0.5 + 0.34 * fbm(u * 3 + s, v * 3, 9, 3) + 0.14 * edge), k = 1 - 0.18 * edge; return [core[0] * k, core[1] * k, core[2] * k, a]; });
 };
 export const drawTear = (R, hex, fabric) => canvas(512, 256, (g) => {
   const top = [], low = []; for (let i = 0; i <= 26; i++) { const t = i / 26, open = Math.sin(t * Math.PI) ** 0.7 * 78; top.push([24 + 464 * t, 128 - open + R.n() * 7]); low.push([24 + 464 * t, 128 + open + R.n() * 7]); }
@@ -93,11 +93,6 @@ const drawMold = (R) => {
   const s = R.int(1, 900), spots = Array.from({ length: R.int(9, 15) }, () => { const a = R.u(0, 6.28), d = R.r() ** 0.7 * 0.62; return [Math.cos(a) * d, Math.sin(a) * d, R.u(0.1, 0.34) * (1.2 - d)]; });
   return field((u, v) => { let m = 0; for (const [x, y, r] of spots) m = Math.max(m, 1 - Math.hypot(u - x, v - y) / (r * 1.5)); const fuzz = fbm(u * 9 + s, v * 9 + s, 7, 4), fine = fbm(u * 42 + s, v * 42, 3, 2), e = m + 0.75 * (fuzz - 0.5) + 0.3 * (fine - 0.5), c = ease(0.22, 0.6, e), g = fbm(u * 4 + s, v * 4, 11, 2), tint = [mix(206, mix(58, 84, g), c), mix(211, mix(76, 104, g), c), mix(198, mix(56, 78, g), c)]; return [...tint.map((q) => q * (0.8 + 0.4 * fine)), ease(0.02, 0.3, e) * 0.94]; });
 };
-function drawDent(R, hex) {
-  const n = 256, hgt = new Float32Array(n * n), col = canvas(n, n), g = col.getContext('2d'), img = g.createImageData(n, n), [r0, g0, b0] = hexRgb(hex), sx = R.u(0.75, 1), tilt = R.u(0, 3);
-  for (let y = 0, i = 0; y < n; y++) for (let x = 0; x < n; x++, i++) { const u = (x / n - 0.5) * 2, v = (y / n - 0.5) * 2, a = u * Math.cos(tilt) + v * Math.sin(tilt), b = (v * Math.cos(tilt) - u * Math.sin(tilt)) / sx, w = 0.12 * (fbm(u * 3 + 5, v * 3 + 5, 7, 3) - 0.5), d = Math.hypot(a, b) + w; const t = clamp(1 - d / 0.8); hgt[i] = -(t * t * (3 - 2 * t)) * 20 - 7 * Math.max(0, 1 - Math.abs(b - a * 0.35 - w) * 9) * t; const k = 1 - 0.05 * t - 0.12 * Math.max(0, 1 - Math.abs(b - a * 0.35 - w) * 16) * t; img.data[i * 4] = r0 * k; img.data[i * 4 + 1] = g0 * k; img.data[i * 4 + 2] = b0 * k; img.data[i * 4 + 3] = 255 * clamp((0.86 - d) / 0.12); }
-  g.putImageData(img, 0, 0); return [col, normalCanvas(hgt, n, n, 1.1)];
-}
 
 // ---------- papers and gauges ----------
 /** Several things side by side: `what` is a number of this product, or a list of specs and ready-made objects. */
@@ -108,10 +103,10 @@ export function many(spec, R, what) {
 }
 /** A small clean studio picture of a product, as printed in a shop. */
 export function productShot(spec, R, count = 1, px = 360) {
-  const s = new THREE.Scene(), p = many(spec, R, count), b = new THREE.Box3().setFromObject(p, true), c = b.getCenter(V()), rad = b.getSize(V()).length() / 2; s.background = new THREE.Color('#ffffff');
+  const s = new THREE.Scene(), p = many(spec, R, count), b = new THREE.Box3().setFromObject(p, true), c = b.getCenter(V()), rad = b.getSize(V()).length() / 2; s.background = new THREE.Color(lum(spec.hex) > 0.5 ? '#c3ccd2' : '#ffffff');
   const cam = new THREE.PerspectiveCamera(28, 1, 0.5, rad * 30); cam.position.copy(c).addScaledVector((FLAT.has(spec.family) ? V(0.12, 1, 0.45) : V(0.45, 0.62, 1)).normalize(), rad / Math.sin(0.244) * 0.86); cam.lookAt(c);
   const l = new THREE.DirectionalLight('#ffffff', 2.4); l.position.set(-2, 4, 3); s.add(p, l, new THREE.HemisphereLight('#ffffff', '#cfcac2', 2));
-  const g = renderer(), rt = new THREE.WebGLRenderTarget(px, px, { samples: 4 }), data = new Uint8Array(px * px * 4); rt.texture.colorSpace = THREE.SRGBColorSpace; const was = g.shadowMap.enabled; g.shadowMap.enabled = false; g.setClearColor('#ffffff', 1); g.setRenderTarget(rt); g.clear(); g.render(s, cam); g.readRenderTargetPixels(rt, 0, 0, px, px, data); g.setRenderTarget(null); g.shadowMap.enabled = was; rt.dispose();
+  const g = renderer(), rt = new THREE.WebGLRenderTarget(px, px, { samples: 4 }), data = new Uint8Array(px * px * 4); rt.texture.colorSpace = THREE.SRGBColorSpace; const was = g.shadowMap.enabled; g.shadowMap.enabled = false; g.setClearColor(s.background, 1); g.setRenderTarget(rt); g.clear(); g.render(s, cam); g.readRenderTargetPixels(rt, 0, 0, px, px, data); g.setRenderTarget(null); g.shadowMap.enabled = was; rt.dispose();
   const out = new Uint8ClampedArray(data.length); for (let y = 0; y < px; y++) out.set(data.subarray((px - 1 - y) * px * 4, (px - y) * px * 4), y * px * 4);
   return canvas(px, px, (q) => q.putImageData(new ImageData(out, px, px), 0, 0));
 }
@@ -126,12 +121,12 @@ export function orderPage(spec, R, facts, count = 1) {
   });
 }
 const paperMat = (el) => { const t = texture(el), m = mat('paper', '#ffffff', { map: t, side: THREE.DoubleSide }); return m; };
-export function sheet(el, w, h) { const g = new THREE.PlaneGeometry(w, h, 14, 14), p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, 0.012 * w * Math.sin(p.getX(i) / w * 3 + 1) + 0.05 * w * clamp(p.getY(i) / h - 0.36, 0, 1)); g.computeVertexNormals(); const m = mesh(g, paperMat(el)); m.userData.mark = true; return m; }
+export function sheet(el, w, h) { const g = new THREE.PlaneGeometry(w, h, 14, 14), p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, 0.012 * w * Math.sin(p.getX(i) / w * 3 + 1) + 0.05 * w * clamp(p.getY(i) / h - 0.36, 0, 1)); g.computeVertexNormals(); const m = mesh(g, paperMat(el)); m.userData.mark = true; m.castShadow = false; return m; }
 /** Puts a sheet where the camera sees it well: on the ground beside small things, held up in front of large ones. */
 export function showPaper(st, el, side = 1) {
   const cam = st.camera, tall = st.h > st.w, k = st.dist * st.tv, d = 0.5, Q = st.R.sub('paper'), high = Q.chance(0.4), w = (tall ? 0.98 : 0.92) * Q.u(0.86, 1.02) * k * d, h = (w * el.height) / el.width, p = sheet(el, w, h), g = group(p);
-  const thumb = blob([{ cap: [[0, 0, 0], [0, -w * 0.5, w * 0.05]], r: w * 0.085, r2: w * 0.1 }], mat('skin', st.R.sub('skin').pick(['#d9a58a', '#b98062', '#8a5a42', '#e3b69c'])), { res: 26 }); const where = Q.int(0, 3); thumb.position.set(where === 1 ? side * w * 0.47 : where === 2 ? w * 0.24 : 0, where === 1 ? -h * Q.u(0.05, 0.3) : -h * 0.4, w * 0.04); if (where === 1) thumb.rotation.z = side * 1.2; thumb.userData.mark = true; if (where) g.add(thumb);
-  cam.updateMatrixWorld(); g.position.set(side * (st.tv * cam.aspect * st.dist * d - w * 0.56), (high ? 1 : -1) * (st.tv * st.dist * d - h * Q.u(0.48, 0.56)), -st.dist * d).applyMatrix4(cam.matrixWorld); g.quaternion.copy(cam.quaternion); g.rotateY(-side * 0.16); g.rotateX(-0.1); g.rotateZ(Q.u(-0.12, 0.12)); g.userData.mark = true; st.behind(g); return g;
+  const thumb = blob([{ cap: [[0, 0, 0], [0, -w * 0.22, w * 0.02]], r: w * 0.085, r2: w * 0.095 }, { cap: [[0, -w * 0.22, w * 0.02], [0, -w * 1.7, w * 0.05]], r: w * 0.095, r2: w * 0.13, k: w * 0.03 }], mat('skin', st.R.sub('skin').pick(['#d9a58a', '#b98062', '#8a5a42', '#e3b69c'])), { res: 26 }); const where = Q.int(high ? 1 : 0, 2) * (high && Q.chance(0.3) ? 0 : 1), edge = high || where === 1; thumb.position.set(edge ? side * w * 0.36 : Q.u(-0.25, 0.25) * w, edge ? h * Q.u(-0.35, 0.2) : -h * 0.38, w * 0.04); if (edge) thumb.rotation.z = side * Q.u(1.2, 1.5); thumb.userData.mark = true; if (where) g.add(thumb);
+  cam.updateMatrixWorld(); g.position.set(side * (st.tv * cam.aspect * st.dist * d - w * 0.56), (high ? 1 : -1) * (st.tv * st.dist * d - h * Q.u(0.48, 0.56)), -st.dist * d).applyMatrix4(cam.matrixWorld); g.quaternion.copy(cam.quaternion); g.rotateY(-side * 0.16); g.rotateX(-0.1); g.rotateZ(Q.u(-0.12, 0.12)); g.userData.mark = true; st.sharp = true; st.behind(g); return g;
 }
 /** Yellow steel tape; `inches` long, numbers every inch (or every other when long). */
 export function tape(inches, { wide = 2.5, step = null, shown = null } = {}) {
@@ -184,9 +179,9 @@ function curl(p, R) {
   deform(p, (v) => { v.applyMatrix4(M); const t = v.clone().sub(corner).setY(0).dot(n) + reach; if (t > -w && v.x > b.min.x - 1 && v.x < b.max.x + 1 && v.z < b.max.z + 1) { const a = lift * clamp((t + w) / (2 * w)), u = v.y - base, s = Math.max(t, 0); v.addScaledVector(n, s * (Math.cos(a) - 1) - u * Math.sin(a)); v.y = base + u * Math.cos(a) + s * Math.sin(a); } v.applyMatrix4(I); }); ground(p);
 }
 function bend(p, R, family) {
-  if (['book', 'stationery', 'board_game'].includes(family)) return curl(p, R);
+  if (['book', 'stationery', 'board_game'].includes(family) && size(p).y < 0.4 * size(p).x) return curl(p, R);
   const paper = family === 'stationery';
-  const d = size(p), tall = d.y > 1.25 * Math.max(d.x, d.z), along = tall ? 'y' : d.x >= d.z ? 'x' : 'z', b = new THREE.Box3().setFromObject(p, true), L = d[along], at = b.min[along] + L * (paper ? 0.3 : 0.56), ang = tall ? 0.3 : paper ? 0.75 : 0.5, s = tall ? R.sign() : 1, up = tall ? 'x' : 'y', base = tall ? (b.min.x + b.max.x) / 2 : b.min.y, w = L * 0.1;
+  const d = size(p), tall = d.y > 1.25 * Math.max(d.x, d.z), along = tall ? 'y' : d.x >= d.z ? 'x' : 'z', b = new THREE.Box3().setFromObject(p, true), L = d[along], at = b.min[along] + L * (paper ? 0.3 : 0.56), ang = tall ? (family === 'shelf' ? 0.32 : 0.55) : paper ? 0.75 : 0.5, s = tall ? R.sign() : 1, up = tall ? 'x' : 'y', base = tall ? (b.min.x + b.max.x) / 2 : b.min.y, w = L * 0.1;
   p.updateWorldMatrix(true, true); const inv = p.matrixWorld.clone(), back = inv.clone().invert();
   deform(p, (v) => { v.applyMatrix4(inv); const t = v[along] - at; if (t > -w) { const k = clamp((t + w) / (2 * w)), a = ang * k * s, u = v[up] - base; v[along] = at + (t < 0 ? t : t * Math.cos(a)) - u * Math.sin(a) * k; v[up] = base + u * Math.cos(a) + Math.max(0, t) * Math.sin(a); } v.applyMatrix4(back); });
   ground(p);
@@ -215,11 +210,36 @@ function topRail(p, e) {
   return h && { point: h.point, normal: V(0, 0.35, 1).normalize(), object: h.object, reach: 8 };
 }
 
-/** Pushes the surface itself in where the mesh is fine enough to show it; false when it is not. */
+/** Splits the triangles near a point until they are smaller than `edge`, so that the surface there can be shaped. */
+function refine(m, at, far, edge) {
+  const src = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone(), names = Object.keys(src.attributes), wide = names.map((k) => src.attributes[k].itemSize), pos = names.indexOf('position'), off = wide.map((_, i) => wide.slice(0, i).reduce((a, b) => a + b, 0)), W = wide.reduce((a, b) => a + b, 0), M = m.matrixWorld, w = [V(), V(), V()], sphere = new THREE.Sphere(at, far), tri = new THREE.Triangle(), hit = V();
+  const vert = (i) => { const r = new Float32Array(W); names.forEach((k, n) => { const a = src.attributes[k]; for (let c = 0; c < wide[n]; c++) r[off[n] + c] = a.array[i * wide[n] + c]; }); return r; }, mid = (a, b) => a.map((v, i) => (v + b[i]) / 2), done = [];
+  let list = []; for (let i = 0; i < src.attributes.position.count; i += 3) list.push([vert(i), vert(i + 1), vert(i + 2)]);
+  for (let pass = 0; pass < 9 && list.length; pass++) { const next = []; for (const t of list) { t.forEach((v, i) => w[i].fromArray(v, off[pos]).applyMatrix4(M)); const long = Math.max(w[0].distanceTo(w[1]), w[1].distanceTo(w[2]), w[2].distanceTo(w[0])); tri.set(...w).closestPointToPoint(at, hit); if (long < edge || hit.distanceTo(at) > sphere.radius || next.length > 90000) { done.push(t); continue; } const [a, b, c] = t, p = mid(a, b), q = mid(b, c), r = mid(c, a); next.push([a, p, r], [p, b, q], [r, q, c], [p, q, r]); } list = next; } done.push(...list);
+  const out = new THREE.BufferGeometry(); names.forEach((k, n) => { const d = new Float32Array(done.length * 3 * wide[n]); let i = 0; for (const t of done) for (const v of t) for (let c = 0; c < wide[n]; c++) d[i++] = v[off[n] + c]; out.setAttribute(k, new THREE.BufferAttribute(d, wide[n])); }); m.geometry = out;
+}
+/** Two uneven runs of clear liquid, each ending in a drop. */
+const drips = (R, col) => canvas(300, 512, (g) => {
+  const c = hexRgb(col); for (const [x, w, l] of [[R.u(90, 120), R.u(40, 54), R.u(400, 480)], [R.u(180, 215), R.u(26, 40), R.u(220, 340)]]) {
+    const sway = R.u(-16, 16), at = (t) => x + sway * Math.sin(t * 4), half = (t) => w * (t > 0.86 ? 0.42 * Math.sqrt(Math.max(0, 1 - ((t - 0.86) / 0.14) ** 2)) : 0.2 + 0.22 * t ** 3 + 0.04 * Math.sin(t * 17)), side = (k) => Array.from({ length: 41 }, (_, i) => [at(i / 40) + k * half(i / 40), 8 + (l * i) / 40]);
+    poly(g, [...side(-1), ...side(1).reverse()]); g.fillStyle = `rgba(${c.map((v) => v * 0.6)},0.42)`; g.fill(); g.filter = 'blur(2px)'; g.strokeStyle = `rgba(${c.map((v) => v * 0.35)},0.4)`; g.lineWidth = 3; g.stroke(); g.strokeStyle = 'rgba(255,255,255,0.6)'; g.lineWidth = w * 0.09; g.beginPath(); for (let i = 26; i < 38; i++) g.lineTo(at(i / 40) - half(i / 40) * 0.4, 8 + (l * i) / 40); g.stroke(); g.filter = 'none';
+  }
+});
+/** Grains that ran out of a split pack: a low heap against it and scattered bits. */
+function spill(st, spec, b, w, R) {
+  const t = spec.title, [hex, g] = /coffee|espresso|ethiopian|beans/i.test(t) ? ['#4a2f1f', /whole|beans/i.test(t) ? 0.5 : 0.16] : /flour|powder|collagen|creatine|formula|litter/i.test(t) ? ['#ece4d2', 0.18] : /plant food|potting/i.test(t) ? ['#54402e', 0.3] : /rice|quinoa|barley|oats/i.test(t) ? ['#e6d8b4', 0.28] : /candy/i.test(t) ? ['#c94f5a', 0.7] : /dog|cat|kitten|puppy|chews/i.test(t) ? ['#8a5a36', 0.6] : /tablets|vitamin|softgels|gummies/i.test(t) ? ['#d9b36a', 0.5] : ['#c39a62', 0.4];
+  const x = b.min.x + (b.max.x - b.min.x) * R.u(0.6, 0.95), z = b.max.z + w * 0.12, r = w * 0.42, m = mat('matte', hex), geo = new THREE.IcosahedronGeometry(1, 1), n = Math.round(clamp(900 / (g * 3), 500, 1600)), grains = new THREE.InstancedMesh(geo, m, n), o = new THREE.Object3D(), low = g < 0.35 ? 1 : 0.8;
+  st.behind(put(blob([{ ell: [0, 0, 0], s: [r * 0.85, r * 0.3 * low, r * 0.7] }, { ell: [r * 0.5, 0, r * 0.4], s: [r * 0.6, r * 0.16, r * 0.45], k: r * 0.2 }], m, { res: 40 }), [x, 0, z]));
+  for (let i = 0; i < n; i++) { const a = R.u(0, 6.28), d = Math.abs(R.n()) * 0.75, h0 = Math.max(0, 1 - d / 0.85) * r * 0.3 * low, s = g * R.u(0.6, 1.1); o.position.set(x + Math.cos(a) * d * r * 1.15, h0 + s * 0.4, z + Math.sin(a) * d * r + (d > 1 ? r * 0.2 : 0)); o.rotation.set(R.u(0, 3), R.u(0, 3), 0); o.scale.set(s, s * 0.6, s * 0.8); o.updateMatrix(); grains.setMatrixAt(i, o.matrix); }
+  grains.castShadow = grains.receiveShadow = true; grains.userData.mark = true; grains.frustumCulled = false; st.behind(grains);
+}
+/** Presses the surface itself in, with a crease across, and turns its normals along. */
 function pushIn(p, h, R) {
-  const near = (v) => { const d = v.clone().sub(h.point), out = d.dot(h.normal), flat = d.addScaledVector(h.normal, -out); return [flat.length() / (h.reach * 1.05), out, flat]; }, q = V(); let hits = 0;
-  h.object.updateWorldMatrix(true, false); const a = h.object.geometry.attributes.position; for (let i = 0; i < a.count; i++) { const [d, out] = near(q.fromBufferAttribute(a, i).applyMatrix4(h.object.matrixWorld)); if (d < 1 && Math.abs(out) < h.reach) hits++; } if (hits < 160) return false;
-  p.updateWorldMatrix(true, true); const M = p.matrixWorld.clone(), I = M.clone().invert(), fold = facing(h.normal), along = V(1, 0, 0).applyQuaternion(fold).applyAxisAngle(h.normal, R.u(0, 3)); deform(p, (v) => { v.applyMatrix4(M); const [d, out, flat] = near(v); if (d < 1 && Math.abs(out) < h.reach) { const t = 1 - d, k = t * t * (3 - 2 * t), crease = Math.max(0, 1 - Math.abs(flat.dot(along)) / (h.reach * 0.16)) * t; v.addScaledVector(h.normal, -h.reach * (0.42 * Math.min(1, k * 1.5) + 0.1 * crease)); } v.applyMatrix4(I); }); return true;
+  const r = h.reach * 1.05, x = V(1, 0, 0).applyQuaternion(facing(h.normal)).applyAxisAngle(h.normal, R.u(0, 3)), y = h.normal.clone().cross(x), s = R.int(1, 99), deep = h.reach * 0.3;
+  const depth = (a, b) => { const d = Math.hypot(a, b * 1.25) / r + 0.22 * (fbm(a / r * 2 + 7, b / r * 2 + 7, s, 2) - 0.5), t = clamp(1.05 - d), k = Math.min(1, t * 2.1); return deep * (k * k * (3 - 2 * k) + 0.55 * Math.max(0, 1 - Math.abs(b / r - 0.12 * Math.sin(a / r * 3)) / 0.13) * Math.min(1, t * 2)); };
+  for (const m of meshes(p)) { if (!new THREE.Box3().setFromObject(m).intersectsSphere(new THREE.Sphere(h.point, r))) continue; refine(m, h.point, r * 1.25, r * 0.07); const g = m.geometry.attributes, I = m.matrixWorld.clone().invert(), v = V(), n = V(), e = r * 0.03;
+    for (let i = 0; i < g.position.count; i++) { v.fromBufferAttribute(g.position, i).applyMatrix4(m.matrixWorld).sub(h.point); const out = v.dot(h.normal), a = v.dot(x), b = v.dot(y); if (Math.hypot(a, b) > r * 1.25 || out < -r * 1.2) continue; const D = depth(a, b); if (!D) continue; n.fromBufferAttribute(g.normal, i).transformDirection(m.matrixWorld); if (n.dot(h.normal) < 0.05) { if (out < -r * 0.3) continue; } else n.addScaledVector(x, (depth(a + e, b) - depth(a - e, b)) / (2 * e)).addScaledVector(y, (depth(a, b + e) - depth(a, b - e)) / (2 * e)).normalize(); v.addScaledVector(h.normal, -D).add(h.point).applyMatrix4(I); g.position.setXYZ(i, v.x, v.y, v.z); n.transformDirection(I); g.normal.setXYZ(i, n.x, n.y, n.z); }
+    g.position.needsUpdate = g.normal.needsUpdate = true; }
 }
 
 export function applyDefect(st, p, kind, R) {
@@ -231,7 +251,7 @@ export function applyDefect(st, p, kind, R) {
     case 'stain': mark((q) => drawStain(R, under(q, spec)), 0.6, 1, { roll: R.u(0, 6), kind: soft ? 'fabric' : 'gloss' }); break;
     case 'tear': { const h = mark((q) => drawTear(R, under(q, spec), soft), 0.6, 0.5, { roll: R.u(-0.6, 0.6) }); if (soft) st.behind(strands(p, { ...h, reach: h.reach * 0.6 }, R, spec.hex)); break; }
     case 'mold': for (const k of [0.62, 0.4, 0.34]) mark(drawMold(R), k, 1, { roll: R.u(0, 6) }); break;
-    case 'dent': { const h = spot(st, p, R, { size: 0.62, prints: false }) ?? spot(st, p, R, { size: 0.4 }), src = h.object.material, w = h.reach * 2; st.lastMark = h.point.clone(); st.markSize = h.reach; if (pushIn(p, h, R)) break; const [c, n] = drawDent(R, under(h, spec)); st.behind(stick(p, h, w, w, c, { kind: src.userData.kind === 'glass' ? 'plastic' : src.userData.kind ?? 'plastic', normal: n, only: true, extra: { roughness: src.roughness } })); break; }
+    case 'dent': { const h = spot(st, p, R, { size: 0.62 }) ?? spot(st, p, R, { size: 0.4 }); st.lastMark = h.point.clone(); st.markSize = h.reach; pushIn(p, h, R); break; }
     case 'peeling': {
       const h = mark((q) => drawPeel(R, under(q, spec)), 0.62, 1, { roll: R.u(0, 6) }), hex = under(h, spec), eye = new THREE.Object3D(); eye.position.copy(h.point); eye.lookAt(h.point.clone().add(h.normal));
       for (let i = 0; i < 4; i++) { const w = h.reach * R.u(0.45, 0.75), l = h.reach * R.u(0.5, 0.8), g = new THREE.PlaneGeometry(w, l, 8, 14), q = g.attributes.position; for (let k = 0; k < q.count; k++) { const t = q.getY(k) / l + 0.5, a = t * 2.5, rad = l / 2.5, taper = 1 - 0.55 * t * t + 0.1 * Math.sin(q.getX(k) * 9 / w); q.setXYZ(k, q.getX(k) * taper, Math.sin(a) * rad, (1 - Math.cos(a)) * rad); } g.computeVertexNormals(); const f = mesh(g, mat(h.object.material.userData.kind ?? 'plastic', hex, { side: THREE.DoubleSide })), hold = group(put(f, [0, -h.reach * 0.78, 0.02 * h.reach])); hold.rotation.z = i * 1.57 + R.u(-0.4, 0.4); const o = group(hold); o.position.copy(eye.position); o.quaternion.copy(eye.quaternion); o.userData.mark = true; st.behind(o); } break;
@@ -249,9 +269,11 @@ export function applyDefect(st, p, kind, R) {
     case 'missing_part': comeOff(st, p, R, true); break;
     case 'bent': bend(p, R, spec.family); break;
     case 'leak': {
-      const pack = ['bottle', 'jar', 'tube', 'can', 'pouch', 'paint_craft', 'baby_bottle', 'box_pack'].includes(spec.family), col = pack ? (spec.family === 'baby_bottle' ? '#f2efe4' : blend(spec.hex, '#c98f3a', 0.35)) : '#6f8794', d = size(p), b = new THREE.Box3().setFromObject(p, true), w = Math.max(d.x, d.z);
-      const h = spot(st, p, R, { size: 0.5, want: V(b.max.x * 0.2, b.min.y + d.y * 0.35, b.max.z) }); if (pack && h && Math.abs(h.normal.y) < 0.7) st.behind(stick(p, { ...h }, h.reach * 1.5, Math.min(d.y * 0.7, h.reach * 2.4), canvas(300, 512, (g) => { for (const [x, w0, y0, l] of [[95, 34, 10, 470], [165, 48, 0, 505], [225, 26, 60, 380]]) { const s = g.createLinearGradient(x - w0 / 2, 0, x + w0 / 2, 0); const c = hexRgb(pack ? darker(col, 0.1) : '#8fa9b6'); s.addColorStop(0, `rgba(${c.map((v) => v * 0.45)},0.55)`); s.addColorStop(0.3, `rgba(${c.map((v) => v * 0.8)},0.38)`); s.addColorStop(0.42, 'rgba(255,255,255,0.4)'); s.addColorStop(0.55, `rgba(${c.map((v) => v * 0.8)},0.38)`); s.addColorStop(1, `rgba(${c.map((v) => v * 0.45)},0.55)`); g.fillStyle = s; const bend = R.u(-14, 14), side = (k) => Array.from({ length: 9 }, (_, i) => [x + bend * Math.sin(i * 0.5) + k * w0 * (i === 8 ? 0.2 : 0.22 + 0.24 * (i / 8) + R.u(0, 0.07)), y0 + (l * i) / 8]); poly(g, [...side(-1), [x + bend * Math.sin(4), y0 + l + 6], ...side(1).reverse()]); g.fill(); } }), { kind: 'gloss', extra: { roughness: 0.05 } }));
-      st.behind(put(puddle(R, w * 1.55 + 7, Math.max(d.z, w * 0.5) * 1.3 + 7, col, pack ? 0.55 : 0.42), [w * 0.12, 0, d.z * 0.42 + 1.5])); for (let i = 0; i < 6; i++) st.behind(put(puddle(R, w * R.u(0.05, 0.14) + 0.4, w * R.u(0.05, 0.12) + 0.4, col, pack ? 0.55 : 0.42), [w * R.u(-0.9, 1), 0, d.z * 0.6 + w * R.u(0.6, 1)])); break;
+      const f = spec.family, t = spec.title, pack = ['bottle', 'jar', 'tube', 'can', 'pouch', 'paint_craft', 'baby_bottle', 'box_pack'].includes(f), d = size(p), b = new THREE.Box3().setFromObject(p, true), w = Math.max(d.x, d.z);
+      const dry = f === 'bag_of_food' || (f === 'pouch' && !/puree/i.test(t)) || (f === 'can' && /powder|coffee|creatine|collagen|peptide|formula|flakes/i.test(t)) || (f === 'jar' && /tablets|chews|gummies|softgels|pretzel|vitamin|rub\b/i.test(t)) || (f === 'box_pack' && !/conditioner|wash|drops|pods|sampler|treatment|wipes|compact/i.test(t)) || f === 'cat_litter';
+      if (dry) { spill(st, spec, b, w, R); break; }
+      const col = pack ? (f === 'baby_bottle' ? '#f2efe4' : blend(spec.hex, '#c98f3a', 0.35)) : '#46606e', h = spot(st, p, R, { size: 0.5, want: V(b.max.x * 0.2, b.min.y + d.y * 0.35, b.max.z) }); if (pack && h && Math.abs(h.normal.y) < 0.7) st.behind(stick(p, h, h.reach * 1.5, Math.min(d.y * 0.7, h.reach * 2.4), drips(R, col), { kind: 'gloss', extra: { roughness: 0.04 } }));
+      st.behind(put(puddle(R, w * 1.55 + 7, Math.max(d.z, w * 0.5) * 1.3 + 7, col, pack ? 0.55 : 0.46), [w * 0.12, 0, d.z * 0.42 + 1.5])); for (let i = 0; i < 6; i++) st.behind(put(puddle(R, w * R.u(0.05, 0.14) + 0.4, w * R.u(0.05, 0.12) + 0.4, col, pack ? 0.55 : 0.42), [w * R.u(-0.9, 1), 0, d.z * 0.6 + w * R.u(0.6, 1)])); break;
     }
     default: throw new Error(`unknown defect ${kind}`);
   }

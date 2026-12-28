@@ -203,7 +203,7 @@ export class Stage {
   shoot({ samples = 14, blur = null, defocus = null, thumb = null } = {}) {
     const q = this.quality, P = this.R.sub('phone'), { w, h } = this;
     const shake = blur ?? (q < 0.5 ? P.u(0.5, 1) * (0.5 - q) * 12 : P.u(0, 0.8));
-    const F = this.R.sub('focus'), miss = F.chance(0.1 + 0.25 * (1 - q)) ? F.u(0.003, 0.009) : 0, tilt = F.chance(0.55) ? F.u(0.12, 0.42) : 0, ta = F.u(0, 6.28), tx = Math.cos(ta) * tilt, ty = Math.sin(ta) * tilt; // missed focus; light that falls off to one side
+    const F = this.R.sub('focus'), miss = F.chance(0.1 + 0.25 * (1 - q)) ? F.u(0.003, 0.009) * (this.sharp ? 0.25 : 1) : 0, tilt = F.chance(0.55) ? F.u(0.12, 0.42) : 0, ta = F.u(0, 6.28), tx = Math.cos(ta) * tilt, ty = Math.sin(ta) * tilt; // missed focus; light that falls off to one side
     const lin = this.expose(samples, { blur: shake, defocus: defocus ?? miss });
     // Exposure: a phone meters the middle of the frame.
     let sum = 0, weight = 0;

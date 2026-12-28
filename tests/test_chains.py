@@ -1,10 +1,10 @@
 from random import Random
 
 import pytest
-from fake_shop import fake_lives, fake_world
+from fake_shop import fake_people, fake_world
 
 from gd2.shop import build, chains
-from gd2.shop.shopping import CHANNEL_CHAIN
+from gd2.shop.shopping import CHANNEL_CHAIN, Shopper, World
 
 
 def moves(n, chain, rng, **given):
@@ -29,10 +29,12 @@ def test_strata_are_kept_apart():
 @pytest.fixture(scope="module")
 def hidden(tmp_path_factory):
     out = tmp_path_factory.mktemp("hidden")
-    lives = fake_lives().values()
+    shared = fake_world()  # with tallies of its own, which no other test adds to or empties
+    world = World(shared.shelf, shared.agents, shared.converse, shared.defects, shared.can_end)
+    lives = [Shopper(p, world).live() for p in fake_people(260, world.shelf.kinds)]
     build.write(out / "relationship.jsonl", ({"first_month": h.first_month, "fickle": h.fickle, "states": h.states, "kicks": h.kicks} for h in lives), True)
     build.write(out / "channels.jsonl", ({"from": a, "to": b, "given": g} for h in lives for a, b, g in h.contacts), True)
-    tally = fake_world().tallies["shopping"]
+    tally = world.tallies["shopping"]
     build.write(out / "moves.jsonl", ({"chain": "shopping", "from": a, "to": b, "n": tally.counts[a][b], "expected": e} for a, row in tally.expected.items()
                                          for b, e in row.items()), True)  # fmt: skip
     return out

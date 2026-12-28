@@ -1,12 +1,12 @@
 // What stands in the picture for each kind of scene, and how the phone is held.
-import { THREE, V, rng, group, put, clamp, mix, box, mat, words, deform, fbm, canvas, print, lum, hexRgb, rgbHex, blend } from './util.js';
+import { THREE, V, lathe, rng, group, put, clamp, mix, box, mat, words, deform, fbm, canvas, print, lum, hexRgb, rgbHex, blend } from './util.js';
 import { Stage } from './stage.js';
 import { build, placeFor, FLAT, HANGS } from './build.js';
 import { applyDefect, orderPage, showPaper, many, tape, tapeCase, powerStrip, other, size, stick, spot } from './defects.js';
 import { carton, packArt } from './home.js';
 import { LIFE } from './life.js';
 import { special } from './cases.js';
-import { listedInches } from './title.js';
+import { listedInches, quantity } from './title.js';
 
 export function phone(R, family, room, more = {}) {
   const flat = FLAT.has(family), big = ['floor', 'driveway', 'deck'].includes(room) && !flat;
@@ -31,6 +31,11 @@ const ALTER = ['#c0392b', '#d98a2b', '#e6cf4a', '#4f8f4a', '#2f7f8f', '#2f4f9a',
 const apart = (a, b) => Math.hypot(...hexRgb(a).map((v, i) => v - hexRgb(b)[i]));
 export const actualHex = (spec, R) => spec.params.actual_hex ?? R.sub('alter').pick(ALTER.filter((h) => apart(h, spec.hex) > 130));
 
+/** No length in the listing, so no number in the picture: the thing came far too small, next to a drinks can. */
+function tiny(spec, R) {
+  const st = stageFor(spec, R, { room: 'table' }), p = build(spec, R), big = extent(p); p.scale.setScalar(big > 40 ? 11 / big : Math.max(3.4 / big, 0.36)); p.rotation.y = R.u(-0.3, 0.3); const e = size(p), side = R.sign(), can = group(lathe([[0.1, 0.4], [2.6, 0.1], [3.3, 1.2], [3.3, 10.8], [2.7, 12], [2.75, 12.2], [2.55, 12.1], [2.5, 11.8], [0.1, 11.8]], mat('metal', R.pick(['#b23a34', '#3d6ea8', '#4f8f5f', '#c9ccd0']))), put(box(1.6, 0.12, 2.6, mat('metal', '#c4c6ca'), [0, 11.95, 0.4], 0.05)));
+  st.add(p, put(can, [side * (e.x / 2 + 5.2), 0, -0.5])); const amount = quantity(spec.title); return [st, [['Size', amount || 'full size'], ...(spec.colour ? [['Color', spec.colour, spec.hex]] : [])]];
+}
 const papers = {
   wrong_item: (spec, R) => {
     const P = spec.params, got = { family: P.got_family ?? other[spec.family] ?? R.sub('got').pick(['planter', 'toy', 'book', 'lamp', 'headphones', 'shoe'].filter((f) => f !== spec.family)), hex: P.got_hex ?? actualHex(spec, R), title: P.got_title ?? '', colour: '', params: {} };
@@ -38,6 +43,7 @@ const papers = {
   },
   colour_off: (spec, R) => { const real = { ...spec, hex: actualHex(spec, R), colour: '', title: '' }, st = stageFor(spec, R), p = build({ ...real, title: spec.title }, R); p.rotation.y = R.u(-0.3, 0.3); st.add(p); return [st, [['Color', (spec.colour || 'as shown').toUpperCase(), spec.hex], ['Qty', '1']]]; },
   size_off: (spec, R) => {
+    if (!spec.params.measured && !spec.params.listed && !listedInches(spec.title)) return tiny(spec, R);
     const st = stageFor(spec, R, { room: ['bed'].includes(placeFor(spec.family, R)) ? 'bed' : null }), p = build(spec, R), d = size(p), tall = d.y > 1.5 * Math.max(d.x, d.z), deep = !tall && d.z > d.x * 1.15, len = tall ? d.y : deep ? d.z : d.x, inch = len / 2.54, said = spec.params.listed ?? listedInches(spec.title), scale = spec.params.measured ? spec.params.measured / inch : said ? Math.round(said * 0.68) / inch : 1; p.scale.setScalar(scale); const L = Math.max(1, Math.round(inch * scale)), listed = said ?? Math.max(L + 1, Math.round(L * 1.5)), e = size(p), wide = clamp(extent(p) * (tall ? 0.12 : 0.09), 1.2, 11), t = tape(L + Math.max(2, Math.ceil(L * 0.22)), { wide, step: L > 60 ? 6 : L > 26 ? 4 : L > 11 ? 2 : 1, shown: L }), T = (L + Math.max(2, Math.ceil(L * 0.22))) * 2.54;
     if (tall) { t.rotation.set(0, 0, HALF); t.children[0].rotation.set(0, 0, 0); t.position.set(-e.x / 2 - wide * 0.9, T / 2, e.z * 0.3); } else if (deep) { t.rotation.y = -HALF; t.position.set(-e.x / 2 - wide * 0.8, 0.35, -e.z / 2 + T / 2); } else t.position.set(-e.x / 2 + T / 2, 0.35, e.z / 2 + wide * 0.8); st.add(p, t); st.level = true; const ft = (n) => `${n} in`; return [st, [['Size', ft(listed)], ...(spec.colour ? [['Color', spec.colour, spec.hex]] : [])]];
   },
@@ -66,9 +72,9 @@ function defect(spec, R) {
   const kind = spec.subject; if (kind === 'crushed_box') return crushed(spec, R);
   if (papers[kind]) { const [st, facts] = papers[kind](spec, R), flat = FLAT.has(spec.family); return besidePaper(st, phone(R, spec.family, st.room, { az: st.level ? R.u(-8, 8) : R.u(-24, 24), el: st.level ? R.u(38, 56) : flat ? R.u(48, 66) : R.u(20, 36) }), R, orderPage(spec, R, facts)); }
   const st = stageFor(spec, R); let p = build(spec, R, { dead: kind === 'dead' }); const how = special(spec, p, R), early = ['bent', 'loose_part', 'missing_part', 'dead'].includes(kind) || how?.before;
-  if (how?.short) { const { got, all, says } = how.short; p = many(spec, R, got); p.rotation.y = R.u(-0.2, 0.2); st.add(p); return besidePaper(st, phone(R, spec.family, st.room, how.view), R, orderPage(spec, R, [says, ['Qty', '1']], all)); }
+  if (how?.short) { const { got, all, says } = how.short; p = many(spec, R, got); p.rotation.y = R.u(-0.2, 0.2); if (st.surface === 'duvet') p.position.y += 2.4; st.add(p); return besidePaper(st, phone(R, spec.family, st.room, how.view), R, orderPage(spec, R, [says, ['Qty', '1']], all)); }
   if (how?.swap) { p = group(how.swap()); p.rotation.y = R.u(-0.3, 0.3); st.add(p); st.aim(phone(R, 'book', st.room, { shift: [0, 0], el: R.u(42, 62) })); return st; }
-  p.rotation.y = R.u(-0.3, 0.3); st.add(p); const view = phone(R, spec.family, st.room, early ? { fill: R.u(0.95, 1.1), shift: [0, 0], ...how?.view } : { shift: [0, 0] });
+  p.rotation.y = R.u(-0.3, 0.3); if (st.surface === 'duvet' && FLAT.has(spec.family)) p.position.y += 1; st.add(p); const view = phone(R, spec.family, st.room, early ? { fill: R.u(0.95, 1.1), shift: [0, 0], ...how?.view } : { shift: [0, 0] });
   if (how?.before) { how.before(st); return st.aim(view); }
   if (how?.near) { st.aim(view); st.near = how.near(st); return closeUp(st, p, view, R); }
   if (kind === 'bent') { const e = size(p); p.rotation.y = e.z > e.x && e.y < e.x * 1.25 ? HALF : 0; view.el = FLAT.has(spec.family) ? R.u(18, 32) : R.u(8, 22); view.az = R.u(-20, 20); }

@@ -59,17 +59,21 @@ denials, where one standard error is about 5 points. Rounds with 6,000 people ha
 
 **Round 6**, seed 110, 4,000 people, after the reviews of the first full shop. Out: goods that cannot go back, 20.0% of the denials (23-37). Not chance: a rule had changed.
 - The review found pajamas refused for a broken seal. Socks, pajamas, robes, hair dryers, goggles and the like now count as worn or not worn, like other clothes and devices. Food and
-  sealed care are no longer refused as damaged by the customer. That took a third of the denials for hygiene away.
+  sealed care are no longer refused as damaged by the customer. That took nearly half of the denials for a broken seal away.
 - Of the sealed care and food that people do not want, half has now been opened before they ask (34% to 50%). Opening is how most people find out that a cream or a coffee is not for them.
+
+- After it, seeds 111 and 112, 5,000 people each: all 22 rates in band in both. Denied 4.8 and 5.0%; too late 36.6 and 32.5%, cannot go back 29.9 and 31.1%, condition 33.5 and 36.4%;
+  returns 13.5 and 13.7% of the lines, 16.6 and 17.5% of the value; attempts 15.0 and 15.3%.
 
 ## Size of the shop
 
 The plan was 12,000 people. At the rates of round 5 that gives about 2,700 everyday and 5,800 past orders, below the floors of 3,000 and 6,000 in spec.md, so the shop has 16,000.
 This was decided from the counts of orders, before the final shop was built.
 
-## The final shop
+## The first full shop (v1)
 
-Seed 1, 16,000 people, built once with the values of round 5 and reported as it came out. All 22 rates are in band.
+Seed 1, 16,000 people, built once with the values of round 5 and reported as it came out. A second build with round 6 and reworked conversations will replace it, for the realism of the
+conversations and not for its rates. All 22 rates are in band.
 
 | Measured | Band | Final shop | n |
 |---|---|---|---|
@@ -88,7 +92,7 @@ Seed 1, 16,000 people, built once with the values of round 5 and reported as it 
 | Heaviest 10% of returners | 20-30% | 27.8 | 10,107 people |
 
 Among the twins, 144 of 1,362 clash sides told the shop by a photo alone (11%) and 165 in a denied return (12%). The aim for the second was 15-20%. It was left as it is: more would
-have meant denying more returns, or choosing pairs for it. The pairs are in random order, so any first part of them is a fair sample.
+have meant denying more returns, or choosing pairs for it. In v1 those two kinds come early in the order of the pairs; from v2 on the order is random, so that any first part is a fair sample.
 
 ## Do the data follow the chains?
 

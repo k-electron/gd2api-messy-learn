@@ -28,9 +28,9 @@ const MISFIT = {
   bike_part: /trainer|exerciser/i, blender: /immersion|stand mixer/i, bottle: /antiperspirant|cleaning starter|diffuser/i, cable: /antenna/i, camera: /prime lens|security|dash cam/i, cat_tree: /pads|shelves/i, chair: /kneeler|patio/i,
   controller: /grip/i, decor: /balloon|wallpaper|ornament|nativity/i, dog_bed: /cot bed/i, dog_toy: /chews\b|rope|tug|ring/i, dumbbell: /kettlebell/i,
   gadget: /charging stand|car charger|wall charger|mount\b|face mask|lens kit|fountain|grip|hearing|robot|outlets|smart plugs|chime|jump starter|console|sterilizer|deadbolt|meter kit/i,
-  glove: /exam/i, golf: /putting|rangefinder/i, grill: /gas|smoker/i, hat: /bonnet|swim cap/i, headphones: /\bvr\b/i, kettle: /moka|teapot|watering/i, lamp: /menorah|diya|solar/i, leash: /harness|collar/i, mat: /blocks|lick|cloths|seat covers/i,
+  glove: /exam/i, golf: /putting|rangefinder/i, grill: /gas|smoker/i, hat: /bonnet|swim cap/i, headphones: /\bvr\b/i, kettle: /moka|watering/i, lamp: /menorah|diya|solar/i, leash: /harness|collar/i, mat: /blocks|lick|cloths|seat covers/i,
   paint_craft: /canvas|embroidery|diamond|numbers|finger paint/i, pan: /cutting board/i, phone_case: /protector/i, pillow: /neck/i, planter: /grow light|raised|kit/i, pot: /dripper/i, racket: /volleyball/i, shelf: /loft|wall shelves|coat rack|laundry/i,
-  speaker: /surround|karaoke|radio|subwoofer kit/i, stationery: /marker|bundle/i, storage_box: /hangers|pill|caddy|bathtub|lunch/i, swim: /paddle board|kickboard/i, table: /island|tv stand|ottoman/i, vacuum: /carpet|shop|canister/i,
+  speaker: /surround|karaoke|radio|subwoofer kit/i, stationery: /marker|bundle/i, storage_box: /hangers|pill|caddy|bathtub|lunch/i, power_tool: /saw/i, swim: /paddle board|kickboard/i, table: /island|tv stand|ottoman/i, vacuum: /carpet|shop|canister/i,
 };
 const ONLY = { toy: /truck|car\b/i, tool: /ladder|knife|shears|lopper|pruner|mower|glue gun|staple gun|razor|\block\b|duct tape|brush|shovel|broom|mop|trekking|grabber|hammer|screwdriver|wrench|spanner|home tool kit/i };
 export const boxed = (family, title) => Boolean(title?.trim()) && (MISFIT[family]?.test(title) || (family in ONLY && !ONLY[family].test(title)) || false);

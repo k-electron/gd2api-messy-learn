@@ -93,3 +93,15 @@ because attempts now include these. No mark has changed, no test order had been 
 - The learning curve shows the regression, `gbm` and `gbm_tables`.
 
 No test order had been sent, the final store was not built, and no contestant had been scored on it.
+
+**2026-12-28, after a hostile review of the first dataset** ([leaks-v1.md](reviews/leaks-v1.md)). It found nothing hidden or future in the requests, but flaws in the twin test. No test order
+had been sent. The shop is rebuilt once with these changes:
+
+- **The two sides of a pair are matched on more.** Pairs told by photo alone are matched on the number of photos, pairs told in a refused return on refusals. Before, counting photos picked the
+  right side in 86% of the one group, and counting refusals in 95% of the other.
+- **Question 4 is judged on the hard pairs only:** those in which the partner, too, told the shop something that sounds relevant to the product but does no harm. In the other pairs, noticing that the
+  subject came up at all is enough, so 50% is not what guessing gives. All pairs are still reported. The mark is unchanged: clearly above 50%, and clearly above the GBM.
+- **Question 6** is judged on the difference with and without photos alone, which must be clearly above zero. It falls short if the difference is clearly below zero, or sure to be under 5 points.
+- **Question 7 needs more old news and other people's problems.** Only 78 pairs had nothing but that. The aim is at least 300.
+- **What M1 can show is limited, and will be said with the result:** in the first dataset 2.2% of everyday orders clashed with something the customer had told. Knowing all of these perfectly raises the
+  ranking score by about 0.013. M1 mostly compares how well the contestants read tables. We did not raise that share, because it follows from how people in this shop talk and buy.
