@@ -10,17 +10,17 @@ const HALF = Math.PI / 2, rayer = new THREE.Raycaster();
 const meshes = (o) => { const out = []; o.updateWorldMatrix(true, true); o.traverse((m) => { if (m.isMesh && !m.userData.room && !m.userData.mark) out.push(m); }); return out; };
 
 /** The best place to put a mark: seen by the camera, level, away from edges. Returns null when nothing qualifies. */
-export function spot(st, obj, R, { size = 0.3, want = null, prints = true } = {}) {
+export function spot(st, obj, R, { size = 0.3, want = null, prints = true, any = false } = {}) {
   const cam = st.camera, list = meshes(obj).filter((m) => m.material.userData?.kind !== 'glass' && (prints || !m.userData.print)), bounds = new THREE.Box3().setFromObject(obj, true), c = bounds.getCenter(V());
   const span = bounds.getSize(V()), reach = size * Math.cbrt(Math.max(span.x, 1) * Math.max(span.y, 1) * Math.max(span.z, 1)) * 0.5;
   const shoot = (x, y) => { rayer.setFromCamera(new THREE.Vector2(x, y), cam); return rayer.intersectObjects(list, false).find((h) => !h.object.userData.solid || h.object.userData.solid(h.uv)); };
   let x0 = 1, x1 = -1, y0 = 1, y1 = -1; for (let i = 0; i < 8; i++) { const p = V(i & 1 ? bounds.min.x : bounds.max.x, i & 2 ? bounds.min.y : bounds.max.y, i & 4 ? bounds.min.z : bounds.max.z).project(cam); x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y); }
   x0 = clamp(x0, -0.86, 0.86); x1 = clamp(x1, -0.86, 0.86); y0 = clamp(y0, -0.84, 0.84); y1 = clamp(y1, -0.84, 0.84);
   let best = null, score = -1;
-  for (let i = 0; i < 90; i++) {
+  for (let i = 0; i < (any ? 600 : 90); i++) {
     const x = mix(x0, x1, R.r()), y = mix(y0, y1, R.r()), h = shoot(x, y); if (!h) continue;
     const n = h.face.normal.clone().transformDirection(h.object.matrixWorld); if (n.dot(rayer.ray.direction) > 0) n.negate();
-    const facing = -n.dot(rayer.ray.direction); if (facing < (st.spec?.family === 'table' ? 0.12 : 0.3) || (st.spec?.family === 'table' && n.y < 0.8)) continue; // on a table only the top counts
+    const facing = -n.dot(rayer.ray.direction); if (any ? facing < 0.05 : facing < (st.spec?.family === 'table' ? 0.12 : 0.3) || (st.spec?.family === 'table' && n.y < 0.8)) continue; // on a table only the top counts
     const px = reach / (h.distance * st.tv); let level = 0;
     for (let k = 0; k < 6; k++) { const q = shoot(x + (px * Math.cos(k * 1.047)) / cam.aspect, y + px * Math.sin(k * 1.047)); if (!q) continue; const m = q.face.normal.clone().transformDirection(q.object.matrixWorld), off = Math.abs(q.point.clone().sub(h.point).dot(n)); level += off < reach * 0.55 ? 0.5 + 0.5 * Math.abs(m.dot(n)) : 0; }
     const mid = 1 - 0.35 * Math.hypot(x, y), near = want ? 1 / (1 + h.point.distanceTo(want) / reach) ** 2 : 1, s = (level / 6) ** 2 * (0.4 + facing) * mid * near * (h.object.userData.print ? 0.75 : 1);
@@ -246,23 +246,27 @@ function spill(st, spec, b, w, R) {
 }
 /** Presses the surface itself in, with a crease across, and turns its normals along. */
 function pushIn(p, h, R) {
-  const r = h.reach * 1.05, x = V(1, 0, 0).applyQuaternion(facing(h.normal)).applyAxisAngle(h.normal, R.u(0, 3)), y = h.normal.clone().cross(x), s = R.int(1, 99), deep = h.reach * 0.3;
+  const r = h.reach * 1.05, x = V(1, 0, 0).applyQuaternion(facing(h.normal)).applyAxisAngle(h.normal, R.u(0, 3)), y = h.normal.clone().cross(x), s = R.int(1, 99), low = h.normal.y > 0.7 && h.point.y < h.reach * 0.6, deep = h.reach * (low ? -0.26 : 0.3); // the floor of a pan is knocked in from below
   const depth = (a, b) => { const d = Math.hypot(a, b * 1.25) / r + 0.22 * (fbm(a / r * 2 + 7, b / r * 2 + 7, s, 2) - 0.5), t = clamp(1.05 - d), k = Math.min(1, t * 2.1); return deep * (k * k * (3 - 2 * k) + 0.55 * Math.max(0, 1 - Math.abs(b / r - 0.12 * Math.sin(a / r * 3)) / 0.13) * Math.min(1, t * 2)); };
   for (const m of meshes(p)) { if (!new THREE.Box3().setFromObject(m).intersectsSphere(new THREE.Sphere(h.point, r))) continue; refine(m, h.point, r * 1.25, r * 0.07); const g = m.geometry.attributes, I = m.matrixWorld.clone().invert(), v = V(), n = V(), e = r * 0.03;
-    for (let i = 0; i < g.position.count; i++) { v.fromBufferAttribute(g.position, i).applyMatrix4(m.matrixWorld).sub(h.point); const out = v.dot(h.normal), a = v.dot(x), b = v.dot(y); if (Math.hypot(a, b) > r * 1.25 || out < -r * 1.2) continue; const D = depth(a, b); if (!D) continue; n.fromBufferAttribute(g.normal, i).transformDirection(m.matrixWorld); if (n.dot(h.normal) < 0.05) { if (out < -r * 0.3) continue; } else n.addScaledVector(x, (depth(a + e, b) - depth(a - e, b)) / (2 * e)).addScaledVector(y, (depth(a, b + e) - depth(a, b - e)) / (2 * e)).normalize(); v.addScaledVector(h.normal, -D).add(h.point).applyMatrix4(I); g.position.setXYZ(i, v.x, v.y, v.z); n.transformDirection(I); g.normal.setXYZ(i, n.x, n.y, n.z); }
+    for (let i = 0; i < g.position.count; i++) { v.fromBufferAttribute(g.position, i).applyMatrix4(m.matrixWorld).sub(h.point); const out = v.dot(h.normal), a = v.dot(x), b = v.dot(y); if (Math.hypot(a, b) > r * 1.25 || out < -r * 1.2) continue; const D = depth(a, b); if (!D) continue; n.fromBufferAttribute(g.normal, i).transformDirection(m.matrixWorld); const side = n.dot(h.normal); if (side < 0.05 && out < -r * 0.3) continue; if (Math.abs(side) > 0.05) n.multiplyScalar(Math.sign(side)).addScaledVector(x, (depth(a + e, b) - depth(a - e, b)) / (2 * e)).addScaledVector(y, (depth(a, b + e) - depth(a, b - e)) / (2 * e)).normalize().multiplyScalar(Math.sign(side)); v.addScaledVector(h.normal, -D).add(h.point).applyMatrix4(I); g.position.setXYZ(i, v.x, v.y, v.z); n.transformDirection(I); g.normal.setXYZ(i, n.x, n.y, n.z); }
     g.position.needsUpdate = g.normal.needsUpdate = true; }
 }
 
+/** Steel, aluminium and copper cookware does not crack, it dents. */
+const METAL = /steel|alumin|copper/i, dents = (s) => ['pan', 'pot', 'baking_tin', 'kettle'].includes(s.family) && METAL.test(s.title) && !/cast iron|enamel/i.test(s.title);
+
 export function applyDefect(st, p, kind, R) {
+  if (kind === 'crack' && dents(st.spec)) kind = 'dent';
   const spec = st.spec, soft = SOFT.has(spec.family), big = Math.max(...size(p).toArray());
-  const mark = (el, k, ratio = 1, o = {}) => { const h = o.at ?? spot(st, p, R, { size: k * 1.1, ...o }); if (!h) throw new Error(`no visible place for ${kind} on ${spec.family}`); const w = h.reach * 2.1; st.behind(stick(p, h, w, w * ratio, typeof el === 'function' ? el(h) : el, o)); if (!st.lastMark) { st.lastMark = h.point.clone(); st.markSize = h.reach; } return h; };
+  const mark = (el, k, ratio = 1, o = {}) => { const h = o.at ?? spot(st, p, R, { size: k * 1.1, ...o }) ?? spot(st, p, R, { size: k * 0.6, ...o, any: true }); if (!h) throw new Error(`no visible place for ${kind} on ${spec.family}`); const w = h.reach * 2.1; st.behind(stick(p, h, w, w * ratio, typeof el === 'function' ? el(h) : el, o)); if (!st.lastMark) { st.lastMark = h.point.clone(); st.markSize = h.reach; } return h; };
   switch (kind) {
     case 'crack': { const e = new THREE.Box3().setFromObject(p, true), rail = spec.family === 'crib' ? topRail(p, e) : null, glassy = ['screen', 'gadget', 'aquarium', 'watch'].includes(spec.family), h = mark((q) => drawCrack(R, glassy ? '#101010' : under(q, spec), glassy), 0.62, 1, { roll: R.u(-0.8, 0.8), kind: 'matte', at: rail, want: face(p, spec, e) }); if (!glassy && !rail) for (let i = 0; i < 3; i++) { const r = h.reach * R.u(0.07, 0.17), s = blob([{ box: [0, 0, 0], s: [r, r * 0.3, r * 0.8], r: r * 0.08, rot: [0, R.u(0, 3), R.u(-0.2, 0.2)] }], mat('ceramic', under(h, spec)), { res: 14 }), b = new THREE.Box3().setFromObject(p, true); st.add(put(s, [h.point.x + R.u(-0.8, 0.8) * h.reach, r * 0.35, b.max.z + h.reach * R.u(0.15, 0.6)])); } break; }
     case 'scratch': { const e = new THREE.Box3().setFromObject(p, true); mark((q) => drawScratch(R, under(q, spec)), 0.62, 1, { roll: R.u(-0.7, 0.7), want: face(p, spec, e) }); break; }
     case 'stain': mark((q) => drawStain(R, under(q, spec)), 0.6, 1, { roll: R.u(0, 6), kind: soft ? 'fabric' : 'gloss' }); break;
     case 'tear': { const h = mark((q) => drawTear(R, under(q, spec), soft), 0.6, 0.5, { roll: R.u(-0.6, 0.6) }); if (soft) st.behind(strands(p, { ...h, reach: h.reach * 0.6 }, R, spec.hex)); break; }
     case 'mold': for (const k of [0.62, 0.4, 0.34]) mark(drawMold(R), k, 1, { roll: R.u(0, 6) }); break;
-    case 'dent': { const h = spot(st, p, R, { size: spec.family === 'blender' ? 0.32 : 0.62 }) ?? spot(st, p, R, { size: 0.4 }); st.lastMark = h.point.clone(); st.markSize = h.reach; pushIn(p, h, R); break; }
+    case 'dent': { const h = spot(st, p, R, { size: spec.family === 'blender' ? 0.32 : 0.62 }) ?? spot(st, p, R, { size: 0.4, any: true }); st.lastMark = h.point.clone(); st.markSize = h.reach; pushIn(p, h, R); break; }
     case 'peeling': {
       const h = mark((q) => drawPeel(R, under(q, spec)), 0.62, 1, { roll: R.u(0, 6) }), hex = under(h, spec), eye = new THREE.Object3D(); eye.position.copy(h.point); eye.lookAt(h.point.clone().add(h.normal));
       for (let i = 0; i < 4; i++) { const w = h.reach * R.u(0.45, 0.75), l = h.reach * R.u(0.5, 0.8), g = new THREE.PlaneGeometry(w, l, 8, 14), q = g.attributes.position; for (let k = 0; k < q.count; k++) { const t = q.getY(k) / l + 0.5, a = t * 2.5, rad = l / 2.5, taper = 1 - 0.55 * t * t + 0.1 * Math.sin(q.getX(k) * 9 / w); q.setXYZ(k, q.getX(k) * taper, Math.sin(a) * rad, (1 - Math.cos(a)) * rad); } g.computeVertexNormals(); const f = mesh(g, mat(h.object.material.userData.kind ?? 'plastic', hex, { side: THREE.DoubleSide })), hold = group(put(f, [0, -h.reach * 0.78, 0.02 * h.reach])); hold.rotation.z = i * 1.57 + R.u(-0.4, 0.4); const o = group(hold); o.position.copy(eye.position); o.quaternion.copy(eye.quaternion); o.userData.mark = true; st.behind(o); } break;

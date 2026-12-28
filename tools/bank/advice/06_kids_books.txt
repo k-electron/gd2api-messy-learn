@@ -281,7 +281,7 @@ fit: backpack|lunch|markers|bento
 @ School & Study ; school/load
 fit: desk|bed|backpack|lunch
 ? How much does the {item} hold?
-? t|{item} max weight
+? t|{item} holds how much
 ? f|What can the {item} hold?
 ? e|How much holds the {item}?
 ? c|Those kids carry a library every day. How much fits in the {item}?

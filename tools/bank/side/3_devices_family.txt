@@ -37,7 +37,7 @@ e PC | The Wi-Fi does not come until my room, it is only 2.4. Do you have someth
 - CA,PH | Is there a little tripod that holds an iPhone? We're all on iPhones here.
 p AU | We only have iPhones. Which earbuds go with those?
 t PH | case for iphone?
-c PH,CC | There are four iPhones in this family and one cord that works, you can imagine breakfast. Do you sell a charger that does several at a time?
+c PH,CC | There are four iPhones in this house and one cord that works, you can imagine breakfast. Do you sell a charger that does several at a time?
 f AU,SM | Our household uses iPhones exclusively. Do you offer a speaker that is compatible with them?
 b GA | I've got an iPhone. Do your phone controllers fit it or not?
 a PH | I bought a cable once that didn't fit my iPhone, so now I always check. Where does it say which phone it's for?
@@ -156,7 +156,7 @@ e SM | Is there a camera without account? I don't use apps.
 - FE | Is there a teether that's made in one piece? Our little one eats whatever he gets hold of.
 p TO | We've got a toddler who puts everything in his mouth. Which of your blocks are big enough?
 t TO | toys w/o small parts? kid eats everything
-c GP,TO | Our youngest had a checker piece in his cheek for I don't know how long on Sunday, he's a vacuum with legs. Do you have a board game with big pieces for the older ones?
+c GP,TO | Our toddler had a checker piece in his cheek for I don't know how long on Sunday, he puts everything in there. Do you have a board game with really big pieces?
 f TO,BC | We have a small child who puts every object into his mouth. Do you state from what age your toys are suitable?
 b PA,DE | We've got a toddler who'll eat a light bulb. What ornaments do you have that he can't kill himself with?
 a HS,LS | Our toddler puts anything in his mouth, and I lie awake thinking about what's under the sink. Do you have cabinet locks?
@@ -477,7 +477,7 @@ c SH,BG | My sister bought me a purse that squeaks when you touch it, and I had 
 f PJ,SU | I wear natural fibers only, as synthetic cloth is intolerable to me. Do you offer trousers in linen?
 b TT,WK | Polyester feels like a trash bag. What have you got that isn't?
 a UN,TT | My skin crawls from synthetic fabric, so I always read the tag twice. Can I trust it when a page says cotton blend, what's the rest?
-w BE,DE | I'm a cotton and linen girl, that shiny man-made stuff gives me the shivers. Would you have a tablecloth in something natural?
+w BE,DE | I'm a cotton and linen person, that shiny man-made stuff gives me the shivers. Would you have a tablecloth in something natural?
 e TT | I do not like the plastic clothes, I feel it on the skin. Do you have shirts only from cotton?
 e BE | Is there bed linen from pure cotton? Polyester I can not have.
 > w | The material line has the percentages, so you'll see how much of what is in it.

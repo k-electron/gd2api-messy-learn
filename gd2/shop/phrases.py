@@ -18,9 +18,9 @@ PARTS = ("lead", "core", "tail", "whole")
 KEYS = {"who", "act", "topic", "part", "detail", "voices", "channels", "moods", "text",  # every line
         "item", "subs", "fits", "listing", "unless", "on", "months",  # what it is about
         "needs", "forbids", "sets", "facets", "asks", "answers", "pair", "path",  # what is known, asked and answered; `facets` is the old `sets`
-        "link", "kind", "shows",  # circumstances
+        "link", "kind", "shows", "goods",  # circumstances; `goods` is what a question about something else is about
         "if", "assumes", "about_item", "starts", "number", "near", "defect", "fault", "when"}  # customers, problems.jsonl
-LINKS = ("reason", "matter", "aside")
+LINKS = ("reason", "matter", "aside", "side")
 
 
 class BankError(LookupError):
@@ -380,7 +380,8 @@ class Line:
     on: frozenset[str] | None
     listing: re.Pattern[str] | None
     unless: re.Pattern[str] | None
-    link: str | None  # circumstance lines: reason, matter, aside
+    link: str | None  # circumstance lines: reason (for the return), matter (for this product), side (for a question about another one)
+    placed: bool  # says itself which products it belongs to
     pair: str | None
     path: str | None
     answers: str | None
@@ -575,7 +576,7 @@ def _line(number: int, raw: dict[str, Any], basic: frozenset[str] = frozenset())
                 raw.get("defect"), raw.get("fault"), asks, opening(text), bool(raw.get("starts")), bool(_AWKWARD.search(text)), bool(_NUMBER.search(text)),
                 _serves(raw, text, basic), frozenset(tag[1:] for tag in item if tag[0] == "!"), _wants(raw.get("needs")), _wants(raw.get("forbids")),
                 _names(raw.get("subs")), frozenset([raw["on"]] if isinstance(raw["on"], str) else raw["on"]) if raw.get("on") else None, listing, unless,
-                link, raw.get("pair"), raw.get("path"), raw.get("answers"), raw.get("shows"),
+                link, bool(raw.get("item") or raw.get("fits") or raw.get("subs") or raw.get("on") or raw.get("listing")), raw.get("pair"), raw.get("path"), raw.get("answers"), raw.get("shows"),
                 m[1].lower() if who == "customer" and raw["topic"].startswith(("gift", "to/ask_detail")) and (m := _KIN.search(text)) else None)
 
 

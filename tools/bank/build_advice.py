@@ -1,4 +1,6 @@
 import json,re,sys,random,glob,collections
+from pathlib import Path
+HERE=Path(__file__).parent
 from quotes import *
 from shapes import S,ATTR,PIECES
 R=random.Random(7)
@@ -7,6 +9,14 @@ AV={'w':['warm'],'b':['brisk'],'s':['scripted'],'x':['expert'],'y':['weary'],'f'
 NUM={"it's":"they're","It's":"They're","it":"they","It":"They","does":"do","Does":"Do","is":"are","Is":"Are","has":"have","Has":"Have","doesn't":"don't","Doesn't":"Don't","isn't":"aren't","was":"were","this":"these","This":"These","weighs":"weigh","comes":"come","works":"work","fits":"fit","runs":"run","looks":"look","its":"their","one":"ones","fastens":"fasten","needs":"need","takes":"take","makes":"make","goes":"go","feels":"feel"}
 PRE=re.compile(r"(?<!It )(?<!it )\b(is|are|does|do|has|have|was|were|Is|Are|Does|Do|What's|How's)\s+(?:the|my|this|your)?\s*\{item\}")
 POST=re.compile(r"(?<!for the )(?<!of the )(?<!on the )(?<!with the )\{item\} (is|are|does|do|has|have|was|were|doesn't|isn't)\b")
+NOTS={l.split('|',1)[0]:l.rstrip('\n').split('|',1)[1] for l in open(HERE/'advice_not.txt')}
+def nots(p):
+    bad=NOTS.get(p['id'])
+    for b in p['br']:
+        if bad and b['re']: b['re']=wrap(p['id'],b['re'])
+def wrap(i,r):
+    if i not in NOTS: return r
+    return rf"^(?!(?:{NOTS[i].replace('^','')})|.*(?:{NOTS[i].replace('^','(?!)')}))(?=.*?(?:{r}))"
 def variants(text):
     if not re.search(r"<[^>]+>",text):
         m=PRE.search(text) or POST.search(text)
@@ -60,6 +70,7 @@ def parse(path):
                 br['a'].append((key,)+code(r))
             else: raise ValueError
         except Exception as e: raise SystemExit(f"{path}:{n}: {l!r} {e!r}")
+    for p in pairs: nots(p)
     return pairs
 def code(s):
     s=s.strip();m=re.match(r"(post|[a-z])\|",s)
@@ -133,7 +144,7 @@ def emit(pairs,cat):
                 if not any(k for k,_,_ in b['a']) and not p['rep']:
                     for name,(samples,rx,ans) in S.items():
                         if any(re.search(b['re'],x,re.I) for x in samples) and name not in p['skip']:
-                            brs.append(dict(re=rx,silent=None,q=[],a=[(None,)+code(t) for t in pick_shape(ans)],shape=1))
+                            brs.append(dict(re=wrap(p['id'],rx),silent=None,q=[],a=[(None,)+code(t) for t in pick_shape(ans)],shape=1))
                     if any(re.search(b['re'],e,re.I) for e in ATTRS[tuple(p['subs'])]):
                         old=b['re']
                         if not b['a']: brs.append(dict(b,re=rf"^(?![a-z_]+: )(?=.*?(?:{strip(old)}))",a=[]));b=None
@@ -196,7 +207,7 @@ def pick_shape(ans):
     for v,l in by.items(): out+=R.sample(l,min(len(l),4 if v=='' else 1))
     return out
 FIRST=r'^(?![a-z_]+: ).{6,}$'
-CAT=[json.loads(l)['store'] for l in open(__import__('pathlib').Path(__file__).parents[2] / 'data/source/catalogue.jsonl')]
+CAT=[json.loads(l)['store'] for l in open(HERE.parents[1]/'data/source/catalogue.jsonl')]
 class _A(dict):
     def __missing__(self,subs):
         self[subs]=v=[f"{k}: {x}" for s in CAT if s['subcategory'] in subs for k,x in s['attributes'].items()]
@@ -217,7 +228,7 @@ def det(v,x):
     return 3 if n>95 else 2 if n>38 or v=='c' else 1
 if __name__=='__main__':
     allp=[]
-    for f in sorted(glob.glob(str(__import__('pathlib').Path(__file__).parent / 'advice/*.txt'))):
+    for f in sorted(glob.glob(str(HERE/'advice/*.txt'))):
         allp+=parse(f)
     ids=collections.Counter(p['id'] for p in allp)
     assert max(ids.values())==1,[i for i,c in ids.items() if c>1]

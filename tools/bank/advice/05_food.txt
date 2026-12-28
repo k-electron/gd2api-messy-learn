@@ -271,9 +271,9 @@ fit: detergent|dishwasher|dryer
 @ Household Supplies ; house/on
 fit: cleaner|remover|wipes|soap|spray|cleaning
 ? What can I use the {item} on?
-? t|{item} safe on wood?
+? t|{item} use on what?
 ? f|For which surfaces is the {item} suitable?
-? e|I can use the {item} on wood?
+? e|For what I can use the {item}?
 ? c|There's a mystery stain on the couch and a dog who isn't talking. Would the {item} work?
 = (enzymes|bacteria|grease|dilute|glass spray)
 *

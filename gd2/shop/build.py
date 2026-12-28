@@ -108,8 +108,8 @@ def line_record(shelf: Shelf, x: shopping.Line, with_id: bool = True) -> dict[st
 
 def store_tables(shelf: Shelf, histories: dict[str, History], tests: list[picks.Pick], past: list[picks.Pick], agents: list[ServiceAgent],
                  crowd: background.Crowd) -> dict[str, list[dict[str, Any]]]:  # fmt: skip
-    """Test customers have no records from their test order on. IDs are hashes, and rows are in their order, so neither tells a set or a side."""
-    ends = {t.history.person.person_id: t.as_of.isoformat(timespec="seconds") for t in tests}
+    """Test customers have no records from their last test order on. IDs are hashes, and rows are in their order, so neither tells a set or a side."""
+    ends = {t.history.person.person_id: t.as_of.isoformat(timespec="seconds") for t in sorted(tests, key=lambda t: t.as_of)}
     out: dict[str, list[dict[str, Any]]] = {k: [] for k in ("customers", "orders", "returns", "conversations")}
     for h in histories.values():
         end = ends.get(h.person.person_id, CLOCK_END)

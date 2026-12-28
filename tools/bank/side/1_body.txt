@@ -4,7 +4,7 @@
 - WK,SH | Are there work boots on your site that come in a wide? I've got wide feet, and a regular width has me limping by lunch.
 p SH | I've got wide feet. Do any of your sandals come in a wider width?
 t SH | any shoes in EE? wide feet
-c SH,SU | My daughter's getting married in the spring and I've got feet like two loaves of bread, so before I end up in the parking lot in socks, do you sell dress shoes in a real wide?
+c SH,SU | There's a wedding in the spring and I've got feet like two loaves of bread, so before I end up in the parking lot in socks, do you sell dress shoes in a real wide?
 f SH | Might I ask whether you offer formal shoes in a wide fitting? My feet are considerably broader than the standard width allows.
 b CP,SH | I can't get my feet into a regular width, they're too wide. Got any hiking boots that aren't made for elves?
 a SH | I always worry about ordering shoes, because my feet are so wide that nearly everything pinches. Is there a way to see only the wide ones?
@@ -48,7 +48,7 @@ c UN,BE | My pajamas look like I borrowed them from a ten-year-old, I'm 6'3" and
 f SU,TT | I am six feet four inches tall, and shirt sleeves of regular length do not reach my wrists. Do you offer dress shirts in tall sizes?
 b KN | Everything's too short, I'm 6'6". Any sweaters in tall?
 a DR | I'm six feet tall and I'm always scared a dress will come out shorter than it looks on the model. Do you say anywhere how long they are?
-w KN | I'm a tall one, six foot one, and my poor wrists are always cold. Do you have a nice cardigan with long sleeves, made for tall women?
+w KN | I'm a tall one, six foot one, and my poor wrists are always cold. Do you have a nice cardigan with long sleeves, in a tall?
 e PJ | I am almost two meters tall, the pants are always too short for me. Do you have a longer length?
 e CO | My arms are very long because I am tall, 1.95. Is there a jacket in long size?
 > w | If something comes in a tall, it's in the size list on the page. The length or the inseam is under details, so you can hold it against one that fits you.
@@ -69,7 +69,7 @@ f SU | As I am only four feet ten inches tall, regular jackets are too long for 
 b PJ | I'm five feet tall. I'm done paying a tailor. What do you have in petite?
 a DR | I've got a wedding coming up and I'm so short that long dresses drag, and I'm scared of tripping. Is there a formal dress in petite length?
 w KN,TT | I'm just a little thing, four foot eleven, and sweaters fit me like a dress. Would you have a cardigan in petite?
-e PJ | I am small, one meter fifty. Do you have trousers for short women?
+e PJ | I am small, one meter fifty. Do you have trousers in a short length?
 e DR | The dresses are always too long for me, I am very short. Is there a petite size?
 > w | Where there's a petite, it's in the list of sizes on the page, and the length or inseam is under details. Hold it against something you like the length of.
 > b | Petite's in the size list, if they make it. Length's under details.
@@ -121,7 +121,7 @@ c CW,KA | I've got the hands of a ten-year-old, I hold a coffee mug with both, s
 f GD | My hands are unusually small. Do you stock pruning shears with a narrower grip?
 b TL | Every drill is made for a guy with paws. I've got little hands. What's your slimmest?
 a CA | I dropped my last camera because I couldn't close my hand around it, my hands are that small. Which of yours is the most compact?
-w CR,OF | My hands are awfully small, my husband calls them teacup hands. Do you have a little pair of scissors that would suit them?
+w CR,OF | My hands are awfully small, people call them teacup hands. Do you have a little pair of scissors that would suit them?
 e PH | My hands are very small and the big telephones I can not hold. Do you have a small one?
 e GD,TL | Do you sell gloves for small hands? In size M my fingers are not until the end.
 > w | The measurements are on each page, so you can hold a ruler to something you already use. Gloves have their sizes listed.
@@ -237,7 +237,7 @@ e SW | Is there a swimming cap from silicone? Latex I can not have on the skin.
 - UN | I need pajamas that breathe, I wake up drenched in anything thick. Do you sell a light pair?
 p BE | I sleep hot. Is there a thin summer comforter?
 t DE,KA | quiet fan for a bedroom? I sleep hot
-c BE | My half of the bed is the Sahara and my wife's half is Alaska, I kick the covers off by midnight. Do you sell two single comforters in different weights?
+c BE | My bed's the Sahara by midnight, every cover I own ends up on the floor. Do you sell a comforter that weighs about nothing?
 f BE | I become very warm at night. Do you offer bedding in percale rather than flannel?
 b BE | I sweat through everything at night. What's your coolest mattress topper?
 a BE,UN | I haven't slept through in weeks, I wake up boiling and then I'm up. Is there anything you carry for people who sleep hot?

@@ -1407,3 +1407,30 @@
 {"who": "customer", "act": "state_problem", "topic": "refund_dispute", "part": "core", "detail": 2, "voices": ["blunt"], "channels": null, "moods": null, "text": "I paid {price} and you gave me {got} back", "needs": {"refund": "short"}}
 {"who": "customer", "act": "state_problem", "topic": "refund_dispute", "part": "core", "detail": 2, "voices": ["formal"], "channels": null, "moods": null, "text": "I was refunded {got} for the {item}, whereas I had paid {price}", "needs": {"refund": "short"}}
 {"who": "customer", "act": "state_problem", "topic": "refund_dispute", "part": "core", "detail": 2, "voices": ["second_language"], "channels": null, "moods": null, "text": "I paid {price} for the {item} and I received only {got}", "needs": {"refund": "short"}}
+{"who": "customer", "act": "give_detail", "topic": "side", "part": "lead", "detail": 1, "voices": null, "channels": null, "moods": null, "text": "one more thing,"}
+{"who": "customer", "act": "give_detail", "topic": "side", "part": "lead", "detail": 1, "voices": null, "channels": null, "moods": null, "text": "while I have you,"}
+{"who": "customer", "act": "give_detail", "topic": "side", "part": "lead", "detail": 1, "voices": null, "channels": null, "moods": null, "text": "a separate question:"}
+{"who": "customer", "act": "give_detail", "topic": "side", "part": "lead", "detail": 1, "voices": null, "channels": null, "moods": null, "text": "and something else:"}
+{"who": "customer", "act": "give_detail", "topic": "side", "part": "lead", "detail": 1, "voices": ["terse"], "channels": null, "moods": null, "text": "also,"}
+{"who": "customer", "act": "give_detail", "topic": "side", "part": "lead", "detail": 1, "voices": ["terse"], "channels": null, "moods": null, "text": "other thing:"}
+{"who": "customer", "act": "give_detail", "topic": "side", "part": "lead", "detail": 1, "voices": ["chatty"], "channels": null, "moods": null, "text": "okay, completely different subject,"}
+{"who": "customer", "act": "give_detail", "topic": "side", "part": "lead", "detail": 1, "voices": ["chatty"], "channels": null, "moods": null, "text": "since you're here,"}
+{"who": "customer", "act": "give_detail", "topic": "side", "part": "lead", "detail": 1, "voices": ["formal"], "channels": null, "moods": null, "text": "on another matter,"}
+{"who": "customer", "act": "give_detail", "topic": "side", "part": "lead", "detail": 1, "voices": ["formal"], "channels": null, "moods": null, "text": "I have a further question:"}
+{"who": "customer", "act": "give_detail", "topic": "side", "part": "lead", "detail": 1, "voices": ["anxious"], "channels": null, "moods": null, "text": "sorry, one other question:"}
+{"who": "customer", "act": "give_detail", "topic": "side", "part": "lead", "detail": 1, "voices": ["anxious"], "channels": null, "moods": null, "text": "can I ask something else?"}
+{"who": "customer", "act": "give_detail", "topic": "side", "part": "lead", "detail": 1, "voices": ["blunt"], "channels": null, "moods": null, "text": "next question:"}
+{"who": "customer", "act": "give_detail", "topic": "side", "part": "lead", "detail": 1, "voices": ["blunt"], "channels": null, "moods": null, "text": "another thing,"}
+{"who": "customer", "act": "give_detail", "topic": "side", "part": "lead", "detail": 1, "voices": ["warm"], "channels": null, "moods": null, "text": "before I let you go,"}
+{"who": "customer", "act": "give_detail", "topic": "side", "part": "lead", "detail": 1, "voices": ["warm"], "channels": null, "moods": null, "text": "if you've got another minute,"}
+{"who": "customer", "act": "give_detail", "topic": "side", "part": "lead", "detail": 1, "voices": ["second_language"], "channels": null, "moods": null, "text": "I have also other question:"}
+{"who": "customer", "act": "give_detail", "topic": "side", "part": "lead", "detail": 1, "voices": ["second_language"], "channels": null, "moods": null, "text": "one more question please:"}
+{"who": "customer", "act": "give_detail", "topic": "side/yes", "part": "lead", "detail": 1, "voices": null, "channels": null, "moods": null, "text": "yes, actually,"}
+{"who": "customer", "act": "give_detail", "topic": "side/yes", "part": "lead", "detail": 1, "voices": null, "channels": null, "moods": null, "text": "there is, yes."}
+{"who": "customer", "act": "give_detail", "topic": "side/yes", "part": "lead", "detail": 1, "voices": ["terse"], "channels": null, "moods": null, "text": "yes."}
+{"who": "customer", "act": "give_detail", "topic": "side/yes", "part": "lead", "detail": 1, "voices": ["chatty"], "channels": null, "moods": null, "text": "oh, yes, one thing,"}
+{"who": "customer", "act": "give_detail", "topic": "side/yes", "part": "lead", "detail": 1, "voices": ["formal"], "channels": null, "moods": null, "text": "yes, one further question."}
+{"who": "customer", "act": "give_detail", "topic": "side/yes", "part": "lead", "detail": 1, "voices": ["anxious"], "channels": ["phone"], "moods": null, "text": "um, yes, if that's okay."}
+{"who": "customer", "act": "give_detail", "topic": "side/yes", "part": "lead", "detail": 1, "voices": ["blunt"], "channels": null, "moods": null, "text": "yeah."}
+{"who": "customer", "act": "give_detail", "topic": "side/yes", "part": "lead", "detail": 1, "voices": ["warm"], "channels": null, "moods": null, "text": "oh, since you ask, yes."}
+{"who": "customer", "act": "give_detail", "topic": "side/yes", "part": "lead", "detail": 1, "voices": ["second_language"], "channels": null, "moods": null, "text": "yes please, one question."}

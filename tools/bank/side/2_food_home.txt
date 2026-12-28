@@ -52,7 +52,7 @@ e CF | I look for a tea where is no caffeine, because of my heart. Do you sell t
 * - | I was hoping it'd be fine for me, my doctor says no caffeine
 * e | I wanted one without caffeine, because the doctor has forbidden it
 # low_sugar
-- SN | Do you have sugar-free candy? My husband's diabetic, and he keeps finding mine.
+- SN | Do you have sugar-free candy? We've got diabetes in the house, and the regular kind's a danger.
 - SN,PN | Which of your cereals have the least sugar? I'm diabetic and I count every gram.
 - CF | Is there a hot cocoa without sugar? We've got diabetes in the house.
 p SN | I'm diabetic. Do you sell protein bars that are low in sugar?
@@ -61,7 +61,7 @@ c PA,SN | Every birthday there's a cake the size of a car and I get to admire it
 f PN | As I have diabetes, I must limit sugar strictly. Do you offer jams without added sugar?
 b SN | I've got diabetes and I'm tired of celery. What do you sell with no sugar that tastes like something?
 a VT | My sugar's been all over the place, I'm diabetic, and I worry about what's hidden in things. Do your gummies say how much sugar they have?
-w BK,PN | My grandson was just diagnosed with diabetes, and I still want to bake for him. Would you have a sweetener that works in the oven?
+w BK,PN | I'm diabetic, and I still love to bake. Would you have a sweetener that works in the oven?
 e SN | I have diabetes. Do you have chocolate without sugar?
 e PN | In our house is one with the sugar sickness. Which sauce has not sugar?
 > w | The page has the nutrition facts, with the sugar per serving. Do look at the serving size, it's sometimes tiny.
@@ -166,7 +166,7 @@ t FU | folding chairs? tiny place
 c PA,DE | I live in a shoebox, if I open the oven I have to close the bathroom, and I still want a Christmas tree. Do you sell a skinny one?
 f FU | I live in an apartment of some three hundred square feet. Do you offer a sofa for very small rooms?
 b LS,FU | There's no room in my place for anything. Got shelves that go up instead of out?
-a CS,DO | My place is so small that I'm worried about where the cat's things would go. Is there a litter box that fits in a corner?
+a DE,LS | My place is so small that I worry about every single thing I bring in. Is there a lamp that fits in a corner?
 w BE,FU | I've got one dear little room, and my sister comes to stay in June. Would you have a guest bed that folds up small?
 e FU | My flat is only one small room. Do you have a bed with drawers?
 e LS | I have very little place at home. Is there something small for to dry the clothes?
@@ -259,13 +259,13 @@ e LS | The owner forbids to drill. Is there a shelf without screws?
 # no_outdoor_space
 - GD | Do you have something for growing herbs indoors? I've got no yard and no balcony.
 - GR,KA | Is there a grill you can use inside? I'm in an apartment, and there's nowhere outside that's mine.
-- CS,DO | My dog has no yard, just the sidewalk, we don't have any outdoor space. Do you sell toys for playing indoors?
+- YO,SG | There's no yard here and no balcony, so I'm stuck exercising inside. Do you sell a mat or something small for that?
 p GD | I don't have a garden or a balcony. Which plants do well on a windowsill?
 t GD | grow light? no yard here
 c GD,DE | The closest thing I've got to a yard is a fire escape I'm not supposed to stand on, but I'd still like a tomato. Do you sell anything small enough for a kitchen window?
 f LS | I have neither a garden nor a balcony. Do you offer a rack for drying laundry indoors?
 b CP,CY | No yard, no porch, no shed. Where's a person supposed to keep a bike? You sell anything for that?
-a TO,GB | The kids are climbing the walls because we've got no yard at all. Do you have something for running around inside?
+a GD,DE | We've got no yard and no balcony, and I'm starved for something green. Is there a plant that forgives a dark corner?
 w GD,BD | I miss having a garden, there's not even a balcony here. Would you have a pretty pot for one brave little fern?
 e GD | I have not a garden and not a balcony. Do you have plants for the inside?
 e GR | We live without any place outside. Is there an electric grill for the kitchen?

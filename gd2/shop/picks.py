@@ -34,8 +34,9 @@ from .wants import stream
 TEST = (date(2026, 9, 1), date(2027, 1, 1))  # the test period, end not included
 PAST = (date(2025, 9, 1), date(2026, 9, 1))
 SETTLED = timedelta(days=45)  # after so long an order is kept or back, whatever the day of the week
+PAST_EACH = 3  # past lines per customer at most
 SIZES = {"everyday": 6000, "twin": 1500, "past": 12000}  # what a full build tries for; twins in pairs
-SHARES = {"past": 0.30, "twin": 0.25}  # of customers, at random; the rest are for everyday orders. Twins also get those of the rest who have none
+SHARES = {"past": 0.28, "twin": 0.20}  # of customers, at random; the rest are for everyday orders. Twins also get those of the rest who have none
 SAME_PRODUCT = 8  # pairs about one product
 SIMILAR = 2.0  # twins have orders and conversations within this factor of each other
 HARD = 0.8  # share of the pairs whose partner told something that sounds relevant too, if there are enough of them; the spec asks for 0.6
@@ -57,7 +58,7 @@ class Pick:
     ship_to: str
     state: str
     twin_id: str | None = None
-    weight: float = 1.0  # one everyday order is drawn per customer, so it stands for all that this customer placed in the period
+    weight: float = 1.0  # every order counts the same; kept for the readers of truth.jsonl
     partner: str | None = None  # twins: what the customer without the clash had told on the subject, see `partner_of`
 
 
@@ -89,16 +90,11 @@ def _lines(histories: Iterable[History], begin: date, end: date) -> list[tuple[H
 
 
 def everyday(histories: Iterable[History], most: int) -> list[Pick]:
-    """A plain draw from the orders that customers with an earlier conversation placed in the test period, one per customer."""
+    """A plain draw from the order lines that customers with an earlier conversation bought in the test period: each is as likely as any other,
+    so who buys often is in it often. Each stands on its own day, and only what came before that day is known."""
     lines = [t for t in _lines(histories, *TEST) if talked_before(t[0], t[1].at)]
     stream("draw", "everyday").shuffle(lines)
-    out, seen, placed = [], set(), Counter(t[0].person.person_id for t in lines)
-    for h, o, x in lines:
-        if h.person.person_id not in seen and len(out) < most:
-            seen.add(h.person.person_id)
-            out.append(Pick(opaque("K", h.person.person_id), "everyday", h, o.at, x, o.gift_option, o.ship_to, o.state,
-                            weight=float(placed[h.person.person_id])))  # fmt: skip
-    return out
+    return [Pick(opaque("K", h.person.person_id, o.order_id, x.line_id), "everyday", h, o.at, x, o.gift_option, o.ship_to, o.state) for h, o, x in lines[:most]]
 
 
 def past(histories: Iterable[History], most: int) -> list[Pick]:
@@ -107,7 +103,7 @@ def past(histories: Iterable[History], most: int) -> list[Pick]:
     out: list[Pick] = []
     taken: Counter[str] = Counter()
     for h, o, x in lines:
-        if taken[h.person.person_id] < 2 and len(out) < most:
+        if taken[h.person.person_id] < PAST_EACH and len(out) < most:
             taken[h.person.person_id] += 1
             out.append(Pick(f"{o.order_id}/{x.line_id}", "past", h, o.at, x, o.gift_option, o.ship_to, o.state))
     return out

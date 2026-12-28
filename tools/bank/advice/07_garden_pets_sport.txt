@@ -11,7 +11,7 @@
 @ Car Care & Accessories ; car/size
 ? How big <is> the {item}?
 ? t|{item} dimensions
-? f|What are the dimensions and weight of the {item}?
+? f|What are the dimensions of the {item}?
 ? e|How big is the {item}?
 ? c|The trunk's already half full of things I might need. How big <is> the {item}?
 = (\d+ in\b|weighs|folds flat|5 qt|three sections)
@@ -359,7 +359,7 @@ fit: drill|saw|ladder|vacuum|tool|staple|heater|radiator
 @ Tools & Hardware ; tool/holds
 fit: strips|ladder|anchors|lock|tape
 ? How much weight <does> the {item} hold?
-? t|{item} max weight
+? t|{item} holds how much
 ? f|What load <does> the {item} bear?
 ? e|How many pounds holds the {item}?
 ? c|There's a mirror from my {relative} that I'm not allowed to break. What <does> the {item} hold?
@@ -1281,7 +1281,7 @@ fit: shoes|sneakers
 @ Strength Training ; str2/hold
 fit: bar|rowing|bands|belt|loops
 ? How much can the {item} take?
-? t|{item} max weight
+? t|{item} holds how much
 ? f|What load is the {item} rated for?
 ? e|How many pounds holds the {item}?
 ? c|I'm not a small guy and I don't want to meet the floor. What does the {item} hold?

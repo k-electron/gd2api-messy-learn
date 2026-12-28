@@ -327,8 +327,8 @@ fit: set|pieces|containers|block
 @ Cookware ; cook/grip
 fit: pan|skillet|knife|saucepan|wok|pot
 ? Does the handle of the {item} get hot?
-? t|{item} handle material?
-? f|Of what is the handle of the {item} made?
+? t|{item} handle get hot?
+? f|Does the handle of the {item} remain cool in use?
 ? e|The handle of the {item} is hot when I cook?
 ? c|I've burned the same hand on the same pan for years. What's the handle on the {item} like?
 = (handle|grip)
@@ -506,7 +506,7 @@ fit: sofa|chair|loveseat|recliner|bench|chaise|futon|sectional|ottoman
 
 @ Furniture ; furn/load
 ? How much weight does the {item} hold?
-? t|{item} max weight
+? t|{item} holds how much
 ? f|What load can the {item} bear?
 ? e|How many pounds holds the {item}?
 ? c|We're not a small family and everyone sits on everything. What does the {item} hold?
@@ -718,8 +718,8 @@ fit: lights|tree|lantern|karaoke
 
 @ Storage & Laundry ; sto/holds
 ? How much <does> the {item} hold?
-? t|{item} max weight
-? f|What load can the {item} carry?
+? t|{item} holds how much
+? f|What is the capacity of the {item}?
 ? e|How much holds the {item}?
 ? c|I own too many coats, that's the whole problem. How much does the {item} take?
 = (holds|capacity|pockets|three polyester bags|hooks)

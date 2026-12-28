@@ -95,3 +95,17 @@ def test_leads_that_show_with_so_many_pairs(tmp_path):
     assert [r["number"] for r in (every, hard, photo, both)] == [400, 100, 100, 25] and photo["over_guessing"] == pytest.approx(2 * every["over_guessing"], abs=2e-4)
     hits = np.random.default_rng(1).binomial(400, 0.5 + every["over_guessing"], 20_000) / 400
     assert abs(np.mean(hits - 1.96 * np.sqrt(hits * (1 - hits) / 400) > 0.5) - 0.8) < 0.04
+
+
+def test_orders_of_one_customer_count_for_less():
+    r = np.random.default_rng(2)
+    n, whose = 6000, np.repeat(np.arange(3000), 2)
+    odds, own = r.normal(size=n), r.normal(size=3000)[whose]
+    ours = odds + r.normal(size=n)
+    pool = power.Orders([str(i) for i in range(n)], whose, models.sigmoid(odds), {})
+    apart, together = odds + r.normal(size=n), odds + own
+    assert abs(power.alike(pool, apart, ours)) < 0.05
+    counts = [power.resamples(who, 400, 1, whole=False) for who in (whose, np.arange(n))]
+    by_customer, by_order = (power.errors(pool, together, ours, c, power.centred(pool.odds, c)) for c in counts)
+    assert (by_customer / by_order) ** 2 == pytest.approx(1 + power.alike(pool, together, ours), abs=0.2)
+    assert power.clustered(1000, 0.1) == {"1": 1000, "2": 1100, "3": 1200, "4": 1300}

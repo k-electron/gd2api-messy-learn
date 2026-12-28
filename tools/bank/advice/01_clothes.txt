@@ -411,11 +411,11 @@ fit: coat|jacket|parka|vest
 ? <Does> the {item} fold up small enough for a bag?
 ? t|{item} packable?
 ? c|I'm doing a whole trip with one bag. How small <does> the {item} get?
-? f|What <does> the {item} weigh?
-? e|<Is> the {item} heavy?
-= (packs|weighs|slim enough)
+? f|Can the {item} be folded small for travel?
+? e|It is possible to fold the {item} very small?
+= (packs|slim enough)
 *
-- the weight
+- how small <it folds|they fold>
 
 @ Coats & Jackets | Suits & Formalwear ; hat/size
 fit: beanie|cap|hat|fedora|gloves
@@ -478,7 +478,7 @@ fit: suit
 fit: suit|jacket|blazer|gown|dress
 ? <Is> the {item} lined?
 ? t|{item} lining?
-? f|Of what material is the lining of the {item}?
+? f|<Does> the {item} have a lining?
 ? c|I run a mile a minute at weddings. How heavy <is> the {item}, <is> <it> lined?
 ? e|The {item} has a lining?
 = (lined|lining|half canvas|satin)

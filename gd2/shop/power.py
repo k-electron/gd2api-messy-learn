@@ -121,6 +121,23 @@ def everyday(pool: Orders, n_boot: int = N_BOOT, seed: int = models.SEED) -> dic
     return {"orders": n, "pairs": pairs, "rivals": rivals}
 
 
+def alike(pool: Orders, a: Array, b: Array) -> float:
+    """How alike two orders of one customer are in what they add to the difference in ranking score, as a correlation. Each further order of a customer
+    who has k orders is worth less by this much: k orders count as k / (1 + (k - 1) * alike) customers with one."""
+    t = normal(pool.odds)
+    adds = lambda x: x * t - np.mean(x * t) * (x * x + t * t) / 2  # noqa: E731  (first-order effect of an order on a correlation)
+    d = adds(normal(a)) - adds(normal(b))
+    d = d - d.mean()
+    _, whose, many = np.unique(pool.customers, return_inverse=True, return_counts=True)
+    together = np.bincount(whose, d) ** 2 - np.bincount(whose, d * d)
+    return float(together.sum() / (many * (many - 1)).sum() / np.mean(d * d))
+
+
+def clustered(single: int, correlation: float, most: int = 4) -> dict[str, int]:
+    """Orders needed when each customer has 1, 2, ... of them, given the number with one each."""
+    return {str(k): int(np.ceil(single * (1 + (k - 1) * max(0.0, correlation)))) for k in range(1, most + 1)}
+
+
 def at_agreement(rivals: Sequence[Mapping[str, float]], agreement: float) -> int:
     """Orders needed at this agreement, read between the neighbours in the table."""
     known = sorted((r["agreement"], r["orders_needed"]) for r in rivals)

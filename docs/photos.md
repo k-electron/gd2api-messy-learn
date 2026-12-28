@@ -107,6 +107,9 @@ size_off. Any defect can be asked for on any family. These depend on the product
 
 Measured on the shared 4-core machine with 2 or 3 browsers: 3 to 5 s of waiting per photo. About 3,200 photos take three to four hours and 150 MB.
 
+A draft pass over 755 scenes of the first dataset (400 at random, then every pair of subject and family that occurs) and 1,109 pairs of defect and
+family that do not occur found 3 that could not be drawn, all because no level spot was in view. The search for a spot was widened and the 3 now draw.
+
 ## Is the subject visible?
 
 A reader who knew neither the code nor the scenes got 40 photos under neutral names, one per subject, drawn at random from the real scenes of the first
@@ -131,5 +134,6 @@ Text still helps: the reader noted that the lease clause, the joint gel label an
 - `peeling` on a box looks torn, and a loose sole looks the same for `loose_part` and `peeling`.
 - `chewed_corner` always shows the same baby book; `crowded_room`, `full_counter`, `outlet_strip`, `router_far`, `tv_ports` and `tape_door` show the
   place, not the product.
-- A defect the product cannot have in life is drawn anyway, as a mark on its surface: a steel pan with a crack, for example. Whoever writes the scenes
-  should ask for `dent` there.
+- A defect the product cannot have in life is drawn anyway, as a mark on its surface: a leaking pack of diapers, for example. One exception:
+  steel, aluminium and copper cookware is dented when a scene asks for `crack`. Whoever writes the scenes should ask for `dent` there, so that the
+  words agree with the picture.

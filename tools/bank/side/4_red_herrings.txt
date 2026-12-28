@@ -1,0 +1,201 @@
+# near
+wide_feet - SH | Do you have clogs in a wide? My neighbor asked me to look, her feet are broad, mine are as plain as they come.
+wide_feet b PJ | Everybody's in wide-leg pants again. Do you have any?
+wide_feet * w | {friend} needs everything in extra wide, and I can put on any shoe in the store
+narrow_feet p RU | Do you sell heel grips I could give her? My cousin has very narrow feet.
+narrow_feet t SH | narrow toe boots? like the look
+narrow_feet * c | my cousin orders her shoes in a double A, and I just take the first pair that looks good
+tall c PJ | Do you have jeans for a six-foot-four teenager? My nephew grew five inches in a year, and at Thanksgiving he had to duck under the lamp.
+tall f FU | The ceilings in our new apartment are exceptionally high. Do you offer tall bookcases?
+tall * b | my brother's the tall one, I got the regular length and the good hair
+petite - KC | Do your girls' dresses come in slim? My niece is the shortest in her class and proud of it.
+petite e GD | I look for a very small tree, not higher than one meter. Do you have this?
+petite * p | {friend} is under five feet and has everything hemmed, I've never had to think about it
+between_sizes a KC | My nephew's between two sizes and his birthday's on {weekday}. Would you take the bigger one, and do you have T-shirts for ten-year-olds?
+between_sizes w BE | Our bed's an odd one, somewhere between a full and a queen. Do your sheets come with deep elastic?
+between_sizes * - | my {relative} is a different size on top and bottom, I'm the same all the way down
+small_hands t TO | big crayons for small kid hands?
+small_hands b TL,GD | I've got hands like shovels. Do your gloves come in double extra large?
+small_hands * c | my {relative} has hands like a doll, I can palm a basketball
+big_head p DO | My neighbor's dog has a huge head. Do you have a collar that won't slip over a skinny one, for the other dog?
+big_head f GO | My late uncle could never find a hat large enough, whereas I wear a medium. Do you offer straw hats?
+big_head * e | my {relative} has a very big head, for me is every hat good
+fragrance_sensitive w FR | I do love a strong perfume, the whole hallway knows when I've left. Would you have something with jasmine?
+fragrance_sensitive - HS | Someone at work gets headaches from scent, so we're all supposed to switch. Do you sell an unscented hand soap for the office?
+fragrance_sensitive * b | the guy next door can't take perfume, I can't smell a thing since I had a cold
+wool_itch - KN,UN | Do you have wool socks? My brother can't wear wool, but I live in it.
+wool_itch c KN | My coworker breaks out from wool, and I got her a scarf, of all things, for the office gift swap. Do you have one in cotton?
+wool_itch * p | wool never bothered me, even the scratchy kind
+nickel_allergy a JW | My niece had an awful reaction to cheap earrings. What are yours made of? Mine never do anything, but I'd like to get her a good pair.
+nickel_allergy t CR | jewelry wire, any metal ok?
+nickel_allergy * e | the sister of my friend gets red from cheap metal, I can wear everything
+latex_allergy f HM | A visitor to our office is allergic to latex. Do you offer a first-aid kit without it?
+latex_allergy b CR,TL | Do you sell liquid latex? I'm making a mold for a garden gnome.
+latex_allergy * w | {friend} swells up from latex, poor thing, and I blow up all the balloons
+sleeps_hot e BE | Do you have two different blankets? My brother sweats always in the night, I am more the cold one.
+sleeps_hot p KA | It's boiling in the kitchen when the oven's on. Do you have a small fan?
+sleeps_hot * c | my {relative} sleeps with one leg out of the window, I'm under two blankets in July
+noise_sensitive - AU | I like it loud, always have. Which of your speakers goes the loudest?
+noise_sensitive a HA | My aunt can't stand the noise of a hair dryer, and she's coming for a week. Do you have a quiet one? I don't mind mine.
+noise_sensitive * t | noise doesn't bother me
+gluten_free w BK,PN | A friend with celiac is coming on {weekday}, and I want to do it right. Would you have a gluten-free cake mix?
+gluten_free t PN | bread flour, extra gluten?
+gluten_free * b | my {relative} can't have wheat, more bread for me
+no_caffeine c CF | My coworker's off caffeine, doctor's orders, and it's my turn to stock the kitchen at work. Do you have decaf pods? I'm keeping mine as they are.
+no_caffeine p CF | Do you sell coffee in five-pound bags? I drink five cups a day.
+no_caffeine * f | a colleague has been told to give up caffeine, I have been told nothing of the sort
+low_sugar a SN | My uncle's diabetic, and he's coming for dinner. Is there a dessert of yours without sugar?
+low_sugar b SN | I've got a sweet tooth like a kid. What's your biggest bag of candy?
+low_sugar * e | my {relative} has the sugar sickness, I eat all sweet things
+vegan - SN | My niece went vegan in September. Do you have a gift box she could eat?
+vegan f SH | Do you offer resoleable boots? I prefer real leather to any substitute.
+vegan * w | {friend} doesn't touch anything from an animal, and I roast a chicken every Sunday
+induction_hob p CW | My sister just got an induction stove and I'm on gas. Do you have a pan that works on both?
+induction_hob t KA | hot plate w/ coil, not induction?
+induction_hob * - | the neighbors put in an induction cooktop, we're still on gas
+narrow_stairs c FU | Do you sell those straps for lifting furniture? We carried my cousin's couch up a staircase as wide as a coffin on {weekday}, never again.
+narrow_stairs e DE | We have wide stairs, and I look for a carpet for them. Do you have it in one long piece?
+narrow_stairs * b | my {relative} lives up a crooked little staircase, we've got a door you could drive through
+small_apartment - LS | My nephew's moving into a dorm the size of a closet. What do you have for under his bed?
+small_apartment w DE | Would you have a large plant or something to fill a corner? Our living room's so big it echoes.
+small_apartment * p | my {relative} lives in a single room, we've got more space than furniture
+tiny_counter a KA | Is there a tiny blender? My sister's kitchen has no counter at all, and I'd like to give her something useful.
+tiny_counter t CW | big wooden board for a long counter?
+tiny_counter * c | {friend} cooks in a kitchen like a phone booth, ours is where the whole street ends up
+no_drilling b TL | My buddy's landlord won't let him drill. I will. What masonry bits do you have?
+no_drilling f DE | A colleague is not permitted to make holes in her walls. Do you offer adhesive hooks that I might recommend?
+no_drilling * e | my {relative} may not make holes in the wall, here I can drill where I want
+no_outdoor_space - GD | My sister hasn't got a yard, so she's got a jungle on the windowsill. Do you have a nice pot for her?
+no_outdoor_space c LA | Do you sell a wide mower? We've got more yard than I can mow before it starts over at the other end.
+no_outdoor_space * w | {friend} hasn't even got a balcony, so she comes and sits in our yard
+old_wiring p TL | The lights at my neighbor's go out all the time, it's the wiring. Do you have a good flashlight for him?
+old_wiring e TL | Do you have cable for a lamp? I repair old radios.
+old_wiring * a | my {relative}'s house is wired like a barn and it scares me, ours was redone before we came
+weak_wifi t PC | long ethernet cable? wifi's fine, just want one
+weak_wifi c PC,CP | Do you sell a card game for eight people? The cabin my cousins rent has no Wi-Fi worth the name, and we've got a week there in August.
+weak_wifi * f | at my office the wireless signal is deplorable, at home it is excellent
+iphone_home b PH | Do you sell one that's bright orange? My sister left her iPhone cable here again.
+iphone_home - PH | Do you have a repair kit for a cracked iPhone? It's for my coworker's.
+iphone_home * p | my {relative} just got a new iPhone and talks about nothing else
+android_home w PH | My aunt got her first Android phone, bless her. Would you have a big pen for the screen?
+android_home e TO | Do you have a toy robot, an android? My nephew loves this.
+android_home * - | the guy at work with the Android always has battery left, and he lets us know
+old_tv a TV | My aunt's TV is from the nineties, and I want to get her something that works with it. Do you have a big simple remote? Ours is new.
+old_tv p DE | I'd like to turn an old TV cabinet into a bar. Do you have glass shelves?
+old_tv * b | my {relative} still has a TV with a back on it, ours is flat and does everything
+no_apps - SM | Do you have a sprinkler I can run from my phone? I've got an app for everything, even the plants.
+no_apps f PH | My aunt declines to install any application. Do you offer a simple telephone for her? I do not share her view.
+no_apps * c | my {relative} still pays by check because of the apps, and I've got four just for the weather
+mouthing_toddler c TO | My sister's little one eats sand by the handful, and he's here on {weekday}. Do you have a big toy without small parts that I can keep around for visits?
+mouthing_toddler t DO | puppy eats rocks. tough toys?
+mouthing_toddler * w | {friend}'s little boy puts everything in his mouth, so I pick up the floor before they come
+sleeping_baby p NU | Do you have a sound machine I can give them? My neighbor's baby wakes up from every noise.
+sleeping_baby e DE | I sleep like a baby, nothing wakes me up. Do you have an alarm clock which is very loud?
+sleeping_baby * b | upstairs they've got a baby who hears everything, I hear nothing
+heavy_chewer - DO | What's your toughest toy? My brother's dog chews up everything, and he's staying with me for a week.
+heavy_chewer a OF | I chew my pens to pieces, it's embarrassing. Do you have metal ones?
+heavy_chewer * f | my neighbor's dog has destroyed another pillow, I am told
+big_dog w DO | There's a dog on our street the size of a pony, and I'd like to get him a present. Would you have a giant bone?
+big_dog b PA | Do you have a big dog costume? For a person.
+big_dog * e | the dog of my neighbor is like a calf, he sleeps on their whole sofa
+picky_cat p CS | My coworker's cat won't eat anything new, and I'm feeding her next week. Do you sell the plain chicken kind in single cans?
+picky_cat c PN,SN | My uncle's a fussy eater, worse than any cat, if it isn't meat and potatoes he looks at it like it's going to explode. Do you have a plain gravy mix?
+picky_cat * - | {friend}'s cat walks away from anything new, I'd be thinner if I did that
+helps_parent f LA,GD | My mother is eighty and does her own gardening without the least difficulty. Do you offer a good hoe?
+helps_parent t FU | gift for my dad, 70, runs marathons. any ideas?
+helps_parent * c | my {relative} has arthritis and orders everything with fat handles, and I just open jars for the neighbors
+low_vision e HM | My aunt sees not good. Do you have a big magnifying glass for her? I still read without glasses.
+low_vision w CC,DE | Would you have a little light with a sensor? It gets so dark by our front steps.
+low_vision * a | my {relative} can hardly read anymore, and I keep checking my own eyes, which are fine
+back_injury - LS,TL | My neighbor threw his back out, so I'm doing his moving boxes. Do you have a hand truck?
+back_injury b FU | I sit all day. Do you have an office chair that doesn't squeak?
+back_injury * p | {friend} can't lift anything because of his back, so I've been carrying things for two
+wrist_injury a OF,HM | My niece broke her wrist on a trampoline, and she can't write. Do you have something to cheer her up, for one hand?
+wrist_injury t JW,WE | watch strap for a thin wrist?
+wrist_injury * w | my {relative} has one hand in a cast, so I'm the one who butters the toast
+hates_assembly - FU | Do you sell shelves as a kit? I love putting furniture together, it's my idea of a Saturday.
+hates_assembly c TO,FU | My cousin won't touch a screwdriver, so I end up building everything for her kids. Do you have a playhouse, and how long would it take me?
+hates_assembly * e | my {relative} does not want to build anything, for me it is fun
+hates_synthetics f TT | A friend of mine wears nothing but linen. Do you offer a shirt that would suit him? I am not particular myself.
+hates_synthetics b RU | I like polyester, it dries fast. What running shirts do you have?
+hates_synthetics * - | my {relative} only wears cotton, I'll take anything that doesn't need ironing
+no_plastic_food w CW,FE | My sister's thrown out all her plastic, so I'd like to bring the salad in something she likes. Would you have a glass bowl with a lid?
+no_plastic_food p LS | Do you have cheap ones? I need fifty plastic tubs for a bake sale.
+no_plastic_food * t | plastic's fine by me
+partner_vetoes e DE | My sister must ask her man for each big thing, I buy what I want. Do you have a big mirror?
+partner_vetoes c FU | My partner told me to go ahead and pick the couch alone, which I think is a trap, but fine. Do you have one in green?
+partner_vetoes * b | {friend} has to ask at home before he buys anything, I just buy it
+orders_to_compare a SH | My cousin orders ten pairs and sends back nine, and I could never, I'd lose track. How do I find my one size?
+orders_to_compare p TL | I'm comparing two drills on paper. Is there a page with the numbers side by side?
+orders_to_compare * f | my {relative} orders everything twice and returns half, I order once
+one_event - PA | We throw a costume party every October, so we reuse everything. Do you have good wigs?
+one_event w SU | Would you have a nice tie for him, though? My nephew's in one wedding this summer, and he'd rather borrow a suit than buy it.
+one_event * c | my {relative} buys a new dress for every wedding and never wears it twice, I've had the same one since {years} years
+# plain
+- OF | Do you sell wall calendars for next year? Mine's full of dentist appointments already.
+- CC | Do you have ice scrapers with a long handle? It's been snowing here since {weekday}.
+- GP | We've got family coming for a week. Do you have a card game that eight people can play?
+- BD | What feeders do you have? The birds have found our kitchen window.
+- TL | Someone's walked off with my tape measure again. Do you have a long one, 25 feet or so?
+- PA | Do you sell the number balloons? My brother's turning fifty.
+- CP | We're driving to the lake in June. Which of your coolers holds ice for two days?
+p LS | Do you have clear boxes with lids? I'm finally sorting out the garage.
+p CR | My neighbor wants to learn to draw. Do you have a sketch pad and pencils?
+p DE | We're painting the hall green. Do you sell a rug that would go with that?
+p FQ | I inherited two goldfish. Do you have fish food?
+p BE | Do you have towels in a set? Our guest room has nothing in it.
+t OF | envelopes, the big ones?
+t PA | string lights, warm white?
+t TL | duct tape?
+t CC | phone holder for a truck?
+t CR | black yarn?
+c GD | There's a squirrel in my yard who's figured out every single thing I've hung up, he waves at me, I swear. Do you sell a feeder that's squirrel proof?
+c GP | Do you sell a new one with all the pieces? We lost the shoe from our old board game in a move years ago and we've been playing with a button ever since.
+c PA | I've been put in charge of the block party because I was the only one who didn't look at the floor. Do you have a tablecloth by the yard?
+c MU | My neighbor's taken up the harmonica, and I've decided to fight back. Do you sell a ukulele?
+f OF | I am writing a great many letters at present. Do you offer paper of a heavier weight?
+f DE | We are expecting guests for the holidays. Do you carry candlesticks in brass?
+f NF | Do you have an introduction for beginners? I should like to learn about the stars.
+f TL | The hinges of our gate require attention. Do you offer a rust-resistant set?
+b TL | My shovel broke. What do you have that won't?
+b GP | It rains here nine months a year. Got any good jigsaws?
+b CC | What's your best brush? My truck's filthy.
+b OF | Do you have one? I need a stapler that staples.
+a PA | I forgot my sister's anniversary last year and I can't do it again. Do you have a card and something small to go with it?
+a CP | We're camping for the first time, and I'm nervous about the dark. Do you have a good lantern?
+a OF | Is there a nice notebook you'd take along? I've got my first day at a new job on {weekday}.
+a GD | It's supposed to freeze tonight, and my lemon tree's outside. Do you sell covers for that?
+w PA | Our mail carrier's retiring after thirty years, and the whole street's chipping in. Would you have a nice gift bag?
+w BK | I'm baking for the church sale on {weekday}. Would you have paper cups for muffins?
+w DE | Would you have a pretty doormat? My sister's moving into her first own place.
+w CR | The girls at the library want to try quilting with me. Would you have a starter bundle?
+e CP | We go in the mountains in summer. Do you have a good rucksack?
+e OF | My course begins in September. Do you have folders in many colors?
+e PA | It is the birthday of my neighbor. Do you sell paper for presents?
+e TL | The door makes noise. Do you have oil for this?
+# plain matter
+- | I looked at three others before I picked this one
+- | my {relative} has the same one and told me about yours
+p | I ordered it on my lunch break
+t | saw it in your email
+c | I had it open in a tab for about two weeks before I finally clicked, my {relative} was sick of hearing about it
+c | I read every review there was, including the one from the man who just wanted to talk about his boat
+f | I selected it on the strength of the description and the photographs
+b | I didn't think about it long, I needed one
+a | I went back and forth on it for days, I'm terrible at deciding
+w | a friend at work showed me hers, and I thought, well, that's nice
+e | I have seen it on your page and I liked the picture
+e | my {relative} has said to me this is a good shop
+# agents
+w | Good idea. Type it in the search box at the top, and the pages have the sizes and the details.
+w | Let's see, that'd be on the site if we have it. Send me the name of one you like, and I'll look at it with you.
+b | If we've got it, the search will find it.
+b | Look it up on the site, the details are on the page.
+s | You can find our full selection on the site. The details of each article are listed on its page.
+s | Please use the search on our site. Each page shows the price, the details and the delivery date.
+x | The search on the site is the quickest way, and there's a filter for size and price on the left.
+x | See what the site shows for it, and read under details for size and material. If something's missing there, write to me.
+y | It'd be on the site. The search is better than it used to be, I promise.
+y | Try the search, and if it gives you forty of them, sort by reviews.
+f | I invite you to consult the search on our site. The details are stated on the page of each article.
+f | Should we carry it, you will find it by means of the search. I am glad to answer questions about a particular one.

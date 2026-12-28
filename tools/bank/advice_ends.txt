@@ -1,0 +1,733 @@
+# What the agent concludes from the quoted fact. "% pairs", then lines; "[regex]" starts lines for facts that match; voices as elsewhere (w b s f).
+% shape:lb */weight cook/weight str/weight work/heavy aid/fold gril/move
+[(?<![\d.,])[0-2](\.\d+)? lb]
+So that's nothing to carry.
+You'd have that in one hand and forget about it.
+That's about what a book or two weighs.
+That's light.
+w|So your arms are safe.
+b|Light.
+s|This is a light item.
+f|One would hardly notice it.
+[(?<![\d.,])[3-9](\.\d+)? lb]
+So one hand will do.
+A bag of flour is five, so picture that.
+You can carry that around the house easily.
+A gallon of milk is a bit over eight, if you want something to compare.
+w|You can lift that without calling anybody.
+b|One hand is enough.
+s|This can be lifted with one hand.
+f|That can be managed with one hand.
+[(?<![\d.,])[12]\d(\.\d+)? lb]
+You can carry that, but you'll know you did.
+That's two hands, but one person.
+So once it's in its place, you'll probably leave it there.
+Fine for a few steps, not for a long walk.
+w|One person can do that, just take it slow.
+b|Two hands, one person.
+s|One person can lift this with both hands.
+f|One person can manage that, preferably with both hands.
+[(?<![\d.,])[3-5]\d(\.\d+)? lb]
+That's a lot for one person, so clear the way first.
+You can move that alone, but not up a lot of stairs.
+That's about a full suitcase, or more.
+Better to have somebody hold the door.
+w|Please don't be a hero, get somebody to help.
+b|Heavy. Get help on the stairs.
+s|We suggest a second person for carrying it.
+f|I would suggest a second person for the carrying.
+[(?<![\d.,])([6-9]\d|\d{3,})(\.\d+)? lb]
+You'll want a second person for that.
+Don't lift that by yourself.
+So decide where it goes before it comes in.
+That one takes two people, no question.
+w|Please ask somebody to help you with it, that's too much for one back.
+b|Two people. Not one.
+s|Two people are needed to move this safely.
+f|That requires two people.
+[.]
+So you can compare it with the one you use now.
+Put your old one on the scale and you'll know if that's more or less.
+If you know what yours weighs now, you've got your answer.
+b|Compare it with yours.
+s|You can compare this with the one you own.
+f|You may wish to compare that with the one you own.
+% shape:oz
+You'll hardly feel that.
+That's less than a pound.
+So under a pound, and that's light.
+w|You won't even notice you've got <it|them>.
+b|Under a pound.
+s|This is less than one pound.
+f|That is less than a pound.
+% shape:db */loud */quiet run/pad vac/loud cat/power
+[(?<!\d)(3\d|4\d) dB]
+That's quieter than two people talking.
+You could talk over that without raising your voice.
+So you can have it on and still hear the TV.
+That's on the quiet side.
+w|So nobody in the next room will complain.
+b|Quiet.
+s|This is quieter than a normal conversation.
+f|That is quieter than an ordinary conversation.
+[(?<!\d)(5\d|6[0-4]) dB]
+That's about how loud people talk.
+You'll hear it, but you can have a conversation next to it.
+So not silent, but not a racket either.
+About like somebody talking in the room.
+w|You'll know it's on, but you can still chat.
+b|Like people talking.
+s|This is about as loud as a normal conversation.
+f|That is about the level of a conversation.
+[(?<!\d)(6[5-9]|7\d) dB]
+That's louder than talking, so you'd turn the TV up.
+You'll have to raise your voice next to it.
+I wouldn't run it while somebody's asleep in the next room.
+So not the thing for a phone call.
+w|So maybe not during the baby's nap.
+b|Louder than talking.
+s|This is louder than a normal conversation.
+f|One would have to raise one's voice beside it.
+[(?<!\d)(8\d|9\d|1\d\d) dB]
+That's loud. I'd wear ear plugs if it runs for long.
+That's loud, so not early on a Sunday.
+You won't hear the doorbell over that.
+So it's a loud one, no way around it.
+w|I'm sorry, that's a loud one. Maybe warn the neighbors.
+b|Loud.
+s|This is loud. We suggest ear protection for longer use.
+f|That is loud, and I would suggest ear protection for longer use.
+[quiet|silent|soft|under 50|cannot be heard]
+So it shouldn't bother you.
+Going by that, it's on the quiet side.
+So I wouldn't worry about the noise.
+w|So nobody should mind.
+b|Quiet, then.
+s|It is therefore described as quiet.
+f|It is therefore described as quiet.
+[loud|sound|crinkle|drum]
+So yes, you'll hear it.
+Going by that, it makes some noise.
+So it's not the thing for a quiet hour.
+w|So maybe not right before bedtime.
+b|You'll hear it.
+s|Some noise is therefore to be expected.
+f|One should therefore expect to hear it.
+[.]
+That's all they say about noise, there's no number for it.
+There's no number in decibels, just that.
+b|No number given.
+s|No noise level in decibels is listed.
+f|No figure in decibels is given.
+% shape:asmtime shape:asmbare */build cyc/build cat/up str/ready off/build nurs/build furn/build lawn/build gril/build team/build camp/setup game/stand
+[two (people|persons)]
+So ask somebody to help you before you open the box.
+So that's a job for two, not for you alone on a weeknight.
+You'll need a second pair of hands.
+w|So invite somebody over and feed them after.
+b|Get a second person.
+s|A second person is needed.
+f|A second person will be necessary.
+[no tools|without tools|no assembly|fully assembled|assembled in one|arrives assembled|on its own|in one piece|no screws|unfold|in seconds|folds flat]
+So you can leave the toolbox where it is.
+So there's next to nothing to do.
+So you take it out of the box and that's about it.
+w|So no screwdriver, no swearing.
+b|No tools.
+s|Tools are not needed.
+f|No tools are necessary.
+[drill|studs]
+So you'll need a drill for that.
+If you don't own a drill, borrow one first.
+So it's not a job for tape and good luck.
+b|You need a drill.
+s|A drill is needed.
+f|A drill will be necessary.
+[(hour|[4-9]\d minutes|90)]
+So don't start after dinner.
+So that's part of an afternoon.
+I'd leave it for a day when you've got time.
+w|So put some music on and take your time.
+b|Plan some time for it.
+s|Please plan enough time for it.
+f|I would set aside some time for it.
+[(\d\d) minutes]
+So you can do that in one evening.
+So that's not too bad.
+You'd be done before dinner.
+b|That's quick.
+s|This can be done in one evening.
+f|That can be done in one evening.
+[assembly required]
+So there's some work before you can use <it|them>.
+So <it doesn't|they don't> come ready to use.
+So have a screwdriver ready, just in case.
+b|<It doesn't|They don't> come ready.
+s|<It is|They are> therefore not ready to use on arrival.
+f|<It does|They do> therefore not arrive ready to use.
+[.]
+So there's not much more to it than that.
+That's the part you do yourself.
+b|That part's on you.
+s|This is the part that remains to be done.
+f|That is what remains to be done.
+% shape:asmnone
+So you can use <it|them> the same day.
+Take <it|them> out and you're done.
+w|One thing less to do.
+b|Ready to use.
+s|<It is|They are> ready to use on arrival.
+f|<It is|They are> ready for use on arrival.
+% shape:holds */load */hold sto/holds school/load furn/load off/load str2/hold swim/hold gril/hold camp/hold aid/hold tool/holds lawn/hold str/limit
+[(?<![\d.,])[1-3]?\d lb]
+So don't hang anything heavy on it.
+Weigh what you've got in mind, and stay under that.
+So keep it to the lighter things.
+b|Stay under that.
+s|Please do not go above this weight.
+f|I would not exceed that weight.
+[(?<![\d.,])\d{3} lb]
+So count the person and everything that goes with them.
+I'd stay a good bit under that.
+Stay under that and you're fine.
+That's the most it should ever carry.
+b|Stay under that.
+s|Please do not go above this weight.
+f|I would not exceed that weight.
+[.]
+So think about what you want to put in there, and you'll know if it's enough.
+If you need more room than that, it's not the one.
+Put your things in a pile next to a tape measure, that'll tell you.
+w|So you can picture if your things go in.
+b|If that's enough for you, good.
+s|Please compare this with what you want to put in.
+f|You may compare that with what you intend to put in it.
+% shape:wide shape:dims */size bed/fits team/size aid/size furn/size
+[(\d|one size|size) .*(head|cm|riders|rider)]
+A tape around your head will tell you if that's you.
+Measure yours first, then order.
+b|Measure your head first.
+s|Please measure your head before you order.
+f|I would measure first and order then.
+[(?<![a-z])(\d[\d.,]* ?(lb|oz|qt|gal|cu ft|ml|L)|drawers|shelves|tier)(?![a-z])]
+So check what you buy now, and you'll see if that's more or less.
+Compare that with the one you've got at home.
+So you know how much you're getting.
+b|Compare it with yours.
+s|You can compare this with the one you have now.
+f|You may compare that with the one you have now.
+[(folds|adjust|extends|reach|stretch)]
+So that's the size to plan with.
+Check it against the place where you'd keep it.
+b|Plan with that.
+s|Please plan with this measurement.
+f|I would plan with that measurement.
+[\d( ?x ?[\d.]+)+ (in|ft)|\d in (wide|tall|long|deep|high)|\d ft]
+Measure your spot first, and you'll know if <it fits|they fit>.
+So get the tape measure out before you order.
+If your spot's smaller than that, it won't work.
+If you've got that much room and a little more, you're fine.
+I'd leave an inch or two on each side.
+Take a tape measure and mark that, it always looks different from the photo.
+Check that against the place where <it|they> would go.
+w|Measure once at home, and you won't have to send <it|them> back.
+b|Measure your spot.
+b|Check your space.
+s|Please measure the space before you order.
+s|Please compare this with the space you have.
+f|I would measure the space before ordering.
+f|You may wish to compare that with the space you have.
+[.]
+So hold a ruler up and you'll see how big that is.
+So that's the size you'd get.
+If yours is a different size, this isn't the one.
+b|That's the size.
+s|Please compare this with the size you need.
+f|You may compare that with the size you require.
+% furn/size sto/size app/size brew/size gril/size nurs/size
+[\d in (deep|across)|x|\d in|ft]
+Measure your spot first, and you'll know if <it fits|they fit>.
+Check the door it has to come through, too.
+If your spot's smaller than that, it won't work.
+I'd leave an inch or two on each side.
+Take a tape measure and mark that, it always looks different from the photo.
+w|Measure twice at home, that saves you a trip to the post office.
+b|Measure your spot.
+s|Please measure the space before you order.
+f|I would measure the space before ordering.
+% jew/size craft/size feed/size phone/size cam/screen game/screen wear/screen tool/size make/size fish2/size home/size
+[\d+ ?(oz|qt|gal|lb|sq)]
+So you know how much you're getting.
+Compare that with what you use now.
+b|That's how much you get.
+s|You can compare this with what you use now.
+f|You may compare that with what you use now.
+[(text|menu|number|digits)]
+So look at the pictures with your own glasses on, so to speak.
+If small print is a problem for you, think about that one.
+b|Keep that in mind if you read with glasses.
+s|Please consider this if small print is difficult for you.
+f|Please bear that in mind if small print troubles you.
+[\d ?(in|mm|ft|cm)]
+Get a ruler and hold it up, that tells you more than the photo.
+On a ruler you'll see right away if that's big enough.
+Draw that on a piece of paper and you'll have a good idea.
+Compare that with one you own and like.
+w|Hold a ruler up and you'll see it right in front of you.
+b|Look at that on a ruler.
+s|A ruler will show you the actual size.
+f|A ruler will give you a good idea of it.
+[.]
+So that's the size you'd get.
+If you need another size, this isn't the one.
+b|That's the size.
+s|Please compare this with the size you need.
+f|You may compare that with the size you require.
+% shape:mwash shape:hwash shape:dish */wash */clean cook/dish cloth/shrink coat/care cook/stain diaper/clean shoe/wet cloth/wash
+[not (machine|dishwasher)|do not|hand wash|by hand]
+So keep <it|them> out of the machine.
+So <it goes|they go> in the sink, not in the machine.
+Warm water and a little soap, and leave the machine out of it.
+w|So a few minutes at the sink, I'm afraid.
+b|Not in the machine.
+s|Please do not use a machine.
+f|I would not use a machine.
+[dry clean]
+So <that's|those are> for the cleaners, not for your washer.
+So count the cleaner's bill in.
+b|Take <it|them> to the cleaners.
+s|Please take <it|them> to a dry cleaner.
+f|<It|They> should go to a dry cleaner.
+[shrink|hot dryer]
+So stay away from high heat, or go a bit bigger.
+b|No hot dryer.
+s|Please avoid high heat.
+f|I would avoid high heat.
+[machine wash|dishwasher|washable]
+So <it's|they're> easy to keep clean.
+So no standing at the sink.
+You don't have to do anything special.
+w|So that's one thing less to worry about.
+b|Easy.
+s|No special care is needed.
+f|No particular care is necessary.
+[wipe|rinse|lifts? out|comes? off|zip|covers?|removable|filter|tray]
+So that part's quick.
+So it's a few minutes, not an afternoon.
+b|Quick job.
+s|Cleaning is therefore simple.
+f|Cleaning should therefore be simple.
+[.]
+So I'd go by that and not try anything stronger.
+That's all they give on cleaning, so I'd be gentle with <it|them>.
+If you're not sure, try a small spot first.
+b|Be gentle with it.
+s|Please do not use anything stronger.
+f|I would not use anything stronger.
+% shape:noscent
+So <it won't|they won't> get in the way of your perfume.
+So you shouldn't smell much of anything.
+If strong smells bother you, that's a good sign.
+w|So nobody in the house will notice.
+b|No scent.
+s|<It is|They are> therefore not scented.
+f|<It is|They are> therefore not scented.
+% shape:scent */smell oral/taste dec/smell car/smell groom/smell sto/smell yoga/smell
+[no (added )?(fragrance|perfume|scent)|unscented|free]
+So you shouldn't smell much of anything.
+So there's nothing added for the smell.
+b|No scent.
+s|<It is|They are> therefore not scented.
+f|<It is|They are> therefore not scented.
+[strong|chemical|ammonia|medicin]
+So you'll notice it. I'd open a window.
+If you don't like strong smells, I'd look at another one.
+So that's not one for a sensitive nose.
+b|You'll smell it.
+s|A noticeable smell is therefore to be expected.
+f|One should therefore expect to notice it.
+[days|at first]
+So give it some fresh air and it should go away.
+Leave it by an open window for now.
+b|Air it out.
+s|Please air it for a few days.
+f|I would air it for a few days.
+[faint|light]
+So you'd notice it up close, not across the room.
+So it's there, but not much.
+b|Not much, then.
+s|It is therefore not strong.
+f|It is therefore not strong.
+[.]
+If you like that, you'll be happy with <it|them>.
+So if that's not your thing, better to pick another one.
+How strong, they don't say.
+If somebody in the house can't stand that, take a different one.
+w|I like the sound of that, but it's your nose that counts.
+b|If you don't like that, pick another one.
+s|If you do not care for this scent, we suggest another product.
+f|If that is not to your taste, I would choose another.
+% shape:players shape:minutes gp/players gp/long
+[2 players]
+So that's for the two of you, not for a full table.
+If there are more of you, take a different one.
+b|Two people, no more.
+s|It is not suitable for larger groups.
+f|It is not meant for a larger party.
+[1 to]
+So you can also play it alone.
+Count who's coming, and you'll know if it's enough.
+b|Works alone, too.
+s|It can also be played by one person.
+f|One may also play it alone.
+[(90|120) minutes|hours]
+So that's a whole evening.
+So not one for a school night.
+b|That's a whole evening.
+s|Please plan an evening for it.
+f|I would set aside an evening for it.
+[.]
+Count who's coming, and you'll know if it's enough.
+If there are more of you than that, somebody has to watch.
+So that works for a family evening.
+b|Count your people.
+s|Please compare this with the size of your group.
+f|You may compare that with the size of your party.
+% shape:watts app/watts brew/power bake/power tool/power aid/power party/power feed/charge
+[(?<![\d,])1,[5-9]\d\d W|own outlet]
+So give it an outlet of its own.
+I wouldn't run it with the microwave on the same outlet.
+That's a lot, so no power strip.
+b|Straight into the wall.
+s|Please plug it straight into a wall outlet.
+f|I would plug it straight into the wall.
+[(?<![\d,])1,[0-4]\d\d W]
+About like a hair dryer, so not together with another one of those.
+That's about what a toaster takes.
+b|Like a toaster.
+s|This is similar to a toaster.
+f|That is about what a toaster requires.
+[(?<![\d,])\d{1,3} W]
+Any outlet will do for that.
+So your fuse box won't mind.
+That's not much.
+b|Any outlet.
+s|Any household outlet is sufficient.
+f|Any household outlet will do.
+[battery|batteries|20 V|12 V|cordless|charge| V\b]
+So no cord in the way.
+So you can use it where there's no outlet.
+b|No cord.
+s|It therefore works without an outlet nearby.
+f|It therefore needs no outlet nearby.
+[.]
+So compare that with the one you have now, if you've got one.
+That's the number to compare with others.
+b|Compare that.
+s|You can compare this with other models.
+f|You may compare that with other models.
+% shape:ageyears shape:agerange */age toy/age school/age gp/age fic/age
+[not (for|under)|choking|small parts]
+So not for a little one who still puts things in the mouth.
+If there's a baby in the house, I'd keep that one away.
+b|Not for the little ones.
+s|It is not suitable for small children.
+f|It is not suitable for small children.
+[mature]
+So I wouldn't hand it to a twelve-year-old.
+b|Not for a kid.
+s|We do not suggest it for children.
+f|I would not give it to a child.
+[infant|months|birth]
+So go by how old the baby is right now.
+Count the months, and you'll know.
+b|Go by the age.
+s|Please compare this with the child's age.
+f|You may compare that with the age of the child.
+[.]
+So go by that. You know the kid, though, I don't.
+If the kid's younger than that, I'd wait a year.
+Anybody below that will probably need help with it.
+If that's the age, go ahead.
+w|You know best how far along the little one is.
+b|Go by that age.
+s|Please compare this with the child's age.
+f|You may compare that with the age of the child.
+% shape:wtrange diaper/size diaper/leak groom/weight
+So weigh first and then pick the size.
+If you're close to the top number, go one size up.
+If the weight's not in there, take another size.
+w|Hop on the scale together and take the difference.
+b|Weigh first.
+s|Please check the weight before you order.
+f|I would check the weight before ordering.
+% shape:bat wear/battery audio/battery home/power shave/charge oral/charge fish2/battery lawn/battery
+[(?<!\d)(1\d|2\d|3\d) days|months|last a year]
+So you won't think about it much.
+So the charger can stay in the drawer.
+b|That's long.
+s|It therefore needs charging only rarely.
+f|One would rarely need to charge it.
+[(?<!\d)[1-9] days]
+So pick one evening in the week for it.
+So a few times a month, more or less.
+b|Weekly, about.
+s|Please plan to charge it regularly.
+f|One would charge it every few days.
+[hours| h\b|h battery]
+So that gets you through a day, and then you charge it overnight.
+So plug it in at night and you're fine.
+b|Charge it overnight.
+s|Charging overnight is sufficient.
+f|Charging it overnight should be enough.
+[AA|coin|batteries]
+So keep a few spare ones in the drawer.
+So no charger, but you'll need new ones now and then.
+b|Keep spares.
+s|Please keep spare batteries.
+f|I would keep spare batteries at hand.
+[.]
+Once it's older, expect a bit less.
+So charge it before you need it for something long.
+b|Charge it first.
+s|Please charge it fully before the first use.
+f|I would charge it fully before the first use.
+% cloth/material cat/bed shoe/upper run/tights knit/warm bed/made bed/feel under/warm
+[wool|cashmere|mohair|alpaca]
+So if wool scratches you, think twice.
+So that's a warm one, and it wants gentle washing.
+b|Warm, that one.
+s|This is a warm material.
+f|It is a warm material.
+[no stretch]
+So there's no give in it.
+If you're between sizes, take the bigger one.
+b|No give.
+s|It does not stretch.
+f|It will not give.
+[elastane|spandex]
+So there's a little give in there.
+So it moves with you.
+b|A bit stretchy.
+s|It therefore stretches a little.
+f|It will therefore give a little.
+[leather|suede]
+So keep it dry and it'll last you.
+So a little care now and then, and it gets better with age.
+b|Keep it dry.
+s|Please keep it dry.
+f|I would keep it dry.
+[linen]
+So it's light, and it'll wrinkle.
+b|Light. It wrinkles.
+s|Linen is light and wrinkles easily.
+f|Linen is light, and it does crease.
+[down|fleece|flannel|plush|gel|cool|warm|foam]
+So you can guess what it's like at night.
+So it depends on whether you sleep hot or cold.
+b|Depends how you sleep.
+s|Please consider whether you sleep warm or cold.
+f|It depends upon whether one sleeps warm or cold.
+[cotton]
+So it breathes, and there's nothing fancy about it.
+So that's easy on the skin for most people.
+Cotton, so expect it to get a little softer.
+w|Plain cotton is hard to go wrong with.
+b|Plain cotton.
+s|Cotton is easy to care for.
+f|Cotton is seldom a mistake.
+[.]
+So if you've got something like that in your closet, you know how it feels.
+If that's not for you, there's your answer.
+So now you know what you'd have on.
+b|That's all of it.
+s|Please consider this if you avoid certain materials.
+f|You may wish to consider that if you avoid certain materials.
+% */made */material bag/tough mus/wood aid/material wear/band team/made str2/made yoga/made off/paper pet/box run/made car/made jew/material
+[latex]
+If anybody in the house reacts to latex, read that twice.
+b|Check that if latex is a problem.
+s|Please note this in case of a latex allergy.
+f|Please note that if latex is a concern.
+[glass|ceramic|stoneware|porcelain|marble]
+So don't drop <it|them>.
+So <that's|those are> breakable.
+b|Don't drop <it|them>.
+s|Please handle <it|them> with care.
+f|<It|They> should be handled with care.
+[gold-plated|plated|alloy|tone]
+So it's a coating, not solid all the way through.
+So the color can wear off in time.
+b|It's a coating.
+s|It is therefore not solid.
+f|It is therefore not solid.
+[solid|platinum|sterling|14K|titanium]
+So that's the real thing, not a coating.
+b|The real thing.
+s|It is therefore not a coating.
+f|It is therefore no mere coating.
+[steel|metal|aluminum|iron|brass|titanium|copper]
+So that's metal, not plastic.
+So it can take a knock.
+b|Metal.
+s|It is therefore a metal product.
+f|It is made of metal, therefore.
+[engineered|veneer|plywood|MDF]
+So it's not solid wood, if that's what you're after.
+So keep wet glasses off it.
+b|Not solid wood.
+s|It is therefore not solid wood.
+f|It is therefore not solid wood.
+[oak|pine|walnut|maple|beech|birch|cedar|wood|acacia|bamboo|spruce|mahogany|rosewood]
+So that's wood, and no two look quite the same.
+So keep it dry, wood doesn't like water.
+b|Wood. Keep it dry.
+s|Please keep the wood dry.
+f|I would keep the wood dry.
+[plastic|polyester|nylon|foam|PVC|EVA|acrylic|silicone|polycarbonate|plexiglass]
+So it's light, and it won't break if it falls.
+So it's a synthetic, nothing natural.
+So it's not going to rust.
+b|Synthetic.
+s|It is therefore a synthetic material.
+f|It is a synthetic material, therefore.
+[cotton|linen|wool|canvas|leather|suede|velvet|jute|seagrass|rattan|rope]
+So that's a natural one, and it likes to stay dry.
+b|Keep it dry.
+s|Please keep it dry.
+f|I would keep it dry.
+[.]
+If that's what you want, you're set.
+So if there's something in there you avoid, now you know.
+b|That's the whole list.
+s|Please check this if you avoid certain materials.
+f|You may wish to check that if you avoid certain materials.
+% */inside pet/taste snack/inside pan/inside skin/inside vit/inside oral/inside diaper/inside bird/inside
+[milk|wheat|soy|peanut|almond|nut|egg|gluten|cashew|pecan]
+So if anybody has an allergy, that's the line to read.
+If that's something you can't have, leave this one.
+So keep it away from anybody with an allergy.
+w|So please check that if there's an allergy in the family.
+b|Check that if you've got allergies.
+s|Please note this in case of an allergy.
+f|Please note that in the case of an allergy.
+[gelatin|lanolin|collagen|beef]
+So that comes from animals, in case that matters to you.
+b|Comes from animals.
+s|Please note that this is of animal origin.
+f|Please note that this is of animal origin.
+[retinol|acid|vitamin C]
+So start slow and see how your skin likes it.
+Try it on a small spot first.
+b|Start slow.
+s|We suggest trying a small amount first.
+f|I would try a small amount first.
+[.]
+If there's something in there you avoid, now you know.
+The full list is on the back of the package.
+If you've got an allergy, wait for the package and read the back before you open it.
+b|If you avoid any of that, skip it.
+s|The complete list is printed on the package.
+f|The complete list is printed on the package.
+% */set */include */box */kit hair/tools oral/heads audio/box mus/box fish/set golf/set craft/need craft/much bag/fit party/extra game/include phone/box
+[not included|sold separately]
+So put that on your list, it doesn't come with it.
+So you'd have to buy that on top.
+b|Buy that extra.
+s|Please order this separately.
+f|You would have to purchase that separately.
+[cable|adapter|battery|batteries|charger|plug]
+So check your drawer for whatever's not on that list.
+b|Anything else you need to have.
+s|Anything else would have to be bought separately.
+f|Anything further would have to be purchased.
+[account|app]
+So you'll need your phone for the first evening.
+b|Have your phone ready.
+s|Please have a phone or tablet ready.
+f|You would need a telephone or tablet.
+[.]
+If it's not on that list, it's not in the box.
+So that's what you get, and nothing else.
+Anything else you'd have to get yourself.
+So check if you've got the rest at home.
+I'd go by that and not by the photo.
+w|So have a look if you've got the rest at home already.
+b|That's it. Nothing else.
+b|If it's not listed, it's not in there.
+s|Items that are not listed are not included.
+f|Whatever is not mentioned is not included.
+% */count */many */much */amount tea/many house/count diaper/count vit/months groom/last pet/amount skin/much hair/size frag/size pan/size snack/count tool/paint oral/count off/many cloth/count bed/count shape:PIECES mat/count
+[mg|softgels|tablets|capsules|servings|scoop|gummies]
+Take the dose from the label and divide, then you've got your number.
+b|Divide by the dose.
+s|Please divide this by the dose on the label.
+f|Divided by the dose on the label, that gives the number of days.
+[\d ?(lb|oz|gal|qt|L|ml)]
+So look at how much you use in a week, and do the math from there.
+Check the size of the one you buy now, and compare.
+How long that lasts depends on your house, not on us.
+b|Compare it with the size you buy now.
+s|Please compare this with the size you buy now.
+f|You may compare that with the size you purchase now.
+[.]
+So count what you use in a week, and you'll know how long that lasts.
+If that's not enough, put two in the cart.
+So divide the price by that, and you can compare it with others.
+w|So you can work out if that gets you through the month.
+b|Do the math from there.
+s|Please compare this with what you use per week.
+f|You may compare that with your weekly use.
+% bed/count craft/much cloth/count bake/count off/many
+If you need more, you'd have to order a second one.
+So that's what comes in the package.
+So check if that's enough for you.
+b|That's what you get.
+s|Please order a second one if you need more.
+f|Should you require more, you would order a second one.
+% */taste */flavors vit/taste tea/taste
+[unflavored]
+So it won't taste of much, and you can put it in anything.
+b|No flavor.
+s|It is therefore neutral in taste.
+f|It is therefore neutral in taste.
+[.]
+If you like that, go for it.
+If that's not for you, look at another flavor.
+How strong it tastes, they don't say.
+w|I'd try it, but then I like everything.
+b|If you don't like that, skip it.
+s|If you do not care for this flavor, we suggest another product.
+f|If that is not to your taste, I would choose another.
+% */fits */works */with tv/works audio/connect pc/ports game/cable tv/ports cook/stove brew/stove wear/phone car/fits tea/fits shave/fits house/machine vac/parts cam/fits mus/quiet phone/carrier phone/power str/car off/ink
+[not (for|suitable|pair|on)|only|no ARC]
+So if yours is something else, this isn't the one.
+So check yours before you order.
+b|Check yours first.
+s|Please check your model before you order.
+f|I would check your own model before ordering.
+[all |any |every|both|induction included|including induction]
+So you should be fine with whatever you've got.
+So that covers yours, too.
+b|You're covered.
+s|It should therefore work with yours.
+f|It should therefore work with yours.
+[needs|amplifier|adapter|dongle]
+So make sure you've got that at home, too.
+b|You need that, too.
+s|Please make sure that you have this.
+f|Please make sure that you have that.
+[HDMI|USB|Bluetooth|optical|plug|cable|jack|RCA|Wi-Fi]
+Look at the back of yours and see if you've got that.
+If yours has that, you're good.
+So check what yours has before you order.
+b|Check if yours has that.
+s|Please check whether your device has this.
+f|I would check whether your device has that.
+[.]
+If yours is on that line, you're good.
+Compare that with what you've got at home.
+So look at yours first. If it matches, go ahead.
+b|Compare it with yours.
+s|Please compare this with your own model.
+f|You may compare that with your own model.
