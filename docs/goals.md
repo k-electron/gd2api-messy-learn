@@ -135,3 +135,7 @@ photo only, 442 with nothing but old news or other people's problems, 80 told in
 
 **2026-12-28, that shop is rejected.** The shop of commit 7c54a4e failed two checks fixed beforehand: the blind clue test (22 of 30 found, 6 of 30 false alarms) and the realism bar (3.38, needed 3.5). No test order had been
 sent to Google. It is rebuilt after repairs, so the sizes above will change; the pass marks do not. See [reviews/blind-v2.md](reviews/blind-v2.md) and [reviews/realism-v5.md](reviews/realism-v5.md).
+
+**2026-12-28, additions after the leak review of the rejected shop** ([reviews/leaks-v2.md](reviews/leaks-v2.md)), before any test order was sent. The pass marks stay. Question 4 is also reported by kind of partner.
+Question 6 is also reported on pairs where both customers sent a photo of some circumstance: only there does a right answer show that the picture was understood and not just noticed. A pair whose partner had a clash that ended
+without the shop being told has no right answer and is left out of questions 4 and 7; the rebuilt shop should contain none.
