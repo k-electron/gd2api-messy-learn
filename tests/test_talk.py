@@ -217,7 +217,7 @@ def test_everything_to_be_told_is_told():
             if how == "photo":
                 assert talk.messages[at].photos == [brief.photo.photo_id]
                 assert not [k for k, h, _ in talk.told if k == kind and h != "photo"]
-            elif how == "now":
+            elif how == "now" and brief.channel != "email":  # a letter says it all at once
                 places[min(9, 10 * at // len(talk.messages))] += 1
     assert len(places) >= 8 and max(places.values()) < .5 * places.total()
 

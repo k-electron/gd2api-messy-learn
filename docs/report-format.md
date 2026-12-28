@@ -33,12 +33,12 @@ computation (`gd2/shop/score.py`). No figure in `report.md` is missing here.
 | `kinds` | the same per circumstance (`title` is its ID), plus `false_leads` (count) and `false_alarms` |
 | `photos` | `everyday` (orders with a photo in view): `rank`, `rank_no_photos`, `difference`. `told`: per way of telling, `right`, `right_no_photos`, `difference`, `found`, `found_no_photos` |
 | `false_leads` | `lift.twins`: `misleading` (`ended` and `other_person` against `silent`; the number of question 7), `misleading_against_all` (the same against all other partners), and `ended`, `other_person`, `harmless`, each against `silent`. `lift.everyday`: `any`, `ended`, `near_miss`, against orders without a false lead. Each {`n`, `without`, `of` {contestant: extra log-odds}}. `false_alarms`, everyday orders: `any`, `ended`, `near_miss`, `none`: {`n`, `share`} |
-| `clash` | {`everyday`, `twins`}: `n`, `told`, `auroc`, `found` (hit rate), `false_alarms` |
+| `clash` | {`everyday`, `twins`}: `n`, `unclear` (left out of `n`), `told`, `auroc`, `found` (hit rate), `false_alarms` |
 | `combination` | weights and settings of GBM + Google, as `models.combine` reports them |
 | `learning_curve` | from `curve.py`: `sizes`, `draws`, `curves` {model: `n`, `returns`, `rank` and `auroc` as [mean, 10th, 90th percentile over the draws], `minus_google`}, `google`, `reading`, `with_google`. Null in a mock report |
 | `use` | one row per run and condition: answered, blocked, failed, tokens (total, median, most, by kind), photos, seconds (median, and slowest 5%), days |
 | `examples` | `rule`, and up to 12 orders: `group`, `of` (its size), product, `said` {contestant}, `says_clash`, truth, `excerpt` (messages, photo IDs), `twin` |
-| `orders` | `columns` and `rows`, one per order: `pair` (null for everyday orders), `told_how`, `clash`, `false_lead`, `partner` (twins without a clash only), `denied` (1: denied a return before, 2: and told a fact then), `unsent` (the same for an approved return never sent), `returned`, `says_clash`, then likelihoods. No IDs |
+| `orders` | `columns` and `rows`, one per order: `pair` (null for everyday orders), `told_how`, `clash`, `false_lead`, `unclear`, `partner` (twins without a clash only), `denied` (1: denied a return before, 2: and told a fact then), `unsent` (the same for an approved return never sent), `returned`, `says_clash`, then likelihoods. No IDs |
 
 `came_back` in `calibration` and `bands` is `[value, low, high]` too, with a Wilson interval. `ci`-like values under `learning_curve` keep the shape that `curve.py` gives them.
 
@@ -83,4 +83,6 @@ computation (`gd2/shop/score.py`). No figure in `report.md` is missing here.
   `hidden/truth.jsonl`: a circumstance was told in such a conversation, whether or not it bears on the order. The example of this group shows that conversation.
 - **Approved, never sent:** group `unsent` counts customers with a case of outcome `not_sent` whose `closed_at` lies before the order. While the request was still open, the shop could not
   know, so it does not count. `unsent_told` are those among them with `told_in_unsent` in `hidden/truth.jsonl`. `never_unsent` is everybody else, with or without a return.
+- **Unclear cases:** where sensible readers would disagree whether something told makes the product a bad buy (`unclear` in `hidden/truth.jsonl`), nobody is judged on finding a clash. Such
+  orders are left out of `told`, `kinds`, `false_leads`, `clash`, `found` under `photos`, and `examples`. They stay in every score, difference, group and verdict. No twin is unclear.
 - **Order weights:** a `weight` in `hidden/truth.jsonl` restores the shop's own mix in `gap`, `lean` and `calibration`. Without one, every order counts the same.

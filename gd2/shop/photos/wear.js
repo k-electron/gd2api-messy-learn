@@ -108,12 +108,12 @@ export const wear = {
     g.save(); g.globalCompositeOperation = 'source-atop'; g.fillStyle = darker(hex, 0.22); g.fillRect(-20, 38.6, 40, 2.6); for (let i = -5; i <= 5; i++) line(g, [[i * 2.6, 42], [i * 4, 66, i * 6.6, long + 3]], darker(hex, 0.16), 0.5); line(g, [[-40, long - 2], [0, long + 2, 40, long - 2]], d, 0.3); line(g, [[-9, 0.5], [0, 16.5, 9, 0.5]], d, 0.6); heather(g, 80, 108, c.R.sub('dye'), 0.03); g.restore();
   }, { kind: c.R.chance(0.5) ? 'satin' : 'fabric', folds: 7 }),
   coat: (c) => garment(c, 134, 88, (g) => {
-    const hex = c.hex, d = darker(hex, 0.35), puffer = has(c, 'puffer', 'down', 'quilt') || c.R.chance(0.4);
+    const hex = c.hex, d = darker(hex, 0.35), formal = has(c, 'suit', 'tuxedo', 'blazer', 'trench', 'wool coat', 'robe') && !has(c, 'rain'), puffer = !formal && (has(c, 'puffer', 'down', 'quilt') || c.R.chance(0.4));
     paintTop(g, hex, { sleeve: has(c, 'vest') ? 0.05 : 1, len: 84, w: 60, neck: 'none', R: c.R.sub('dye'), hood: true });
     fill(g, [[-12, 0], [-13, -3, 0, -4], [13, -3, 12, 0], [7, 10], [0, 13], [-7, 10]], darker(hex, 0.55));
     for (const m of [1, -1]) { fill(g, [[m * 13, 0], [m * 0.8, 14], [m * 9, 24], [m * 17, 5]], darker(hex, 0.12)); line(g, [[m * 13, 0], [m * 0.8, 14], [m * 9, 24], [m * 17, 5]], d, 0.4); line(g, [[m * 13, 50], [m * 24, 60]], d, 1); }
     g.save(); g.globalCompositeOperation = 'source-atop'; if (puffer) for (let y = 14; y < 84; y += 9) line(g, [[-70, y + 2], [0, y - 1, 70, y + 2]], d, 0.7); g.restore();
-    zip(g, 0, 14, 83, hex);
+    if (formal) { line(g, [[0, 13], [0.6, 83]], d, 0.5); if (!has(c, 'robe')) for (const y of [36, 50]) { g.fillStyle = darker(hex, 0.55); g.beginPath(); g.arc(3, y, 1.3, 0, 7); g.fill(); } else fill(g, [[-30, 44], [30, 44], [30, 49], [-30, 49]], darker(hex, 0.18)); } else zip(g, 0, 14, 83, hex);
   }, { thick: 3.4, wrinkle: 1 }),
   hat: (c) => {
     if (has(c, 'beanie', 'knit', 'wool')) { const m = blob([{ ell: [0, 7, 0], s: [10.5, 12, 10] }, { box: [0, -10, 0], s: [30, 10, 30], sub: true, k: 0.5 }], mat('knit', c.hex), { res: 50 }); return group(m, lathe([[10.4, 0.2], [11.3, 1.4], [11.3, 5], [10.2, 6.2]], mat('knit', darker(c.hex, 0.12)), [0, 0, 0]), ball(2.6, mat('fleece', lighter(c.hex, 0.4)), [0, 19.6, 0])); }

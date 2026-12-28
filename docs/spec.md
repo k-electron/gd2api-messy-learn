@@ -224,9 +224,11 @@ JSONL in `store/`, gzipped where large, exactly these fields:
 - **past**: `order_id, line_id`: the settled lines that Google rates too.
 
 `hidden/truth.jsonl`, one line per test and past order: `id` (the checkout's, or `order_id/line_id`), `set` (`everyday|twin|past`), `person_id, p_return, returned, cause, clash[]` (kinds),
-`told[]` (kinds the customer had told by then), `told_how` (`text|photo|both|null`), `told_in_denied` (a circumstance was told in a denied return), `told_in_unsent` (the same for an approved one that was never sent), `ended[]`, `near_miss[]`, `relationship, twin_id, partner, weight, terms{}`.
+`told[]` (kinds the customer had told by then), `told_how` (`text|photo|both|null`), `told_in_denied` (a circumstance was told in a denied return), `told_in_unsent` (the same for an approved one that was never sent), `ended[]`, `near_miss[]`, `unclear[]`, `relationship, twin_id, partner, weight, terms{}`.
   `partner` stands on both rows of a pair and describes the customer without the clash: `harmless` (told something on the subject that is still true and does no harm), otherwise `ended`,
   otherwise `other_person`, otherwise `silent`. Null for everyday and past orders. The first three are the hard pairs.
+  `unclear` lists the kinds that the customer had told, that are still true, and for which sensible readers would disagree whether this product is a bad buy. They do not change the odds.
+  It is always empty for twins, because no pair may rest on such a kind.
 
 The trained models get everything tabular, contacts included: number of conversations, channel, topic code, outcome, reason codes, refusals,
 days since the last contact, message and photo counts. Only words and pictures are Google's alone.

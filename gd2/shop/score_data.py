@@ -71,6 +71,11 @@ class Case:
         return bool(self.truth["ended"] or self.truth["near_miss"])
 
     @property
+    def unclear(self) -> bool:
+        """Sensible readers would disagree whether something told makes this product a bad buy, so nobody is judged on finding a clash here."""
+        return bool(self.truth.get("unclear"))
+
+    @property
     def partner(self) -> str | None:
         """What the twin without a clash told the shop on the subject: harmless | ended | other_person | silent (nothing)."""
         return None if self.told else self.truth.get("partner")
@@ -290,6 +295,8 @@ def gather(run_dir: Path, past_run: Path | None = None, *, store_dir: Path | Non
     truth = {t["id"]: t for t in read_rows(hidden_dir / "truth.jsonl") if t["set"] != "past"}
     if any(t["set"] == "twin" and not t["told_how"] and not t.get("partner") for t in truth.values()):
         missing.append("The truth does not say what the other twin told, so questions 4, 6 and 7 cannot be asked.")
+    if any("unclear" not in t for t in truth.values()):
+        missing.append("The truth does not mark unclear cases, so they still count where finding a clash is judged.")
     if absent := [k for k in ("told_in_denied", "told_in_unsent") if any(k not in t for t in truth.values())]:
         missing.append(f"The truth does not say {' or '.join(absent)}, so those groups are empty.")
     if truth.keys() != store.checkouts.keys():

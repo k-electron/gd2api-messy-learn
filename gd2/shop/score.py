@@ -503,7 +503,7 @@ def photos_of(cases: Sequence[Case], pairs: Sequence[tuple[Case, Case]]) -> Reco
     rows = []
     for how, title in HOW.items():
         two = Pairs([p for p in pairs if p[0].truth["told_how"] == how and all("google_no_photos" in c.said for c in p)])
-        told = [c for c in cases if c.truth["told_how"] == how and "google_no_photos" in c.said]
+        told = [c for c in cases if c.truth["told_how"] == how and "google_no_photos" in c.said and not c.unclear]
         rows.append({"title": title, "pairs": len(two), "few": len(two) < FEW, "right": number(two.share("google")), "right_no_photos": number(two.share("google_no_photos")),
                      "difference": number(two.share("google", "google_no_photos")), "n": len(told), "found": number(_yes(told)), "found_no_photos": number(_yes(told, True))})  # fmt: skip
     return {"everyday": {"n": len(both), "few": len(both) < FEW, "rank": number(with_), "rank_no_photos": number(without), "difference": number(with_ - without)}, "told": rows}
@@ -536,11 +536,12 @@ def clash_of(cases: Sequence[Case]) -> dict[str, Record]:
     """How good Google's answer is to "has the customer told the shop something that makes this a bad fit?" """
     out = {}
     for name, part in {"everyday": [c for c in cases if c.truth["set"] == "everyday"], "twins": [c for c in cases if c.truth["set"] == "twin"]}.items():
-        part = [c for c in part if c.clash is not None]
+        unclear = sum(c.unclear for c in part)
+        part = [c for c in part if c.clash is not None and not c.unclear]
         told = np.array([c.told for c in part], bool)
         s = Sample([c.truth["twin_id"] or c.id for c in part])
         auroc = rankings(s, {"clash": np.array([c.clash for c in part], float)}, told.astype(float), told)["clash"]["auroc"]
-        out[name] = {"n": len(part), "told": int(told.sum()), "auroc": number(auroc), "found": number(_yes([c for c in part if c.told])),
+        out[name] = {"n": len(part), "unclear": unclear, "told": int(told.sum()), "auroc": number(auroc), "found": number(_yes([c for c in part if c.told])),
                      "false_alarms": number(_yes([c for c in part if not c.told]))}  # fmt: skip
     return out
 
@@ -550,21 +551,22 @@ def orders_of(cases: Sequence[Case]) -> Record:
     names = [k for k in (*ORDER, "google_no_photos") if any(k in c.said for c in cases)]
     twin = {t: n for n, t in enumerate(sorted({c.truth["twin_id"] for c in cases if c.truth["twin_id"]}))}
     small = lambda p: None if p is None else round(1000 * p)  # noqa: E731
-    rows = [[twin.get(c.truth["twin_id"]), c.truth["told_how"], int(bool(c.truth["clash"])), int(c.lead), c.partner, int(c.denied) + int(c.denied and c.told_in_denied),
+    rows = [[twin.get(c.truth["twin_id"]), c.truth["told_how"], int(bool(c.truth["clash"])), int(c.lead), int(c.unclear), c.partner, int(c.denied) + int(c.denied and c.told_in_denied),
              int(c.unsent) + int(c.told_in_unsent), int(c.truth["returned"]), small(c.clash), *(small(c.said.get(k)) for k in names)] for c in cases]  # fmt: skip
     at = names.index("true_odds") - len(names) if names else 0
-    return {"columns": ["pair", "told_how", "clash", "false_lead", "partner", "denied", "unsent", "returned", "says_clash", *names], "rows": sorted(rows, key=lambda r: (r[0] is not None, r[0] or 0, r[at]))}
+    return {"columns": ["pair", "told_how", "clash", "false_lead", "unclear", "partner", "denied", "unsent", "returned", "says_clash", *names], "rows": sorted(rows, key=lambda r: (r[0] is not None, r[0] or 0, r[at]))}
 
 
 # --- examples ----------------------------------------------------------------------------------------------------------------------------
 
 DENIED_EXAMPLE = "All test orders: the customer told a fact while being denied a return"
 EXAMPLE_RULE = ("From each group, the order whose likelihood by Google is the middle one of the group (the lower of two; of equals, the first by ID). "
-                "An order shown already is passed over for the next one up.")  # fmt: skip
+                "An order shown already is passed over for the next one up. Orders on which sensible readers would disagree are left out.")  # fmt: skip
 
 
 def examples_of(m: Material) -> Record:
-    everyday, partner = [c for c in m.cases if c.truth["set"] == "everyday"], {}
+    cases = [c for c in m.cases if not c.unclear]
+    everyday, partner = [c for c in cases if c.truth["set"] == "everyday"], {}
     for a, b in m.pairs:
         partner |= {a.id: b, b.id: a}
     firsts, others = [a for a, _ in m.pairs], [b for _, b in m.pairs]
@@ -581,7 +583,7 @@ def examples_of(m: Material) -> Record:
         ("Everyday: a false lead", [c for c in calm if c.lead]),
         ("Everyday: runs into nothing and came back", [c for c in calm if not c.lead and c.truth["returned"]]),
         ("Everyday: runs into nothing and was kept", [c for c in calm if not c.lead and not c.truth["returned"]]),
-        (DENIED_EXAMPLE, [c for c in m.cases if c.told_in_denied]),
+        (DENIED_EXAMPLE, [c for c in cases if c.told_in_denied]),
     ]  # fmt: skip
     used: set[str] = set()
     out = []
@@ -636,6 +638,7 @@ def notice_of(m: Material) -> str:
 
 
 def build(m: Material) -> Record:
+    clear = [c for c in m.cases if not c.unclear]
     everyday, twin_orders = (Board([c for c in m.cases if c.truth["set"] == k]) for k in ("everyday", "twin"))
     twins, sets = Pairs(m.pairs), {"everyday": everyday, "twins": twin_orders}
     past_done = (m.progress["past"] or {}).get("finished", False)
@@ -645,8 +648,8 @@ def build(m: Material) -> Record:
         "scores": {k: scores_of(b) for k, b in sets.items()}, "differences": {k: differences_of(b) for k, b in sets.items()},
         "twins": twins_of(twins),
         "risk": {k: risk_of(b) for k, b in sets.items()}, "calibration": {k: calibration_of(b) for k, b in sets.items()}, "bands": bands_of(everyday),
-        "groups": groups_of(everyday.cases), "told": told_of(m.cases, m.pairs), "kinds": kinds_of(m.cases, m.pairs), "photos": photos_of(m.cases, m.pairs),
-        "false_leads": leads_of(m.cases, m.pairs), "clash": clash_of(m.cases), "combination": m.combination, "learning_curve": m.curve, "use": m.use,
+        "groups": groups_of(everyday.cases), "told": told_of(clear, m.pairs), "kinds": kinds_of(clear, m.pairs), "photos": photos_of(m.cases, m.pairs),
+        "false_leads": leads_of(clear, m.pairs), "clash": clash_of(m.cases), "combination": m.combination, "learning_curve": m.curve, "use": m.use,
         "examples": examples_of(m), "orders": orders_of(m.cases),
     }  # fmt: skip
 

@@ -193,6 +193,18 @@ def test_too_few_orders_give_no_verdict():
     assert set(found.values()) == {"undecided"}
 
 
+def test_unclear_cases_are_not_judged_on_finding_a_clash():
+    m = material(lambda full, rng, how: float(chance(full)), n=400, pairs=40)
+    puzzling = [c for c in m.cases if c.truth["set"] == "everyday" and not c.told][:100]
+    for c in puzzling:
+        c.truth["unclear"], c.clash = ["tall"], 0.9
+    r = score.build(m)
+    assert r["clash"]["everyday"]["unclear"] == 100 and r["clash"]["everyday"]["n"] == 300 and r["clash"]["everyday"]["false_alarms"][0] == 0
+    assert all(x["share"][0] == 0 for x in r["false_leads"]["false_alarms"].values() if x["n"])
+    assert r["scores"]["everyday"]["n"] == 400 == r["verdicts"][0]["parts"][0]["n"]
+    assert not {x["checkout_id"] for x in r["examples"]["examples"]} & {c.id for c in puzzling}
+
+
 def test_missing_partner_types_wait():
     m = material(lambda full, rng, how: float(chance(full)))
     for c in m.cases:

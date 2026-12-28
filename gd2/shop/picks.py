@@ -439,12 +439,13 @@ def truth_of(pick: Pick, shopper: Shopper) -> dict[str, Any]:
     hows = set().union(*(told[k] - {"ended"} for k in x.clash if k in told)) if any(k in told for k in x.clash) else set()
     how = None if not hows else "both" if len(hows) > 1 or "both" in hows else next(iter(hows))
     subject = set(x.clash) or set(near)
+    unclear = [k for k in shopper.shelf.unclear(x.i, x.size) if told.get(k, set()) - {"ended"} and still(h, k, pick.as_of.date())]
     return {
         "id": pick.id, "set": pick.set, "person_id": h.person.person_id, "p_return": round(x.p, 6), "returned": x.returned,
         "cause": x.cause if x.returned else None, "clash": sorted(x.clash), "told": sorted(k for k, how in told.items() if how - {"ended"}),
         "told_how": how, "told_in_denied": in_denied(h, subject, pick.as_of), "told_in_unsent": in_unsent(h, subject, pick.as_of),
-        "ended": ended, "near_miss": near, "relationship": pick.state, "twin_id": pick.twin_id, "partner": pick.partner, "weight": pick.weight,
-        "terms": {k: round(v, 5) for k, v in x.terms.items()},
+        "ended": ended, "near_miss": near, "unclear": sorted(unclear), "relationship": pick.state, "twin_id": pick.twin_id, "partner": pick.partner,
+        "weight": pick.weight, "terms": {k: round(v, 5) for k, v in x.terms.items()},
     }  # fmt: skip
 
 

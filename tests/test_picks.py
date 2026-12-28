@@ -57,6 +57,8 @@ def test_truth_says_what_was_told(chosen):
         t = picks.truth_of(x, Shopper(x.history.person, world))
         assert (t["told_how"] is not None) == bool(set(t["clash"]) & set(t["told"]))
         assert not set(t["clash"]) & set(t["near_miss"])
+        assert set(t["unclear"]) <= set(t["told"]) - set(t["clash"]) - set(t["near_miss"])
+        assert x.set == "everyday" or not t["unclear"]
         assert t["returned"] == x.line.returned and (t["cause"] is None) == (not t["returned"])
         assert sum(t["terms"].values()) == pytest.approx(sum(x.line.terms.values()), abs=1e-3)
 
