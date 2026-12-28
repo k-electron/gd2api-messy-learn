@@ -146,3 +146,6 @@ without the shop being told has no right answer and is left out of questions 4 a
 
 **2026-12-28, checks on the final shop.** Blind clue test: 30 of 30 found, no false alarm in 30 ([reviews/blind-v3.md](reviews/blind-v3.md)). Realism: 3.73 from the usual reviewer (bar 3.5), 3.30 from the second
 ([reviews/realism-v7.md](reviews/realism-v7.md), with the faults that remain).
+
+**2026-12-28, training runs beside Google's run** (the owner's idea, no test order sent yet). The live run doesn't wait for the trained models. What must be committed before the first test order: `said.py`, the training code and the way
+it chooses its settings, on past orders only. From then on both are frozen, and training is a matter of computing time. GBM + Google comes last, since it learns from Google's answers on past orders. Everything is scored once, at the end.
