@@ -61,6 +61,15 @@ class Case:
     customer_text: int = 0  # characters the customer has written or said to the shop
 
     @property
+    def customer(self) -> str:
+        return self.truth["person_id"]
+
+    @property
+    def cluster(self) -> str:
+        """What is redrawn as a whole: a pair of twins, or else a customer with all of his or her orders."""
+        return self.truth["twin_id"] or self.customer
+
+    @property
     def told(self) -> bool:
         """The order runs into something that the customer has told the shop."""
         return self.truth["told_how"] is not None

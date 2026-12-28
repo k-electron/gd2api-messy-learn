@@ -18,7 +18,7 @@ from gd2.schema import ROOT
 from gd2.shop import live, score, score_data
 from gd2.shop import store as st
 from gd2.shop.score_data import Case, Material, Mention
-from gd2.shop.score_stats import Sample, Stat, captures, extra, rankings, share, share_difference
+from gd2.shop.score_stats import Sample, Stat, captures, extra, independent, rankings, share, share_difference
 from gd2.shop.score_text import markdown
 
 MINI = ROOT / "tests" / "fixtures" / "ministore"
@@ -32,7 +32,7 @@ def chance(x):
     return 1 / (1 + np.exp(-np.asarray(x, float)))
 
 
-def material(google, *, n=1500, pairs=300, seed=0, **others) -> Material:
+def material(google, *, n=1500, pairs=300, seed=0, each=1, **others) -> Material:
     """Orders with known odds. `google(sees, rng, how)` turns what an order's odds are made of into a likelihood; `gbm` never sees what was told."""
     rng = np.random.default_rng(seed)
     mini, template = st.load_store(MINI), st.load_store(MINI).checkouts["k30517"]
@@ -42,7 +42,7 @@ def material(google, *, n=1500, pairs=300, seed=0, **others) -> Material:
         checkouts[name] = template | {"checkout_id": name, "line": template["line"] | {"sku": skus[int(rng.integers(len(skus)))]}}
         full, tables = base + 1.8 * (how is not None), base + rng.normal(0, 0.8)
         p = float(chance(full))
-        truth = {"id": name, "set": kind, "p_return": p, "returned": bool(rng.random() < p), "cause": None, "clash": ["induction_hob"] if how else [],
+        truth = {"id": name, "person_id": name if kind == "twin" else f"p{int(name[1:]) // each}", "set": kind, "p_return": p, "returned": bool(rng.random() < p), "cause": None, "clash": ["induction_hob"] if how else [],
                  "told": ["induction_hob"] if how or lead else [], "told_how": how, "ended": ["induction_hob"] if lead else [], "near_miss": [], "twin_id": twin, "told_in_denied": how == "text" and len(cases) % 2 == 0,
                  "told_in_unsent": how == "photo", "partner": partner, "terms": {"clash": 1.8 * (how is not None)}}  # fmt: skip
         says = {"google": google(full, rng, how), "google_tables": float(chance(tables)), "google_no_photos": google(base if how == "photo" else full, rng, how),
@@ -205,6 +205,20 @@ def test_unclear_cases_are_not_judged_on_finding_a_clash():
     assert not {x["checkout_id"] for x in r["examples"]["examples"]} & {c.id for c in puzzling}
 
 
+def test_few_customers_are_few_however_many_orders_they_have():
+    knows = lambda full, rng, how: float(chance(full))  # noqa: E731
+    many, few = material(knows, each=3, **HELPED), material(knows, n=600, each=25, **HELPED)
+    r, s = score.build(many), score.build(few)
+    assert set(v["verdict"] for v in r["verdicts"]) == {"holds_up"}
+    assert r["verdicts"][0]["parts"][0]["n"] == 1500 and r["verdicts"][0]["parts"][0]["customers"] == 500 == r["scores"]["everyday"]["customers"]
+    assert s["verdicts"][0]["parts"][0]["customers"] == 24 and s["verdicts"][0]["too_few"] and s["verdicts"][0]["verdict"] == "undecided"
+    assert s["verdicts"][3]["verdict"] == "holds_up" and all(g["few"] for g in s["groups"])  # twins are enough, everyday customers are not
+    assert "of 24 customers" in markdown(s)
+    shown = {c.id: c.customer for c in many.cases}
+    named = [shown[x["checkout_id"]] for x in r["examples"]["examples"]]
+    assert len(set(named)) == len(named)
+
+
 def test_missing_partner_types_wait():
     m = material(lambda full, rng, how: float(chance(full)))
     for c in m.cases:
@@ -274,11 +288,45 @@ def test_few_customers_have_no_interval():
     assert extra(Sample(np.arange(30)), np.arange(30.0), np.zeros(30, bool), np.arange(30.0)).value is None
 
 
+def test_orders_of_one_customer_count_for_less():
+    same = np.repeat(np.arange(100) % 4 == 0, 5)
+    s = Sample(np.repeat(np.arange(100), 5))
+    assert independent(s, same.astype(float), np.ones(500, bool)) == pytest.approx(100)
+    assert independent(s, np.arange(500) % 2.0, np.ones(500, bool)) == 500
+    assert independent(s, np.ones(500), same) == 25  # nothing shows how alike they are
+    low, high = share(s, same).ci
+    assert high - low > 0.15 > np.subtract(*reversed(share(Sample(np.arange(500)), same).ci))
+    assert share(s, same, np.arange(500) < 100).value == 0.25
+
+
 def test_twins_are_redrawn_together():
     rng = np.random.default_rng(1)
     shared = np.repeat(rng.normal(size=200), 2)
     width = lambda s: np.subtract(*reversed(s.mean(shared).ci))  # noqa: E731
     assert width(Sample(np.repeat(np.arange(200), 2))) > 1.25 * width(Sample(np.arange(400)))
+
+
+def test_intervals_hold_the_truth_when_customers_have_several_orders():
+    """As below, with 80 customers of 1 to 12 orders each. Their orders are alike in odds and in how each contestant misjudges them."""
+    rng = np.random.default_rng(4)
+
+    def draw(customers):
+        times = np.minimum(rng.geometric(0.3, customers), 12)
+        who = np.repeat(np.arange(customers), times)
+        own = lambda sd: np.repeat(rng.normal(0, sd, customers), times)  # noqa: E731
+        z = -2 + own(0.7) + rng.normal(0, 0.7, len(who))
+        return who, chance(z), rng.random(len(who)) < chance(z), *(chance(z + own(sd) + rng.normal(0, sd, len(who))) for sd in (0.3, 0.6))
+
+    def measures(who, odds, back, a, b, draws=400, seed=0):
+        s = Sample(who, draws, seed)
+        found = rankings(s, {"a": a, "b": b}, odds, back)
+        return [found["a"]["rank"] - found["b"]["rank"], s.mean(a - odds), share(s, odds > 0.2), share(s, back, a > 0.2)]
+
+    truth = [x.value for x in measures(*draw(60_000), draws=1)]
+    hits = np.zeros(4)
+    for seed in range(200):
+        hits += [x.ci[0] <= t <= x.ci[1] for x, t in zip(measures(*draw(80), seed=seed), truth)]
+    assert (hits > 177).all(), hits
 
 
 def test_intervals_hold_the_truth_about_as_often_as_they_say():
@@ -373,7 +421,7 @@ def test_groups_split_the_orders(planted):
     n = {g["key"]: g["n"] for g in r["groups"]}
     assert n["clash_told"] + n["clash_untold"] + n["no_clash"] == 400 == n["customer_new"] + n["customer_old"]
     assert n["clash_text"] + n["clash_photo"] + n["clash_both"] == n["clash_told"]
-    assert all(g["few"] == (g["n"] < 30) for g in r["groups"])
+    assert all(g["few"] == (g["customers"] < 30) and g["customers"] <= g["n"] for g in r["groups"])
 
 
 def test_refits_widen_the_gain(planted):
@@ -395,7 +443,7 @@ def mock_run(tmp_path_factory):
     shutil.copytree(MINI, home / "store")
     store = st.load_store(home / "store")
     ids = list(store.checkouts)
-    row = {"clash": [], "told": [], "told_how": None, "ended": [], "near_miss": [], "twin_id": None, "cause": None, "returned": False, "p_return": 0.1, "set": "everyday"}
+    row = {"person_id": "p", "clash": [], "told": [], "told_how": None, "ended": [], "near_miss": [], "twin_id": None, "cause": None, "returned": False, "p_return": 0.1, "set": "everyday"}
     told = {"set": "twin", "twin_id": "t"}
     rows = [row | {"id": k} for k in ids[2:]] + [row | told | {"id": ids[1]}, row | told | {
         "id": ids[0], "clash": ["induction_hob"], "told": ["induction_hob"], "told_how": "photo", "returned": True, "p_return": 0.5}]  # fmt: skip

@@ -62,10 +62,19 @@ class Pick:
     partner: str | None = None  # twins: what the customer without the clash had told on the subject, see `partner_of`
 
 
+def twin_day(h: History) -> date:
+    """The day on which this customer would place a twin order."""
+    days = [TWIN_DAYS[0] + timedelta(days=n) for n in range((TWIN_DAYS[1] - TWIN_DAYS[0]).days + 1)]
+    return stream(h.person.person_id, "twin day").choices(days, [busy_day(d) for d in days])[0]
+
+
 def showed_only(h: History) -> bool:
-    """Something true of them that the shop has seen in a photo and was never told in words."""
-    told = told_by(h, datetime.combine(TWIN_DAYS[0], datetime.min.time()))
-    return any(hows == {"photo"} and still(h, k, TWIN_DAYS[1]) for k, hows in told.items())
+    """Something true of them that the shop has seen in a photo and was never told in words, by the day of their twin order."""
+    if all(x.how != "photo" for x in h.told):
+        return False
+    day = twin_day(h)
+    told = told_by(h, datetime.combine(day, datetime.min.time()))
+    return any(hows == {"photo"} and still(h, k, day) for k, hows in told.items())
 
 
 def group_of(h: History) -> str:
@@ -264,7 +273,7 @@ class _Maker:
         self.lean: Counter[str] = Counter()  # by kind: clash sides minus partners, among the hard pairs
         self.drift: dict[Any, np.ndarray] = {}  # by group: how often the clash side had more of something, minus how often it had less
         self.looks: dict[date, Look] = {}
-        self.days = [TWIN_DAYS[0] + timedelta(days=n) for n in range((TWIN_DAYS[1] - TWIN_DAYS[0]).days + 1)]
+        self.rare = np.array([showed_only(x.h) for x in crowd.sides])  # too few to be spent as partners
 
     def go(self, queue: list[Side], what: str, most: float = math.inf) -> None:
         for a in queue:
@@ -280,7 +289,7 @@ class _Maker:
 
     def _match(self, a: Side, what: str) -> Match | None:
         rng, crowd, s = self.rng, self.crowd, self.crowd.shelf
-        day = stream(a.h.person.person_id, "twin day").choices(self.days, [busy_day(d) for d in self.days])[0]
+        day = twin_day(a.h)
         start = datetime.combine(day, datetime.min.time())
         told = told_by(a.h, start)
         kinds = [k for k, hows in told.items() if "ended" not in hows and still(a.h, k, day)]
@@ -304,7 +313,7 @@ class _Maker:
             return None
         n, columns = self.number[id(a)], np.array([g[0] for g in goods])
         counts = np.expm1(look.size[:, :2] * (0.8, 0.5))
-        alike = ~self.used & (look.photos == look.photos[n]) & (look.refused == look.refused[n])
+        alike = ~self.used & ~self.rare & (look.photos == look.photos[n]) & (look.refused == look.refused[n])
         alike &= _similar(counts[:, 0], counts[n, 0]) & (_similar(counts[:, 1], counts[n, 1]) | (abs(counts[:, 1] - counts[n, 1]) <= 1)) & (counts[:, 1] > 0.5)
         alike[n] = False
         rows = np.flatnonzero(alike)

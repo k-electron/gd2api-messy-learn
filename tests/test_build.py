@@ -95,3 +95,11 @@ def test_a_parcel_that_never_comes_looks_like_any_other_until_the_request_lapses
         late = f"{int(r['closed_at'][:4]) + 1}{r['closed_at'][4:].replace('-02-29', '-02-28')}"
         assert this(here, r, late) != this(there, r, late)
     assert {t["outcome"] for t in tables["conversations"]} <= {"approved", "refused", "closed"}  # nobody is told of money before it moves
+
+
+def test_photos_can_be_rendered_from_the_files_alone(built, monkeypatch):
+    (one, _), result = built
+    asked = []
+    monkeypatch.setattr(build.camera, "render", lambda scenes, folder, workers, resume: asked.extend(scenes))
+    assert build.render(one, say=lambda _: None) == len(result["scenes"])
+    assert asked == result["scenes"]

@@ -34,10 +34,9 @@ from .phrases import Bank
 from .shopping import History, Shopper, World
 from .store import load_store
 from .talk import converse
-from .types import Person, ServiceAgent
 from .wants import Shelf
 
-PEOPLE = 16_000
+PEOPLE = 17_000
 CHUNK = 60
 PACKED = {"product_months", "orders", "returns", "conversations"}
 COUNTED = ("shopping", "dialogue", "mood", "case")  # chains whose moves are counted against the odds they were drawn from
@@ -223,6 +222,15 @@ def build(people: list[Person], out: Path, processes: int = 4, photos: bool = Fa
     return {"histories": histories, "daily": daily, "pairs": pairs, "past": past, "tables": tables, "truth": truth, "scenes": scenes, "world": world}
 
 
+def render(out: Path, processes: int = 2, say: Any = print) -> int:
+    """The photos alone, from hidden/scenes.jsonl. Goes on where it stopped."""
+    scenes = [Scene(**json.loads(row)) for row in _scene_rows(out / "hidden").values()]
+    camera.render(scenes, out / "store" / "photos", workers=processes, resume=True)
+    load_store(out / "store", photos=True)
+    say(f"{len(scenes):,} photos; the store passes its checks")
+    return len(scenes)
+
+
 def trial_people(n: int, seed: int) -> list[Person]:
     """Other people, and other luck for them: every draw hangs on the person's id."""
     from .people import build_people
@@ -237,12 +245,16 @@ def main() -> None:
     args = argparse.ArgumentParser(description=__doc__)
     args.add_argument("--people", type=int, default=PEOPLE)
     args.add_argument("--photos", action="store_true", help="render the photos too, which takes far longer. Those of unchanged scenes are kept: delete them after a change to the camera")
+    args.add_argument("--render", action="store_true", help="only render the photos of the shop that is there, and go on where it stopped")
     args.add_argument("--processes", type=int, default=4)
     args.add_argument("--out", type=Path, default=DATA_DIR)
     args.add_argument("--seed", type=int, default=1, help="another one gives a trial population, for calibration")
     a = args.parse_args()
     if a.seed != 1 and a.out == DATA_DIR:
         args.error("a trial population needs its own --out")
+    if a.render:
+        render(a.out, min(a.processes, 3))
+        return
     build(trial_people(a.people, a.seed), a.out, a.processes, a.photos)
 
 

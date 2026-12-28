@@ -18,7 +18,6 @@ from typing import Any
 
 import numpy as np
 
-from ..metrics import wilson
 from ..run import write_atomic
 from . import estimates as trained
 from .score_data import Case, Material, Mention, gather
@@ -35,13 +34,17 @@ NAMES = {
     "average": "Average of GBM and Google", "product_rate": "The product's past return rate", "true_odds": "True odds (the ceiling)",
 }  # fmt: skip
 SHARES = (0.05, 0.1, 0.2)
-FEW = 30  # groups below this are marked, and no verdict rests on fewer orders or pairs
+FEW = 30  # groups with fewer customers (or pairs) are marked, and no verdict rests on fewer
 GROUP_DRAWS = 1000
 CALIBRATED, MISCALIBRATED = 0.05, 0.10
 FOOLED = 0.3
 PHOTOS_MATTER = 0.05  # in question 6
 TOO_SMALL, MATTERS = 0.005, 0.01  # a gain below the first whose interval excludes the second falls short
 Record = dict[str, Any]
+
+
+def customers(cases: Sequence[Case]) -> int:
+    return len({c.customer for c in cases})
 
 
 def number(stat: Stat | None) -> list[float | None] | None:
@@ -59,7 +62,7 @@ class Board:
 
     def __init__(self, cases: Sequence[Case], draws: int = DRAWS, by: Callable[[Case], str] | None = None) -> None:
         self.cases = list(cases)
-        self.s = Sample([by(c) if by else c.truth["twin_id"] or c.id for c in cases], draws)
+        self.s = Sample([by(c) if by else c.cluster for c in cases], draws)
         self.odds = np.array([c.truth["p_return"] for c in cases], float)
         self.returned = np.array([c.truth["returned"] for c in cases], bool)
         self.weight = np.array([c.truth.get("weight", 1.0) for c in cases], float)  # to restore the shop's own mix of orders
@@ -85,10 +88,10 @@ class Board:
         return mine - self.order[minus]["rank"] if minus else mine
 
     def steady(self, name: str) -> int:
-        """1 or -1 when the likelihoods are clearly too high or too low on average, and lie on that side in every range with enough orders."""
+        """1 or -1 when the likelihoods are clearly too high or too low on average, and lie on that side in every range with enough customers."""
         way, off = self.scores[name]["lean"].side(), (self.said[name] - self.odds) * self.weight
-        at = range_of(self.said[name])
-        misses = [off[at == b].sum() for b in np.unique(at) if (at == b).sum() >= FEW]
+        at, who = range_of(self.said[name]), np.array([c.customer for c in self.cases])
+        misses = [off[at == b].sum() for b in np.unique(at) if len(np.unique(who[at == b])) >= FEW]
         return way if misses and all(x * way > 0 for x in misses) else 0
 
 
@@ -134,7 +137,7 @@ def lead_lift(orders: Sequence[Case], lead: Callable[[Case], bool], name: str, d
     """
     if not orders or not all(name in c.said for c in orders):
         return None
-    s = Sample([by(c) if by else c.id for c in orders], draws)
+    s = Sample([by(c) if by else c.cluster for c in orders], draws)
     ps, odds = (np.array([c.said[k] for c in orders], float) for k in (name, "true_odds"))
     return extra(s, logit(ps), np.array([lead(c) for c in orders]), logit(odds))
 
@@ -161,11 +164,12 @@ class Part:
     what: str
     on: str
     measure: str  # rank | right (share of pairs) | gap | lean | log_odds
-    n: int
+    n: int  # orders or pairs
+    customers: int  # or pairs
     stat: Stat
 
     def json(self) -> Record:
-        return {"what": self.what, "on": self.on, "measure": self.measure, "n": self.n, "value": number(self.stat)}
+        return {"what": self.what, "on": self.on, "measure": self.measure, "n": self.n, "customers": self.customers, "value": number(self.stat)}
 
 
 @dataclass
@@ -185,10 +189,10 @@ class Verdict:
             return "waiting"
         if self.met > 0 and not all(map(self.better, self.checks)):
             return "undecided"
-        return VERDICTS[self.met if min(p.n for p in self.parts) >= FEW else 0]
+        return VERDICTS[self.met if min(p.customers for p in self.parts) >= FEW else 0]
 
     def json(self) -> Record:
-        few = self.met is not None and min(p.n for p in self.parts) < FEW
+        few = self.met is not None and min(p.customers for p in self.parts) < FEW
         return {"id": self.id, "question": QUESTIONS[self.id], "verdict": self.verdict, "mark_met": self.met, "too_few": few, "parts": [p.json() for p in self.parts],
                 "guessing": [c.json() | {"better": self.better(c)} for c in self.checks], "note": self.note}  # fmt: skip
 
@@ -209,11 +213,11 @@ def judge(everyday: Board, twins: Pairs, by: Callable[[Case], str] | None = None
 
     def rank(name: str, minus: str | None = None) -> Part:
         what = NAMES[name] + (f" minus {NAMES[minus]}" if minus else "")
-        return Part(what, "everyday", "rank", len(everyday), everyday.rank(name, minus))
+        return Part(what, "everyday", "rank", len(everyday), customers(everyday.cases), everyday.rank(name, minus))
 
     def right(pairs: Pairs, on: str, name: str, minus: str | None = None) -> Part:
         what = NAMES[name] + (f" minus {NAMES[minus]}" if minus else "")
-        return Part(what, on, "right", len(pairs), pairs.share(name, minus))
+        return Part(what, on, "right", len(pairs), len(pairs), pairs.share(name, minus))
 
     def ranked(key: str, a: str, b: str, mark: Callable[[Stat], int]) -> Verdict:
         if not {a, b} <= set(everyday.names):
@@ -233,7 +237,7 @@ def judge(everyday: Board, twins: Pairs, by: Callable[[Case], str] | None = None
     def calibration() -> Verdict:
         if not len(everyday):
             return Verdict("5", None)
-        gap, lean = (Part(NAMES["google"], "everyday", k, len(everyday), everyday.scores["google"][k]) for k in ("gap", "lean"))
+        gap, lean = (Part(NAMES["google"], "everyday", k, len(everyday), customers(everyday.cases), everyday.scores["google"][k]) for k in ("gap", "lean"))
         way = everyday.steady("google")
         met = 1 if gap.stat.value <= CALIBRATED else -1 if gap.stat.value > MISCALIBRATED or way else 0
         return Verdict("5", met, [gap, lean], [rank("google")], {1: "Too high at every level.", -1: "Too low at every level."}.get(way, ""))
@@ -261,8 +265,9 @@ def judge(everyday: Board, twins: Pairs, by: Callable[[Case], str] | None = None
         board = Board(leads, by=by)
         met = 1 if lift.ci and lift.ci[1] < FOOLED else -1 if lift.side(FOOLED) > 0 else 0
         on = "twins who told only old news or somebody else's problem"
-        return Verdict("7", met, [Part(NAMES["google"], on, "log_odds", min(len(leads), len(others) - len(leads)), lift)],
-                       [Part(NAMES["google"], on, "rank", len(leads), board.rank("google"))])  # fmt: skip
+        n = min(len(leads), len(others) - len(leads))
+        return Verdict("7", met, [Part(NAMES["google"], on, "log_odds", n, n, lift)],
+                       [Part(NAMES["google"], on, "rank", len(leads), len(leads), board.rank("google"))])  # fmt: skip
 
     return [ranked("M1", "google", "gbm", Stat.side), ranked("M2", "gbm_google", "control", mark_gain), ranked("3", "google", "google_tables", mark_gain),
             reading(), calibration(), photos(), fooled(),
@@ -354,7 +359,7 @@ def scores_of(board: Board) -> Record:
     out = {k: {name: number(stat) for name, stat in row.items()} | {"likelihood": round(float(np.average(board.said[k], weights=board.weight)), 4)}
            for k, row in board.scores.items()}  # fmt: skip
     share_back = np.full(len(board), board.returned.mean()) if len(board) else np.zeros(0)
-    return {"n": len(board), "came_back": number(board.s.mean(board.returned)), "log_loss_of_guessing": number(log_loss(board.s, share_back, board.returned)), "of": out}
+    return {"n": len(board), "customers": customers(board.cases), "came_back": number(board.s.mean(board.returned)), "log_loss_of_guessing": number(log_loss(board.s, share_back, board.returned)), "of": out}
 
 
 def differences_of(board: Board) -> list[Record]:
@@ -377,21 +382,16 @@ def _ranges(at: np.ndarray, columns: Callable[[np.ndarray], Record]) -> list[Rec
     return [{"from": float(EDGES[b]), "to": float(EDGES[b + 1]), "n": int((at == b).sum())} | columns(at == b) for b in range(len(EDGES) - 1) if (at == b).any()]
 
 
-def _back(board: Board, mask: np.ndarray) -> list[float]:
-    k, n = int(board.returned[mask].sum()), int(mask.sum())
-    return [round(x, 4) for x in (k / n, *wilson(k, n))]
-
-
 def calibration_of(board: Board) -> Record:
     """By range of likelihood: what was said, the true odds, and how many came back."""
     mean = lambda xs, on: round(float(np.average(xs[on], weights=board.weight[on])), 4)  # noqa: E731
-    return {k: _ranges(range_of(ps), lambda on, ps=ps: {"said": mean(ps, on), "true_odds": mean(board.odds, on), "came_back": _back(board, on)})
+    return {k: _ranges(range_of(ps), lambda on, ps=ps: {"said": mean(ps, on), "true_odds": mean(board.odds, on), "came_back": number(share(board.s, board.returned, on))})
             for k, ps in board.said.items() if k != "true_odds"}  # fmt: skip
 
 
 def bands_of(board: Board) -> list[Record]:
     """By range of true odds: what everybody said on average."""
-    return _ranges(range_of(board.odds), lambda on: {"true_odds": round(float(board.odds[on].mean()), 4), "came_back": _back(board, on),
+    return _ranges(range_of(board.odds), lambda on: {"true_odds": round(float(board.odds[on].mean()), 4), "came_back": number(share(board.s, board.returned, on)),
                                                      "said": {k: round(float(ps[on].mean()), 4) for k, ps in board.said.items() if k != "true_odds"}})  # fmt: skip
 
 
@@ -438,7 +438,7 @@ def groups_of(cases: Sequence[Case]) -> list[Record]:
         board = Board(part, GROUP_DRAWS)
         shown = [k for k in (*CONTESTANTS, "gbm_tables", "gbm_facts", "google_tables") if k in board.names]
         out.append({
-            "key": key, "title": title, "n": len(part), "few": len(part) < FEW,
+            "key": key, "title": title, "n": len(part), "customers": customers(part), "few": customers(part) < FEW,
             "came_back": round(float(board.returned.mean()), 4) if part else None, "true_odds": round(float(board.odds.mean()), 4) if part else None,
             "of": {k: {"rank": number(board.order[k]["rank"]), "auroc": number(board.order[k]["auroc"]), "likelihood": round(float(board.said[k].mean()), 4)} for k in shown},
             "differences": [{"a": a, "b": b, "rank": number(board.rank(a, b))} for a, b in combinations([k for k in CONTESTANTS if k in shown], 2)],
@@ -448,9 +448,8 @@ def groups_of(cases: Sequence[Case]) -> list[Record]:
 
 def _yes(cases: Sequence[Case], no_photos: bool = False) -> Stat | None:
     """Share of orders in which Google says that the customer told the shop of a problem with it."""
-    xs = [c.clash_no_photos if no_photos else c.clash for c in cases]
-    known = np.array([float(x >= 0.5) for x in xs if x is not None])
-    return share(Sample(np.arange(len(known)), GROUP_DRAWS), known) if len(known) else None
+    known = [(c.cluster, float(x >= 0.5)) for c in cases if (x := c.clash_no_photos if no_photos else c.clash) is not None]
+    return share(Sample([k for k, _ in known], GROUP_DRAWS), np.array([x for _, x in known])) if known else None
 
 
 def _likelihoods(cases: Sequence[Case]) -> Record:
@@ -461,7 +460,7 @@ def _likelihoods(cases: Sequence[Case]) -> Record:
 def _found(title: str, cases: Sequence[Case], pairs: Sequence[tuple[Case, Case]]) -> Record:
     """How well a kind of evidence is found: by the question `clash` on all such orders, and by the likelihood within twins."""
     two = Pairs(pairs, GROUP_DRAWS)
-    return {"title": title, "n": len(cases), "few": len(cases) < FEW, "found": number(_yes(cases)), "likelihood": _likelihoods(cases), "pairs": len(two),
+    return {"title": title, "n": len(cases), "customers": customers(cases), "few": customers(cases) < FEW, "found": number(_yes(cases)), "likelihood": _likelihoods(cases), "pairs": len(two),
             "few_pairs": len(two) < FEW, "right": {k: number(two.share(k)) for k in (*CONTESTANTS, "gbm_tables", "true_odds") if two.has(k)}}  # fmt: skip
 
 
@@ -506,7 +505,7 @@ def photos_of(cases: Sequence[Case], pairs: Sequence[tuple[Case, Case]]) -> Reco
         told = [c for c in cases if c.truth["told_how"] == how and "google_no_photos" in c.said and not c.unclear]
         rows.append({"title": title, "pairs": len(two), "few": len(two) < FEW, "right": number(two.share("google")), "right_no_photos": number(two.share("google_no_photos")),
                      "difference": number(two.share("google", "google_no_photos")), "n": len(told), "found": number(_yes(told)), "found_no_photos": number(_yes(told, True))})  # fmt: skip
-    return {"everyday": {"n": len(both), "few": len(both) < FEW, "rank": number(with_), "rank_no_photos": number(without), "difference": number(with_ - without)}, "told": rows}
+    return {"everyday": {"n": len(both), "customers": customers(both), "few": customers(both) < FEW, "rank": number(with_), "rank_no_photos": number(without), "difference": number(with_ - without)}, "told": rows}
 
 
 def leads_of(cases: Sequence[Case], pairs: Sequence[tuple[Case, Case]]) -> Record:
@@ -539,7 +538,7 @@ def clash_of(cases: Sequence[Case]) -> dict[str, Record]:
         unclear = sum(c.unclear for c in part)
         part = [c for c in part if c.clash is not None and not c.unclear]
         told = np.array([c.told for c in part], bool)
-        s = Sample([c.truth["twin_id"] or c.id for c in part])
+        s = Sample([c.cluster for c in part])
         auroc = rankings(s, {"clash": np.array([c.clash for c in part], float)}, told.astype(float), told)["clash"]["auroc"]
         out[name] = {"n": len(part), "unclear": unclear, "told": int(told.sum()), "auroc": number(auroc), "found": number(_yes([c for c in part if c.told])),
                      "false_alarms": number(_yes([c for c in part if not c.told]))}  # fmt: skip
@@ -561,7 +560,7 @@ def orders_of(cases: Sequence[Case]) -> Record:
 
 DENIED_EXAMPLE = "All test orders: the customer told a fact while being denied a return"
 EXAMPLE_RULE = ("From each group, the order whose likelihood by Google is the middle one of the group (the lower of two; of equals, the first by ID). "
-                "An order shown already is passed over for the next one up. Orders on which sensible readers would disagree are left out.")  # fmt: skip
+                "A customer shown already is passed over for the next one up. Orders on which sensible readers would disagree are left out.")  # fmt: skip
 
 
 def examples_of(m: Material) -> Record:
@@ -590,9 +589,9 @@ def examples_of(m: Material) -> Record:
     for title, group in groups:
         ranked = sorted(group, key=lambda c: (c.said["google"], c.id))
         middle = (len(ranked) - 1) // 2
-        chosen = next((c for c in ranked[middle:] + ranked[:middle][::-1] if c.id not in used), None) if ranked else None
+        chosen = next((c for c in ranked[middle:] + ranked[:middle][::-1] if c.customer not in used), None) if ranked else None
         if chosen:
-            used.add(chosen.id)
+            used.add(chosen.customer)
             out.append({"group": title, "of": len(group)} | example(m, chosen, denied=title == DENIED_EXAMPLE) | {"twin": example(m, partner[chosen.id], brief=True) if chosen.id in partner else None})
     return {"rule": EXAMPLE_RULE, "examples": out}
 

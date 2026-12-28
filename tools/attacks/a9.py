@@ -5,8 +5,8 @@ from gd2.shop.shopping import opaque
 d=pd.read_pickle('feat.pkl'); tw=d[d.set=='twin']; a=tw[tw.clash].set_index('twin'); b=tw[~tw.clash].set_index('twin')
 def win(x,y):
     x,y=np.asarray(x,float),np.asarray(y,float); w=np.where(x>y,1,np.where(x<y,0,.5)); se=w.std()/math.sqrt(len(w)); return 'n=%d %.3f [%.3f,%.3f] ties %.0f%%'%(len(w),w.mean(),w.mean()-1.96*se,w.mean()+1.96*se,100*(x==y).mean())
-draw=rd('hidden/draw.json')[0]['twin']
-for n in (600,1362):
+draw=list(a.index)
+for n in (len(a),):
     A,B=a.loc[draw[:n]],b.loc[draw[:n]]; rule=lambda z:(z.refused>0)*1.+(z.photos>0)*1.; print('table-count rule refused>0 + photos>0, first',n,win(rule(A),rule(B)),'rule+talk_cat',win(rule(A)+(A.talk_cat>0),rule(B)+(B.talk_cat>0)))
     sil=(~B.near&~B.ended).mean(); print('  silent share',round(sil,3),'topic-spotter without understanding would score',round(sil+(1-sil)/2,3),'true p agrees',win(A.p,B.p))
 # twin vs everyday recognisable
@@ -70,7 +70,7 @@ print('test orders open cases',op,'older than 14d',n14,'27d',n27)
 P={p['person_id']:p['demography']['homes'] for p in rd('hidden/people.jsonl.gz')}; C={c['customer_id']:c for c in rd('store/customers.jsonl')}
 bad=0;future=0
 for i,c in co.iterrows():
-    hs=P[T.person_id[i]]; r=C[c.customer_id]['region']; now=[h['region'] for h in hs if h['from']<=c.as_of[:10]]; bad+= r!=(now or [hs[0]['region']])[-1]
+    hs=P[T.person_id[i]]; r=C[c.customer_id]['region']; now=[h['region'] for h in hs if h['from']<=c.as_of[:10]]; bad+= r not in (now or [hs[0]['region']])
 for i in T.index[T.set=='past']:
     o=i.split('/')[0]; pass
 print('test: region shown is one they move to only after as_of',bad)

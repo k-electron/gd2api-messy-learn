@@ -115,5 +115,6 @@ in 5, if two contestants agree at 0.80. The first dataset had 3,612. No test ord
 - **17,000 customers and about 15,500 everyday order lines, now several per customer:** a plain draw of the order lines of the everyday customers. Lines of one customer resemble each other, which is why
   it takes 15,500 of them for what 10,500 independent ones would show. All intervals redraw whole customers.
 - **Question 5 needs no weights any more.** The draw already has the shop's own mix. This replaces the note above.
+- **No verdict on fewer than 30 customers** or pairs. Before, it said orders; this is stricter.
 - 1,500 pairs of twins, and about 8,250 past orders to learn how far to trust Google.
 - This makes the live run about 5 to 6 days long instead of 2 to 3. The final counts are added here once the shop is built and before the first test order is sent.

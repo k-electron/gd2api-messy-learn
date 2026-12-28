@@ -615,7 +615,8 @@ class Bank:
     def defects(self, product: dict[str, Any], cause: str = "defect") -> list[str]:
         """Which kinds of defect the customers can put into words for this product (`Scene.subject` when a photo shows a defect)."""
         title, lines = product["title"].lower(), self.index.get(("customer", "state_problem", f"{cause}/{product['subcategory']}", "core"), ())
-        return sorted({line.defect for line in lines if line.defect and (not line.fits or any(word in title for word in line.fits))})
+        return sorted({line.defect for line in lines if line.defect and (not line.fits or any(word in title for word in line.fits))
+                       and not (line.unless and line.unless.search(title))})
 
     def has(self, who: str, act: str, topic: str) -> bool:
         return (who, act, topic) in self.topics

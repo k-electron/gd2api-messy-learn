@@ -7,9 +7,8 @@ d=pd.read_pickle('feat.pkl'); tw=d[d.set=='twin'].reset_index(drop=True)
 a=tw[tw.clash].set_index('twin').sort_index(); b=tw[~tw.clash].set_index('twin').sort_index()
 def win(x,y):
     x,y=np.asarray(x,float),np.asarray(y,float); w=np.where(x>y,1,np.where(x<y,0,.5)); se=w.std()/math.sqrt(len(w)); return 'n=%d %.3f [%.3f,%.3f] ties %.0f%%'%(len(w),w.mean(),w.mean()-1.96*se,w.mean()+1.96*se,100*(x==y).mean())
-draw=rd('hidden/draw.json')[0]; print({k:len(v) for k,v in draw.items()})
-for n in (600,1362):
-    ix=draw['twin'][:n]; A,B=a.loc[ix],b.loc[ix]; print('first',n,'how',A.how.value_counts().to_dict(),'denied',A.denied.mean().round(3),B.denied.mean().round(3))
+for n in (len(a),):
+    ix=a.index; A,B=a.loc[ix],b.loc[ix]; print('first',n,'how',A.how.value_counts().to_dict(),'denied',A.denied.mean().round(3),B.denied.mean().round(3))
     for k in ('refused','photos','pers','overlap','cchars','contacts','talk_cat'): print('  ',k,win(A[k],B[k]))
 m=(a.how=='photo').to_numpy(); print('PHOTO-ONLY pairs: photos in view',win(a.photos[m],b.photos[m]),'has any',win(a.photos[m]>0,b.photos[m]>0),'overlap',win(a.overlap[m],b.overlap[m]),'pers',win(a.pers[m],b.pers[m]),'talk_sub',win(a.talk_sub[m],b.talk_sub[m]),'talk_cat',win(a.talk_cat[m],b.talk_cat[m]),'refused',win(a.refused[m],b.refused[m]))
 print('text pairs: photos',win(a.photos[~m],b.photos[~m]))

@@ -58,7 +58,7 @@ def _redraws(clusters: int, draws: int, seed: int) -> np.ndarray:
 
 
 class Sample:
-    """How often each order is in each redraw. Row 0 is the sample itself."""
+    """How often each customer, with all of his or her orders, is in each redraw. Row 0 is the sample itself."""
 
     def __init__(self, clusters: Sequence[Any] | np.ndarray, draws: int = DRAWS, seed: int = SEED) -> None:
         names, self.at = np.unique(np.asarray(clusters), return_inverse=True)
@@ -71,9 +71,17 @@ class Sample:
         parts = range(0, len(self.times), step)
         return np.concatenate([measure(self.times[k : k + step, self.at].astype(float)) for k in parts])
 
+    def by_cluster(self, table: np.ndarray) -> np.ndarray:
+        return np.column_stack([np.bincount(self.at, column, self.clusters) for column in table.T])
+
+    def sums(self, table: np.ndarray) -> np.ndarray:
+        """Totals of each column over the orders in each redraw: `each` for whatever only adds up, and much faster."""
+        per_cluster, step = self.by_cluster(table), max(1, CHUNK // max(1, self.clusters))
+        return np.concatenate([self.times[k : k + step].astype(float) @ per_cluster for k in range(0, len(self.times), step)])
+
     def mean(self, xs: np.ndarray, weights: np.ndarray | None = None) -> Stat:
-        weights = np.ones(self.n) if weights is None else weights
-        sums = self.each(lambda w: w @ np.column_stack([np.asarray(xs, float) * weights, weights]))
+        weights = np.ones(self.n) if weights is None else np.asarray(weights, float)
+        sums = self.sums(np.column_stack([np.asarray(xs, float) * weights, weights]))
         return Stat(_ratio(sums[:, 0], sums[:, 1]))
 
 
@@ -181,7 +189,7 @@ def calibration_gap(s: Sample, ps: np.ndarray, odds: np.ndarray, weights: np.nda
     Never below zero, so chance adds a little: about 0.004 with 6,000 orders, 0.02 with 200."""
     at, off = range_of(ps), (ps - odds) * weights
     table = np.column_stack([np.where(at == b, off, 0.0) for b in range(len(EDGES) - 1)] + [weights])
-    sums = s.each(lambda w: w @ table)
+    sums = s.sums(table)
     return Stat(_ratio(np.abs(sums[:, :-1]).sum(axis=1), sums[:, -1]))
 
 
@@ -190,10 +198,25 @@ def calibration_gap(s: Sample, ps: np.ndarray, odds: np.ndarray, weights: np.nda
 # shares could have given this one. So shares, and differences of two on the same pairs, get at least that width.
 
 
-def share(s: Sample, xs: np.ndarray) -> Stat:
-    """Of values from 0 to 1. Rows of one cluster must have been averaged before, or be few."""
-    found = s.mean(xs)
-    return Stat(found.series, wilson(found.value * s.clusters, s.clusters) if found.value is not None else None)
+def independent(s: Sample, xs: np.ndarray, on: np.ndarray) -> float:
+    """How many independent orders would say as much about the mean of xs among the orders `on`. Orders of one customer are alike, so it takes fewer."""
+    n = float(on.sum())
+    misses = np.where(on, xs - (xs @ on) / n, 0.0)
+    alone = float(misses @ misses)
+    if alone < 1e-12:  # all the same, so nothing shows how alike they are: count customers
+        return float(len(np.unique(s.at[on])))
+    together = s.by_cluster(misses[:, None])[:, 0]
+    return n / max(1.0, float(together @ together) / alone)
+
+
+def share(s: Sample, xs: np.ndarray, on: np.ndarray | None = None) -> Stat:
+    """Mean of values from 0 to 1, among the orders `on` if given."""
+    xs, on = np.asarray(xs, float), np.ones(s.n, bool) if on is None else on
+    found = s.mean(xs, on)
+    if found.value is None:
+        return found
+    n = independent(s, xs, on)
+    return Stat(found.series, wilson(found.value * n, n))
 
 
 def share_difference(s: Sample, xs: np.ndarray, ys: np.ndarray) -> Stat:
@@ -215,7 +238,7 @@ def extra(s: Sample, ys: np.ndarray, marked: np.ndarray, *alike: np.ndarray) -> 
     table = np.column_stack([marked.astype(float), np.ones(s.n), *alike])
     k = table.shape[1]
     products = np.column_stack([(table[:, :, None] * table[:, None, :]).reshape(s.n, k * k), table * ys[:, None]])
-    sums = s.each(lambda w: w @ products)
+    sums = s.sums(products)
     left, right = sums[:, : k * k].reshape(-1, k, k), sums[:, k * k :]
     good = np.linalg.cond(left) < 1e12
     out = np.full(len(left), np.nan)

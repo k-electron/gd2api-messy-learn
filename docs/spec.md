@@ -78,7 +78,7 @@ hold escalate confirm close`.
 
 ## People
 
-16,000 customers, about 280,000 order lines *(first planned: 12,000 and 250,000. In trials 12,000 people gave about 2,700 everyday and 5,800 past orders, short of the floors below)*. Age, sex, household, income, region, home, education, disability and language are drawn together from US Census
+17,000 customers, about 330,000 order lines *(first planned: 12,000 and 250,000; the power analysis asked for more everyday orders, see [calibration.md](calibration.md))*. Age, sex, household, income, region, home, education, disability and language are drawn together from US Census
 microdata (ACS PUMS), so that they hang together as they do in the country. Temperament, interests and shopping traits follow the old
 experiment's ranges, are drawn per person, and are kept nearly independent of demography: people differ within a group.
 
@@ -207,9 +207,12 @@ pace; the run takes as many days as that needs.
 
 | Set | Orders | How drawn | Used for |
 |---|---|---|---|
-| **Everyday** | at least 3,000 | a plain draw from the order lines bought after at least one earlier conversation, by customers set aside at random for this; a customer can have several, each asked about on its own day | the main result |
-| **Twins** | at least 600 pairs | the same product, price and date for two customers, both with earlier conversations. For one it clashes with something they told the shop; for the other it does not. In at least 60% of the pairs, the **hard** ones, the other customer also told the shop something that sounds relevant to the product but does no harm: it is over, it is somebody else's, or this product is fine with it. The sides are matched on earlier orders, conversations, photos and refusals, and no single count or kind of circumstance may tell them apart (checked in `tools/attacks/`) | can it read? |
-| **Past** | at least 6,000 | at random from settled orders of the 12 months before the test period, other customers than the test's, at most three each | GBM + Google learns how far to trust Google |
+| **Everyday** | about 15,500 (floor 3,000) | a plain draw from the order lines bought after at least one earlier conversation, by customers set aside at random for this; a customer can have several, each asked about on its own day | the main result |
+| **Twins** | 1,500 pairs (floor 600) | the same product, price and date for two customers, both with earlier conversations. For one it clashes with something they told the shop; for the other it does not. In at least 60% of the pairs, the **hard** ones, the other customer also told the shop something that sounds relevant to the product but does no harm: it is over, it is somebody else's, or this product is fine with it. The sides are matched on earlier orders, conversations, photos and refusals, and no single count or kind of circumstance may tell them apart (checked in `tools/attacks/`) | can it read? |
+| **Past** | about 8,250 (floor 6,000) | at random from settled orders of the 12 months before the test period, other customers than the test's, at most three each | GBM + Google learns how far to trust Google |
+
+Customers are dealt to the three sets by lot: 57% everyday, 16.5% twins, 26.5% past. The everyday lines are drawn first. Twins also get the everyday customers who bought nothing in the test
+period after a conversation. Of the customers dealt to Past, the few who told the shop something by a photo alone (about 1 in 80) go to the twins, because question 6 needs them. Everyday gives none up.
 
 Test period: September to December 2026. The models learn from nothing that happened after its first test order. A customer's records stop at their last test order; for each earlier one, only what the shop knew at its
 `as_of` is shown. Intervals redraw customers, not orders, because orders of one customer are alike. Twins have one order per customer.

@@ -78,6 +78,7 @@ def test_recommends_and_says_nothing_about_single_orders(tmp_path):
     truth.write_text("".join(json.dumps(r) + "\n" for r in rows))
     side = lambda p: {name: dict(zip(p.keys, v.tolist())) for name, v in p.p.items()}  # noqa: E731
     made = power.build({"test": side(every), "past": side(past)}, truth, tries=5, past_sizes=(300, 1200), redraws=5)
+    assert [r["agreement"] for r in made["by_customer"]] == [0.8, 0.9]
     assert made["recommendation"]["everyday"] >= power.FLOORS["everyday"]
     text = power.show(made) + json.dumps(made)
     assert made["twins"] == []

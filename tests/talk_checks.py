@@ -6,7 +6,7 @@ from datetime import datetime
 from gd2.shop.phrases import product_tags
 
 I = re.IGNORECASE
-UNUSED = re.compile(r"(\bnever|\bnot|(?<!wo)(?<!ca)(?<!do)n't)( been| even)? ((?<!will not )use|used|worn|wore|opened)\b(?! to)|\bunused\b|\bunworn\b|still (sealed|closed)|stayed in the box$", I)
+UNUSED = re.compile(r"(\bnever|\bnot|(?<!wo)(?<!ca)(?<!do)n't)( been| even)? ((?<!will not )use (it|them|this|these)|used|worn|wore|opened)\b(?! to)|\bunused\b|\bunworn\b|still (sealed|closed)|stayed in the box$", I)
 USED = re.compile(r"\b(I|we|he|she)('ve| have)? (used|wore|washed|worn|cooked|slept|rode) (it|them|this|these)\b(?! to)|\bafter (two|three|a few|a couple of|\d+) (uses|washes|wears)|\bused (once|twice)\b|pan's full", I)
 FIRST = re.compile(r"right out of the box|on arrival|came (like that|broken|damaged|cracked)|the day it came|hadn't even|\bthe first (night|time|day|use|wash|wear)", I)
 LATER = re.compile(r"worked fine (at first|for)|after (about )?(a|one|two|three|\d+) (week|month)s?\b|\bstopped (working )?after", I)

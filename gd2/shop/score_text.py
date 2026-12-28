@@ -49,7 +49,7 @@ def markdown(r: Record) -> str:
     when = time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime(r["made"]))
     out += [f"Made {when} from {p['scored']:,} test orders. Answers by `{p['model']}`.", "",
             "Brackets hold 95% intervals, with customers redrawn and twins kept together. The ranking score is the rank correlation with the true odds. "
-            "\"Few\" marks fewer than 30 orders or pairs.", ""]  # fmt: skip
+            "\"Few\" marks fewer than 30 customers or pairs.", ""]  # fmt: skip
     out += _verdicts(r) + _scores(r, names) + _twins(r, names) + _groups(r, names) + _evidence(r) + _rest(r, names)
     return "\n".join(out).rstrip() + "\n"
 
@@ -58,7 +58,7 @@ def _part(x: Record) -> str:
     more = " minus " in x["what"]
     text = (percent(x["value"]) if x["measure"] == "right" and not more else plain(x["value"], 3, more) if x["measure"] in ("rank", "log_odds")
             else f"{points(x['value'], more or x['measure'] == 'lean')} points")  # fmt: skip
-    return f"{x['what']}, {x['on']}: {MEASURE[x['measure']]} {text}, n = {x['n']:,}"
+    return f"{x['what']}, {x['on']}: {MEASURE[x['measure']]} {text}, n = {x['n']:,}" + (f" of {x['customers']:,} customers" if x["customers"] < x["n"] else "")
 
 
 def _verdicts(r: Record) -> list[str]:
@@ -71,7 +71,7 @@ def _verdicts(r: Record) -> list[str]:
             ends.append(f"What M1 can show is limited: {c['told']:,} of these orders ({percent(c['share'])}) run into something the customer had told. "
                         f"Knowing all of that perfectly adds {plain(c['adds'])} to the ranking score.")  # fmt: skip
         if v["too_few"]:
-            ends.append("Too few orders for a verdict.")
+            ends.append("Too few customers or pairs for a verdict.")
         if v["mark_met"] == 1 and v["verdict"] == "undecided" and not v["too_few"]:
             ends.append("The mark is met, but not by a contestant that is clearly better than guessing.")
         if v["products_redrawn"] and v["products_redrawn"]["verdict"] != v["verdict"]:
@@ -87,7 +87,7 @@ def _scores(r: Record, names: Record) -> list[str]:
     out = []
     for key, title in (("everyday", "Everyday orders"), ("twins", "Twin orders")):
         s = r["scores"][key]
-        out += [f"## {title}: {s['n']:,}", ""]
+        out += [f"## {title}: {s['n']:,}, of {s['customers']:,} customers", ""]
         if not s["n"]:
             continue
         out += [f"{percent(s['came_back'])} came back. Saying that of every order would give a log loss of {plain(s['log_loss_of_guessing'])}.", ""]

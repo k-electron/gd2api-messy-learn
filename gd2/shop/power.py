@@ -40,8 +40,19 @@ EXPECTED = {"M1": 0.80, "M2": 0.95}  # how far the two may agree, on the careful
 PAIRS = (("gbm", "gbm_facts"), ("gbm", "gbm_tables"), ("gbm", "regression"), ("gbm", "product_rate"))
 FLOORS = {"everyday": 3_000, "past": 6_000}
 PAST = (500, 1_000, 2_000, 3_000, 4_000, 6_000, 8_000, 12_000, 16_000)
-REGRET = 0.002  # weights are stable when 19 samples in 20 cost less ranking score than this
+REGRET = 0.002  # so much ranking score may imperfect weights cost on average, a fifth of the effect. First asked of 19 samples in 20: not even 16,000 orders do that
 N_BOOT = 1_000
+
+
+@dataclass(frozen=True)
+class Shared:
+    """Noise that the orders of a customer share by half: a stand-in for a rival that misjudges people, not only orders."""
+
+    rng: np.random.Generator
+    whose: Array
+
+    def standard_normal(self, n: int) -> Array:
+        return 0.5**0.5 * (self.rng.standard_normal(self.whose.max() + 1)[self.whose] + self.rng.standard_normal(n))
 
 
 @dataclass(frozen=True)
@@ -138,6 +149,17 @@ def clustered(single: int, correlation: float, most: int = 4) -> dict[str, int]:
     return {str(k): int(np.ceil(single * (1 + (k - 1) * max(0.0, correlation)))) for k in range(1, most + 1)}
 
 
+def by_customer(past: Orders, rivals: Sequence[Mapping[str, float]], agreements: Sequence[float] = (0.8, 0.9), draws: int = 8, seed: int = models.SEED) -> list[dict[str, Any]]:
+    """Orders needed with 1 to 4 for each customer. How alike the orders of one customer are is taken from past orders, since the everyday set has one each."""
+    whose, out = np.unique(past.customers, return_inverse=True)[1], []
+    for agreement in agreements:
+        made = [rival(past.p["gbm"], past.odds, agreement, EFFECT, Shared(np.random.default_rng((seed, k)), whose)) for k in range(draws)]
+        found = [alike(past, r, past.p["gbm"]) for r in made if r is not None]
+        if found and np.bincount(whose).max() > 1:
+            out.append({"agreement": agreement, "alike": round(float(np.mean(found)), 3), "orders_needed": clustered(at_agreement(rivals, agreement), float(np.mean(found)))})
+    return out
+
+
 def at_agreement(rivals: Sequence[Mapping[str, float]], agreement: float) -> int:
     """Orders needed at this agreement, read between the neighbours in the table."""
     known = sorted((r["agreement"], r["orders_needed"]) for r in rivals)
@@ -227,14 +249,14 @@ def build(estimates: Mapping[str, Any], truth: Path = models.TRUTH, which: str =
     by_question = {q: at_agreement(wanted["rivals"], a) for q, a in EXPECTED.items()}
     size = max(FLOORS["everyday"], int(np.ceil(max(by_question.values()) / 500) * 500))
     stability = weights(past, facts_told(truth), past_sizes, redraws)
-    stable = next((r["past_orders"] for i, r in enumerate(stability) if all(s["lost_19_of_20"] <= REGRET for s in stability[i:])), None)
+    stable = next((r["past_orders"] for i, r in enumerate(stability) if all(s["lost_on_average"] <= REGRET for s in stability[i:])), None)
     m1 = next(r for r in wanted["rivals"] if r["agreement"] == EXPECTED["M1"])
     smallest = lambda n: round(REACH * m1["standard_error"] * (wanted["orders"] / n) ** 0.5, 4)  # noqa: E731
     return {
         "effect": EFFECT, "power": POWER, "drawn_from": which, "everyday": wanted, "expected_agreement": EXPECTED, "needed_by_question": by_question,
         "found_when_played_out": {"orders": size, "agreement": EXPECTED["M1"], "share": found_share(pool, size, EXPECTED["M1"], tries)},
         "smallest_difference_found": {str(n): smallest(n) for n in sorted({1_000, 2_000, 3_000, 4_000, 6_000, 8_000, 12_000, size})},
-        "past": stability, "twins": twins(truth), "recommendation": {"everyday": size, "past": None if stable is None else max(FLOORS["past"], stable)},
+        "by_customer": by_customer(past, wanted["rivals"]), "past": stability, "twins": twins(truth), "recommendation": {"everyday": size, "past": None if stable is None else max(FLOORS["past"], stable)},
     }  # fmt: skip
 
 
@@ -245,6 +267,7 @@ def show(made: Mapping[str, Any]) -> str:
     row = lambda name, r: f"{name:<22}{r['agreement']:>10.3f}{r['standard_error']:>12.4f}{r['orders_needed']:>9,}"  # noqa: E731
     lines += [row(r["pair"], r) for r in e["pairs"]] + [row("invented rival - gbm", r) for r in e["rivals"]]
     lines += ["", "Smallest difference found 4 times in 5, by number of everyday orders: " + ", ".join(f"{int(n):,}: {d:.3f}" for n, d in made["smallest_difference_found"].items())]
+    lines += [f"With 1, 2, 3, 4 orders per customer, agreement {r['agreement']}: " + ", ".join(f"{n:,}" for n in r["orders_needed"].values()) for r in made["by_customer"]]
     p = made["found_when_played_out"]
     lines += [f"Played out with {p['orders']:,} orders at agreement {p['agreement']}: found in {p['share']:.0%} of the tries.", "",
               f"{'past orders':<14}{'lost, mean':>11}{'19 of 20':>10}{'log-odds move by':>18}{'worse than GBM':>16}"]  # fmt: skip

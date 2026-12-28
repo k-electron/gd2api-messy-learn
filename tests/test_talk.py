@@ -629,3 +629,18 @@ def test_a_question_about_something_else_says_nothing_about_later_orders():
     for item in Bank.load().lines:
         if item.who == "customer" and item.link == "side":
             assert item.goods, item.text
+
+
+def test_the_reader_does_see_breaks():
+    """The checker is worth something only if it finds what is put in on purpose."""
+    brief, talk = next((b, t) for b, t in many()[0] if b.topic == "regret" and t.outcome == "approved" and b.channel == "chat")
+
+    def with_(*said):
+        """The same talk with two sentences put in after the first message of the customer."""
+        first = next(i for i, m in enumerate(talk.messages) if m.who == "customer")
+        new = [replace(talk.messages[first], who=who, text=text, act="answer" if who == "customer" else "confirm") for who, text in said]
+        return {found[0] for found in breaks(brief, replace(talk, messages=[*talk.messages[: first + 1], *new, *talk.messages[first + 1 :]]))}
+
+    assert "used and unused" in with_(("customer", "I didn't use it."), ("customer", "I used it twice."))
+    assert "wrote down nothing" in with_(("customer", "Not a thing, you've been so kind."), ("agent", "It's in there."))
+    assert "yes to no question" in with_(("agent", "The date is fine."), ("customer", "Yes, that's right."))
