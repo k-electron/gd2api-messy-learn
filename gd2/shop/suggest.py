@@ -11,7 +11,7 @@ from functools import lru_cache
 from random import Random
 
 from .goods import Product, load_catalogue, load_circumstances, safe_for
-from .phrases import spoken_name
+from .phrases import plants, spoken_name
 
 ALSO = {  # words of the questions for things that listings call something else
     "rucksack": "backpack", "washing powder": "detergent", "tracker": "tracker", "comforter": "comforter|duvet", "duvet": "comforter|duvet", "couch": "sofa", "sofa": "sofa|couch|loveseat|sectional",
@@ -26,6 +26,8 @@ _SMALL = frozenset("a an the and or of for with to in on at by is are it its you
                    "s t re ll ve m d don from as so if but then than too very just also more most all if when who whose where me us he she his her out up off over under set pack inch in".split())
 _ADJECTIVES = frozenset("small large big light warm warmest strong strongest quiet heavy glass wooden wood leather metal steel cordless battery-powered folding tall narrow wide short deep "
                         "thick thin soft bright dark loud fast copper cast-iron linen silk cotton wool down feather black white red blue green gray brown pink".split())
+_AFTER = frozenset("made without instead only here now big good nice right along again anyway either please available at around near next while like about between though today sometime someday".split())  # may follow a noun that is complete
+_VAGUE = frozenset("kit mix box set pack machine case stick fryer gift tool bag".split())  # say too little without the word before
 _WORDS = re.compile(r"[a-z][a-z'-]*[a-z]|[a-z]")
 
 
@@ -53,15 +55,17 @@ def _question(text: str) -> str:
     return asked[-1] if asked else text
 
 
-def _named(words: list[str], product: Product) -> tuple[int, int] | None:
-    """Where the question names this kind of thing: positions in its words."""
+def _named(words: list[str], ends: frozenset[int], product: Product) -> tuple[int, int] | None:
+    """Where the question names this kind of thing: positions in its words. `ends`: where a noun can end, for a toy robot is no toy."""
     title = product.title.lower()
     head = [_stem(w) for w in _WORDS.findall(spoken_name(product.store).lower())]
     for i, word in enumerate(words):
         stem, pair = _stem(word), " ".join((word, _stem(words[i + 1]))) if i + 1 < len(words) else ""
+        if stem in _VAGUE and not (i and _stem(words[i - 1]) in {_stem(w) for w in _WORDS.findall(title)}):
+            continue
         if pair in ALSO and re.search(rf"\b({ALSO[pair]})\b", title):
             return i, i + 2
-        if stem in _SMALL or len(stem) < 3 or stem == "food" and words[i + 1:i + 2] == ["processor"]:
+        if stem in _SMALL or len(stem) < 3 or i not in ends or stem == "food" and words[i + 1:i + 2] == ["processor"]:
             continue
         if head and stem == head[-1] or stem in ALSO and re.search(rf"\b({ALSO[stem]})\b", title.split(",")[0]):
             first = i - 1 if i and _stem(words[i - 1]) in head[:-1] else i
@@ -82,12 +86,17 @@ def _shown_safe(sku: str, kind: str) -> str | None:
 
 @lru_cache(maxsize=None)
 def _candidates(text: str, goods: frozenset[str], kind: str | None) -> tuple[tuple[int, Offer], ...]:
-    words, asked, found = _WORDS.findall(_question(text).lower()), _stems(text), []
+    question, asked, found = _question(text).lower(), _stems(text), []
+    at_ = list(_WORDS.finditer(question))
+    words = [m[0] for m in at_]
+    ends = frozenset(i for i, m in enumerate(at_) if i + 1 == len(at_) or question[m.end():at_[i + 1].start()] != " " or words[i + 1] in _SMALL | _ADJECTIVES | _AFTER)
     for p in load_catalogue().values():
-        if p.subcategory not in goods or kind and kind not in safe_for(p) or not (at := _named(words, p)):
+        if p.subcategory not in goods or kind and kind not in safe_for(p) or not (at := _named(words, ends, p)):
             continue
         wanted, shown = {w for w in words if w in _ADJECTIVES}, _stems(p.listing.text)
         if not kind and not {_stem(w).removesuffix("est") for w in wanted} <= shown:  # the page must say what they ask for
+            continue
+        if not kind and not plants(p.title) <= plants(text):  # "petite" is no answer to somebody who did not say so
             continue
         near = {d: len(_stems(d) & asked) for d in p.listing.details if 3 < len(d) < 90 and not re.match(r"not?\b", d, re.IGNORECASE)}
         best = max(near, key=near.get, default="")

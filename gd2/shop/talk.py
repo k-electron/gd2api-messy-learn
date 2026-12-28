@@ -13,10 +13,12 @@ Tables are in percent and follow docs/research.md (c) where it has numbers. The 
 
 from __future__ import annotations
 
+import logging
 import math
 import re
 import zlib
 from collections.abc import Collection, Mapping, Sequence
+from dataclasses import replace
 from datetime import datetime, timedelta
 from random import Random
 from typing import Any
@@ -210,6 +212,7 @@ KEEP = {"matter": 1.0, "side": .2, "note": .3}  # and how often it then comes up
 PHOTO_FROM = 75  # dollars: for a fault in anything dearer the shop asks for a picture, except on the phone
 WISH = re.compile(r"\b(return(ing)?|refund|send(ing)? (it|them|this|that|one|these|those|the [\w' -]{2,30}?) back|sending|(go|goes|going) back|give .{0,20}back|take .{0,20} back|exchange|swap|replace(d|ment)?|money back|label"
                   r"|(a|the) (new|smaller|bigger|larger|different) (one|size)|another (one|size)|next size|size (up|down)|get rid|instead|smaller ones|bigger ones|(where|how) (do|can|should)? ?I (bring|send|ship|mail)|drop it off)", re.IGNORECASE)  # they have said what they want
+CARRIER = re.compile(r"\b(called|phoned|asked|talked to|tried) (the carrier|their number|them)|carrier (says?|said|sent)|from the carrier", re.IGNORECASE)
 NO_USE = re.compile(r"(cannot|can't|can not) (use|wear|afford)|no use to me|useless", re.IGNORECASE)  # not after "I changed my mind"
 QUICKLY = re.compile(r"\b(one|a single) (email|message|reply)\b|that was (quick|fast)", re.IGNORECASE)
 TELLS_AGAIN = re.compile(r"\b(order|record|entry|pull (that|it) up|account)\b", re.IGNORECASE)  # the order has been found already
@@ -246,7 +249,7 @@ EITHER = re.compile(r"^me$|\bboth\b", re.IGNORECASE)  # makes sense only after "
 DAYTIME = re.compile(r"\bgood (morning|afternoon|evening)", re.IGNORECASE)
 HABIT_ODD = re.compile(r"plug it in, or")
 ARGUED = re.compile(r"\b(fair case|your point|you've got a point|fair point)\b", re.IGNORECASE)  # only once they have made one
-UNBROKEN = {"size_off", "wrong_item", "colour_off", "missing_part", "dead", "leak"}
+UNBROKEN = {"size_off", "wrong_item", "colour_off", "missing_part", "dead", "leak", "broken_zip", "crushed_box", "mold", "peeling"}
 QUICK = {"Books & Hobbies", "Grocery & Household", "Beauty & Health"}  # things nobody sets up somewhere or replaces an old one with
 TROUBLE = {"defect", "not_as_described", "late", "delivery", "refund_dispute", "misfit_small", "misfit_large"}  # somebody or something let them down
 PAIRED = {"advice", "delivery"}  # whose lines come in small exchanges, see "Tags, version 2" in docs/spec.md
@@ -299,15 +302,41 @@ def settlement(talk: Talk) -> str | None:
     return {"offer_exchange": "replaced", "offer_credit": "store_credit"}.get(offers[-1] if offers else "", "refunded")
 
 
+TRIES = 12
+LOG = logging.getLogger(__name__)
+
+
+class Endless(RuntimeError):
+    """A talk that finds no end."""
+
+
 def converse(brief: Brief, bank: Bank, rng: Random, tally: Mapping[str, Tally] | None = None) -> Talk:
     """The whole conversation. `tally` may hold a Tally for "dialogue", "mood" and "case", which then count the moves and the odds of each.
 
-    A request with a `denial` is refused, and the customer keeps the item: a denial never turns into a return, nor into a credit."""
-    return _Conversation(brief, bank, rng, tally or {}).run()
+    A request with a `denial` is refused, and the customer keeps the item: a denial never turns into a return, nor into a credit.
+
+    Once in thousands of talks every fitting line is used up. Then it starts afresh with other luck, later with lines that may be said twice,
+    and at last without what the customer would have told, which `told` then does not hold. A shop is never lost for want of a sentence."""
+    missing: Exception | None = None
+    for attempt in range(3 * TRIES):
+        again, counted = attempt >= TRIES, {name: Tally() for name in tally or {}}
+        silent = replace(brief, tells=[], remark=None) if attempt >= 2 * TRIES else brief
+        try:
+            talk = _Conversation(silent, bank, rng, counted, again).run()
+        except (BankError, Endless) as error:
+            missing = missing or error
+            continue
+        if attempt:
+            LOG.warning("%s: attempt %d%s, %s", brief.conversation_id, attempt + 1, " without the tells" if silent is not brief else " with repeated lines" if again else "", missing)
+        for name, t in counted.items():
+            tally[name].merge(t)
+        return talk
+    raise missing
 
 
 class _Conversation:
-    def __init__(self, b: Brief, bank: Bank, rng: Random, tally: Mapping[str, Tally]) -> None:
+    def __init__(self, b: Brief, bank: Bank, rng: Random, tally: Mapping[str, Tally], again: bool = False) -> None:
+        self.again = again  # lines may be said twice
         if b.refundable != (b.denial is None) or b.denial and b.denial not in DENIALS:
             raise ValueError(f"{b.conversation_id}: refundable is {b.refundable}, but the denial is {b.denial!r}")
         if b.denial and b.topic not in RETURNS:
@@ -607,7 +636,7 @@ class _Conversation:
                 if self._hand_over():
                     break
         else:
-            raise RuntimeError(f"{self.b.conversation_id} does not end")
+            raise Endless(f"{self.b.conversation_id} does not end")
         self._after_call()
         return self._finish()
 
@@ -1122,7 +1151,7 @@ class _Conversation:
         said, o = self._acts(), {}
         upset = {"vent", "push_back"} & set(self.heard) or self.mood in ("annoyed", "angry")
         if self.left["empathise"] and self._last_said() not in ("ask_policy", "accept", "thank") and not set(said) - {"greet"} and self.problem and self.topic != "advice" and (self.queue or self.goal) \
-                and not (self.queue and self.queue[0][0] in ("greet", "close")) and self.stage in ("talk", "refused") and (upset or not self.count.get("empathise")):
+                and not (self.queue and (self.queue[0][0] in ("greet", "close") or self.queue[0][1].get("topics") == ["back"])) and self.stage in ("talk", "refused") and (upset or not self.count.get("empathise")):
             o["empathise"] = 2.0 if upset else 1.2
         if self.queue:
             return o | {self.queue[0][0]: 3.0}
@@ -1212,7 +1241,8 @@ class _Conversation:
             where = lambda l: self._takes_up(l.text) and (others is None or others(l))
         else:
             others, own_mind, late_reply = where, topic_changes(self.topic), sum(m.who == "agent" for m in self.messages) > 1
-            where = lambda l: not (own_mind and NO_USE.search(l.text)) and not (late_reply and QUICKLY.search(l.text)) and (others is None or others(l))
+            has_other = own_mind or self.topic == "late"
+            where = lambda l: not (own_mind and NO_USE.search(l.text)) and not (has_other and "buy another" in l.text) and not (late_reply and QUICKLY.search(l.text)) and (others is None or others(l))
         now, base = "morning" if self.clock.hour < 12 else "afternoon" if self.clock.hour < 18 else "evening", where
         where = lambda l: (not (m := DAYTIME.search(l.text)) or m[1].lower() == now) and (base is None or base(l))
         setting = self._set(self.customer if self.speaker == "customer" else self.agent)
@@ -1353,6 +1383,8 @@ class _Conversation:
         aside = s.facts.pop("reply", None) if advice and act == "answer" and self.replied != about else None  # that was about something else
 
         def fits(l: Line) -> bool:
+            if act == "ask_back" and CARRIER.search(l.text) and CARRIER.search(" ".join(self.texts)):  # they have called already
+                return False
             return advice or act not in ("do", "seen") or (l.answers in asks if asks and act == "do" else l.answers is None)
         quote = lambda l: (self.agent.match(l) or {}).get("detail") if l.listing and self.speaker == "agent" else None
         new = lambda l: fits(l) and quote(l) not in self.quoted
@@ -1377,6 +1409,8 @@ class _Conversation:
 
     def _set(self, setting: Setting) -> Setting:
         setting.mood = self.mood
+        if self.again:
+            setting.used = set()
         setting.most = 2 if self.spoken > 420 or self.chat and self.speaker == "agent" and self.rng.random() < .8 else 3
         return setting
 
@@ -1803,6 +1837,8 @@ class _Conversation:
                 self.news = (kind, not aside["main"])
                 self.agent.told.add(kind)
                 self.customer.told.add(kind)
+        if note:  # one answer is enough
+            self.asides = [a for a in self.asides if a["place"] != "note"]
         if note and not (kind is None and not line.near and NOTHING.search(line.text)):
             self.receipt = ("hold", "noted")
         if side:

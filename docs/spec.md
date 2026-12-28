@@ -116,8 +116,8 @@ There are also conversations without a return: advice, delivery, exchange, and *
 - **Who says what** comes from chain 7. **How it is said** comes from the phrase bank, the person's voice and the agent's habits.
 - **Denied returns.** A customer wants to send something back and the agent says no, by policy: outside the 30 days (`window`), worn or used (`worn`),
   opened personal care (`hygiene`), opened food (`opened_food`), clearance sold as final (`final_sale`), damage the customer caused (`customer_damage`), parts or
-  packaging missing (`incomplete`). *(aim: 4-6% of all attempts to return, see Calibration.)* Some customers accept it, some argue, some get a small
-  courtesy credit or wait for a supervisor's answer, depending on both people. **The tables then count the item as kept**, with no more than "refused" beside it, while the conversation says that the customer
+  packaging missing (`incomplete`). *(aim: 4-6% of all attempts to return, see Calibration.)* Some customers accept it, some argue, some
+  wait for a supervisor's answer, depending on both people. A no stays a no: no agent offers credit, money or an exception after it, and nobody asks about another product then. **The tables then count the item as kept**, with no more than "refused" beside it, while the conversation says that the customer
   was unhappy with it and why. What they say about themselves is as true as in any other conversation, and a circumstance learned this way raises the odds of the next
   clash just the same. A denial also moves the relationship, and it teaches some customers to ask sooner or to stop asking.
 - **Approved, never sent.** The shop says yes, and the item never comes: the customer forgets, finds the parcel too much trouble, gets used to the thing or gives it away.
@@ -132,9 +132,16 @@ There are also conversations without a return: advice, delivery, exchange, and *
 
 - **One story, one verdict.** What happened (when it was noticed, how, used or not, sizes, opened, photo, when it was sent back, what the customer wants) is drawn before anybody speaks, and every line has to agree with
   it. The agent learns the deciding fact before the verdict, gives the verdict once and asks nothing after it. What the customer asks is answered or put off before the goodbye.
-- **How a circumstance comes up.** As the reason for the return where it is the cause; otherwise as part of the matter at hand, with a question about another kind of product, or as the answer to "anything for your
-  notes?". Red herrings and near misses take the same three ways in about the same proportions, so the way says nothing. The other product is drawn from the circumstance alone, never from the customer's
-  later orders, and the agent answers only with what a listing shows, never with a verdict on whether it suits this person.
+- **The words close the request.** An approval needs a request in words before it, or the agent asks ("Do you want to send it back?"). An exchange names the new size, and no refund is spoken of. A no because of the
+  30 days says how many days it has been or the date of the delivery. A complaint is one complaint: every later description belongs to it.
+- **What the agent asks.** Nothing that is known already. A photo is asked for by mail or chat only, for faults and wrong listings from $75 up; a customer who has a photo sends it unasked. If a parcel is not there though the
+  tracking says so, the neighbors are always asked about first.
+- **How a circumstance comes up.** As the reason for the return where it is the cause; otherwise as part of the matter at hand (mostly while asking for advice), with a question about another kind of product, or as the
+  answer to "anything for your notes?". The last two are rare (`KEEP` in `talk.py`), as they are in real life. So **what a customer could tell may stay unsaid**, except the reason of a clash; `told` in the hidden
+  records holds only what was said. Red herrings and near misses take the same ways in about the same proportions, so the way says nothing. In an advice talk without a fact of one's own, the product may fit a circumstance that
+  the customer does not have (`Brief.remark`); it may then come up as somebody else's, a near miss.
+- **A question about another product** is drawn from the circumstance alone, never from the customer's later orders. The answer (`suggest.py`) names one product on sale that day, with price and, where one bears on the question,
+  an entry of its listing. It knows the words of the question, the listings and the date, nothing else. Without a fitting product the question is not asked.
 
 `store/conversations.jsonl`: `conversation_id, customer_id, agent_id, channel, topic_code, started_at, ended_at, order_id, line_id, sku, outcome,
 messages[{at, from, text, photos[]}]`.
@@ -278,22 +285,24 @@ tail, fills the slots, and then roughens the text (typos, speech recognition, si
 - `voices` holds customer voices (`plain terse chatty formal blunt anxious warm second_language`) or, for agents, styles (`warm brisk
   scripted expert weary formal`).
 
-Topics. The engine goes from the specific to the general, and an act without any fitting line is an error:
+Topics. The engine goes from the specific to the general. If no fitting line is left, the talk starts afresh with other luck, then with lines
+that may be said twice, and at last without what the customer would have told, so that a build never stops; each case is logged. In 40,000 test talks this never happened:
 
 - a circumstance ID: `<id>`, `<id>/ended`, `<id>/photo`, and `<id>/noun`, the agent's short name for it (fills `{told}`);
 - a return cause (`misfit_small misfit_large defect not_as_described clash regret price late gift spare`) or another topic (`refund_dispute
   advice delivery exchange`), also with a subcategory (`defect/Cookware`); `red_herring`; `any`;
 - `to/<act>` and `to/ask_detail/<question>`: the customer's reply; `to/ask_policy/<question>`: the agent's answer;
 - `policy/<rule>`: naming or applying one rule. `denied/...`: denied returns, with `denied/<reason>` for the question about the deciding fact,
-  its answers and the objections, and `again plead manager repeat credit above_credit advice` for what follows the no;
+  its answers and the objections, and `again plead manager repeat advice` for what follows the no;
 - `case/<topic>` (with `case/pending` for a refund that nobody can settle yet), `outcome/<result>` (with `send_by` and `send_by_bulky` for the 30 days to send it), `approved`, `subject/<topic>` (email subjects);
 - `check/<rule>` (the date is fine, the condition is fine), `condition` (the agent asks for it), `chosen` (after refund or exchange was picked), `side/<id>`, `side/<id>/ended`, `side/red_herring` (the agent's
-  answer to a question about another product), `notes` (the agent asks what to write down) and `noted` (it is written down), and small moments such as `found back reply above again else`.
+  answer to a question about another product), `notes` (the agent asks what to write down) and `noted` (it is written down), `wish` and `new_size` (the agent asks whether it is to be sent back, and for which size), and small moments such as `found back reply above again else`.
 
 Keys that only some lines have:
 
 | Key | Meaning |
 |---|---|
+| `rare` | a sentence that a reader would remember: drawn at 0.06 of its usual weight |
 | `if` | what must hold for the product (`wearable`, `powered`, `hard`) or the person (`older`, `works`) |
 | `assumes` | the same for circumstance lines, about the person's life |
 | `facets` | facts such as `{"box": "no"}`: a customer's line sets them, an agent's line needs them. Many more are read from the wording |

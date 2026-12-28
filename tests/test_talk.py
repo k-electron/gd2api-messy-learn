@@ -181,10 +181,18 @@ def test_an_act_without_any_line_is_an_error():
             converse(small_brief(rng, i), Bank(short), rng)
 
 
-def test_a_tell_without_a_line_is_an_error():
+def test_a_missing_line_never_stops_a_shop(caplog):
+    """The reason cannot be told, so the talk does without it, does not claim that it was told, and the log says so."""
     rng = random.Random(1)
-    with pytest.raises(BankError, match="give_circumstance"):
-        converse(small_brief(rng, tells=[("tall", "now")], true_cause="clash"), Bank(small_bank()), rng)  # the reason must be told; anything else may stay unsaid
+    talk = converse(small_brief(rng, tells=[("tall", "now")], true_cause="clash"), Bank(small_bank()), rng)
+    assert talk.messages and not talk.told
+    assert "without the tells" in caplog.text and "give_circumstance" in caplog.text
+
+
+def test_there_are_words_enough(caplog):
+    """The real bank needs no second try more than once in hundreds of talks, and never leaves out a tell."""
+    many.__wrapped__()
+    assert "without the tells" not in caplog.text and len(caplog.records) <= 3, caplog.text
 
 
 def test_unknown_keys_in_a_line_are_an_error():
@@ -238,7 +246,7 @@ def test_agents_never_bring_up_what_they_were_not_told():
         known = set()
         for i, message in enumerate(talk.messages):
             if message.who == "agent" and not known:  # after a tell, its own noun may name another kind too: "what latex does to your skin"
-                text = re.sub(r'"[^"]*"|The [A-Z].*?, \$', "", message.text) if "advise" in message.act else message.text  # name and listing of another product they asked for
+                text = re.sub(r'"[^"]*"|(?<= )[Tt]he [A-Z].*?, \$', "", message.text) if "advise" in message.act else message.text  # name and listing of another product they asked for
                 assert plants(text) <= about or brief.topic == "advice" and FACTUAL.search(message.text), message.text
             known |= {kind for kind, how, at in talk.told if at == i and how in ("now", "ended")}
 

@@ -18,7 +18,7 @@ NO = re.compile(r"\b(can't|cannot|can not|unable to|not able to|won't) (approve|
 RIGHT = re.compile(r"^(yes|yeah|yep|mm-hm)\b.{0,12}(that's (right|it|the one)|correct)", I)
 CASE_ARGUMENT = re.compile(r"make a fair case|follow your point|see your point|appreciate your point", I)
 
-WISH = re.compile(r"\bre\w{0,3}urn|package|drop it off|pick it up|refund|send|back|exchange|swap|replac|money|label|another|new one|size|get rid|instead|\bneed\b", I)
+WISH = re.compile(r"\bre\w{0,3}urn|\br[retun]{3,6}\b|package|(drop|pick) it\W.{0,12}(off|up)|refund|send|back|exchange|swap|replac|money|label|another|new one|size|get rid|instead|\bneed\b", I)
 CHANGED_MIND = {"regret", "gift", "spare", "price"}
 NO_USE = re.compile(r"(cannot|can't|can not) (use|wear|afford) (it|them|this)|a product I cannot use", I)
 OFF = {"color": re.compile(r"wrong color|color is (other|off|wrong)|color on the page|not the color", I), "size": re.compile(r"measurements? (are|is) off|smaller than (it|they) look|so much smaller", I),
@@ -84,7 +84,7 @@ def breaks(brief, talk):
         found.append(("two complaints", *off))
     if returns and talk.outcome == "approved":
         yes = next((i for who, act, i in acts if who == "agent" and (act.startswith("offer_") or APPROVED.search(talk.messages[i].text))), len(talk.messages))
-        if not any(WISH.search(t) for i, t in theirs if i < yes) and not any(re.search(r"(send|sent) it back|return it|a return|refund|money back", t, I) for i, t in ours if i < yes) and not any(act == "offer_exchange" or re.search(r"\bexchange\b|\bswap", talk.messages[i].text, I) for who, act, i in acts if who == "agent"):  # a swap is asked for by its size
+        if not any(WISH.search(t) for i, t in theirs if i < yes) and not any(re.search(r"(send|sent) (it|that|this|them)?.{0,8}back|return (it|the|this|these|them)\b|refund it|a return|refund|money back", t, I) for i, t in ours if i < yes) and not any(act == "offer_exchange" or re.search(r"\bexchange\b|\bswap", talk.messages[i].text, I) for who, act, i in acts if who == "agent"):  # a swap is asked for by its size
             found.append(("approved unasked",))
         price = brief.order.get("unit_price") or brief.product["price"]
         if brief.topic in ("defect", "not_as_described") and brief.channel != "phone" and price >= 75 and not any(act in ("ask_photo", "send_photo") for _, act, _ in acts):
