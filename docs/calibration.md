@@ -144,7 +144,17 @@ customer stay.
 2. Who is refused argues, and then the real reason comes out: if a circumstance bears on the product, it is brought up with a chance of 0.55 + 0.40 x openness, whatever they gave as the cause. Before,
    a circumstance that clashed was passed over if they had given another reason.
 
-The first alone gave 27 of 723 pairs in a trial of 9,000 people (seed 127), about 50 with 17,000. The aim is 60. Whether both together reach it is measured with the final engine.
+The first alone gave 27 of 723 pairs in a trial of 9,000 people (seed 127), about 50 with 17,000. The aim is 60. Both together, with the final engine: 96 of 1,351 (seed 128, below).
+
+**The last trial before v2** (seed 128, 17,000 people, code of ed0275b): 15,334 everyday lines, 9,550 past orders, 1,351 pairs, 1,081 of them hard, 304 told by a photo alone, 488 partners with only
+old news or somebody else's problem. All 22 rates in band. Photos tie in 98.5% and refusals in 99.5% of the pairs; fitted tables 0.534 / 0.545. The kind of circumstance alone first reached 0.601, over
+the limit of 0.60, so lopsided pairs are now dropped until our own measure is at 0.54 instead of 0.56. That cost 42 pairs and gives 0.584.
+
+**One row of `a10.py` is above chance:** partners who asked for advice without telling a fact had asked in the subcategory of the test order in 5.2%, against 2.6% [1.6, 3.5] by chance. It comes from the
+matching: where the side with the clash had asked in that subcategory, the partner is chosen to have done so too (10.0%); where it had not, the partner is at chance (2.0%). Any such talk with a product
+of the subcategory points to the side with the clash in 0.516, where 0.50 is guessing. The same row was above chance in seed 125 (4.3% against 2.7% [1.7, 3.8]).
+**Accepted as an exception on 2026-12-28, before v2 was built.** The condition was that the product asked about is no better than chance at foretelling the test order. It holds in five rows of six. The sixth
+follows from the matching and not from any later order, and as a clue to the side it is worth 0.516. Without the matching, the subcategory asked about would point to the side with the clash more strongly.
 
 **A link that the shop has on purpose:** who asked about a product then buys it 55% of the time, or 12% if they know that it would not do. The product asked about is therefore that of a later everyday
 order more often than by chance: the same subcategory in 4.2 to 5.0% against 2.2 to 2.8%. This was so before, and every contestant sees it. Among twins there is no such link: with a fact of
