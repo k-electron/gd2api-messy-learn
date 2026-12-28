@@ -267,18 +267,19 @@ def test_agents_never_bring_up_what_they_were_not_told():
 
 
 def test_the_noise_does_not_know_whether_something_matters():
-    """Red herrings are as frequent with something to tell as without."""
+    """Red herrings are as frequent with something to tell as without. Measured where there are enough of them: in returns they are too rare (under 1%) to compare."""
     bank, rate = Bank.load(), {}
-    for tells in (True, False):
+    for topic, tells in (("delivery", True), ("delivery", False), ("regret", True), ("regret", False)):
         rng, near, n = random.Random(5), 0, 1200
         people = [person(rng, i) for i in range(80)]
         for i in range(n):
-            brief = make_brief(rng, i, people, topic="regret")
+            brief = make_brief(rng, i, people, topic=topic)
             kind = brief.person.circumstances[0].kind
             brief.tells = [(kind, "now")] if tells else []
             near += any(how == "near_miss" for _, how, _ in converse(brief, bank, rng).told)
-        rate[tells] = near / n
-    assert .003 < rate[False] and abs(rate[True] - rate[False]) < .07
+        rate[topic, tells] = near / n
+    assert rate["delivery", False] > .02 and abs(rate["delivery", True] - rate["delivery", False]) < .03, rate
+    assert abs(rate["regret", True] - rate["regret", False]) < .015, rate
 
 
 def test_conversations_make_sense():
@@ -704,15 +705,15 @@ def test_a_need_is_held_against_the_page_of_the_product():
     try:
         rng = random.Random(29)
         people = [person(rng, i) for i in range(90)]
-        for i in range(250):  # each of them has a need that the product meets, or does not, or that is over
+        for i in range(250):  # each of them has a need that the product meets, or does not
             brief = make_brief(rng, i, people, topic="advice")
             sku = brief.product["sku"]
             if near := sorted(clashes(sku) | safe_for(sku) | unclear_for(sku)):
-                brief.tells = [(rng.choice(near), rng.choice(("now", "now", "ended")))]
+                brief.tells = [(rng.choice(near), "now")]
                 converse(brief, setup()[0], rng)
     finally:
         talk_module._Conversation._judge = real
-    assert judged["now"] > 80 and judged["ended"] > 10
+    assert judged["now"] > 100
 
 
 def test_against_a_no_people_say_what_speaks_for_them():
@@ -734,6 +735,24 @@ def test_a_picture_has_a_subject():
     assert all(bank.has("customer", "give_circumstance", f"{k.id}/photo/subject") for k in load_circumstances().values() if k.photo)
     named = [m.act for brief, talk in many()[0] for m in talk.messages if m.photos and brief.photo.shows == "circumstance"]
     assert len(named) > 10
+
+
+def test_the_photo_of_a_fault_is_named_only_as_the_fault_described():
+    """No "it came apart", and then "I took a picture of the stain"."""
+    real, seen = talk_module._Conversation._pick, []
+
+    def spy(self, act, topics, *args, **more):
+        line = real(self, act, topics, *args, **more)
+        if line and line.topic.startswith("shown/"):
+            seen.append((line.topic.removeprefix("shown/"), self.first_problem and self.first_problem.defect))
+        return line
+
+    talk_module._Conversation._pick = spy
+    try:
+        list(talks(500, 41, setup()[0], topic="defect"))
+    finally:
+        talk_module._Conversation._pick = real
+    assert len(seen) > 10 and all(shown == told for shown, told in seen), seen
 
 
 def test_nobody_stumbles_over_a_word_and_the_next():

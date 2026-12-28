@@ -211,7 +211,7 @@ ASKED = ("side", "note")
 KEEP = {"matter": 1.0, "side": .2, "note": .3}  # and how often it then comes up at all: few customers ask about something else, or are asked what to write down
 PHOTO_FROM = 75  # dollars: for a fault in anything dearer the shop asks for a picture, except on the phone
 WISH = re.compile(r"\b(return(ing)?|refund|send(ing)? (it|them|this|that|one|these|those|the [\w' -]{2,30}?) back|sending|(go|goes|going) back|give .{0,20}back|take .{0,20} back|exchange|swap|replace(d|ment)?|money back|label"
-                  r"|(a|the) (new|smaller|bigger|larger|different) (one|size)|another (one|size)|next size|size (up|down)|get rid|instead|smaller ones|bigger ones|(where|how) (do|can|should)? ?I (bring|send|ship|mail)|drop it off)", re.IGNORECASE)  # they have said what they want
+                  r"|(?<!into )(a|the) (new|smaller|bigger|larger|different) (one|size)|another (one|size)|next size|size (up|down)|get rid|instead|(?<!for )(smaller|bigger) ones|(where|how) (do|can|should)? ?I (bring|send|ship|mail)|drop it off)", re.IGNORECASE)  # they have said what they want
 CARRIER = re.compile(r"\b(called|phoned|asked|talked to|tried) (the carrier|their number|them)|carrier (says?|said|sent)|from the carrier", re.IGNORECASE)
 NO_USE = re.compile(r"(cannot|can't|can not) (use|wear|afford)|no use to me|useless", re.IGNORECASE)  # not after "I changed my mind"
 QUICKLY = re.compile(r"\b(one|a single) (email|message|reply)\b|that was (quick|fast)", re.IGNORECASE)
@@ -1676,6 +1676,8 @@ class _Conversation:
                 shown = [k.id for k in load_circumstances().values() if k.photo == self.b.photo.subject]
                 for which in ("/photo/subject", "/photo"):  # they say what is in the picture, if there are words for it
                     line = line or self._pick("give_circumstance", [k + which for k in shown], thin=1)
+            elif self.b.photo and self.b.photo.shows == "defect" and self.first_problem and self.first_problem.defect == self.b.photo.subject and rng.random() < .7:  # the fault that they described
+                line = self._pick(act, [f"shown/{self.b.photo.subject}"], ("whole",), thin=1)
             line = line or self._pick(act, ["to/ask_photo", "any"] if due else ["any"], thin=8)
             self._photo()
         elif act == "ask_policy":

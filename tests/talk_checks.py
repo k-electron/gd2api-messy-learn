@@ -18,7 +18,7 @@ NO = re.compile(r"\b(can't|cannot|can not|unable to|not able to|won't) (approve|
 RIGHT = re.compile(r"^(yes|yeah|yep|mm-hm)\b.{0,12}(that's (right|it|the one)|correct)", I)
 CASE_ARGUMENT = re.compile(r"make a fair case|follow your point|see your point|appreciate your point", I)
 
-WISH = re.compile(r"\bre\w{0,3}urn|\br[retun]{3,6}\b|se+nd|(can't|cannot) keep|package|(drop|pick) it\W.{0,12}(off|up)|refund|send|back|exchange|swap|replac|money|label|another|new one|size|get rid|instead|\bneed\b", I)
+WISH = re.compile(r"\bre\w{0,3}urn|\br[retun]{3,6}\b|se+nd|(can't|cannot) keep|\bba(\w?k|kc|cck)\b|package|(drop|pick) it\W.{0,12}(off|up)|refund|send|back|exchange|swap|replac|money|label|another|new one|size|get rid|instead|\bneed\b", I)
 CHANGED_MIND = {"regret", "gift", "spare", "price"}
 NO_USE = re.compile(r"(cannot|can't|can not) (use|wear|afford) (it|them|this)|a product I cannot use", I)
 OFF = {"color": re.compile(r"wrong color|color is (other|off|wrong)|color on the page|not the color", I), "size": re.compile(r"measurements? (are|is) off|smaller than (it|they) look|so much smaller", I),

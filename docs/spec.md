@@ -137,6 +137,13 @@ There are also conversations without a return: advice, delivery, exchange, and *
   30 days says how many days it has been or the date of the delivery. A complaint is one complaint: every later description belongs to it.
 - **What the agent asks.** Nothing that is known already. A photo is asked for by mail or chat only, for faults and wrong listings from $75 up; a customer who has a photo sends it unasked. If a parcel is not there though the
   tracking says so, the neighbors are always asked about first.
+- **What an agent makes of a need.** Asked for advice, the agent holds what the customer tells against the page of **the product asked about**, right after the answer: it clashes, it suits, or the page does not settle it.
+  The verdict comes from the same rules as the shop's truth (`goods.py`), and the agent quotes the entry of the listing that decides, if a single one does (`verdict` in `suggest.py`). It says nothing about later orders.
+  What is over, or true of somebody else, does not stand in the way. The habit of sending back what was not kept, and of wearing something once, is answered with the return policy, a partner's veto with the price.
+  A quote has to speak of what was asked ("Does it go in the dishwasher?"); otherwise the agent says that the page does not tell.
+- **A fact fits the product.** What somebody tells as the reason, or as part of the matter, is one of the circumstances that the rules know for this product (or, for a parcel, has to do with the home). If no line fits, it stays unsaid.
+  Once a return is approved, nobody adds such a fact. **Against a no** they do: in a denied talk, a fact that clashes with the item is told whatever the return is about, at the start or after the refusal. The outcome does not change.
+- **A photo has a subject**, and the customer mostly names it ("here's a photo of my stove"), but not what follows from it. Nobody sends a photo of something never opened, apart from sealed goods.
 - **How a circumstance comes up.** As the reason for the return where it is the cause; otherwise as part of the matter at hand (mostly while asking for advice), with a question about another kind of product, or as the
   answer to "anything for your notes?". The last two are rare (`KEEP` in `talk.py`), as they are in real life. So **what a customer could tell may stay unsaid**, except the reason of a clash; `told` in the hidden
   records holds only what was said. Red herrings and near misses take the same ways in about the same proportions, so the way says nothing. In an advice talk without a fact of one's own, the product may fit a circumstance that
@@ -289,15 +296,15 @@ tail, fills the slots, and then roughens the text (typos, speech recognition, si
 Topics. The engine goes from the specific to the general. If no fitting line is left, the talk starts afresh with other luck, then with lines
 that may be said twice, and at last without what the customer would have told, so that a build never stops; each case is logged. In 40,000 test talks this never happened:
 
-- a circumstance ID: `<id>`, `<id>/ended`, `<id>/photo`, and `<id>/noun`, the agent's short name for it (fills `{told}`);
+- a circumstance ID: `<id>`, `<id>/ended`, `<id>/photo`, `<id>/photo/subject` (what the picture shows, in words), and `<id>/noun`, the agent's short name for it (fills `{told}`);
 - a return cause (`misfit_small misfit_large defect not_as_described clash regret price late gift spare`) or another topic (`refund_dispute
   advice delivery exchange`), also with a subcategory (`defect/Cookware`); `red_herring`; `any`;
 - `to/<act>` and `to/ask_detail/<question>`: the customer's reply; `to/ask_policy/<question>`: the agent's answer;
 - `policy/<rule>`: naming or applying one rule. `denied/...`: denied returns, with `denied/<reason>` for the question about the deciding fact,
   its answers and the objections, and `again plead manager repeat advice` for what follows the no;
 - `case/<topic>` (with `case/pending` for a refund that nobody can settle yet), `outcome/<result>` (with `send_by` and `send_by_bulky` for the 30 days to send it), `approved`, `subject/<topic>` (email subjects);
-- `check/<rule>` (the date is fine, the condition is fine), `condition` (the agent asks for it), `chosen` (after refund or exchange was picked), `side/<id>`, `side/<id>/ended`, `side/red_herring` (the agent's
-  answer to a question about another product), `notes` (the agent asks what to write down) and `noted` (it is written down), `wish` and `new_size` (the agent asks whether it is to be sent back, and for which size), and small moments such as `found back reply above again else`.
+- `check/<rule>` (the date is fine, the condition is fine), `condition` (the agent asks for it), `chosen` (after refund or exchange was picked), `side/shop` (the agent's
+  answer to a question about another product), `verdict/<clash|safe|unclear|open|clear|rule>` (a need held against the page, with `/again` if the entry was quoted before), `shown/<defect>` (the photo of a fault), `notes` (the agent asks what to write down) and `noted` (it is written down), `wish` and `new_size` (the agent asks whether it is to be sent back, and for which size), and small moments such as `found back reply above again else`.
 
 Keys that only some lines have:
 
