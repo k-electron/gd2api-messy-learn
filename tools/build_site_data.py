@@ -144,7 +144,7 @@ def choose(shop: Shop, count: int) -> list[str]:
             f"voice {p['voice']}", f"region {p['demography']['region']}", f"age {age // 12}", f"work {p['demography']['work']}", f"place {p['demography']['place']}",
             f"gender {p['gender']}", f"clash {clash}", f"photo {any(m['photos'] for t in talks for m in t['messages'])}", *(f"outcome {t['outcome']}" for t in talks),
             *(f"pet {x['kind']}" for x in p["pets"]),
-            *("never sent" for t in talks if shop.returns.get((t["order_id"], t["line_id"]), {}).get("outcome") == "not_sent")}  # fmt: skip
+            *("never sent" for t in talks if (r := shop.returns.get((t["order_id"], t["line_id"]))) and (r["outcome"], r["via"]) == ("not_sent", t["channel"]))}  # fmt: skip
     weight = lambda feature: 4 if feature in ("how ended", "how photo", "photo True", "clash True", "outcome refused", "never sent") else 1  # noqa: E731
     seen: Counter[str] = Counter()
     out: list[str] = []
