@@ -1313,7 +1313,6 @@
 {"who": "agent", "act": "close", "topic": "advice", "part": "core", "detail": 2, "voices": null, "channels": null, "moods": null, "text": "Happy shopping, and ask again if you get stuck."}
 {"who": "agent", "act": "close", "topic": "advice", "part": "core", "detail": 2, "voices": null, "channels": null, "moods": null, "text": "Think it over. It'll still be there tomorrow."}
 {"who": "agent", "act": "close", "topic": "delivery", "part": "core", "detail": 2, "voices": null, "channels": null, "moods": null, "text": "I hope it's on your porch before you know it."}
-{"who": "agent", "act": "close", "topic": "delivery", "part": "core", "detail": 2, "voices": null, "channels": null, "moods": null, "text": "If it turns up after all, just let me know and I'll take it off the list."}
 {"who": "agent", "act": "close", "topic": "refund_dispute", "part": "core", "detail": 2, "voices": null, "channels": null, "moods": null, "text": "Check your account at the end of next week. If it isn't there, come back to me."}
 {"who": "agent", "act": "close", "topic": "gift", "part": "core", "detail": 2, "voices": null, "channels": null, "moods": null, "text": "I hope they like the next one."}
 {"who": "agent", "act": "close", "topic": "any", "part": "tail", "detail": 2, "voices": null, "channels": null, "moods": null, "text": "Thanks again."}

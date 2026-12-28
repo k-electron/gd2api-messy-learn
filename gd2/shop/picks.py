@@ -37,7 +37,8 @@ SIZES = {"everyday": 6000, "twin": 1500, "past": 12000}  # what a full build tri
 SHARES = {"past": 0.30, "twin": 0.25}  # of customers, at random; the rest are for everyday orders. Twins also get those of the rest who have none
 SAME_PRODUCT = 8  # pairs about one product
 SIMILAR = 2.0  # twins have orders and conversations within this factor of each other
-HARD = 0.6  # at least this share of the pairs has a partner who told something that sounds relevant too
+HARD = 0.8  # share of the pairs whose partner told something that sounds relevant too, if there are enough of them; the spec asks for 0.6
+HARMLESS = 0.65  # how often such a partner is first sought among those for whom it is true and harmless, and not somebody else's problem
 KIND_TELLS = 0.585  # how well the kind of circumstance alone may tell the sides of the hard pairs apart (AUROC); pairs are dropped until it is so
 TRIED, LOOKED_AT = 25, 40  # products per customer, and candidates checked in detail
 TWIN_DAYS = (date(2026, 9, 5), date(2026, 12, 20))
@@ -58,8 +59,17 @@ class Pick:
     partner: str | None = None  # twins: what the customer without the clash had told on the subject, see `partner_of`
 
 
+def showed_only(h: History) -> bool:
+    """Something true of them that the shop has seen in a photo and was never told in words."""
+    told = told_by(h, datetime.combine(TWIN_DAYS[0], datetime.min.time()))
+    return any(hows == {"photo"} and still(h, k, TWIN_DAYS[1]) for k, hows in told.items())
+
+
 def group_of(h: History) -> str:
+    """By lot. Only the past gives up its few customers who said something by a photo alone (about 1 in 80): the twins need them."""
     luck = stream(h.person.person_id, "group").random()
+    if luck < SHARES["past"] and showed_only(h):
+        return "twin"
     return "past" if luck < SHARES["past"] else "twin" if luck < SHARES["past"] + SHARES["twin"] else "everyday"
 
 
@@ -163,14 +173,14 @@ class _Crowd:
                 if c.until is None or c.until > TWIN_DAYS[0]:
                     self.fine[n] &= ~s.clash_of[c.kind]
         safe = {k: np.array([k in s.verdict(i, _any_size(s, i))[1] for i in range(len(s.products))]) for k in s.kinds}
-        self.offers = {what: np.zeros_like(self.fine) for what in ("harmless", "old", "subject")}  # roughly: `partner_of` decides
+        self.offers = {what: np.zeros_like(self.fine) for what in ("harmless", "ended", "other_person", "subject")}  # roughly: `partner_of` decides
         for n, x in enumerate(sides):
             for k, hows in x.told.items():
                 now = "ended" not in hows and still(x.h, k, TWIN_DAYS[1])
-                self.offers["harmless" if now else "old"][n] |= safe[k] if now else safe[k] | s.clash_of[k]
+                self.offers["harmless" if now else "ended"][n] |= safe[k] if now else safe[k] | s.clash_of[k]
                 self.offers["subject"][n] |= safe[k] | s.clash_of[k]
             for x_ in x.h.hearsay:
-                self.offers["old"][n] |= safe[x_.kind] | s.clash_of[x_.kind]
+                self.offers["other_person"][n] |= safe[x_.kind] | s.clash_of[x_.kind]
                 self.offers["subject"][n] |= safe[x_.kind] | s.clash_of[x_.kind]
         table = lambda rows, width: np.array(rows, dtype=float).reshape(-1, width)
         self.orders = table([(n, _days(o.at)) for n, x in enumerate(sides) for o in x.h.orders], 2)
@@ -214,8 +224,8 @@ class Match:
 def twins(histories: Iterable[History], world: World, most: int) -> list[tuple[Pick, Pick]]:
     """Two customers place the same order on the same day. For the first it runs into something they told the shop, for the second it does not.
 
-    The partner is sought first among those with nothing but old news, or somebody else's problem, on the subject; then among those who told
-    something true and harmless; and last, for the rest, among those who never came near it. No count may give the sides away: see `_costs`."""
+    The partner is sought first among those with nothing but old news on the subject; then among those who told something true and harmless,
+    or somebody else's problem; and last, for the rest, among those who never came near it. No count may give the sides away: see `_costs`."""
     rng, everyone = stream("draw", "twins"), sorted(histories, key=lambda h: h.person.person_id)
     sides = [x for x in (Side(h, world) for h in everyone if h.states[-1] != "gone") if x.h.talks and len(x.h.orders) >= 2]
     if not sides:
@@ -223,9 +233,12 @@ def twins(histories: Iterable[History], world: World, most: int) -> list[tuple[P
     maker = _Maker(rng, _Crowd(sides, world))
     queue = [x for x in sides if any("ended" not in hows for hows in x.told.values())]
     rng.shuffle(queue)
-    queue.sort(key=lambda x: not any(hows == {"photo"} and still(x.h, k, TWIN_DAYS[1]) for k, hows in x.told.items()))  # the rarest choose first
-    for what in ("old", "harmless"):
-        maker.go(queue, what, most)
+    queue.sort(key=lambda x: not showed_only(x.h))  # the rarest choose first
+    first = {id(x): rng.random() < HARMLESS for x in queue}
+    maker.go(queue, "ended", int(HARD * most))
+    for turn in (True, False):
+        maker.go([x for x in queue if first[id(x)]], "harmless" if turn else "other_person", int(HARD * most))
+        maker.go([x for x in queue if not first[id(x)]], "other_person" if turn else "harmless", int(HARD * most))
     maker.even_out()
     maker.go(queue, "silent", min(most, int(len(maker.found) / HARD)))
     found = [_place(rng, m, world) for m in maker.found]
@@ -286,8 +299,10 @@ class _Maker:
         alike &= _similar(counts[:, 0], counts[n, 0]) & (_similar(counts[:, 1], counts[n, 1]) | (abs(counts[:, 1] - counts[n, 1]) <= 1)) & (counts[:, 1] > 0.5)
         alike[n] = False
         rows = np.flatnonzero(alike)
-        offer = {"old": crowd.offers["old"] & ~crowd.offers["harmless"], "harmless": crowd.offers["harmless"], "silent": ~crowd.offers["subject"]}[what]
-        can = crowd.fine[np.ix_(rows, columns)] & offer[np.ix_(rows, columns)]
+        spots = np.ix_(rows, columns)
+        can = crowd.fine[spots] & (~crowd.offers["subject"][spots] if what == "silent" else crowd.offers[what][spots])
+        if what in ("ended", "other_person"):  # with nothing of their own besides
+            can &= ~crowd.offers["harmless"][spots]
         group = what, bool(shown), bool(look.refused[n])
         drift = self.drift.setdefault(group, np.zeros(look.size.shape[1] + 2))
         costs, more = _costs(look, n, rows, s.sub[columns], drift)
@@ -302,7 +317,7 @@ class _Maker:
             if not fits or b.shopper.bearing(i, theirs, day)[0]:
                 continue
             partner, heard = partner_of(b.h, b.shopper, i, theirs, start)
-            if ("old" if partner in ("ended", "other_person") else partner) != what:
+            if partner != what:
                 continue
             tilt = np.mean([self.lean[k] for k in clash]) - (np.mean([self.lean[k] for k in heard]) if heard else 0)
             cost = costs[r, c] + (0.0 if what == "silent" else 0.35 * float(np.clip(tilt, -12, 12)))

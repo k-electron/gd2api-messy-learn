@@ -100,7 +100,6 @@
 {"who": "customer", "act": "greet", "topic": "subject", "part": "whole", "detail": 2, "voices": ["chatty"], "channels": ["email"], "moods": null, "text": "Quick question (ok maybe not that quick)"}
 {"who": "customer", "act": "greet", "topic": "subject", "part": "whole", "detail": 1, "voices": ["chatty"], "channels": ["email"], "moods": null, "text": "so about that {item}"}
 {"who": "customer", "act": "greet", "topic": "subject", "part": "whole", "detail": 2, "voices": ["chatty"], "channels": ["email"], "moods": null, "text": "the saga of the {item}"}
-{"who": "customer", "act": "greet", "topic": "subject/delivery", "part": "whole", "detail": 2, "voices": ["chatty"], "channels": ["email"], "moods": ["confused"], "text": "Um, I think I got someone else's order?"}
 {"who": "customer", "act": "greet", "topic": "subject/not_as_described", "part": "whole", "detail": 2, "voices": ["chatty"], "channels": ["email"], "moods": null, "text": "Help! Wrong {item}!"}
 {"who": "customer", "act": "greet", "topic": "subject", "part": "whole", "detail": 2, "voices": ["chatty"], "channels": ["email"], "moods": null, "text": "a {item} walks into my house...", "number": "sg"}
 {"who": "customer", "act": "greet", "topic": "subject/again", "part": "whole", "detail": 1, "voices": ["blunt"], "channels": ["email"], "moods": ["angry"], "text": "STILL WAITING", "needs": {"before": "yes"}}
@@ -156,14 +155,6 @@
 {"who": "customer", "act": "greet", "topic": "subject/late", "part": "whole", "detail": 1, "voices": ["plain"], "channels": ["email"], "moods": null, "text": "Late delivery"}
 {"who": "customer", "act": "greet", "topic": "subject/late", "part": "whole", "detail": 2, "voices": ["plain"], "channels": ["email"], "moods": null, "text": "Order {order_id} came too late"}
 {"who": "customer", "act": "greet", "topic": "subject/late", "part": "whole", "detail": 2, "voices": ["blunt"], "channels": ["email"], "moods": ["annoyed"], "text": "{days} days for a \"fast\" delivery"}
-{"who": "customer", "act": "greet", "topic": "subject/delivery", "part": "whole", "detail": 2, "voices": ["anxious"], "channels": ["email"], "moods": null, "text": "It was supposed to be here already"}
-{"who": "customer", "act": "greet", "topic": "subject/delivery", "part": "whole", "detail": 1, "voices": ["terse"], "channels": ["email"], "moods": null, "text": "where is it"}
-{"who": "customer", "act": "greet", "topic": "subject/delivery", "part": "whole", "detail": 2, "voices": ["plain"], "channels": ["email"], "moods": null, "text": "Where is order {order_id}?"}
-{"who": "customer", "act": "greet", "topic": "subject/delivery", "part": "whole", "detail": 2, "voices": ["plain"], "channels": ["email"], "moods": ["confused"], "text": "Tracking hasn't moved"}
-{"who": "customer", "act": "greet", "topic": "subject/delivery", "part": "whole", "detail": 2, "voices": ["plain"], "channels": ["email"], "moods": ["confused"], "text": "Says delivered, not here"}
-{"who": "customer", "act": "greet", "topic": "subject/delivery", "part": "whole", "detail": 1, "voices": ["plain"], "channels": ["email"], "moods": null, "text": "Missing package"}
-{"who": "customer", "act": "greet", "topic": "subject/delivery", "part": "whole", "detail": 2, "voices": ["plain"], "channels": ["email"], "moods": null, "text": "Change of address on order {order_id}"}
-{"who": "customer", "act": "greet", "topic": "subject/delivery", "part": "whole", "detail": 2, "voices": ["anxious"], "channels": ["email"], "moods": null, "text": "can you still change the address?"}
 {"who": "customer", "act": "greet", "topic": "subject/gift", "part": "whole", "detail": 2, "voices": ["plain"], "channels": ["email"], "moods": null, "text": "Gift return without the receipt"}
 {"who": "customer", "act": "greet", "topic": "subject/gift", "part": "whole", "detail": 2, "voices": ["warm"], "channels": ["email"], "moods": null, "text": "A gift that didn't quite land"}
 {"who": "customer", "act": "greet", "topic": "subject/gift", "part": "whole", "detail": 2, "voices": ["plain"], "channels": ["email"], "moods": null, "text": "Returning a gift"}
@@ -177,11 +168,6 @@
 {"who": "customer", "act": "greet", "topic": "subject/refund_dispute", "part": "whole", "detail": 1, "voices": ["plain", "terse"], "channels": ["email"], "moods": null, "text": "Refund status"}
 {"who": "customer", "act": "greet", "topic": "subject/refund_dispute", "part": "whole", "detail": 2, "voices": ["formal"], "channels": ["email"], "moods": null, "text": "Discrepancy in refund, order {order_id}"}
 {"who": "customer", "act": "greet", "topic": "subject/refund_dispute", "part": "whole", "detail": 2, "voices": ["formal"], "channels": ["email"], "moods": null, "text": "Refund outstanding since {month}"}
-{"who": "customer", "act": "greet", "topic": "subject/advice", "part": "whole", "detail": 2, "voices": ["plain"], "channels": ["email"], "moods": null, "text": "Which {subcat} would you recommend?"}
-{"who": "customer", "act": "greet", "topic": "subject/advice", "part": "whole", "detail": 2, "voices": ["chatty"], "channels": ["email"], "moods": null, "text": "Help me pick a {item}", "number": "sg"}
-{"who": "customer", "act": "greet", "topic": "subject/advice", "part": "whole", "detail": 2, "voices": ["warm"], "channels": ["email"], "moods": null, "text": "Looking for advice before I buy"}
-{"who": "customer", "act": "greet", "topic": "subject/advice", "part": "whole", "detail": 1, "voices": ["terse"], "channels": ["email"], "moods": null, "text": "pre-purchase question"}
-{"who": "customer", "act": "greet", "topic": "subject/advice", "part": "whole", "detail": 2, "voices": ["anxious"], "channels": ["email"], "moods": null, "text": "Question before I order (don't want to get it wrong)"}
 {"who": "customer", "act": "greet", "topic": "subject/exchange", "part": "whole", "detail": 2, "voices": ["plain"], "channels": ["email"], "moods": null, "text": "Exchange request, order {order_id}"}
 {"who": "customer", "act": "greet", "topic": "subject/exchange", "part": "whole", "detail": 2, "voices": ["plain"], "channels": ["email"], "moods": null, "text": "Swap {size} for {size_other}?"}
 {"who": "customer", "act": "greet", "topic": "subject/exchange", "part": "whole", "detail": 2, "voices": ["chatty"], "channels": ["email"], "moods": null, "text": "Can we do a trade"}

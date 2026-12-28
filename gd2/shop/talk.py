@@ -230,6 +230,7 @@ GREET_ODD = re.compile(r"\blast (chat|time)|again|half an hour|queue|menu thing|
 BYE_ODD = re.compile(r"got this|email|waiting|I wait\b|look(ing)? forward|expect an answer|fix it|let me know|remain at your|just wait now", re.IGNORECASE)
 EXPLAINS = re.compile(r"situation|into account|helps|before I ordered|in your notes|whole thing|have it|the story|off my chest|end of story", re.IGNORECASE)
 GRUFF = re.compile(r"whatever|nothing more to say|we done", re.IGNORECASE)
+HELD = re.compile(r"\b(use|used|box|boxes|tags?|opened|worn|wore|returned|still have|kept|packaging|here in|arrived|came)\b", re.IGNORECASE)  # details of an item that they have at home
 SUBJECT_ODD = re.compile(r"won't print|not working|can't open|charged twice|wrong \{item\}|someone else's|two problems|clarification|thank you|different size", re.IGNORECASE)
 LISTING = re.compile(r"listing|this kind of thing|easy one", re.IGNORECASE)
 ODD_VENT = re.compile(r"this delivery|send something back|spent more time", re.IGNORECASE)
@@ -287,6 +288,7 @@ class _Conversation:
         self.greeted = {"customer": False, "agent": False}
         self.problem = self.photo_sent = self.photo_asked = self.closed = False
         self.order_known = b.order.get("order_id") is None
+        self.seen = False
         self.asked: set[str] = set()
         self.passed: set[str] = set()  # questions there were no words for
         self.count: dict[str, int] = {}
@@ -309,7 +311,9 @@ class _Conversation:
         self.denial = b.denial
         self.established = b.denial is None  # does the agent know what the policy turns on?
         self.repeated = self.checked_case = False
-        self.pair = self.path = ""  # the question of an advice talk, what happened to a parcel
+        self.path = ""  # what happened to a parcel
+        self.open: list[str] = []  # the questions of an advice talk that have no answer yet, in the order they were asked
+        self.replied = ""  # the question that a reply belongs to
         self.admits = self.mercy = self.manager = self.goodwill = self.settled_credit = False
         self._gap: timedelta | None = None
         self._people(b)
@@ -362,6 +366,7 @@ class _Conversation:
             slots["relative"] = b.gift
         if b.compares:
             slots["item2"] = spoken_name(b.compares)
+        slots["title"] = re.split(r"[:,(]", b.product["title"])[0].strip()
         slots = {k: str(v) for k, v in slots.items() if v}
         listing = [*(b.product.get("details") or ()), *(f"{key}: {', '.join(map(str, value)) if isinstance(value, list) else value}" for key, value in attributes.items()), b.product["title"]]
         family = {"advice": "advice", "delivery": "delivery", "refund_dispute": "refund", "exchange": "exchange"}.get(self.topic, "refused" if b.denial else "return")
@@ -624,7 +629,7 @@ class _Conversation:
         settled = self.stage in ("settled", "refused") or self.closed
         if aside := self._aside():
             o["give_detail" if aside[0]["kind"] is None else "give_circumstance"] = aside[1]
-        if self.stage == "talk" and left["give_detail"] and "give_detail" not in o and (opening or last not in ("hold", "escalate")):
+        if self.stage == "talk" and left["give_detail"] and "give_detail" not in o and (opening or self.topic not in PAIRED) and (opening or last not in ("hold", "escalate")):
             o["give_detail"] = 1.0
         if self.admits and not self.established and self.stage == "talk" and "give_detail" not in said and opening:
             o.setdefault("give_detail", 6.0)
@@ -712,6 +717,8 @@ class _Conversation:
                 q.append(("empathise", {"topics": ["heard/aside" if off else "heard"], "may": True}))
         if self.policy:
             q.append(("explain_policy", {}))
+        elif self.open and self.stage != "talk":
+            q += [("explain_policy", {})] * len(self.open)
         self.waiting = False
         self._decide()
 
@@ -842,19 +849,26 @@ class _Conversation:
             self.goal, self.goal_with = "offer_refund", {}
 
     def _inform(self, ask: bool = False) -> None:
-        """Advice and deliveries: perhaps one question back, then the answer."""
+        """Advice and deliveries: perhaps one question back, then the answer. Nothing is answered twice, and nothing stays open."""
         self.curious = False
-        if ask and self._paired("ask_back"):
+        if (ask or self.topic == "advice" and not self._paired("answer")) and self._paired("ask_back") and self.replied != self._about():
             self.goal, self.goal_with = "ask_detail", {"say": "ask_back", "due": ("question", ("reply",))}
         elif self.topic == "delivery":
-            self.queue.append(("confirm", {"say": "seen"}))
+            if not self.seen:
+                self.seen = True
+                at = next((i for i, (act, _) in enumerate(self.queue) if act == "explain_policy"), len(self.queue))
+                self.queue.insert(at, ("confirm", {"say": "seen"}))
             self.goal, self.goal_with = "advise", {"say": "do", "settles": "closed"}
         else:
+            self.queue += [("explain_policy", {})] * (len(self.open) - 1)
             self.goal, self.goal_with = "advise", {"say": "answer", "settles": "closed"}
 
     def _paired(self, act: str) -> bool:
         """Does the bank have such a line of the agent's for this question or parcel?"""
-        return any(self.agent.allows(l) for l in self.bank.pairs.get(("agent", act, self.pair or self.path), ()))
+        return any(self.agent.allows(l) for l in self.bank.pairs.get(("agent", act, self._about()), ()))
+
+    def _about(self) -> str:
+        return self.path or (self.open[0] if self.open else self.replied)
 
     def _gates(self) -> dict[str, float]:
         """Which steps of the case are open now, and how pressing."""
@@ -1057,7 +1071,7 @@ class _Conversation:
             thin = 40 if self.outcome != "refused" else 3
             unhappy = self.outcome in ("refused", "escalated") or self.mood in ("annoyed", "angry")
             thanked = self.phone and self.greeted["agent"]
-            where = lambda l: not (thanked and "for calling Hollis" in l.text) and not (unhappy and CHEERFUL.search(l.text)) and not (self.checked and "?" in l.text) and not LATER.search(l.text)
+            where = lambda l: not (thanked and "for calling Hollis" in l.text) and not (unhappy and CHEERFUL.search(l.text)) and not (self.checked and "?" in l.text) and not LATER.search(l.text) and not (topic == "delivery" and self.path in ("damaged_box", "address_after") and "porch" in l.text)
         elif act == "hold" and not topics:
             topics = [topic, "any"]
             where = lambda l: not SMALL_TALK.search(l.text)
@@ -1100,17 +1114,22 @@ class _Conversation:
     def _say_paired(self, act: str) -> tuple[str, Line] | None:
         """A line of advice.jsonl or delivery.jsonl: from the same pair or path, and an answer to what was asked."""
         s, me, open_ = self.agent if self.speaker == "agent" else self.customer, self.speaker, self.policy
-        advice, asks = self.topic == "advice", open_ if self.speaker == "agent" else None
+        advice, asks, about = self.topic == "advice", open_ if self.speaker == "agent" else None, self._about()
+        aside = s.facts.pop("reply", None) if advice and act == "answer" and self.replied != about else None  # that was about something else
 
         def fits(l: Line) -> bool:
-            return advice or act not in ("do", "seen") or (l.answers in asks if asks else l.answers is None)
-        for a in ("do", "seen") if asks and not advice else (act,):
-            among = self.bank.pairs.get((me, a, self.pair or self.path), ())
-            replied = (lambda l: fits(l) and any(f == "reply" for f, _ in l.wants)) if "reply" in s.facts else None  # what they just said matters most
-            for where in filter(None, (replied, fits)):
-                if line := self.bank.pick(self.rng, self._set(s), me, a, [self.topic], where=where, thin=1, among=among):
-                    return s.say(line), line
-        return None
+            return advice or act not in ("do", "seen") or (l.answers in asks if asks and act == "do" else l.answers is None)
+        found, among = None, self.bank.pairs.get((me, act, about), ())
+        replied = (lambda l: fits(l) and any(f == "reply" for f, _ in l.wants)) if "reply" in s.facts else None  # what they just said matters most
+        for where in filter(None, (replied, fits)):
+            if line := self.bank.pick(self.rng, self._set(s), me, act, [self.topic], where=where, thin=1, among=among):
+                found = s.say(line), line
+                break
+        if aside:
+            s.facts["reply"] = aside
+        if found and advice and act == "answer":
+            self.open.pop(0)
+        return found
 
     def _set(self, setting: Setting) -> Setting:
         setting.mood = self.mood
@@ -1239,11 +1258,11 @@ class _Conversation:
                 line = self._pick(act, ["reply"], ("whole",))
             else:
                 known = bool(self.b.order.get("order_id"))
-                line = self._pick(act, ["any"], ("whole",), lambda l: not GREET_ODD.search(l.text) and (topic in RETURNS or "too late" not in l.text) and (known or not re.search(r"order|purchase|bought", l.text)))
+                line = self._pick(act, ["any"], ("whole",), lambda l: not GREET_ODD.search(l.text) and (topic in RETURNS or "too late" not in l.text) and (known or not re.search(r"order|purchase|bought", l.text)) and (topic in RETURNS or "return" not in l.text.lower()))
                 if line and "order_id" in line.slots:
                     self.ask_order = False
             self.greeted["customer"] = True
-        elif topic in PAIRED and act in ("state_problem", "ask_policy", "answer", "ack") and (act != "ack" or topic == "delivery"):
+        elif topic in PAIRED and act in ("state_problem", "ask_policy", "answer", "ack") and (act != "ack" or topic == "delivery" and self.seen) and (act != "answer" or due and due[1] == ("reply",)):
             return self._customer_paired(act)
         elif act == "state_problem":
             topics = [topic]
@@ -1276,6 +1295,8 @@ class _Conversation:
                 topics, story, self.admits = [f"denied/{self.why}"], True, False
                 self._establish()
             where = (lambda l: not l.fault or l.fault == fault) if fault else (lambda l: not l.fault)
+            if topic in PAIRED:  # nothing has come yet
+                where = lambda l: not l.facts and not l.fault and not HELD.search(l.text)
             line = self._pick(act, topics, where=where, thin=1 if story else 3)
             self.left["give_detail"] -= 1
         elif act == "answer":
@@ -1357,12 +1378,12 @@ class _Conversation:
         if advice and act == "state_problem":
             where = lambda l: l.starts and self._has_answer(l)
         elif advice and act == "ask_policy":
-            where = lambda l: l.pair != self.pair and self._has_answer(l)
+            where = lambda l: l.pair not in self.asked and any(self.agent.allows(x) for x in self.bank.pairs.get(("agent", "answer", l.pair or ""), ()))
         elif not advice:
-            where = lambda l: (act != "ask_policy" or bool(l.asks) and not set(l.asks) & self.asked and self._has_answer(l))
+            where = lambda l: act != "ask_policy" or bool(l.asks) and not set(l.asks) & self.asked and self._has_answer(l)
         if act == "ask_policy":
             self.left["ask_policy"] -= 1
-        among, line = None if advice and say == "ask" else self.bank.pairs.get(("customer", say, self.pair or self.path), ()), None
+        among, line = None if advice and say == "ask" else self.bank.pairs.get(("customer", say, self._about()), ()), None
         if advice and act == "ask_policy":
             line = self.bank.pick(self.rng, s, "customer", say, [self.topic], where=lambda l: not l.starts and where(l), thin=1)
         line = line or self.bank.pick(self.rng, s, "customer", say, [self.topic], where=where, thin=1, among=among)
@@ -1371,25 +1392,26 @@ class _Conversation:
         if act == "state_problem":
             self.problem, self.first_problem, self.greeted["customer"] = True, line, True
         if advice and say == "ask":
-            self.pair = line.pair or ""
-            for facts in (self.facts, self.known):
-                facts.pop("reply", None)
-        if act == "ask_policy":
-            self.policy = line.asks or (line.pair or "",)
-            self.asked |= set(self.policy)
+            self.open.append(line.pair or "")
+            self.asked.add(line.pair or "")
+        elif act == "ask_policy":
+            self.policy = line.asks
+            self.asked |= set(line.asks)
         if line.shows:
             self.turn_told.append((line.shows, "now"))
             self.asides = [a for a in self.asides if a["kind"] != line.shows]
             self.agent.told.add(line.shows)
         if act == "answer":
-            self.due, self.just = None, "question"
+            self.due, self.just, self.replied = None, "question", self._about()
+            for facts in (self.facts, self.known):
+                facts.pop("reply", None)
         text = s.say(line)
         self._heard(line)
         return text, line
 
     def _has_answer(self, line: Line) -> bool:
         advice = self.topic == "advice"
-        return any((advice or l.answers in line.asks) and self._could(l) for a in (("answer",) if advice else ("do", "seen"))
+        return any((advice or l.answers in line.asks) and self._could(l) for a in (("answer",) if advice else ("do",))
                    for l in self.bank.pairs.get(("agent", a, line.pair or line.path or ""), ()))
 
     def _could(self, line: Line) -> bool:
