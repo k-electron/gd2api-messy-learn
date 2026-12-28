@@ -191,3 +191,7 @@ twin orders. No mark changes.
 **2026-12-28, provisional figures during the run** (before any test order was sent). The first version of this file said that everything is scored once, at the end. The owner wants the results page to follow the run, so scores are made and
 published while it goes on, marked PROVISIONAL. What keeps this honest: the number of requests, their order, the marks, the training code and the settings are fixed before the start, and nothing about them changes because of a provisional figure.
 The run is neither stopped early nor extended. Verdicts count only from the complete run. Faults that show up on the way are fixed if they are faults for every contestant alike, and each fix is dated here.
+
+**2026-12-28, the pilot** (661 requests on 300 past orders, `runs/live-pilot`), before any test order was sent. Whether Google was right was not looked at. No errors, no unusable answers, 1.07 to 1.10 times the expected tokens.
+On past orders Google's risk score and `gbm` agree at a rank correlation of 0.82, so M1 can find a difference of about 0.012, as planned for 0.80. Google with everything and Google with tables only agree at 0.98.
+We had considered asking only a share of the orders with tables only, if the two agree that closely. We ask all of them: the saving is about a day, and question 3 needs them to tell a small gain from none.
