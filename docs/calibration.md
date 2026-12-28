@@ -160,40 +160,56 @@ follows from the matching and not from any later order, and as a clue to the sid
 order more often than by chance: the same subcategory in 4.2 to 5.0% against 2.2 to 2.8%. This was so before, and every contestant sees it. Among twins there is no such link: with a fact of
 their own told, 18.3% against 20.9% by chance on the side with the clash, and 16.6% against 16.4% on the other (seed 126) (`tools/attacks/a10.py`).
 
-## The first full shop (v1)
+## The final shop (v2)
 
-Seed 1, 16,000 people, built once with the values of round 5 and reported as it came out. A second build with round 6 and reworked conversations will replace it, for the realism of the
-conversations and not for its rates. All 22 rates are in band.
+Seed 1, 17,000 people, built once on 2026-12-28 from the code of e5cc77b and reported as it came out. It replaces the first full shop (v1, 16,000 people, round 5), whose conversations did not pass the
+realism review. All 22 rates are in band, as they were in v1.
 
-| Measured | Band | Final shop | n |
-|---|---|---|---|
-| Completed returns, share of order lines | 13-17% | 13.8 | 273,756 lines |
-| Completed returns, share of sales value | 16-20% | 17.4 | |
-| Attempts, share of order lines | 14.5-19% | 15.3 | |
-| Approved but never sent, share of approved | 4-8% | 5.6 | 39,973 |
-| Returns with a conversation | 35-45% | 38.8 | 37,720 returns |
-| Emails and chats about a return with a photo | 20-30% | 24.3 | 10,424 |
-| Denied, share of attempts | 4-6% | 4.9 | 42,025 |
-| Denied: too late / cannot go back / condition | 28-42 / 23-37 / 28-42% | 35.8 / 31.5 / 32.7 | 2,052 |
-| Clothing / electronics / accessories | 22-28 / 10-14 / 8-12% | 26.3 / 12.5 / 10.6 | |
-| Home / beauty / pets, toys, grocery | 8-12 / 3.5-6.5 / 3-8% | 10.8 / 5.2 / 5.7 | |
-| Does not fit / damaged / not as described | 25-35 / 20-30 / 11-19% | 30.9 / 23.2 / 14.2 | 37,720 |
-| Changed mind / other | 15-25 / 5-15% | 21.2 / 10.4 | |
-| Heaviest 10% of returners | 20-30% | 27.8 | 10,107 people |
+| Measured | Band | v1 | v2 | n (v2) |
+|---|---|---|---|---|
+| Completed returns, share of order lines | 13-17% | 13.8 | 13.7 | 286,475 lines |
+| Completed returns, share of sales value | 16-20% | 17.4 | 17.3 | |
+| Attempts, share of order lines | 14.5-19% | 15.3 | 15.2 | |
+| Approved but never sent, share of approved | 4-8% | 5.6 | 5.5 | 41,441 |
+| Returns with a conversation | 35-45% | 38.8 | 39.0 | 39,145 returns |
+| Emails and chats about a return with a photo | 20-30% | 24.3 | 23.7 | 10,550 |
+| Denied, share of attempts | 4-6% | 4.9 | 4.7 | 43,464 |
+| Denied: too late / cannot go back / condition | 28-42 / 23-37 / 28-42% | 35.8 / 31.5 / 32.7 | 37.8 / 29.4 / 32.8 | 2,023 |
+| Clothing / electronics / accessories | 22-28 / 10-14 / 8-12% | 26.3 / 12.5 / 10.6 | 26.5 / 11.9 / 11.1 | |
+| Home / beauty / pets, toys, grocery | 8-12 / 3.5-6.5 / 3-8% | 10.8 / 5.2 / 5.7 | 10.3 / 5.0 / 5.7 | |
+| Does not fit / damaged / not as described | 25-35 / 20-30 / 11-19% | 30.9 / 23.2 / 14.2 | 31.4 / 22.8 / 13.9 | 39,145 |
+| Changed mind / other | 15-25 / 5-15% | 21.2 / 10.4 | 21.7 / 10.1 | |
+| Heaviest 10% of returners | 20-30% | 27.8 | 26.9 | 10,443 people |
 
-Among the twins, 144 of 1,362 clash sides told the shop by a photo alone (11%) and 165 in a denied return (12%). The aim for the second was 15-20%. It was left as it is: more would
-have meant denying more returns, or choosing pairs for it. In v1 those two kinds come early in the order of the pairs; from v2 on the order is random, so that any first part is a fair sample.
+| Sets | Last trial (seed 128) | v2 |
+|---|---|---|
+| Everyday lines / customers | 15,334 / 4,510 | 15,626 / 4,516 |
+| Past orders | 9,550 | 9,406 |
+| Pairs, of them hard | 1,351, 1,081 | 1,295, 1,036 |
+| Clash told by a photo alone, of them hard | 304, 184 | 322, 195 |
+| Partner with only old news or somebody else's problem | 488 | 442 |
+| Clash told in a denied return | 96 | 80 |
+| Photos / refusals tie | 98.5% / 99.5% | 98.1% / 99.5% |
+| Kind of circumstance alone, hard pairs (AUROC) | 0.584 | 0.539 |
+| Tables, fitted (linear / trees) | 0.534 / 0.545 | 0.561 / 0.541 |
+| Everyday orders that clash with something told | 1.7% | 1.8% |
+
+The tables lean most in pairs whose partner said nothing on the subject (linear 0.672), which question 4 does not use.
+
+**Asked-about products in v2** (`a10.py`): with a fact of their own told, 18.6% against 20.7% by chance on the side with the clash, and 14.5% against 14.5% on the other. Without any fact told, both sides are
+above chance: 5.5% against 2.5% [1.7, 3.5] for partners, the exception accepted above, and 4.4% against 2.4% [1.4, 3.5] on the side with the clash, which was at chance in the trial and is not covered by it.
+We have not traced the second. As a clue to the side, having asked in the subcategory is worth 0.513.
 
 ## Do the data follow the chains?
 
 `python -m gd2.shop.chains` counts every chain back and compares it with the rows we wrote. The pass mark is from research.md, section 2: no gap above 0.02 in a row that was left at
-least 1,000 times. In the first full shop (v1) all 14 chains pass:
+least 1,000 times. In v2, as in v1, all 14 chains pass:
 
 | Chain | Widest gap |
 |---|---|
 | Relationship with the shop | 0.004 |
-| Channel / shopping | 0.006 / 0.016 |
-| Dialogue / mood / case | 0.019 / 0.006 / 0.009 |
+| Channel / shopping | 0.006 / 0.013 |
+| Dialogue / mood / case | 0.010 / 0.008 / 0.004 |
 | Work / partnership / moving / home | 0.009 / 0.000 / 0.000 / 0.012 |
 | Children, planned / at home / health / pets | 0.000 / 0.000 / 0.004 / 0.000 |
 
