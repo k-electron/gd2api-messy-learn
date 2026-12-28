@@ -143,3 +143,6 @@ without the shop being told has no right answer and is left out of questions 4 a
 **2026-12-28, the rebuilt shop (v3).** Built once, again from seed 1 (code 1191512), before any test order was sent: 17,000 customers, 15,697 everyday order lines of 4,507 customers, 1,351 pairs of twins and 9,411 past orders.
 1,081 pairs are hard: 707 partners told something harmless, 187 said that it is over, 187 told of another person's problem. 195 hard pairs were told by photo only; in 179 of them both customers sent a photo of some circumstance.
 68 clashes were told in a refused return. No pair has a partner whose fact ended unsaid. All 22 rates are in band and all 14 chains pass. It still has to pass the readings, the blind clue test and the leak checks.
+
+**2026-12-28, checks on the final shop.** Blind clue test: 30 of 30 found, no false alarm in 30 ([reviews/blind-v3.md](reviews/blind-v3.md)). Realism: 3.73 from the usual reviewer (bar 3.5), 3.30 from the second
+([reviews/realism-v7.md](reviews/realism-v7.md), with the faults that remain).
