@@ -540,7 +540,7 @@ def test_a_line_is_only_said_of_products_that_it_fits():
         if item.subs:
             known.setdefault(item.text, set()).update(item.subs)
     checked = 0
-    for brief, talk in many()[0]:
+    for brief, talk in many()[0] + denied():
         if brief.channel != "chat" or brief.person.typing > .3:
             continue
         for m in talk.messages:

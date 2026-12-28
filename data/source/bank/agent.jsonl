@@ -131,7 +131,7 @@
 {"who": "agent", "act": "empathise", "topic": "any", "part": "core", "detail": 2, "voices": null, "channels": null, "moods": ["angry"], "text": "Okay. That's a lot, and I'd be angry too."}
 {"who": "agent", "act": "empathise", "topic": "any", "part": "core", "detail": 2, "voices": null, "channels": null, "moods": ["angry"], "text": "Understood. You've been patient longer than you had to be."}
 {"who": "agent", "act": "empathise", "topic": "any", "part": "core", "detail": 2, "voices": null, "channels": null, "moods": ["angry"], "text": "I won't tell you to calm down. Give me two minutes to look at this properly.", "rare": true}
-{"who": "agent", "act": "empathise", "topic": "any", "part": "core", "detail": 2, "voices": null, "channels": null, "moods": ["annoyed"], "text": "I know, it shouldn't take this many steps."}
+{"who": "agent", "act": "empathise", "topic": "any", "part": "core", "detail": 2, "voices": null, "channels": null, "moods": ["annoyed"], "text": "I know, it shouldn't take this many steps.", "rare": true}
 {"who": "agent", "act": "empathise", "topic": "any", "part": "core", "detail": 2, "voices": null, "channels": null, "moods": ["annoyed"], "text": "That's fair, and I'm not going to make excuses for it."}
 {"who": "agent", "act": "empathise", "topic": "any", "part": "core", "detail": 2, "voices": null, "channels": null, "moods": ["confused"], "text": "You're not missing anything obvious. I had to look at it twice myself.", "rare": true}
 {"who": "agent", "act": "empathise", "topic": "misfit_small", "part": "core", "detail": 2, "voices": null, "channels": null, "moods": null, "text": "Nothing like not being able to get the thing on. Sorry."}

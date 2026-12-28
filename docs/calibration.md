@@ -114,12 +114,14 @@ In an advice talk, one circumstance of the customer's own, still true or over, m
 concerns: those it clashes with and those that are fine alike, as if they did not know which. Of the others, 35% ask about something that concerns a circumstance which is not theirs, so that a product
 fitting the remark says nothing. The rest ask as before. The draw sees no later order. No rate was changed, and no more people ask than before.
 
-Trial, seed 140, 6,000 people, with the engine of 28 December (not the final one): 333 of 1,000 conversations are advice, and in 68% of those a fact of their own is told. 62 of 530 pairs are photo-only
-(about 175 of 1,500 with 17,000 people), 230 partners had only old news or somebody else's problem. All 22 rates are in band; photos in emails and chats about returns are at its edge, 20.2% (20-30).
+Trial, seed 124, 17,000 people, with the engine of 28 December (not the final one): 1,500 pairs, 80% of them hard; 193 told by a photo alone (126 hard), 697 partners with only old news or somebody
+else's problem. Photos and refusals tie in at least 99% of the pairs, the kind of circumstance alone reaches 0.521, fitted tables 0.535, tables and counts of the text 0.531. All 22 rates are in band: denied 4.7% of
+the attempts, photos in emails and chats about returns 22.7%. Told in a denied return: 63 clash sides (4%), against 12% in v1, because more facts now come out when people ask for advice.
+In a smaller trial (seed 140), 333 of 1,000 conversations were advice, and in 68% of those a fact of their own was told.
 
 **A link that the shop has on purpose:** who asked about a product then buys it 55% of the time, or 12% if they know that it would not do. The product asked about is therefore that of a later everyday
 order more often than by chance: the same subcategory in 4.2 to 5.0% against 2.2 to 2.8%. This was so before, and every contestant sees it. Among twins there is no such link: with a fact of
-their own told, 14.6% against 14.8% by chance on the side with the clash, and 12.3% against 13.0% on the other (`tools/attacks/a10.py`).
+their own told, 12.5% against 12.4% by chance on the side with the clash, and 9.5% against 10.6% on the other (`tools/attacks/a10.py`).
 
 ## The first full shop (v1)
 
