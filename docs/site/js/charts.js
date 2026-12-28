@@ -160,7 +160,7 @@ export const CHARTS = [
     how: (r) => `The models were trained again and again on small parts of the past orders, up to ${r.learning_curve.draws} times for each size. The line is the average, and the band holds the middle 80%. Google’s line is flat because it was not trained here. Where a curve crosses it, the shop has enough history to do without Google.`,
     now(r) {
       const d = r.learning_curve.reading?.gbm?.spearman;
-      if (!d) return 'Google’s line will be added when the run is finished.';
+      if (!d) return r.provisional ? 'Google’s line will be added when the run is finished.' : 'The curves haven’t been compared with Google yet.';
       const up = d.google_clearly_ahead_up_to, from = d.model_clearly_ahead_from, x = d.averages_cross_between;
       return [up ? `Up to ${num(up)} past orders, Google is clearly ahead of the GBM.` : 'Google isn’t clearly ahead of the GBM even at the smallest size.', x ? `The averages cross between ${num(x[0])} and ${num(x[1])}.` : '', from ? `From ${num(from)} on, the GBM is clearly ahead.` : 'The GBM isn’t clearly ahead even with all of them.'].filter(Boolean).join(' ');
     },

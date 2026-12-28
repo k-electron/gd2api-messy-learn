@@ -211,14 +211,36 @@ tail, fills the slots, and then roughens the text (typos, speech recognition, si
 ```
 
 - `part`: `core` (says it), `lead` (a clause to put before a core: "should have said this first:"), `tail` (after it), `whole` (a full message part).
-- `topic`: a circumstance ID (`<id>`, `<id>/ended`, `<id>/photo`), a return cause (`misfit_small misfit_large defect not_as_described
-  regret price late gift spare`), another topic (`refund_dispute advice delivery exchange`), a cause with a subcategory
-  (`defect/Cookware`), `red_herring`, or `any`.
 - `detail`: 1 terse, 2 normal, 3 long and personal. `voices`, `channels`, `moods`: lists, or null for all.
 - `voices` holds customer voices (`plain terse chatty formal blunt anxious warm second_language`) or, for agents, styles (`warm brisk
   scripted expert weary formal`).
+
+Topics. The engine goes from the specific to the general, and an act without any fitting line is an error:
+
+- a circumstance ID: `<id>`, `<id>/ended`, `<id>/photo`, and `<id>/noun`, the agent's short name for it (fills `{told}`);
+- a return cause (`misfit_small misfit_large defect not_as_described clash regret price late gift spare`) or another topic (`refund_dispute
+  advice delivery exchange`), also with a subcategory (`defect/Cookware`); `red_herring`; `any`;
+- `to/<act>` and `to/ask_detail/<question>`: the customer's reply; `to/ask_policy/<question>`: the agent's answer;
+- `policy/<rule>`: naming or applying one rule. `denied/...`: denied returns, with `denied/<reason>` for the question about the deciding fact,
+  its answers and the objections, and `again plead manager repeat credit above_credit advice` for what follows the no;
+- `case/<topic>`, `outcome/<result>`, `subject/<topic>` (email subjects), and small moments such as `found back reply above again else`.
+
+Keys that only some lines have:
+
+| Key | Meaning |
+|---|---|
+| `if` | what must hold for the product (`wearable`, `powered`, `hard`) or the person (`older`, `works`) |
+| `assumes` | the same for circumstance lines, about the person's life |
+| `facets` | facts such as `{"box": "no"}`: a customer's line sets them, an agent's line needs them. Many more are read from the wording |
+| `kind` | agent: only after the customer has told one of these circumstances |
+| `near` | red herring: the circumstance it resembles; not used for people who have that one |
+| `fits`, `defect`, `fault` | words of which one must be in the title; the kind of defect; lines of one fault belong together |
+| `when`, `months` | `before` or `after` buying; the months in which the line makes sense |
+| `number`, `about_item`, `starts` | `sg` or `pl` items only; speaks about the item itself; can open a message |
+
 - Slots: `{item} {brand} {subcat} {colour} {size} {size_other} {price} {order_id} {sku} {order_date} {days} {agent} {name} {relative}
-  {month} {city}`. A line with a slot that has no value for this case is not picked.
+  {month} {city} {told}`. A line with a slot that has no value for this case is not picked. `{days}` counts
+  from the delivery, except for a parcel that is late or missing (from the order), a price that fell, and a refund that is awaited.
 - US English, as people in the US write and talk. No real brands, people, firms or addresses.
 
 ## Order of work
