@@ -95,7 +95,15 @@ const belt = (c) => { const m = mat('leather', c.hex), pts = Array.from({ length
 const tie = (c) => group(put(garment({ ...c, hang: false }, 14, 96, (g) => { fill(g, [[-2.6, 0], [2.6, 0], [1.9, 5], [4.6, 84], [0, 92], [-4.6, 84], [-1.9, 5]], c.hex); inside(g, () => { for (let y = -10; y < 100; y += 7) line(g, [[-8, y + 8], [8, y]], lighter(c.hex, 0.35), 1); line(g, [[-3, 5.4], [3, 5.4]], darker(c.hex, 0.45), 0.5); }); }, { kind: 'satin', wrinkle: 0.2, thick: 1 }), [-10, 0, 0], [0, 0.06, 0]), put(garment({ ...c, hang: false }, 26, 26, (g) => { g.fillStyle = c.hex; g.fillRect(-12, 1, 24, 24); g.strokeStyle = lighter(c.hex, 0.4); g.lineWidth = 0.8; g.strokeRect(-11, 2, 22, 22); }, { kind: 'satin', wrinkle: 0.4 }), [11, 0, 6], [0, 0.2, 0]));
 const skeins = (c) => group([-1, 0, 1].map((i) => { const hex = [c.hex, lighter(c.hex, 0.3), darker(c.hex, 0.25)][i + 1], m = mat('knit', hex), g = group(blob([{ cap: [[-6, 4, 0], [6, 4, 0]], r: 4 }], m, { res: 40 })); for (let k = 0; k < 9; k++) g.add(put(ring(4.05, 0.28, mat('knit', darker(hex, 0.08))), [-5 + k * 1.25, 4, 0], [0.22, HALF, 0])); g.add(put(cyl(4.35, 4.35, 4, mat('paper', '#f3efe4')), [0, 4, 0], [0, 0, HALF])); return put(g, [i * 1.5, 0, i * 9.5], [0, i * 0.12, 0]); }));
 
+/** A plastic travel kennel: closed shell, slots at the side, a wire door in front. */
+function kennel(c) {
+  const shell = mat('plastic', c.hex), dark = mat('matte', '#17181a'), wire = mat('metal', '#b9bcc0'), g = group(box(48, 40, 60, shell, [0, 21, 0], 5), box(50, 2.2, 62, mat('plastic', darker(c.hex, 0.25)), [0, 21, 0], 1), box(34, 29, 0.6, dark, [0, 21, 30], 0.2), tube([[-7, 41, 0], [-6, 45, 0], [6, 45, 0], [7, 41, 0]], 1.1, dark));
+  for (let x = -16; x <= 16; x += 4) g.add(rod([x, 6.6, 30.8], [x, 35.4, 30.8], 0.35, wire)); for (const y of [7, 16, 26, 35]) g.add(rod([-17, y, 31], [17, y, 31], 0.4, wire));
+  for (const s of [1, -1]) for (let z = -20; z <= 20; z += 8) g.add(box(0.5, 7, 3.4, dark, [s * 24, 30, z], 0.2));
+  return g;
+}
 const TABLE = {
+  cage: [[/kennel/i, kennel]],
   top: [[/\bbra\b/i, bra], [/swimsuit/i, swimsuit], [/sleeper|bodysuit/i, babySuit]],
   pants: [[/^(?!.*boxer).*\bbriefs\b/i, briefs], [/\bbib\b|overalls/i, bibs]],
   dress: [[/skirt/i, skirt]],

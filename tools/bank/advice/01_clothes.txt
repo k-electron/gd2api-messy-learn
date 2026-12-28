@@ -1,0 +1,982 @@
+:CL = Tops & T-Shirts | Dresses & Skirts | Pants & Jeans | Knitwear & Sweatshirts | Coats & Jackets | Suits & Formalwear | Underwear & Sleepwear | Maternity | Work & Safety Clothing | Kids' Clothing | Baby Clothing
+
+@ CL ; cloth/material
+? What <is> the {item} made of?
+? t|{item}, what fabric
+? <Is> the {item} all cotton or a mix?
+? c|I can never tell from pictures, so what <is> the {item} actually made of?
+? f|Could you tell me the exact fabric of the {item}?
+? e|Hello, which material <is> the {item} please?
+? b|What's in the fabric of the {item}? The photo tells me nothing.
+? w|Hi there, could you tell me what the {item} <is> made of?
+? a|I just want to be sure before I order. What fabric <is> the {item}?
+?? What's the fabric, by the way?
+?? And what <is> <it> made of?
+= ^(?!.*(\d+%.*\d+%|lin(ed|ing)))(?P<x>(100% |pure )[a-z -]*(cotton|linen|wool|silk|cashmere|acrylic|polyester|crepe)[a-z -]*)
+> {x}. Nothing else in <it|them>.
+> <It's> {x}, that's all that's in there.
+> {x}, no blend.
+> w|Let me read it off the page for you. {x}.
+> b|All one thing. {x}.
+> s|The listing states {x}.
+> f|According to the listing, <it is|they are> {x}.
+= (?P<x>\d+% [a-z -]+(, | and )\d+% [a-z -]+(, \d+% [a-z -]+)?)
+> A mix. {x}.
+> <It's> a blend, {x}.
+> Not one thing, no. The page has {x}.
+> w|So <it's> mixed: {x}. Took me a second to find it.
+> b|Blend. {x}.
+> s|The composition listed is {x}.
+> f|<It is|They are> a blend of {x}.
+= ^material: (?P<x>.+)
+> {x}. The page doesn't give percentages.
+> It's down as {x}.
+> The material line just says {x}.
+> b|{x}.
+> s|The material listed is {x}.
+> f|The material given is {x}.
+
+@ Tops & T-Shirts | Dresses & Skirts | Knitwear & Sweatshirts | Coats & Jackets | Suits & Formalwear | Underwear & Sleepwear | Kids' Clothing | Work & Safety Clothing | Baby Clothing ; cloth/fit
+? How <does> the {item} fit, close or loose?
+? t|{item} - run small?
+? <Is> the {item} true to size?
+? c|Every brand's a different planet with sizes, so how <does> the {item} fit?
+? f|Would you describe the cut of the {item} as fitted or relaxed?
+? e|The {item}, <it is|they are> normal size or <it comes|they come> small?
+? b|<Does> the {item} run small or not?
+? w|Hi! Before I pick a size, <does> the {item} run big or small?
+? a|I'm scared of picking the wrong size. How's the fit on the {item}?
+? c|On the model the {item} <looks> roomy, but everything looks roomy on her. How <does> <it> really fit?
+?? What's the cut like? Slim, regular?
+?? And <does> <it> run true to size?
+= ^(?!.*: )(?P<x>.*(oversized|roomy|boxy|relaxed|loose|easy fit|generous).*)
+> On the loose side. The page says "{x}".
+> <It's> cut roomy, so your usual size should leave you some space. The exact words are "{x}".
+> Loose. "{x}", it says.
+> w|There's space in <it|them>. They describe it as "{x}".
+> x|Generous cut: "{x}". If you like things closer, keep that in mind.
+> s|The listing describes the fit as "{x}".
+> f|The cut is generous. The listing reads "{x}".
+= ^(?!.*: )(?P<x>.*(slim|fitted|close fit|trim fit|close,|snug|tailored fit).*)
+> Close. "{x}", it says.
+> This one sits near the body. The page says "{x}".
+> Not a roomy one. They call it "{x}".
+> w|<It's> on the slimmer side, I'd say. Here's the line: "{x}".
+> x|Close cut: "{x}". A thick layer underneath will be tight.
+> s|The listing describes the fit as "{x}".
+> f|The cut is a close one. The listing reads "{x}".
+= ^(?!.*: )(?P<x>.*(regular fit|standard fit|classic fit|regular sizing|layering fit).*)
+> Regular. "{x}".
+> Just a normal cut. The page puts it as "{x}".
+> w|Nothing tricky there, it's listed as "{x}".
+> x|Standard cut, "{x}". Nothing on the page says <it runs|they run> small.
+> s|The listing gives the fit as "{x}".
+> f|The cut is standard: "{x}".
+- the fit
+
+@ Tops & T-Shirts | Dresses & Skirts | Pants & Jeans | Knitwear & Sweatshirts | Coats & Jackets | Suits & Formalwear | Maternity | Work & Safety Clothing ; cloth/stretch
+? <Does> the {item} have any stretch?
+? t|any stretch in the {item}?
+? c|I like to be able to sit down in my clothes, so is there any give in the {item}?
+? f|Is there any elastane in the {item}?
+? b|<Is> the {item} stiff or <does> <it> stretch?
+? e|The fabric of the {item}, it is elastic or no?
+? w|Is there a little stretch in the {item}, do you know?
+?? Any stretch in <it|them>?
+= (no stretch|no give)
+> No, none. Go by the size chart, not by hope.
+> No, there's no give in <it|them>. It says so in the details.
+> None, sorry.
+> w|I'm afraid not, the page is clear that there's no stretch.
+> b|No stretch.
+> s|The listing states that there is no stretch.
+> f|There is none, according to the listing.
+= (?P<x>\d+)% (?P<y>elastane|spandex)
+> A bit. {x}% {y}.
+> Yes, there's {x}% {y} in there.
+> {x}% {y}, so yes, some.
+> b|Yes. {x}% {y}.
+> s|Yes, the fabric contains {x}% {y}.
+> f|There is some. The listing mentions {x}% {y}.
+= (stretch|elastic|elasticated|elastane)
+*y
+- stretch
+
+@ CL ; cloth/wash ; both
+? Can I put the {item} in the washing machine?
+? t|{item} machine washable?
+? c|I don't own an iron and I wash everything together. Will the {item} survive that?
+? f|What are the washing instructions for the {item}?
+? e|Can I wash the {item} in machine or only by hand?
+? b|<Is> the {item} one of those dry-clean-only things?
+? w|How do you wash the {item}, do you know? I've ruined one nice thing already this year.
+? post|The {item} came with the tiniest care label I've ever seen. How do I wash <it|them>?
+? post|I've got the {item} now and the first wash is coming up. Machine or by hand?
+? a|I'm worried about ruining the {item}. Normal wash?
+?? How do I wash <it|them>?
+= (?P<x>.*dry clean.*)
+> Dry clean. Says so on the page.
+> That one goes to the cleaners, I'm afraid.
+> Not at home. The page says "{x}".
+> b|Dry clean.
+> s|The care instruction in the listing is "{x}".
+> f|The listing asks for dry cleaning.
+= (?P<x>.*(hand wash|spot clean|do not machine).*)
+> Not the machine, no. "{x}".
+> That's a sink job, sorry. It says "{x}".
+> Keep <it|them> out of the machine. The page says "{x}".
+> s|The care instruction is "{x}".
+> f|The listing advises against the machine: "{x}".
+= (?P<x>.*(machine wash|washable).*)
+> Yes, machine's fine. "{x}".
+> Yes, <it|they> can go in the machine.
+> In it goes. The page says "{x}".
+> b|Machine's fine.
+> s|Yes. The listing states "{x}".
+> f|Yes, machine washing is permitted: "{x}".
+- washing
+> The page skips the washing part, so I'd go by the label sewn inside.
+> Nothing on the page about washing. The care tag in the seam has the last word.
+> s|The listing gives no washing instructions. Please follow the sewn-in care label.
+> f|The listing contains no care instructions. The label inside the garment is the reliable source.
+
+@ Tops & T-Shirts | Knitwear & Sweatshirts | Dresses & Skirts | Coats & Jackets | Suits & Formalwear | Underwear & Sleepwear ; cloth/length
+if: (\d+ in (long|back|from|body)|(regular|knee|mid-thigh|midi|floor|cropped|tall|petite) ?(length|:|,)|below the hip|at the hip|ends at|falls at|falls to|cropped|longer|long shirttail|\d+ in long|hits at)
+? Where <does> the {item} end? At the hip?
+? t|how long <is> the {item}
+? f|What is the length of the {item}, please?
+? c|I've bought two things this year that turned out to be belly shirts. How long <is> the {item}?
+? e|How long <is> the {item}? In the photo I can not see it.
+? b|<Is> the {item} long or short? The picture cuts off.
+? w|Could you tell me how long the {item} <is>?
+?? And the length?
+= (\d+ in (long|back|from|body)|(regular|knee|mid-thigh|midi|floor|cropped|tall|petite) ?(length|:|,)|below the hip|at the hip|ends at|falls at|falls to|cropped|longer|long shirttail|\d+ in long|hits at)
+*
+
+@ Pants & Jeans | Maternity | Underwear & Sleepwear | Work & Safety Clothing | Suits & Formalwear ; pants/inseam
+? What's the inseam on the {item}?
+? t|{item} inseam?
+? c|My washer eats an inch off everything. What's the inseam on the {item} to start with?
+? f|Could you give me the inseam of the {item}?
+? e|How long is the leg of the {item}, from inside?
+? b|What's the leg length on the {item}?
+? w|Hi, could you check the inseam on the {item} for me?
+?? What's the inseam?
+= (?P<x>\d+)[ -]in inseam
+> {x} inches.
+> I have {x} inches here.
+> w|Let me look. {x} inches, crotch to hem.
+> b|{x}.
+> x|{x} inches. Lay a pair you like flat, measure crotch to hem, and compare.
+> s|The listed inseam is {x} inches.
+> f|The inseam is {x} inches.
+= inseam (?P<x>\d+) in
+> {x} inches.
+> The page has {x} inches.
+> x|{x} inches. Compare that with a pair you already wear.
+> s|The listed inseam is {x} inches.
+> f|The inseam is {x} inches.
+
+@ Pants & Jeans | Kids' Clothing | Maternity | Work & Safety Clothing ; pants/waist
+fit: pants|jeans|trousers|chinos|joggers|sweatpants|leggings|shorts|scrub|pajama
+? How do the {item} close, button or elastic?
+? t|{item}, zipper or pull on?
+? f|How do the {item} fasten at the waist?
+? c|Quick one about the {item}: is it a real fly or the pull-on kind?
+? e|The {item} have a button or elastic in the waist?
+? w|How do the {item} do up, is it a zipper?
+?? And at the waist, is that elastic?
+= (fly|elastic waist|elastic at|elastic all|pull-on|drawstring|drawcord|closure|zipper|panel sits|high waist)
+*
+- the waist
+
+@ Pants & Jeans ; pants/rise
+fit: pants|jeans|trousers|chinos|leggings
+? How high do the {item} sit?
+? t|{item} high rise or low?
+? c|Are the {item} high-waisted? I can't tell where her waist is in that picture.
+? f|Do the {item} sit at the waist or on the hip?
+? e|The {item} are high waist or low?
+? b|High, mid or low rise on the {item}?
+= (rise\b|sits at the waist|high waist|high-rise|close at the hip|fitted at the hip)
+*
+- the rise
+
+@ Pants & Jeans ; pants/pockets
+? Do the {item} have real pockets?
+? c|Real pockets or those sewn-shut ones? On the {item}, I mean.
+? t|{item} pockets?
+? f|How many pockets do the {item} have?
+? e|Do the {item} have pockets for the phone?
+? w|Please tell me there are pockets in the {item}.
+?? Pockets?
+= (?P<x>.*pocket.*)
+> You're in luck. "{x}".
+*y
+- pockets
+
+@ Pants & Jeans | Knitwear & Sweatshirts | Tops & T-Shirts | Underwear & Sleepwear ; cloth/fade ; post
+? I've had the {item} a week. Will the color run in the wash?
+? c|I washed the {item} once and my white socks are not white anymore. Is that normal?
+? t|{item} color rubbing off, normal?
+? f|I recently received the {item}. Should I expect the color to bleed in the wash?
+? e|I have the {item} now. The color goes out when I wash?
+? w|I love the {item}, I just don't want <it|them> to fade. Any tips on the page?
+- the color
+> The page doesn't mention the color running. I'd do the first wash on <its|their> own, cold.
+> I can't find anything about it. Wash <it|them> alone the first time and see what the water looks like.
+> s|The listing does not mention color loss. Washing separately the first time is a safe choice.
+> f|The listing is silent on this. I would suggest a separate first wash.
+
+@ Pants & Jeans | Tops & T-Shirts | Kids' Clothing | Knitwear & Sweatshirts ; cloth/shrink ; both
+? <Does> the {item} shrink?
+? t|{item} shrink in dryer?
+? c|My dryer has turned two sweaters into doll clothes. What about the {item}?
+? f|Is shrinkage to be expected with the {item}?
+? e|The {item} will be smaller after washing?
+? post|I haven't washed the {item} yet. Can <it|they> go in the dryer, or will I regret that?
+? b|Will the {item} shrink, yes or no?
+= (?P<x>.*(shrink|dry flat|prewashed|garment washed).*)
+> There's one line on it: "{x}".
+*
+- shrinking
+> Nothing about shrinking on the page. Cold wash and air dry is the careful way.
+> It doesn't say. If you're worried, skip the dryer.
+
+@ Dresses & Skirts ; dress/lining
+? <Is> the {item} lined?
+? t|{item} see-through?
+? c|Will I need a slip under the {item}, or <is> <it> lined?
+? f|<Is> the {item} fully lined?
+? w|Can you see through the {item} in the sun? I'm asking for my dignity.
+? e|The {item} has a lining inside?
+?? Is there a lining?
+= ^(?P<x>.*(lined|lining|built-in shorts).*)
+*
+- a lining
+
+@ Dresses & Skirts ; dress/closure
+? How do you get into the {item}, is there a zipper?
+? t|{item} zipper or pull on
+? c|I live alone and nobody's here to zip me up. How <does> the {item} close?
+? f|What type of closure <does> the {item} have?
+? e|How it closes, the {item}? With zipper?
+? b|Zipper in the back or the side on the {item}?
+= (zipper|true wrap|wrap tie|pull-on|snaps|corset|elastic|adjustable straps)
+*
+- how <it closes|they close>
+
+@ Dresses & Skirts ; dress/pockets
+? <Does> the {item} have pockets?
+? w|Any chance the {item} <has> pockets?
+? t|{item} pockets??
+? c|{friend} and I rate every dress by its pockets. Does the {item} pass?
+? f|Are there pockets in the {item}?
+? e|Has the {item} pockets?
+= (?P<x>.*pocket.*)
+> <It passes|They pass>. "{x}".
+*y
+- pockets
+> No mention of pockets, so I'd assume there aren't any.
+> I don't see any listed. They usually brag about pockets, so I wouldn't count on them.
+
+@ Dresses & Skirts | Suits & Formalwear ; dress/occasion
+? How dressy <is> the {item}? Could I wear <it|them> to dinner?
+? c|<Is> the {item} more office or more party? The photo could go either way.
+? f|For what kind of occasion <is> the {item} intended?
+? t|{item} casual or formal
+? e|The {item} is for party or also for every day?
+? w|Would I look overdressed in the {item} at a normal dinner?
+= (?P<x>.*(formal|part(y|ies)\b|wedding|evening|black-tie|gala|tennis|interview).*)
+> Going by the page, "{x}". So that's the crowd.
+*
+= (?P<x>.*(cotton|linen|viscose|tailored|crepe|lined).*)
+> The page doesn't call <it|them> formal or casual. All it says is "{x}", so I'd leave that one to you.
+> It doesn't say. Shoes and a jacket do half the work anyway.
+> No word on the occasion. What it does say is "{x}".
+> s|The listing does not name an occasion. It mentions "{x}".
+> f|No occasion is given. The description reads "{x}".
+
+@ Knitwear & Sweatshirts ; knit/warm
+? How thick <is> the {item}? Is it a winter thing?
+? t|{item} thick or thin?
+? c|My office has the air conditioning of a morgue. <Is> the {item} thick or thin?
+? f|<Is> the {item} a heavy or a light knit?
+? e|The {item} is warm for winter or more for spring?
+? w|Would you say the {item} <is> a warm one?
+= (?P<x>.*(heavy|chunky|thick|brushed inside|double-layer).*)
+> On the thick side. "{x}".
+> x|Heavy one: "{x}".
+*
+= (?P<x>.*(fine\b|two-ply|extra-fine|layering|micron).*)
+> Thinner than you'd think. "{x}".
+> x|Finer gauge, "{x}". Made to go under something.
+*
+- how thick <it is|they are>
+
+@ Knitwear & Sweatshirts ; knit/pill ; both
+? <Does> the {item} pill?
+? c|My last sweater was one big lint ball by February. Does the {item} do that?
+? t|{item} pilling?
+? f|<Is> the {item} prone to pilling?
+? e|After washing, the {item} makes the little balls?
+? post|I've worn the {item} three times and there are little balls under the arms already. Normal?
+= (?P<x>.*shed.*)
+> There's an honest line on that: "{x}".
+*
+- pilling
+> The page doesn't say. Any knit can do it under the arms, a sweater comb takes it off.
+
+@ Knitwear & Sweatshirts ; knit/pocket
+? <Does> the {item} have pockets?
+? t|{item} has pockets?
+? c|I need somewhere to put my hands. Pockets on the {item}?
+? f|Are there pockets on the {item}?
+? e|Has the {item} pockets?
+= no pocket
+> No pocket on this one, sorry.
+> None. It says "no pocket" in the details.
+> s|The listing states that there is no pocket.
+> f|There is no pocket, according to the listing.
+= (?P<x>.*pocket.*)
+*y
+- pockets
+
+@ Coats & Jackets ; coat/warm
+fit: coat|jacket|parka|vest
+? How warm <is> the {item}?
+? t|{item} warm enough for winter?
+? c|I wait for a bus on {street} at six every morning. How warm is the {item}, honestly?
+? f|For what temperatures is the {item} intended?
+? e|The {item} is good for real cold or only for autumn?
+? b|Is the {item} a real winter coat or just for looks?
+? w|Would the {item} do for January, do you think?
+= rated to (?P<x>-?\d+ °F)
+> It's rated to {x}.
+> A serious one. They rate it to {x}.
+> x|Rated to {x}, and that assumes a layer under it.
+> s|The manufacturer rates it to {x}.
+> f|It is rated to {x}.
+= (?P<x>.*(down\b|fill|quilted|padding|lined|sherpa|wool).*)
+> No temperature on the page. What's in it is "{x}".
+> They don't put a number on it. "{x}", and that's all I have to go by.
+> w|I wish they gave a temperature, but they don't. It does say "{x}".
+> s|No temperature rating is listed. The listing mentions "{x}".
+> f|No temperature is given. The description reads "{x}".
+- a temperature rating
+
+@ Coats & Jackets ; coat/rain ; both
+fit: coat|jacket|parka|vest
+? <Is> the {item} waterproof?
+? t|{item} waterproof or no
+? c|It rains sideways here in {city}. <Does> the {item} keep water out?
+? f|<Is> the {item} water resistant?
+? e|If it rains, the {item} is ok?
+? post|I got caught in the rain with the new {item} today. Is it supposed to soak through?
+? b|What happens to the {item} in the rain?
+= (?P<x>.*(taped seams|waterproof|waxed|water resistant).*)
+> That's what it's for. "{x}".
+*y
+- rain
+> It isn't sold as a rain jacket. The page doesn't mention water at all.
+> Not listed as waterproof, so a drizzle at most.
+
+@ Coats & Jackets ; coat/hood
+fit: coat|jacket|parka|vest
+? <Does> the {item} have a hood?
+? t|{item} hood?
+? c|Is there a hood on the {item}? I refuse to carry an umbrella.
+? f|<Does> the {item} have a detachable hood?
+? w|Is there a hood on the {item}, do you know?
+? e|The {item} has a hood? You can take it off?
+= ^(?P<x>.*hood\b.*)
+*y
+- a hood
+> No hood in the details, and I don't see one in the title either.
+
+@ Coats & Jackets ; coat/care ; post
+fit: coat|jacket|parka|vest
+? I've had the {item} since last month. How do I clean <it|them>?
+? c|{relative} spilled soup on my new {item}. How do I get it out without wrecking the thing?
+? t|how to clean {item}
+? f|I own the {item} and would like to know how <it is|they are> to be cleaned.
+? e|I bought the {item}. How I clean it?
+= (rewax|dry clean|machine wash)
+*
+- cleaning
+> The page doesn't say, so go by the label inside. Dab the spot, don't rub.
+> Nothing in the listing. The care tag's usually in the side seam.
+
+@ Coats & Jackets ; coat/pack
+? <Does> the {item} fold up small enough for a bag?
+? t|{item} packable?
+? c|I'm doing a whole trip with one bag. How small <does> the {item} get?
+? f|What <does> the {item} weigh?
+? e|<Is> the {item} heavy?
+= (packs|weighs|slim enough)
+*
+- the weight
+
+@ Coats & Jackets | Suits & Formalwear ; hat/size
+fit: beanie|cap|hat|fedora|gloves
+? What head size <does> the {item} fit?
+? t|{item} head size?
+? f|Which head circumferences <does> the {item} fit?
+? e|The {item} is for which size of head?
+? c|I'm buying the {item} blind, as a present. What sizes does it come in?
+? w|Could you check the measurements on the {item} for me?
+= (\d+ cm|up to \d+ in)
+*
+
+@ Suits & Formalwear ; suit/hem
+fit: suit
+? Do the pants on the {item} come hemmed?
+? t|{item} pants hemmed already?
+? c|Do I need to book a tailor, or do the pants on the {item} come finished?
+? f|Is the trouser hem finished on the {item}?
+? e|The pants of the {item}, they are ready or I must go to a tailor?
+= hem unfinished
+> Not hemmed. You'd need a tailor.
+> They come unfinished, so plan a stop at the tailor's.
+> x|Unfinished, so it can be cut to your leg. Any dry cleaner with a sewing machine does it.
+> s|The hem is unfinished, according to the listing.
+> f|The hem is left unfinished.
+= (?P<x>\d+) in inseam
+> Hemmed, with a {x} inch inseam.
+> They come finished at {x} inches.
+> s|The trousers have an inseam of {x} inches.
+> f|They are finished, with an inseam of {x} inches.
+
+@ Suits & Formalwear ; suit/mix
+fit: suit
+? Can I get the jacket and pants of the {item} in different sizes?
+? f|Is it possible to order the jacket and trousers of the {item} in separate sizes?
+? t|{item} jacket and pants separate sizes?
+? c|I'm one size up top and another below the belt. Can I mix sizes on the {item}?
+? e|Can I take the jacket and the pants of the {item} in different size?
+= in the same size
+> No, both pieces come in the same size.
+> Afraid not, it's one size for the two.
+> s|No. Both pieces are supplied in the same size.
+> f|Unfortunately not. Both pieces are supplied in the same size.
+- mixing sizes
+> I only see one size to pick for the whole suit, so no.
+
+@ Suits & Formalwear ; suit/press ; both
+? <Does> the {item} wrinkle a lot?
+? c|The {item} would spend six hours in a suitcase. How bad will <it|they> look?
+? t|{item} wrinkles?
+? f|<Does> the {item} need pressing?
+? e|The {item} needs iron?
+? post|The {item} came folded and creased. Can I iron <it|them>?
+= (wrinkle|holds a crease|machine washable)
+*
+- ironing
+> Doesn't say. Steam's usually kinder than an iron, but check the label first.
+
+@ Suits & Formalwear ; suit/lining
+fit: suit|jacket|blazer|gown|dress
+? <Is> the {item} lined?
+? t|{item} lining?
+? f|Of what material is the lining of the {item}?
+? c|I run a mile a minute at weddings. How heavy <is> the {item}, <is> <it> lined?
+? e|The {item} has a lining?
+= (lined|lining|half canvas|satin)
+*
+- a lining
+
+@ Underwear & Sleepwear | Tops & T-Shirts | Kids' Clothing | Baby Clothing ; cloth/count
+fit: pack|pairs|set
+? How many come in the pack of the {item}?
+? t|{item} how many in a pack
+? f|How many pieces does the pack of the {item} contain?
+? c|Is {price} for one or for the whole pack of the {item}?
+? e|The price of the {item} is for one or for all together?
+= ^(?P<x>.*(?P<n>\d+)[- ](pack|pairs?)\b.*)
+> That's for the whole pack. The title says "{x}".
+> All of them together, it's a {n}-pack.
+> b|Whole pack, {n} in it.
+> s|The price is for the complete pack of {n}.
+> f|The price covers all {n}.
+
+@ Underwear & Sleepwear ; under/warm
+? <Is> the {item} warm or more of a summer thing?
+? t|{item} summer or winter?
+? c|Our heating has two settings, off and sauna. <Is> the {item} a light one?
+? f|<Is> the {item} intended for warm or cold weather?
+? e|The {item} is for winter or for summer?
+fit: pajama|robe|nightgown|nightshirt|bathrobe|socks
+= (?P<x>.*(very warm|, warm|thick).*)
+> Winter, I'd say. "{x}".
+*
+= (?P<x>.*(cool|light as|wicks|linen|terry|silk).*)
+> The lighter kind. "{x}".
+*
+- how warm <it is|they are>
+
+@ Underwear & Sleepwear ; under/close
+? How <does> the {item} close?
+? t|{item} buttons or pull on?
+? f|What sort of closure <does> the {item} have?
+? e|<Has|Have> the {item} buttons?
+? w|<Is> the {item} the kind you pull over your head?
+= (hook|button|snap|drawstring|elastic waist|tie belt|closes|fly front)
+*
+
+@ Underwear & Sleepwear ; under/seams
+? Are there scratchy labels in the {item}?
+? c|I cut the labels out of everything I own. <Does> the {item} have one?
+? t|{item} tagless?
+? f|Is there a sewn-in label in the {item}?
+? e|The {item} has a label inside that scratches?
+= (tagless|no side seams|covered waistband|covered elastic|wide straps|no wires)
+*
+- labels
+
+@ Underwear & Sleepwear ; under/restock ; post
+? I bought the {item} and I want more of the same. Will <it|they> fit the same next time?
+? c|I finally found something I like, the {item}. If I order again, is it the same thing?
+? t|reordering {item}, same as last time?
+? f|I should like to reorder the {item}. Has the model changed?
+? e|I want to buy again the {item}. It is the same model?
+> Same item number, so it's the same thing. I don't see a note about any change.
+> If you order from the same page, yes. When something changes they put a new page up.
+> b|Same item, same page.
+> s|The item number is unchanged, so it is the same product.
+> f|The item number has not changed, so it should be the same model.
+
+@ Maternity ; mat/when
+? From what month would you wear the {item}?
+? t|{item} from which month
+? f|At what stage of pregnancy <is> the {item} meant to be worn?
+? e|From which month I can use the {item}?
+? c|I'm at that stage where nothing closes and nothing shows. Is it too early for the {item}?
+- which months <it's|they're> meant for
+
+@ Maternity ; mat/grow
+? <Does> the {item} grow with the belly?
+? c|I'm getting bigger by the hour. How much room is there in the {item}?
+? t|{item} room to grow?
+? f|<Does> the {item} allow for growth?
+? e|The {item} is good until the end, when the belly is big?
+= (?P<x>.*(panel|ruching).*)
+> That's the idea. "{x}".
+*
+
+@ Maternity ; mat/after ; both
+? Can I still wear the {item} after the baby's here?
+? c|I'd rather not buy something for nine weeks. Is the {item} any use afterward?
+? t|{item} good for nursing too?
+? f|<Is> the {item} suitable for nursing?
+? e|After the birth I can use the {item} also?
+? post|The baby's here and I still live in the {item}. Can I nurse in <it|them>?
+= (?P<x>.*nursing.*)
+*y
+- wearing <it|them> afterward
+
+@ Kids' Clothing | Baby Clothing ; kids/size
+? Do the sizes on the {item} go by age or by height?
+? t|{item} sizes by age?
+? c|Kids grow while you're reading the size chart. <Does> the {item} run small?
+? f|How should I choose the size of the {item} for a child?
+? e|For the {item}, which size for a child of six years?
+? w|<Does> the {item} run small, do you know? It's for {friend}'s little one.
+= (?P<x>.*(fit snugly|oversized|elastic waist|age_range|long inseam).*)
+> What I have on the fit is "{x}".
+*
+- how the sizes run
+> It doesn't say. The size chart next to the size menu goes by height, so measure first.
+
+@ Kids' Clothing | Baby Clothing ; kids/change
+? <Is> the {item} easy to get on and off?
+? c|Mornings here are a wrestling match. <Is> the {item} easy to get on?
+? t|{item} zipper or snaps?
+? f|How <does> the {item} fasten?
+? e|<Is> the {item} easy to put on?
+= (snap|zip|pull-on|pull-over|clip|elastic|buttons|cuffs|fold)
+*
+- how <it fastens|they fasten>
+
+@ Kids' Clothing ; kids/tough ; both
+? How <does> the {item} hold up at the knees and elbows?
+? c|My {relative}'s boy goes through knees like other kids go through snacks. <Is> the {item} tough?
+? t|{item} hold up?
+? f|<Is> the {item} reinforced anywhere?
+? e|<Is> the {item} strong for playing outside?
+? post|Two weeks in and the {item} already <has> grass stains. Does the page say how to get them out?
+= (?P<x>.*(reinforced|double knees|stain-release|welded|flat seams).*)
+> Somebody with kids made <it|them>: "{x}".
+*
+- wear and stains
+
+@ Baby Clothing ; babyc/soft
+? <Is> the {item} soft enough for a newborn?
+? w|It's for a brand new baby. <Is> the {item} soft?
+? t|{item} ok for newborn?
+? f|<Is> the {item} suitable for newborns?
+? c|{friend} just had a baby and I want to get it right. What's the {item} like, soft?
+? e|The {item} is soft for a small baby?
+= (organic cotton|soft cotton|100% cotton)
+*
+- how soft <it is|they are>
+
+@ Baby Clothing ; babyc/safe
+? Are there any strings or loose bits on the {item}?
+? a|I read about drawstrings and now I check everything. Any on the {item}?
+? f|<Does> the {item} have drawstrings or small parts?
+? t|any strings on the {item}
+? e|The {item} has strings or small parts?
+= no drawstrings
+> No. "No drawstrings", right there in the details.
+> None, they say so on the page.
+> s|No. The listing states that there are no drawstrings.
+> f|There are none, according to the listing.
+- strings or small parts
+
+@ Work & Safety Clothing ; work/standard
+? <Is> the {item} rated for job sites?
+? t|{item} what's the rating
+? c|The foreman checks labels. What's the {item} certified for?
+? f|Which safety standard <does> the {item} meet?
+? e|The {item} has a certificate for the work?
+? b|Will the {item} pass an inspection or not?
+= (?P<x>.*(ANSI|ASTM|slip-resist|mmHg).*)
+> "{x}". Whether your site takes that, your boss would know.
+> x|"{x}". Hold that against what your site asks for.
+*
+- a safety rating
+
+@ Work & Safety Clothing ; work/pockets
+? How many pockets on the {item}?
+? t|{item} pockets?
+? c|I carry a phone, a pen, a tape and usually a sandwich. Pockets on the {item}?
+? f|How many pockets <does> the {item} have?
+? e|<Has|Have> the {item} many pockets?
+fit: pants|scrub|vest|overalls
+= (?P<x>.*pocket.*)
+*
+- pockets
+
+@ Work & Safety Clothing ; work/heavy
+? How heavy <is> the {item}? I'd have <it|them> on all day.
+? c|Twelve hours on my feet in the {item}. <Is> <it> heavy?
+? t|{item} weight?
+? f|What is the weight of the {item}?
+? b|<Is> the {item} going to feel like a brick by noon?
+? e|<Is> the {item} heavy for the whole day?
+= (weighs|\d+ oz|breezy|one-piece EVA)
+*
+- the weight
+
+@ Shoes | Running | Kids' Shoes | Camping & Hiking | Team Sports | Golf ; shoe/width
+fit: shoes|boots|sneakers|cleats|flats|pumps|loafers|oxfords|derby|sandals|slippers|flip flops
+? What width do the {item} come in?
+? t|{item} what width
+? c|Every brand has its own idea of a foot. What's the shape of the {item}?
+? f|Could you tell me the width of the {item}?
+? e|The {item}, they are normal width?
+? b|What width are the {item}?
+? w|Hi, do you know what width the {item} are?
+?? And the width?
+= (?P<x>.*(width|narrow|wide\b|roomy|slim|snug|loose fit).*)
+> x|"{x}". That's the only width on that page.
+*
+- the width
+
+@ Shoes | Running | Kids' Shoes ; shoe/size
+fit: shoes|boots|sneakers|flats|pumps|loafers|oxfords|derby|sandals|slippers|flip flops
+? Do the {item} run true to size?
+? t|{item} true to size?
+? c|I have shoes in three different numbers and all of them fit. How do the {item} run?
+? f|Do the {item} correspond to the usual sizes?
+? e|The {item}, I take my normal number?
+? b|{item}: big, small or normal?
+? w|Should I order my normal size in the {item}?
+= (?P<x>.*(usually go up|loose at the heel|loose fit|snug at the heel|slim last|stretch knit gives|race fit).*)
+> There's a hint on the page: "{x}".
+> w|Read this before you choose: "{x}".
+*
+- whether they run big or small
+> It doesn't say they run off, so I'd start with your usual size.
+
+@ Shoes | Kids' Shoes ; shoe/upper
+fit: shoes|boots|sneakers|flats|pumps|loafers|oxfords|derby|sandals|slippers|flip flops|shoe
+? Are the {item} real leather?
+? t|{item} what are they made of
+? f|What is the upper of the {item} made of?
+? c|The picture says leather, the price says no way. What are the {item} made of?
+? e|What material are the {item}?
+= (?P<x>.*(vegan|faux|synthetic|EVA|coated leather).*)
+> Not real leather, no. "{x}".
+*n
+= (?P<x>.*(leather|suede|nubuck).*)
+> The real thing. "{x}".
+*y
+= (canvas|mesh|rubber|felt|knit|nylon|fleece)
+*
+
+@ Shoes | Kids' Shoes | Golf | Team Sports ; shoe/on
+fit: shoes|boots|sneakers|flats|loafers|oxfords|derby|sandals|slippers|cleats
+? How do the {item} go on? Laces, or do you just step in?
+? t|{item} laces or slip on
+? c|I'm out the door late every single day. Do you have to tie the {item}?
+? f|What type of fastening do the {item} have?
+? e|The {item} have laces?
+= (lace|laces|slip-on|pull-on|zipper|strap|buckle|step into|hook-and-loop|toggle|elastic)
+*
+- how they fasten
+
+@ Shoes ; shoe/heel
+fit: pumps|boots|flats|sandals|loafers|oxfords
+? How high is the heel on the {item}?
+? t|{item} heel height?
+? f|What is the heel height of the {item}?
+? c|I'd be standing for hours at {friend}'s thing. How high's the heel on the {item}?
+? e|How high is the heel from the {item}?
+= (\d in[a-z ]* (heel|platform)|thin flexible sole)
+*
+- the heel height
+
+@ Shoes ; shoe/breakin ; both
+fit: boots|oxfords|loafers|shoes|sneakers|derby
+? Do the {item} need breaking in?
+? t|{item} break in time?
+? c|I don't have three weeks of blisters in me. Do the {item} need breaking in?
+? f|How long is the break-in period of the {item}?
+? b|Are the {item} comfortable from day one or not?
+? e|The {item} are hard in the beginning?
+? post|Day three with the {item} and my heels are on fire. Do they get softer?
+= (break-in|broken in|molds to|stretch knit)
+*
+- breaking them in
+
+@ Shoes ; shoe/wet ; both
+fit: boots|shoes|sneakers|slippers|oxfords|loafers
+? Can the {item} get wet?
+? t|{item} ok in rain?
+? c|Between my car and my desk there's one big puddle. Can the {item} take water?
+? f|Are the {item} waterproof?
+? e|With rain, the {item} are ok?
+? post|I walked through a puddle on {street} in the new {item}. How do I dry them?
+= (waterproof|patio use|machine washable)
+*
+- water
+> Nothing about water, so I'd treat them as dry-weather shoes. If they get wet, dry them away from the heater.
+> Not listed as waterproof. Newspaper inside if they do get soaked.
+
+@ Shoes | Running | Golf ; shoe/clean ; post
+fit: shoes|boots|sneakers|flats|loafers|oxfords|derby|sandals|slippers
+? How do I clean the {item}? I've had them a week and they've met a dog already.
+? t|how to clean {item}
+? c|I wore the {item} to {friend}'s barbecue, and there's sauce on the left one. What do I clean them with?
+? f|I recently purchased the {item}. How should they be cleaned?
+? e|I have the {item} since one week. How I clean them?
+= (machine washable|wipes clean)
+*
+- cleaning them
+> The page doesn't cover it. Damp cloth, no machine, that's never wrong.
+
+@ Shoes ; shoe/resole
+fit: boots|oxfords|derby|loafers
+? Can the {item} be resoled?
+? f|Is it possible to resole the {item}?
+? c|There's a cobbler on {street} who's older than the building. Could he put new soles on the {item}?
+? t|{item} resoleable?
+? e|Can a shoemaker change the sole of the {item}?
+= resoleable
+> Yes, it says so on the page.
+> They're listed as resoleable, yes.
+> s|Yes. The listing states that they are resoleable.
+> f|Yes, they are described as resoleable.
+- new soles
+
+@ Kids' Shoes ; kshoe/wash ; both
+? Can the {item} go in the washing machine?
+? c|There's a sandbox, a creek and a kid. Can you wash the {item}?
+? t|{item} washable?
+? f|How are the {item} cleaned?
+? e|Can I wash the {item} in the machine?
+? post|We've had the {item} for four days and they're brown now. They were not brown. How do I clean them?
+= (machine washable|wipes clean)
+*
+- cleaning them
+
+@ Kids' Shoes ; kshoe/grow
+? Should I leave some room to grow in the {item}?
+? a|I never know with kids' feet. Do people buy the {item} a size up?
+? t|{item} size up?
+? w|Would you go up a size in the {item} for a growing kid?
+? f|Is it advisable to order the {item} one size larger?
+? e|For a child, I take the {item} one number bigger?
+> The page has no advice on that. I'd trace the foot on paper and hold it against our size chart.
+> Our size chart has the foot length for each size. Measure him standing up and compare, that beats guessing.
+> b|Measure the foot, compare with the chart. Page says nothing about sizing up.
+> s|The listing gives no recommendation. Please compare the foot length with our size chart.
+> f|There is no recommendation on the page. The size chart lists the foot length for each size.
+
+@ Kids' Shoes ; kshoe/special
+? What's special about the {item}? They look like every other pair.
+? t|{item} difference to the cheaper ones?
+? c|She wants the {item} and only the {item}. What's in them?
+? f|Which features do the {item} have?
+? e|What the {item} have that others don't have?
+= (LED|batteries|felt liner|rated|pull handles|toe bumper|padded collar|non-marking|elastic top)
+*
+
+@ Bags & Luggage ; bag/cabin
+fit: carry-on|suitcase|duffel|cabin|daypack|tote
+? <Does> the {item} count as a carry-on?
+? t|{item} dimensions
+? c|Last time they made me pay at the gate, so what are the measurements of the {item}?
+? f|What are the exact dimensions of the {item}?
+? e|The {item}, I can take it in the plane with me?
+? b|Will the {item} get me past the gate or not?
+= (?P<x>.*\d[\d.]* (x|in tall).*)
+> "{x}". Every airline has its own limit, so hold that next to yours.
+> w|I have "{x}" here. I can't speak for the airline, but that's the number to compare.
+> x|"{x}". Measure that against what your airline prints on its site.
+> s|The dimensions listed are "{x}". Please compare them with your airline's limits.
+> f|The listing gives "{x}". The airline's own limit decides.
+- the exact measurements
+
+@ Bags & Luggage ; bag/weight
+? What <does> the {item} weigh empty?
+? t|{item} weight?
+? f|What is the empty weight of the {item}?
+? c|My stuff's heavy enough without the bag joining in. How much <does> the {item} weigh?
+? e|How many pounds has the {item} without things inside?
+= weighs (?P<x>[\d.]+) lb
+> {x} pounds, empty.
+> It's {x} pounds before you put anything in.
+> s|The listed weight is {x} pounds.
+> f|It weighs {x} pounds when empty.
+- the weight
+
+@ Bags & Luggage ; bag/fit
+fit: tote|daypack|crossbody|belt|wallet|duffel|suitcase
+? What fits in the {item}?
+? t|{item} does a laptop fit
+? c|I carry half my life around. How much goes in the {item}?
+? f|Is there a compartment for a laptop in the {item}?
+? w|Would a laptop go in the {item}?
+? e|A laptop fits in the {item}?
+= (fits|laptop|holds|pockets|capacity)
+*
+- what fits inside
+
+@ Bags & Luggage ; bag/tough
+? What <is> the {item} made of?
+? t|{item} material?
+? c|Baggage handlers hate me personally. How sturdy <is> the {item}?
+? f|What material <is> the {item}?
+? e|The {item} is strong? From which material?
+= (?P<x>.*(polycarbonate|nylon|polyester|leather|aluminum|memory foam).*)
+> x|"{x}". I can't promise you what a baggage belt does to it.
+*
+
+@ Bags & Luggage ; bag/close
+fit: suitcase|carry-on|tote|crossbody|daypack|cabin|wallet|belt
+? <Does> the {item} have a lock?
+? t|{item} lock?
+? f|How <does> the {item} close?
+? c|I get nervous on trains. How <does> the {item} close, zipper or what?
+? e|How it closes, the {item}?
+= (lock\b|zipper|latch|snap)
+*
+- how it closes
+
+@ Bags & Luggage ; bag/code ; post
+fit: carry-on|suitcase|cabin|daypack|tote|bag
+? How do I clean the {item}? One trip and <it looks|they look> like ten.
+? c|The {item} came back from the airport with a black stripe down the side. Anything that gets that off?
+? t|{item} cleaning?
+? f|I have the {item} at home. How should <it|they> be cleaned?
+? e|I bought the {item}. How I can clean it?
+- cleaning
+> Not covered on the page. A damp cloth and a drop of dish soap is where I'd start, on a spot nobody sees.
+
+@ Jewelry & Watches ; jew/material
+? <Is> the {item} solid or plated?
+? t|{item} real or plated
+? c|My neck turns green if you look at it wrong. What's the {item} made of?
+? f|Could you confirm the metal of the {item}?
+? e|From which metal is the {item}?
+? b|<Is> the {item} real or what?
+? w|What's the {item} made of, do you know?
+= (?P<x>.*(plated|alloy|tone\b).*)
+> Not solid, no. "{x}".
+> x|"{x}", so there's a base metal under it.
+*
+= (?P<x>.*(solid|925|14K|950|316L|titanium|surgical steel|sterling|stainless).*)
+> "{x}". No plating mentioned.
+*
+= ^(?P<x>.*(resin|polyurethane|beads).*)
+*
+
+@ Jewelry & Watches ; jew/clasp
+? What kind of clasp <does> the {item} have?
+? t|{item} clasp?
+? c|I put my things on in the dark at five in the morning. How <does> the {item} close?
+? f|How <is> the {item} fastened?
+? e|How it closes, the {item}?
+= (clasp|closes|backs|buckle|snap shut|open cuff|stretch|band adjusts|spring-ring)
+*
+- the clasp
+
+@ Jewelry & Watches ; jew/size
+? How big <is> the {item} in real life?
+? t|{item} size in inches?
+? c|I once bought earrings online that turned out to be hubcaps. How big <is> the {item}?
+? f|What are the measurements of the {item}?
+? e|How big is the {item}? In the photo I can not see it.
+= (?P<x>.*(\d+ ?mm|\d+ in\b|size \d|sizes \d|diameters|ct total|adjusts).*)
+> "{x}". Put a ruler next to your screen and you'll know.
+*
+- the measurements
+
+@ Jewelry & Watches ; jew/box
+fit: earrings|necklace|ring|studs|band|bracelet
+? <Does> the {item} come in a gift box?
+? w|It's a present for my {relative}. <Does> the {item} come in a little box?
+? t|{item} gift box?
+? f|Is a presentation box included with the {item}?
+? e|The {item} comes in a nice box for present?
+= (?P<x>.*(\bbox\b|certificate).*)
+*y
+- a box
+
+@ Jewelry & Watches ; jew/water ; both
+? Can I shower with the {item} on?
+? t|{item} waterproof?
+? c|I never take anything off, including in the ocean. Would the {item} mind?
+? f|<Is> the {item} water resistant?
+? e|With water, the {item} is ok?
+? post|I've been wearing the {item} to wash dishes. Is that a bad idea?
+= (water resistant|keep dry|green mark|tarnish)
+*
+- water
+
+@ Jewelry & Watches ; watch/move ; both
+fit: watch
+no: watch cap
+? <Does> the {item} need a battery?
+? t|{item} battery or automatic
+? f|What type of movement <does> the {item} have?
+? c|I have a drawer full of dead watches. Does the {item} take a battery?
+? e|The {item} works with battery?
+? post|I took the {item} off for the weekend and it stopped. Is that a battery thing?
+= (self-winding|quartz|no battery)
+*
+- the movement
+> The page doesn't mention the battery. The booklet in the box should.
+
+@ Jewelry & Watches ; watch/read
+fit: watch
+? What <does> the dial of the {item} look like up close? Numbers or just lines?
+? t|{item} has date?
+? f|<Does> the {item} have a date display?
+? c|Is there a date on the {item}? I never know what day it is.
+? e|The {item} shows the date?
+= (numerals|date window|alarm|side buttons)
+*
+- the dial

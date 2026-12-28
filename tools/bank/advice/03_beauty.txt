@@ -1,0 +1,757 @@
+:SK = Skincare | Makeup | Haircare | Fragrance | Personal & Oral Care | Shaving & Grooming | Diapers & Bathing
+@ SK ; care/open ; both
+? How long is the {item} good for once it's open?
+? t|{item} shelf life after opening?
+? f|How long can the {item} be used after opening?
+? e|After I open the {item}, how long I can use it?
+? c|I'm still using a jar my {relative} gave me in 2019, so tell me, how long does the {item} keep?
+? post|I opened the {item} a month ago. How long do I have?
+no: (razor|shaver|trimmer|brush|toothbrush|flosser|dryer|styler|iron|mirror|mask|bonnet|pads|kit|diapers|bathtub|seat|pants|patches|diffuser)
+- how long <it keeps|they keep> after opening
+> The page doesn't say. Look for the little open-jar symbol on the back, the number in it is the months.
+> Not listed. There's a jar symbol on most packaging with a number of months, and that's the one that counts.
+> s|The listing does not say. Please look for the open-jar symbol on the packaging, which shows the number of months.
+> f|The page does not state it. The open-jar symbol on the packaging usually gives the months.
+
+@ SK ; care/return
+? If I open the {item} and don't like it, can I send it back?
+? t|{item} returnable if opened?
+? f|May the {item} be returned once opened?
+? e|If I open the {item} and it is not good for me, can I return?
+? c|I'm picky and I know it. Can the {item} come back if I've tried it once?
+no: (dryer|styler|iron|mirror|bathtub|seat|bonnet)
+> Not once the seal's broken, unless something's wrong with it. Sealed, you've got thirty days.
+> Sealed, yes, thirty days. Opened, no, because nobody else can use it then.
+> If it's faulty, always. If it's opened and you just don't care for it, I'm afraid not.
+> w|I'd rather tell you now than later: once it's open, it stays with you, unless there's a fault.
+> b|Sealed, yes. Opened, no.
+> s|Personal care items can be returned within thirty days if they are sealed. Opened items only if defective.
+> f|Once opened, personal care items cannot be returned unless they are defective. Sealed items may be returned within thirty days.
+
+@ Skincare ; skin/type
+? What skin is the {item} for?
+? t|{item} skin type?
+? f|For which skin type is the {item} intended?
+? e|The {item} is for which skin?
+? c|My face is a desert in January and a frying pan in July. Who's the {item} for?
+= (skin_type|for .* skin|whole body|oil free|belly)
+*
+- skin types
+
+@ Skincare ; skin/inside
+? What's actually in the {item}?
+? t|{item} ingredients?
+? f|What are the active ingredients of the {item}?
+? e|What is inside the {item}?
+? c|I read labels like other people read novels. What's in the {item}?
+= (%|peptides|ceramides|zinc|cocoa|hydrocolloid|shea|truffle|light modes)
+> The short version from the page is "{detail}". The full list is printed on the box.
+*
+- the ingredients
+
+@ Skincare ; skin/pack
+? What does the {item} come in, a pump or a jar?
+? t|{item} pump or jar
+? f|In what kind of container is the {item} supplied?
+? e|The {item} is in tube or in bottle?
+? c|I knock over anything without a lid. What's the {item} packed in?
+= (pump|jar|dropper|tubes|pot with)
+*
+- the packaging
+
+@ Skincare ; skin/smell
+? What <does> the {item} smell like?
+? t|{item} smell?
+? f|How <does> the {item} smell?
+? e|The {item} has a smell?
+? w|Is there a scent to the {item}, do you know?
+= (fragrance|unscented|smell|scent|perfume)
+*
+- the smell
+
+@ Skincare ; skin/order ; post
+? I got the {item} today. Does it go on before or after moisturizer?
+? t|{item} before or after cream?
+? f|I have received the {item}. In what order should it be applied?
+? e|I have now the {item}. I use it before the cream or after?
+? c|There are now five things on my bathroom shelf and the {item} is the new kid. Where does it go in line?
+- the order
+> The page doesn't say. The leaflet in the box should, or the back of the pack.
+
+@ Skincare ; skin/much ; both
+? How long does one {item} last?
+
+? t|{item} how much is in it
+? f|What quantity does the {item} contain?
+? e|How much is in the {item}?
+? c|Is the {item} one of those thimbles you finish in a week?
+= (oz\b|sheets|count|sizes)
+> "{detail}", that's the amount. How long it lasts depends on how generous you are.
+*
+
+@ Skincare ; skin/burn ; post
+? My face went a little red after the {item}. Is that supposed to happen?
+? t|{item} red skin normal?
+? f|After using the {item} my skin turned slightly red. Is that to be expected?
+? e|After the {item} my skin is red. It is normal?
+= (?P<x>.*(can dry the skin|white cast|not for use).*)
+> There's a line about that: "{detail}". But red isn't in there, so stop for now, and ask a pharmacist if it stays.
+> s|The listing states "{detail}". Please stop using it for now and ask a pharmacist if the redness stays.
+> f|The listing mentions "{detail}". I would stop using it and consult a pharmacist if it persists.
+- redness
+> That's not something I can judge from here. Stop using it, and ask a pharmacist or doctor if it doesn't calm down.
+
+@ Makeup ; make/shade
+? How dark is the {item} in real life?
+? t|{item} shade?
+? f|Could you describe the shade of the {item}?
+? e|Which color exactly is the {item}?
+? c|Last time I ordered makeup online I looked like a traffic cone. What shade is the {item}, really?
+= (shade|tints|matte, six|brick|light neutral|colors|black)
+> The page says "{detail}". Screens lie a bit, so I'd check the photo in daylight too.
+*
+- the shade
+
+@ Makeup ; make/lasts
+? How long <does> the {item} stay on?
+? t|{item} last all day?
+? f|How long <does> the {item} last on the skin?
+? e|How many hours the {item} stays?
+? c|I put my face on at six and get home at seven, both ends dark. Does the {item} hold?
+= (hours|waterproof|longwear|warm water)
+*
+- how long <it stays|they stay> on
+
+@ Makeup ; make/off ; both
+fit: mascara|foundation|lipstick|eyeliner|gloss|balm|compact
+? How <does> the {item} come off at night?
+? t|{item} how to remove
+? f|How <is> the {item} removed?
+? e|How I take off the {item}?
+? post|I tried the {item} last night and I'm still wearing it. What takes it off?
+= (warm water|waterproof)
+*
+- taking <it|them> off
+
+@ Makeup ; make/size
+? How big is the {item}?
+? t|{item} how many ounces
+? f|What is the size of the {item}?
+? e|How much is in the {item}?
+? c|Will the {item} fit in a purse that already has everything in it?
+= (oz|\d in across|brushes|two pens)
+*
+- the size
+
+@ Makeup ; make/mirror
+fit: palette|compact|mirror|brush
+? Is there a mirror in the {item}?
+? t|{item} has mirror?
+? f|Is a mirror included with the {item}?
+? e|The {item} has a mirror?
+? c|I do my makeup in the car, parked, before you ask. Is there a mirror on the {item}?
+= (mirror|10x)
+*
+- a mirror
+
+@ Makeup ; make/feel
+? Is the {item} matte or shiny?
+? t|{item} matte?
+? f|Is the finish of the {item} matte?
+? e|The {item} is matt or shines?
+? w|Is the {item} more of a shimmer or a matte, do you know?
+= (matte|shimmer|glitter|radiance|fine line)
+*
+- the finish
+
+@ Makeup ; make/clean ; post
+fit: brush|mirror|palette
+? How do I clean the {item}? I've had <it|them> a few weeks.
+? t|clean {item}?
+? f|How should the {item} be cleaned?
+? e|I have the {item} some weeks. How I wash?
+? c|My {item} <looks> like a chimney sweep's by now. How do I wash <it|them>?
+- cleaning
+> The page doesn't say. For brushes it's mild soap, lukewarm water, and dry them lying flat.
+
+@ Haircare ; hair/type
+no: (dryer|styler|flat iron|bonnet)
+? What hair is the {item} for?
+? t|{item} hair type?
+? f|For which type of hair is the {item} intended?
+? e|The {item} is for which hair?
+? c|My hair does one thing in {city} and another at the beach. What kind is the {item} for?
+= (everyday|curl|no sulfates|bond repair|dark brown|keratin)
+*
+- hair types
+
+@ Haircare ; hair/smell
+no: (dryer|styler|flat iron|bonnet)
+? What does the {item} smell like?
+? t|{item} smell?
+? f|What fragrance does the {item} have?
+? e|How it smells, the {item}?
+? w|Does the {item} smell nice? The page never makes me believe it.
+= (fragrance|scent|smell)
+*
+- the smell
+
+@ Haircare ; hair/heat
+fit: dryer|styler|iron
+? How hot does the {item} get?
+? t|{item} temperature?
+? f|What temperatures does the {item} reach?
+? e|How hot is the {item}?
+? c|I've fried one side of my head before. Can you turn the {item} down?
+= (°F|settings)
+*
+- the temperature
+
+@ Haircare ; hair/tools
+fit: dryer|styler|iron|bonnet
+? What comes with the {item}?
+? t|{item} attachments?
+? f|Which attachments are supplied with the {item}?
+? e|What is in the box with the {item}?
+? c|I lose every attachment within a month. How many does the {item} come with?
+= (attachments|nozzles|plates|pillowcase|bonnet with)
+*
+- attachments
+
+@ Haircare ; hair/weight
+fit: dryer|styler|iron
+? How heavy is the {item}?
+? t|{item} weight
+? f|What does the {item} weigh?
+? e|The {item} is heavy in the hand?
+? c|My hair takes twenty minutes to dry, so what does the {item} weigh?
+= weighs (?P<x>[\d.]+) lb
+> {x} pounds.
+> It's {x} pounds without anything clicked on, as far as I can tell.
+> s|The listed weight is {x} pounds.
+> f|It weighs {x} pounds.
+- the weight
+
+@ Haircare ; hair/size
+no: (dryer|styler|flat iron|bonnet)
+? How much is in the {item}?
+? t|{item} size?
+? f|What quantity is supplied with the {item}?
+? e|How much I get with the {item}?
+? c|There are four of us and one bathroom. How big is the {item}?
+= (oz|application|pack_size)
+*
+
+@ Haircare ; hair/use ; post
+no: (dryer|styler|flat iron|bonnet)
+? I just got the {item}. How often should I use it?
+? t|{item} how often?
+? f|How often should the {item} be used? I have just received it.
+? e|I have the {item}. Every day or one time in the week?
+? c|I used the {item} three days in a row and my hair feels like a candle. Too much?
+= (everyday)
+*
+- how often to use <it|them>
+> The page doesn't give a schedule. The back of the pack does, and I'd start with less.
+
+@ Haircare ; hair/clean ; post
+fit: dryer|styler|iron|bonnet
+? How do I clean the {item}? There's already stuff on it.
+? t|cleaning {item}
+? f|How should the {item} be cleaned?
+? e|How I clean my new {item}?
+? c|There's a layer of hairspray on my {item} you could write your name in. How do I clean it?
+- cleaning
+> Not on the page. Unplugged, cold, damp cloth. The manual has the rest.
+
+@ Fragrance ; frag/smell
+? What does the {item} smell like?
+? t|{item} notes?
+? f|Could you describe the scent of the {item}?
+? e|How smells the {item}?
+? c|{relative} wears something I can smell through a door. Is the {item} like that, or lighter?
+? w|What's the {item} like, sweet or fresh?
+= (jasmine|vetiver|vanilla|woody|oud|cedar|iris|linen and)
+> On paper it's "{detail}". What it does on skin, nobody can tell you.
+*
+
+@ Fragrance ; frag/lasts
+? How long does the {item} last?
+? t|{item} how long does it last
+? f|How long does the scent of the {item} hold?
+? e|How many hours the {item} smells?
+? c|By lunch I can't smell mine anymore. How long does the {item} hold?
+= (hours|all day|months|dries fast)
+*
+- how long <it lasts|they last>
+
+@ Fragrance ; frag/size
+? How big is the {item}?
+? t|{item} ml or oz?
+? f|What size is the {item}?
+? e|How much is in the {item}?
+? c|Can the {item} go in a carry-on, how big is it?
+= (oz|vials|cans)
+*
+
+@ Fragrance ; frag/gift
+? Is the {item} nicely packed? It's a present.
+? t|{item} gift box?
+? f|Is the {item} suitable as a gift? How is it packaged?
+? e|The {item} is in a nice box for present?
+? c|It's for my {relative}'s birthday and I can't wrap to save my life. Does the {item} come in a box?
+= (gift box|wooden box|vials)
+*
+- the box
+
+@ Fragrance ; frag/bottle
+? Is the {item} a spray?
+? t|{item} spray or splash
+? f|Is the {item} supplied with an atomizer?
+? e|The {item} has a spray?
+= (spray|vials|reeds|cans|bottle|refill)
+*
+
+@ Fragrance ; frag/who
+? Is the {item} more for men or for women?
+? t|{item} mens or womens
+? f|Is the {item} intended for men or for women?
+? e|The {item} is for man or for woman?
+? c|I don't care what the label says, but my {relative} will. Who's the {item} meant for?
+- who <it's|they're> meant for
+> The page doesn't put it in either box. The notes are listed, and I'd go by those.
+
+@ Fragrance ; frag/keep ; post
+? Where should I keep the {item} so it doesn't go off?
+? t|{item} storage?
+? f|How should the {item} be stored?
+? e|Where I keep the {item}, in the bathroom?
+? c|My new {item} lives on the windowsill and {friend} says that's a crime. Is it?
+- storing <it|them>
+> The page doesn't say. Away from sun and heat is the usual advice, so the windowsill isn't ideal.
+
+@ Personal & Oral Care ; oral/heads ; both
+fit: toothbrush|flosser|first aid|pads|toothpaste|antiperspirant|wash
+? What do I get with the {item}?
+? t|{item} how many in it
+? f|What does the {item} include?
+? e|What is in the package of the {item}?
+? c|Is {price} for the {item} for one or do I get a stack?
+= (heads|tubes|pack|pieces|with wings|tank|x 22|4-Pack)
+*
+
+@ Personal & Oral Care ; oral/charge
+fit: toothbrush|flosser
+? How long does the {item} go on a charge?
+? t|{item} battery?
+? f|How long does the battery of the {item} last?
+? e|How often I must charge the {item}?
+? c|I travel with one plug. How often does the {item} want it?
+= (?P<x>.*(per charge|battery).*)
+*
+- the battery
+
+@ Personal & Oral Care ; oral/modes
+fit: toothbrush|flosser
+? What modes does the {item} have?
+? t|{item} settings?
+? f|How many modes does the {item} offer?
+? e|The {item} has different programs?
+? c|My gums are cowards. Can the {item} be turned down?
+= (modes)
+*
+
+@ Personal & Oral Care ; oral/taste
+no: (toothbrush|flosser|first aid|pads)
+? What does the {item} smell or taste like?
+? t|{item} flavor?
+? f|What scent or flavor does the {item} have?
+? e|How it smells, the {item}?
+= (mint|scent|unscented|soap free)
+*
+
+@ Personal & Oral Care ; oral/inside
+? What's in the {item}?
+? t|{item} ingredients?
+? f|What does the {item} contain?
+? e|What is inside the {item}?
+? c|I'm down to three things I trust in my bathroom. What's in the {item}?
+= (fluoride|honey|soap free|bandages|clear stick|wings)
+*
+- the ingredients
+
+@ Personal & Oral Care ; oral/long
+? How long does one pack of the {item} last?
+? t|{item} lasts how long
+? f|How long will one pack of the {item} last?
+? e|How long time I can use one {item}?
+- how long a pack lasts
+> The page gives the amount and not the days. It depends who you share a bathroom with.
+
+@ Personal & Oral Care ; oral/marks ; post
+no: (toothbrush|flosser|first aid)
+? The {item} left marks on a black shirt. Does that wash out?
+fit: antiperspirant
+? t|{item} white marks
+? f|The {item} has left white marks on my clothing. Can they be removed?
+? e|The {item} makes white on my shirt. How I clean it?
+= (white marks)
+> They do warn about it: "{detail}". Let it dry before you get dressed, and the marks usually go in a normal wash.
+*
+
+@ Personal & Oral Care ; oral/care ; post
+fit: toothbrush|flosser|first aid
+? I've been using the {item} for a month. How do I keep it clean?
+? t|clean the {item}?
+? f|How should the {item} be cleaned after a month of use?
+? e|I use the {item} one month. How I clean it?
+? c|There's pink stuff growing in my {item}. I don't want to talk about it. How do I clean it?
+- cleaning
+> The page doesn't cover it. Rinse it, let it dry open, and check the manual for the deep clean.
+
+@ Shaving & Grooming ; shave/wet
+fit: shaver|trimmer
+? Can I use the {item} in the shower?
+? t|{item} wet or dry?
+? f|Is the {item} suitable for wet use?
+? e|I can use the {item} with water?
+? c|I shave in the shower or not at all. Does the {item} go in there?
+= (wet and dry|under the tap)
+*y
+- using <it|them> wet
+
+@ Shaving & Grooming ; shave/charge
+fit: shaver|trimmer
+? How long does the {item} run?
+? t|{item} battery?
+? f|What is the running time of the {item}?
+? e|How long works the {item} with one charge?
+? c|I'm on the road three weeks a month. How long does the {item} last?
+= (?P<x>\d+) min
+> {x} minutes on a charge.
+> The page says {x} minutes. That's a good few shaves.
+> s|The listed running time is {x} minutes.
+> f|It runs for {x} minutes per charge.
+- the battery
+
+@ Shaving & Grooming ; shave/fits
+fit: cartridges|razor|blades|disposable
+? Which handle do the {item} fit?
+? t|{item} which razor
+? f|With which handles are the {item} compatible?
+? e|The {item} are for which razor?
+? c|I've got three handles and no blades that match. What do the {item} go on?
+= (fits .*handles|double-edge|slim plastic handle)
+*
+
+@ Shaving & Grooming ; shave/count
+? How many come in the {item}?
+? t|{item} how many
+? f|How many pieces does the {item} contain?
+? e|How many are in the {item}?
+= (\d+ (count|blades|razors|cartridges)|three 7|lengths|oil and balm|bowl and stand|two)
+*
+- the contents
+
+@ Shaving & Grooming ; shave/smell
+fit: oil|gel|soap|brush
+? What does the {item} smell like?
+? t|{item} scent?
+? f|What scent does the {item} have?
+? e|How smells the {item}?
+? c|{relative} says I smell like a barn. Would the {item} fix that?
+= (fragrance|scent)
+*
+
+@ Shaving & Grooming ; shave/short
+fit: trimmer|shaver
+? How short does the {item} go?
+? t|{item} lengths?
+? f|Which cutting lengths does the {item} offer?
+? e|How short can cut the {item}?
+? c|I want the three-day look, not the castaway. What lengths does the {item} do?
+= (lengths|settings)
+*
+- the lengths
+
+@ Shaving & Grooming ; shave/oil ; post
+? How do I look after the {item} so it lasts?
+? t|{item} maintenance
+? f|How should the {item} be maintained?
+? e|I bought the {item}. How I take care?
+? c|My last one rusted in the soap dish. What does the {item} need?
+no: (gel|balm|cartridges|disposable)
+= (rinse|under the tap|stand)
+*
+- the upkeep
+> Not on the page. Rinse, shake, dry it off. If it has a manual, there's usually a page on it.
+
+@ Diapers & Bathing ; diaper/size
+fit: diapers|pants
+? What weight are the {item} for?
+? t|{item} weight range
+? f|For which weight are the {item} intended?
+? e|For how many pounds are the {item}?
+? c|He was 20 pounds on {weekday} and he's eaten since. What range are the {item}?
+= weight_range: (?P<x>.+)
+> {x}.
+> They're for {x}. Close to the top of that, people tend to go up one.
+> w|The range on these is {x}.
+> s|The weight range is {x}.
+> f|They are intended for {x}.
+
+@ Diapers & Bathing ; diaper/night
+fit: diapers|pants
+? Do the {item} hold overnight?
+? t|{item} overnight?
+? f|Are the {item} suitable for the whole night?
+? e|The {item} are good for all the night?
+? c|We're washing sheets every single morning. Do the {item} make it through a night?
+= (12-hour|overnight|wetness)
+*
+- nights
+
+@ Diapers & Bathing ; diaper/count
+? How many are in a pack of the {item}?
+? t|{item} how many
+fit: diapers|pants|wipes
+? f|How many pieces does a pack of the {item} contain?
+? e|How many are in one pack, {item}?
+= (?P<n>\d+) (count|wipes)
+> {n}.
+> {n} in total. That's less than it sounds, as you'll know.
+> s|One pack contains {n}.
+> f|The pack contains {n}.
+= pack_size: (?P<n>\d+)$
+> {n} in the pack.
+> {n}.
+> s|One pack contains {n}.
+> f|The pack contains {n}.
+
+@ Diapers & Bathing ; diaper/smell
+? Do the {item} smell of anything?
+? t|{item} smell
+fit: diapers|pants|wipes|cream|wash
+? f|Are the {item} perfumed?
+? e|The {item} have perfume?
+= (fragrance|scent)
+*
+- the smell
+
+@ Diapers & Bathing ; diaper/inside
+fit: cream|wash|wipes
+? What's in the {item}?
+? t|{item} ingredients
+? f|What does the {item} contain?
+? e|What is inside the {item}?
+? a|I check everything twice since the baby came. What's in the {item}?
+= (zinc|lanolin|oat extract|99% water|chamomile)
+*
+
+@ Diapers & Bathing ; diaper/tub
+fit: bathtub|potty
+? How big <is> the {item}, and how much does it hold?
+? t|{item} age?
+? f|For which age is the {item} intended?
+? e|The {item} is for which age?
+? c|Our bathroom is a closet with a drain. How does the {item} store?
+= (hangs|holds|age_range|28 in|stands on)
+*
+
+@ Diapers & Bathing ; diaper/leak ; post
+fit: diapers|pants
+? We've started the {item} and they leak at the legs. Wrong size?
+? t|{item} leaking
+? f|The {item} leak at the legs. Could the size be wrong?
+? e|The {item} lose water at the leg. It is too small?
+= weight_range: (?P<x>.+)
+> Could be. These are for {x}. If he's at the edge of that, try the next one. And pull the ruffles out at the legs.
+> Check the weight first, they're for {x}. If that fits, run a finger along the leg edge so the frill sits outside.
+> s|The range is {x}. If the weight is near the limit, the next size may help.
+> f|They are intended for {x}. Near the limit, the next size may be the better choice.
+
+@ Diapers & Bathing ; diaper/clean ; post
+fit: bathtub|potty
+? How do I keep the {item} from getting grubby? We've had it two weeks.
+? t|{item} clean how
+? f|How should the {item} be stored or cleaned?
+? e|How I clean or keep the {item}?
+= (hangs to dry)
+*
+- storing <it|them>
+
+@ Vitamins & Supplements ; vit/dose
+? How much of the {item} do you take a day?
+? t|{item} dose?
+? f|What is the recommended daily amount of the {item}?
+? e|How many {item} I take in one day?
+? c|I'm bad at pills. Is the {item} once a day or a whole ritual?
+- the daily amount
+> The page doesn't say, and I shouldn't guess with that. It's on the label, and a pharmacist can tell you more.
+> That's on the label and not on our page. Please go by the label, or ask your pharmacist.
+> s|Please follow the amount on the label. The listing does not state it, and I cannot give medical advice.
+> f|The listing does not state it. Please follow the label or ask your pharmacist.
+
+@ Vitamins & Supplements ; vit/strength
+? How strong is the {item}?
+? t|{item} how many mg
+? f|What is the dosage per unit of the {item}?
+? e|How many milligrams has the {item}?
+= (mg|IU|CFU|\d+ g .*protein|22 vitamins|mcg|per tablet|sodium, )
+*
+
+@ Vitamins & Supplements ; vit/size
+? Are the {item} hard to swallow?
+fit: tablets|softgels|capsules|gummies
+? t|{item} big pills?
+? f|How large are the tablets of the {item}?
+? e|The {item} are big to swallow?
+? c|I need applesauce for an aspirin. How big are the {item}?
+= (size of a bean|small gelatin|large tablets|can be split|gummies)
+*
+- the size of <it|them>
+
+@ Vitamins & Supplements ; vit/taste
+fit: powder|drink|shakes|gummies|collagen|creatine|fish oil|fiber
+? What does the {item} taste like?
+? t|{item} flavor?
+? f|What flavor does the {item} have?
+? e|How is the taste of the {item}?
+? c|The last one I bought tasted like a chalkboard. What's the {item} like?
+= (flavou?r|unflavored|lemon coating|vanilla|chocolate|orange)
+> The page says "{detail}". Whether it's nice, nobody here has been brave enough to write down.
+*
+
+@ Vitamins & Supplements ; vit/months
+? How long does the {item} last?
+? t|{item} how many days
+? f|For how long does one pack of the {item} suffice?
+? e|For how many days is one {item}?
+? c|Is {price} for the {item} a month's worth or more?
+= (?P<n>\d+) (servings|sticks)
+> {n} servings, so {n} days at one a day.
+> It says {n} servings. Do the math with how often you'd take it.
+> s|The pack contains {n} servings.
+> f|One pack holds {n} servings.
+= (?P<n>\d+) (tablets|softgels|capsules|count)
+> {n} in there. Divide by what the label says per day.
+> There are {n} in the pack. How many a day is on the label, that decides it.
+> s|The pack contains {n}. The daily amount is on the label.
+> f|It contains {n}. The label gives the daily amount.
+- how long <it lasts|they last>
+
+@ Vitamins & Supplements ; vit/inside
+? What else is in the {item}? Fillers and things, I mean.
+? t|{item} ingredients list
+? f|Which further ingredients does the {item} contain?
+? e|What is inside the {item}, all?
+? c|I turn every bottle around and read the small print. What's in the {item}?
+= (contains|vegan|stevia|soy free|gelatin|lanolin|husk|vegetable)
+> What the page mentions is "{detail}". The complete list is on the back of the pack.
+*
+- the full ingredients
+
+@ Vitamins & Supplements ; vit/expiry ; both
+? What's the expiration date on the {item}?
+? t|{item} expiry?
+? f|What shelf life does the {item} have?
+? e|Until when is good the {item}?
+? post|My {item} came yesterday. Where do I find the date on it?
+? c|A bottle that size takes me forever. How long does the {item} keep?
+- the expiration date
+> The page can't tell, it differs from batch to batch. It's printed on the pack, bottom or side.
+> That's stamped on the pack and changes with every batch. If yours turns up short-dated, write to us.
+> s|The date depends on the batch and is printed on the packaging.
+> f|It varies with the batch. You will find the date printed on the packaging.
+
+@ Vitamins & Supplements ; vit/with ; both
+? Can I take the {item} with my other pills?
+? t|{item} with other meds ok?
+? f|May the {item} be combined with other medication?
+? e|I take other medicine. The {item} is ok together?
+? post|I started the {item} on {weekday}. Is it fine with blood pressure tablets?
+> Please ask your pharmacist that one. I sell the bottle, I don't know what's in the rest of your cabinet.
+> I can't answer that safely. A pharmacist can, in about two minutes, if you bring the label.
+> I'd call the pharmacy before the first one. I'm not allowed to say yes or no on that, and I shouldn't.
+> s|I cannot advise on medication. Please ask your doctor or pharmacist.
+> f|That is a question for your doctor or pharmacist. I must not advise on it.
+
+@ Health & Mobility Aids ; aid/hold
+? How much weight <does> the {item} hold?
+? t|{item} weight limit?
+? f|What is the maximum load of the {item}?
+? e|How many pounds can hold the {item}?
+? c|My {relative} is a big man and he does not sit down gently. What does the {item} hold?
+= (load: )?(holds )?(?P<x>\d+) lb$
+> {x} pounds.
+> It's rated for {x} pounds.
+> w|Up to {x} pounds. That's the maker's number.
+> s|The listed maximum is {x} pounds.
+> f|The maximum load is given as {x} pounds.
+
+@ Health & Mobility Aids ; aid/size
+? What size <is> the {item}?
+? t|{item} size?
+? f|What are the measurements of the {item}?
+? e|Which size is the {item}?
+? c|I'm measuring {relative} tonight, she doesn't know yet. What are the numbers for the {item}?
+= (\d+ (to|x) \d+(\.\d)? in|\d+ in\b|size M|knee high|tip sizes|\+2)
+*
+- the measurements
+
+@ Health & Mobility Aids ; aid/easy
+? <Is> the {item} hard to put on or set up?
+? t|{item} assembly?
+? f|<Does> the {item} require assembly?
+? e|The {item} <is> difficult to put on or to build?
+? c|{friend} has to do this alone at home. How fiddly <is> the {item}?
+= (no tools|without tools|arrives assembled|hard to pull|one big|push-button|one strap|one hand|pull tabs|screw into|straps to)
+*
+- setting <it|them> up
+
+@ Health & Mobility Aids ; aid/fold
+fit: rollator|cane|chair|rail|seat|organizer|cushion
+? Will the {item} fit in a car trunk?
+? t|{item} folds?
+? f|Can the {item} be folded?
+? e|The {item} can go in the car?
+? c|There's already a stroller and a spare tire back there. Does the {item} fold?
+= (folds|lift off|weighs|click in|9 in wide)
+*
+- folding <it|them>
+
+@ Health & Mobility Aids ; aid/power
+fit: monitor|amplifiers|glucose|massage
+? What <does> the {item} run on?
+? t|{item} batteries?
+? f|How <is> the {item} powered?
+? e|The {item} works with batteries?
+= (per charge|24 W|battery)
+*
+- the power
+
+@ Health & Mobility Aids ; aid/material
+? What <is> the {item} made of?
+? t|{item} material?
+? f|Of what material <is> the {item} made?
+? e|From what is made the {item}?
+= (aluminum|carbon|neoprene|nylon|stainless|cotton|plastic frames|latex|foam)
+*
+- the material
+
+@ Health & Mobility Aids ; aid/clean ; post
+? How do I clean the {item}? We've had <it|them> a couple of weeks.
+? t|clean {item}?
+? f|How should the {item} be cleaned?
+? e|We have the {item} two weeks. How to clean?
+? c|{relative} uses the {item} every day now and it shows. How do we clean <it|them>?
+no: (underwear|gloves|strips)
+- cleaning
+> Not on the page. A damp cloth and mild soap is where I'd start, and nothing with bleach.
+
+@ Health & Mobility Aids ; aid/fsa
+? Can I pay for the {item} with my health savings card?
+? t|{item} hsa ok?
+? f|May the {item} be purchased with a health savings account?
+? c|I've got forty dollars left on that health card thing. Does it work for the {item}?
+- paying with a health savings card

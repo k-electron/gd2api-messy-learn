@@ -1,0 +1,851 @@
+:TOY = Baby & Preschool Toys | Games & Building Toys
+@ TOY ; toy/age
+? What age is the {item} for?
+? t|{item} what age
+? f|For which age is the {item} recommended?
+? e|The {item} is for which age?
+? c|{friend}'s boy turns something on {weekday}, four or five, I'll ask. What age is the {item} for?
+? w|Hi! Is the {item} okay for a three-year-old?
+?? What age is that for?
+= (?P<x>.*(age_range|ages \d|from \d+ (months|years)|from birth|under 3|not for children).*)
+> The page has {detail}. The number's there for a reason, usually small parts.
+*
+
+@ TOY ; toy/build
+? <Does> the {item} need putting together?
+? t|{item} assembly?
+? f|<Does> the {item} require assembly?
+? e|I must build the {item} first?
+? c|I've been up till two on a Christmas Eve with a screwdriver. Is the {item} going to do that to me?
+= (assembly|one piece|folds flat|builds about|results after|prepared slides)
+*
+- assembly
+
+@ TOY ; toy/loud
+? <Is> the {item} loud?
+? t|{item} noise?
+? f|<Does> the {item} make noise?
+? e|The {item} makes much noise?
+? c|I'd like {friend} to still talk to me after I give this. Is the {item} loud?
+= (dB|loud hum|silent|quiet|engine sounds)
+*
+- any noise
+
+@ TOY ; toy/made
+? What's the {item} made of?
+? t|{item} wood or plastic?
+? f|Of what material is the {item} made?
+? e|From which material is the {item}?
+? c|It'll be dropped, sat on and licked. What's the {item} made of?
+= (wood|beech|silicone|MDF|foam|plastic|metal body|sealed magnets|birch|EVA)
+*
+- the material
+
+@ TOY ; toy/clean ; both
+? How do you clean the {item}?
+? t|{item} washable?
+? f|How is the {item} cleaned?
+? e|How I clean the {item}?
+? post|There's yogurt on the {item}, and I'd like to stay friends with it. How do I clean it?
+= (wipe|dishwasher|washable|water-based|water based)
+*
+- cleaning
+> The page doesn't say. Damp cloth, a bit of dish soap, no soaking.
+
+@ TOY ; toy/box
+? What's in the box with the {item}?
+? t|{item} how many pieces
+? f|What does the {item} include?
+? e|How many pieces has the {item}?
+? c|If batteries are missing on the day, I'm the bad guy. What comes with the {item}?
+= (pieces|included|cups|accessories|tiles|figures|crystals|challenges|flash cards)
+*
+
+@ TOY ; toy/power
+fit: truck|robot|microscope|bubble
+? What <does> the {item} run on?
+? t|{item} batteries?
+? f|How <is> the {item} powered?
+? e|The {item} needs batteries?
+? c|I'm not buying another toy without checking the batteries first. What does the {item} take?
+= (AA|runs 40|rechargeable|phone or tablet)
+*
+
+@ TOY ; toy/lost ; post
+? We've lost a piece of the {item} already. Can I get a single one?
+? t|{item} spare piece?
+? f|A part of the {item} has been lost. Can it be ordered separately?
+? e|One piece of the {item} is lost. I can buy only one?
+? c|The vacuum ate a piece of the {item}. I heard it go. Can I get another?
+> I can't sell single pieces, but I can ask the maker for you. Which one is it?
+> Not from us, we only have whole sets. The maker sometimes sends one, and there's usually an address in the leaflet.
+> w|Rest in peace, little piece. We don't stock singles, but I can write to the maker if you tell me which one.
+> s|We do not stock single parts. We can ask the maker on your behalf.
+> f|Individual parts are not available from us. I would be glad to ask the maker.
+
+@ Feeding ; feed/clean ; both
+? Can the {item} go in the dishwasher?
+? t|{item} dishwasher?
+? f|<Is> the {item} dishwasher safe?
+? e|I can wash the {item} in the machine?
+no: (formula|pouches|pump)
+? c|I wash the same six things all day long now. Can the {item} go in the dishwasher?
+? post|We've used the {item} for a week. Do I need to boil <it|them> every time?
+= (dishwasher|zips off|comes off)
+*
+- washing <it|them>
+
+@ Feeding ; feed/age
+? From what age can you use the {item}?
+? t|{item} from what age
+? f|From what age is the {item} suitable?
+? e|From which month I can use the {item}?
+? w|She's not here yet, I'm just getting ready. When would we start with the {item}?
+= (from 6 months|months and up|age_range|stage 1|slow-flow)
+*
+- the age
+
+@ Feeding ; feed/loud
+fit: pump|sterilizer
+? How loud is the {item}?
+? t|{item} loud?
+? f|What is the noise level of the {item}?
+? e|The {item} makes noise?
+? c|I'd be using the {item} behind a very thin office door. Will people know?
+= (dB)
+*
+- the noise
+
+@ Feeding ; feed/size
+? How big is the {item}?
+? t|{item} size
+? f|What size is the {item}?
+? e|How big is the {item}?
+? c|There are bottles on every flat surface in this house. How much room does the {item} take?
+= (\d+ (x \d+ )?in\b|holds 8|\d+ oz|24 and 28|21, 24|folds flat|12-Pack)
+*
+
+@ Feeding ; feed/inside
+fit: formula|pouches|bottles|cups|plate|pillow
+? What's in the {item}?
+? t|{item} ingredients or material
+? f|What does the {item} consist of?
+? e|What is inside the {item}?
+? a|I read every single label since the birth. What's in the {item}?
+= (contains|apple|BPA|silicone|tritan|cotton|polypropylene)
+*
+
+@ Feeding ; feed/charge
+fit: pump
+? Does the {item} have to be plugged in?
+? t|{item} battery life
+? f|How long does the {item} run on one charge?
+? e|The {item} works with battery?
+? c|I'd like to be able to walk around. Does the {item} need an outlet?
+= (on a charge|rechargeable)
+*
+- the battery
+
+@ Feeding ; feed/worry ; post
+? We tried the {item} and the baby won't have it. Any tricks?
+? t|baby refuses {item}
+? f|Our child refuses the {item}. Do you have any advice?
+? e|The baby does not want the {item}. What can I do?
+fit: bottles|cups|formula|pouches|plate|pump
+- getting a baby used to <it|them>
+> I wish I had one. The page doesn't help there, but your pediatrician or a nurse line will have heard it a hundred times.
+
+@ Nursery ; nurs/size
+? How big is the {item}?
+? t|{item} dimensions
+? f|What are the dimensions of the {item}?
+? e|How big is the {item}?
+? c|The nursery was a closet until March. How big is the {item}?
+= (\d+ x \d+|\d+ in\b|0 to 3 months|900 ft)
+*
+- the measurements
+
+@ Nursery ; nurs/build
+fit: crib|bassinet|chair|tower|gate
+? How long does it take to put the {item} together?
+? t|{item} assembly
+? f|How long does assembly of the {item} take?
+? e|I must build the {item}? It takes long?
+? c|I'm eight months along and can't see my feet, so I'd be directing. How hard is the {item} to build?
+= (assembl|without tools|arrives|drill needed|goes together)
+*
+
+@ Nursery ; nurs/age
+? Up to what age can you use the {item}?
+? t|{item} age
+? f|Up to what age can the {item} be used?
+? e|Until which age is the {item} good?
+? c|They grow out of things while you're cutting the tag off. How long is the {item} good for?
+= (age_range|turns into|toddler|infants|0 to 3|heights)
+*
+- the age
+
+@ Nursery ; nurs/made
+? What's the {item} made of?
+? t|{item} material
+? f|Of what material is the {item}?
+? e|From which material is the {item}?
+? a|New baby, new worries. What's the {item} made of?
+= (pine|beech|cotton|birch|mesh sides|foam core|polyester|steel|veneer|muslin)
+*
+- the material
+
+@ Nursery ; nurs/power
+fit: monitor|noise
+? Does the {item} need Wi-Fi or an app?
+? t|{item} battery or plug
+? f|How does the {item} connect?
+? e|The {item} needs internet?
+? c|{relative} says somebody can watch us through these. Does the {item} go online?
+= (no Wi-Fi|no app)
+*
+
+@ Nursery ; nurs/include
+? What comes with the {item}, and what do I still need?
+? t|{item} mattress included?
+fit: crib|bassinet|monitor|essentials|mattress|gate|chair
+? f|Is a mattress or any accessory included with the {item}?
+? e|What comes with the {item}?
+= (sold separately|included|bodysuits|ottoman|cover)
+*
+- what's included
+
+@ Nursery ; nurs/creak ; post
+fit: crib|chair|tower|bassinet|gate
+? The {item} creaks since we put it up. What can I do?
+? t|{item} creaking
+? f|The {item} creaks since assembly. What do you suggest?
+? e|The {item} makes noise when it moves. What I do?
+? c|The {item} creaks exactly once, right when the baby's eyes close. Any ideas?
+> Tighten every bolt once more, a quarter turn, and see if one was loose. If a part's cracked or it still creaks, stop using it and send me a picture.
+> Check the bolts first, they settle after a few days. If it still makes noise, write to me with a photo and I'll take it from there.
+> s|Please retighten all bolts. If the noise remains or you see any damage, stop using it and send us a photo.
+> f|I would retighten all bolts first. Should you notice any damage, please stop using it and send a photograph.
+
+@ Nursery ; nurs/wash ; both
+fit: swaddle|mattress|essentials|bassinet|chair
+? How do you wash the {item}?
+? t|{item} washable
+? f|How is the {item} washed or cleaned?
+? e|How I wash the {item}?
+? post|First accident on the {item}, right on schedule. How do I clean it?
+= (wash|wipe-clean)
+*
+- washing
+
+@ School & Study ; school/size
+? How big <is> the {item}?
+? t|{item} size
+? f|What are the dimensions of the {item}?
+? e|How big is the {item}?
+? c|It has to go between a radiator and a window. How big is the {item}?
+= (\d+ in\b|\d+ x \d+|letter-size|16 L|40 oz|32 ft|0\.3 in)
+*
+- the measurements
+
+@ School & Study ; school/set
+? What do you get with the {item}?
+? t|{item} what's included
+? f|What does the {item} comprise?
+? e|What is in the {item}?
+? c|The teacher's list is two pages long. What does the {item} cover?
+= (pencils|full-length|ten colors|chest strap|two-line|compartments|remote and app|hutch|grade-school|slide-on)
+*
+
+@ School & Study ; school/build
+fit: desk|bed|lights
+? How hard is the {item} to put together?
+? t|{item} assembly
+? f|Does the {item} require assembly?
+? e|I must build the {item}?
+? c|Move-in day is {weekday} and we have one wrench. How long does the {item} take?
+= (assembly|adhesive|unfolds)
+*
+
+@ School & Study ; school/clean ; both
+fit: backpack|lunch|markers|bento
+? Does the {item} clean up easily?
+? t|{item} washable
+? f|How is the {item} cleaned?
+? e|The {item} is easy to clean?
+? post|Something died in the {item}. I think it was a banana. How do I clean it?
+= (washable|leakproof|polyester)
+*
+- cleaning
+
+@ School & Study ; school/load
+fit: desk|bed|backpack|lunch
+? How much does the {item} hold?
+? t|{item} max weight
+? f|What can the {item} hold?
+? e|How much holds the {item}?
+? c|Those kids carry a library every day. How much fits in the {item}?
+= (holds|fits letter)
+*
+- how much it holds
+
+@ School & Study ; school/age
+? What grade <is> the {item} right for?
+? t|{item} what age
+? f|For what age or grade <is> the {item} intended?
+? e|For which age is the {item}?
+? c|My {relative}'s girl starts middle school and wants nothing babyish. What age is the {item} for?
+= (grade-school|not for children|kids can open|full-length)
+*
+- the grade
+
+@ School & Study ; school/exam ; post
+fit: calculator|tests|markers|lights|desk
+? I got the {item} last week. Is there a trick to it I'm missing, or a guide?
+? t|{item} instructions?
+? f|Is there a guide available for the {item}? I received it last week.
+? e|There is an instruction for the {item}?
+= (answer explanations|two-line|remote|water based|bolts)
+*
+- a guide
+
+@ Strollers & Car Seats ; str/weight
+? How heavy is the {item}?
+? t|{item} weight
+? f|What does the {item} weigh?
+? e|How heavy is the {item}?
+? c|I'd have a baby on one arm and the {item} on the other. What does it weigh?
+= weighs (?P<x>[\d.]+) lb
+> {x} pounds.
+> {x} pounds, without the kid.
+> s|The listed weight is {x} pounds.
+> f|It weighs {x} pounds.
+- the weight
+
+@ Strollers & Car Seats ; str/fold
+fit: stroller
+? How does the {item} fold?
+? t|{item} one hand fold?
+? f|How is the {item} folded?
+? e|The {item} is easy to fold?
+? c|I watched {neighbor} fight hers in the parking lot for ten minutes. How does the {item} fold?
+= (fold)
+*
+
+@ Strollers & Car Seats ; str/limit
+? Up to what weight does the {item} go?
+? t|{item} weight limit
+? f|What are the weight limits of the {item}?
+? e|Until how many pounds is the {item}?
+? c|He's in the ninetieth percentile for everything. How far does the {item} go?
+= (weight_range: .+|rear facing.*|age_range: .+)
+*
+- the limits
+
+@ Strollers & Car Seats ; str/car
+fit: car seat|booster|travel system
+? Will the {item} fit in my car?
+? t|{item} fit in small car?
+? f|Does the {item} fit all vehicles?
+? e|The {item} fits in every car?
+? c|There are already two seats in the back and I need a third. Does the {item} go in between?
+= (3 across|clicks into|back clicks)
+*
+- which cars <it fits|they fit>
+> The page doesn't list cars. The width is what you need, and I can get it for you.
+
+@ Strollers & Car Seats ; str/has
+? What does the {item} have, like a canopy or cup holders?
+? t|{item} features
+? f|Which features does the {item} offer?
+? e|What has the {item}?
+? c|I'll take the one that holds coffee. What's on the {item}?
+= (canopy|cup holders|pockets|reclines|five-point|positions|harness|head heights)
+*
+
+@ Strollers & Car Seats ; str/ready
+? Does the {item} come ready to use?
+? t|{item} assembly
+? f|Is assembly required for the {item}?
+? e|I must build the {item}?
+= (assembly|without tools)
+*
+- assembly
+
+@ Strollers & Car Seats ; str/wash ; post
+? How do I get the fabric off the {item} to wash it?
+? t|{item} wash cover
+? f|How can the fabric of the {item} be removed for washing?
+? e|How I wash the fabric of the {item}?
+? c|There's a whole banana ground into the {item}. How does the cover come off?
+- taking the cover off
+> The page doesn't show it. The manual does, and with these I'd follow it to the letter, straps and all.
+
+:BK = Fiction | Nonfiction | Business & Careers
+@ BK ; book/about
+? What's {title} about?
+? t|{title} - what's it about
+? f|Could you tell me what {title} is about?
+? e|What is the topic of {title}?
+? c|{friend} keeps talking about {title} and I nod like I've read it. What is it about?
+= genre: (?P<x>.+)
+> It's filed under {x}. The page doesn't tell more of it than that.
+> {x}, that's the shelf it's on. I haven't read it myself.
+> w|I can tell you it's {x}, but I haven't read that one, so I won't pretend.
+> s|It is listed under {x}. The page gives no summary.
+> f|It is listed under {x}. There is no summary on the page.
+
+@ BK ; book/type
+? How small is the print in {title}?
+? t|{title} font size?
+? f|What is the size of the type in {title}?
+? e|The letters in {title} are small?
+? c|I read in bed with one eye. What's the print like in {title}?
+= (small type|small print|large print|generous type|pt\b|large format)
+*
+- the size of the print
+
+@ BK ; book/pages
+? How long is {title}?
+? t|{title} pages?
+? f|How many pages does {title} have?
+? e|How many pages has {title}?
+? c|I've got one long flight and a short attention span. How long is {title}?
+= (?P<n>[\d,]+) (thick board )?pages
+> {n} pages.
+> It's {n} pages.
+> b|{n}.
+> s|The book has {n} pages.
+> f|It has {n} pages.
+= pages: (?P<n>\d+)
+> {n} pages.
+> It's {n} pages long.
+> s|The book has {n} pages.
+> f|It has {n} pages.
+
+@ BK ; book/cover
+? Is {title} a hardcover?
+? t|{title} hardcover or paperback
+? f|In which binding is {title} supplied?
+? e|{title} is with hard cover or soft?
+? c|My paperbacks look like they've been through a war. Does {title} come in hardcover?
+= (?P<x>format: (hardcover|paperback|board book|spiral-bound|mass market paperback|large print paperback))
+*
+
+@ Fiction ; fic/series
+? Is {title} part of a series?
+? t|{title} standalone?
+? f|Is {title} part of a series?
+? e|{title} is one book or a series?
+? c|I always end up starting with book four. Is {title} a first one?
+= (series|stand-alone|books 1-3|same author)
+*
+- a series
+
+@ Fiction ; fic/age
+? Is {title} okay for a twelve-year-old?
+? t|{title} what age
+? f|For which readers is {title} suitable?
+? e|{title} is for which age?
+? c|It's for my {relative}'s kid, who reads everything, including my mail. What age is {title} for?
+= (ages \d|from birth|mature content|age_range)
+*
+- the age
+
+@ Fiction | Nonfiction | Business & Careers ; book/gift
+? Is {title} a nice one to give? What does it look like?
+? t|{title} gift?
+? f|Is {title} suitable as a present?
+? e|{title} is a nice present?
+? c|It's for my {relative}, who has read everything. What's special about {title}?
+= (color plates|jacket|printed edges|slipcase|ribbon|photos|maps|charts|line drawings|drawings|practice cards|reading group)
+*
+- the look of it
+
+@ Nonfiction | Business & Careers ; non/hard
+? Do I need to know anything before I read {title}?
+? t|{title} for beginners?
+? f|Is {title} suitable for beginners?
+? e|{title} is good for a beginner?
+? c|I failed the same subject twice in school. Can a person like me read {title}?
+= (plain|glossary|checklists|step photos|templates|safety first|worksheets|short chapters|dense tables|one page a day)
+*
+- how hard <it is|they are> to follow
+
+@ Nonfiction | Business & Careers ; non/edition
+? Is {title} the newest edition?
+? t|{title} latest edition?
+? f|Is {title} the current edition?
+? e|{title} is the last edition?
+? c|My class starts {weekday} and the professor is strict about editions. Which one is {title}?
+= (edition)
+*
+- the edition
+
+@ Nonfiction | Business & Careers ; non/recipes
+? Are there pictures in {title}?
+? t|{title} pictures?
+? f|Does {title} contain illustrations?
+? e|{title} has pictures?
+? c|I need to see what it's supposed to look like. Any pictures in {title}?
+= (photos|drawings|maps|charts|cards|tables)
+*
+- pictures
+
+@ BK ; book/next ; post
+? I just finished {title}. What do I read after that?
+? t|finished {title}, what's next
+? f|I have finished {title}. Is there a sequel?
+? e|I finished {title}. There is a second book?
+? c|It's two in the morning, {title} is over and I'm mad about it. Is there more?
+= (first of a series|third in the series|same author|books 1-3)
+> There's this on the page: "{detail}". Search the author's name on our site and you'll see what we have.
+*
+- another one
+> Nothing on the page about a next one. Search the author's name on our site, that shows everything we carry.
+
+@ BK ; book/damaged ; post
+? {title} came with a bent corner. Do I have to live with that?
+? t|{title} bent corner
+? f|My copy of {title} arrived with a bent corner. What can be done?
+? e|{title} came with a bent corner. It is normal?
+? c|I got {title} today and it looks like somebody read it on a roller coaster. What can you do?
+> You don't. Send me a photo and I'll set up a replacement.
+> No, books should come flat. Take a picture of the corner and we'll sort it out.
+> w|Oh no. Send me a quick photo and you'll get one with all its corners.
+> s|We are sorry. Please send a photo and we will arrange a replacement.
+> f|Please accept our apologies. If you send a photograph, a replacement can be arranged.
+
+@ Crafts & Art Supplies ; craft/begin
+? Can a beginner use the {item}?
+? t|{item} for beginners?
+? f|Is the {item} suitable for beginners?
+? e|I am beginner. The {item} is good for me?
+? c|My last project is still in a bag from 2017. Is the {item} easy to get into?
+= (video lessons|automatic|tools? included|numbered areas|tweezers|threader|clear ruler|designs in)
+*
+- the level
+> The page doesn't say who it's for. There's no harm in starting small.
+
+@ Crafts & Art Supplies ; craft/much
+? How much do you get with the {item}?
+? t|{item} how many
+? f|What quantity does the {item} contain?
+? e|How much is in the {item}?
+? c|I always run out one inch before the end. How much is in the {item}?
+= (skeins|tubes|half pans|pieces|sheets|sticks|colors|12 in the pack|hoops)
+*
+
+@ Crafts & Art Supplies ; craft/size
+? How big <is> the {item}?
+? t|{item} size
+? f|What are the dimensions of the {item}?
+? e|How big is the {item}?
+? c|My craft table is also where we eat. How big is the {item}?
+= (\d+ x \d+|\d+ (to \d+ )?in\b|mm\b)
+*
+- the measurements
+
+@ Crafts & Art Supplies ; craft/made
+? What <is> the {item} made of?
+? t|{item} material
+? f|Of what material <is> the {item}?
+? e|From which material is the {item}?
+? c|I'm picky about what goes through my fingers for forty hours. What <is> the {item} made of?
+= (merino|acrylic|cotton|beech|synthetic|linen canvas|water based|resin|65 lb|bamboo)
+*
+- the material
+
+@ Crafts & Art Supplies ; craft/wash ; both
+fit: yarn|fabric|paint|canvas|thread
+? What happens when you wash something made with the {item}?
+? t|{item} washable?
+? f|How should pieces made with the {item} be washed?
+? e|After I make something with the {item}, I can wash it?
+? post|I made a blanket with the {item} and now {friend}'s baby has christened it. How do I wash that?
+= (hand wash|machine washable|prewashed|water based)
+*
+- washing
+
+@ Crafts & Art Supplies ; craft/need
+? What else do I need with the {item}?
+? t|{item} anything extra needed
+? f|What further materials are required for the {item}?
+? e|What I need more for the {item}?
+? c|There's always one thing missing and the store's always closed. What do I need besides the {item}?
+= (included|not included|needles|account required|travel brush|3 brushes|sticks|hook|spray)
+*
+- extras
+
+@ Crafts & Art Supplies ; craft/stuck ; post
+fit: machine|kit|set|glue|easel|numbers
+? I'm stuck with the {item} on the first evening. Is there a guide somewhere?
+? t|{item} instructions?
+? f|Is there a guide for the {item}? I am having difficulty at the start.
+? e|I don't understand the beginning with the {item}. There is a guide?
+? c|The {item} and I had words tonight. Is there a video or something?
+= (video lessons|numbered|threader|assembly)
+*
+- a guide
+> The page doesn't mention one. Look under the tray in the box, that's where they hide the leaflet.
+
+@ Games & Puzzles ; gp/players
+fit: game|cards|domino|chess|checkers|trivia|campaign
+? How many people can play the {item}?
+? t|{item} how many players
+? f|For how many players is the {item}?
+? e|How many persons can play the {item}?
+? c|There's two of us most nights and nine at Thanksgiving. How many does the {item} take?
+?? How many can play?
+= (players)
+*
+- the number of players
+
+@ Games & Puzzles ; gp/long
+? How long does the {item} take?
+? t|{item} how long
+? f|How long does the {item} take?
+? e|How much time for one {item}?
+? c|We've got an hour between dinner and somebody crying. How long does the {item} take?
+= (minutes|hours)
+*
+- how long it takes
+
+@ Games & Puzzles ; gp/age
+? What age do you need to be for the {item}?
+? t|{item} age
+? f|For which age is the {item} recommended?
+? e|For which age is the {item}?
+? c|There'd be an eight-year-old and an eighty-year-old at the table. Does the {item} work for that?
+= (age_range|from \d+ years|from 1\d)
+*
+- the age
+
+@ Games & Puzzles ; gp/size
+? How big is the {item} on the table?
+? t|{item} size
+? f|What size is the {item}?
+? e|How big is the {item}?
+? c|I've got a card table with one short leg. How big does the {item} get?
+= (\d+ x \d+|\d+ in\b|holds up to|spiral)
+*
+- the size
+
+@ Games & Puzzles ; gp/pieces
+? What's in the box of the {item}?
+? t|{item} how many pieces
+? f|What does the {item} contain?
+? e|How many pieces has the {item}?
+? c|The last one came with 999 pieces, and yes, I counted. What's in the {item}?
+= (pieces|cards|tiles|puzzles|grids|questions|decks|parts|poster)
+*
+
+@ Games & Puzzles ; gp/hard
+? How hard is the {item}?
+? t|{item} difficulty
+? f|How difficult is the {item}?
+? e|The {item} is difficult?
+? c|My {relative} gives up fast and flips tables. How hard is the {item}?
+= (easy to|similar pieces|rules in|rules rewritten|tiny parts|solutions|answers at|gluing|rules for)
+*
+- how hard it is
+
+@ Games & Puzzles ; gp/miss ; post
+? There's a piece missing from the {item}. What now?
+fit: game|jigsaw|chess|domino|kit|set|checkers
+? t|{item} missing piece
+? f|One piece of the {item} is missing. What can be done?
+? e|One piece of the {item} is not in the box. What I do?
+? c|Three weeks of evenings, and the {item} has a hole in it, right in the middle. I checked the dog. Now what?
+> That hurts. Check the bag seams and the box flaps once more, and if it's not there, I'll send you another one.
+> If it was missing from the start, that's on us. Tell me and I'll replace the whole thing.
+> w|Oh no, right at the end! Look in the folds of the box, they hide there. If not, we'll replace it.
+> s|We are sorry. If the piece is not in the packaging, we will replace the item.
+> f|I am sorry to hear it. If the piece is not in the packaging, we shall replace the item.
+
+@ Musical Instruments ; mus/begin
+? Is the {item} okay for somebody who's just starting?
+fit: guitar|ukulele|piano|keyboard|tuner|microphone
+? t|{item} for beginner?
+? f|Is the {item} suitable for a beginner?
+? e|I start to learn. The {item} is good?
+? c|My {relative} is sixty-eight and has decided he's a musician now. Is the {item} a fair start?
+< Has he, or have you, played anything before?
+< Would there be lessons, or teaching yourself?
+< s|May I ask whether lessons are planned?
+< f|May I ask whether there will be a teacher?
+<< self Teaching ourselves, with videos.
+<< self t|no lessons, youtube
+<< self f|No lessons. It would be self-taught.
+<< self e|Alone, with videos.
+<< teach There's a teacher on {street}, {weekday}s at four.
+<< teach t|yes, lessons
+<< teach f|Yes, lessons have been arranged.
+<< teach e|Yes, with a teacher.
+= (gig bag|headphone jack|nylon strings|clips|stand and stool|no drivers|full size)
+>self> Then the less you need to buy on top, the better. It says "{detail}".
+>self> Plenty of people start that way. For what it is, the page says "{detail}".
+>self> s|Thank you. The listing states "{detail}". It does not name a level.
+>self> f|I see. The listing mentions "{detail}". It does not name a level.
+>teach> I'd ask the teacher before you order, they all have opinions. Tell them it's this: "{detail}".
+>teach> Then check with the teacher first, honestly. What I can give you is "{detail}".
+>teach> s|I would recommend asking the teacher as well. The listing states "{detail}".
+>teach> f|The teacher's advice would be worth having. The listing says "{detail}".
+
+@ Musical Instruments ; mus/size
+? How big is the {item}?
+? t|{item} dimensions
+? f|What are the dimensions of the {item}?
+? e|How big is the {item}?
+? c|It would live behind the couch, sorry to say. How big is the {item}?
+= (\d+(\.\d)? in\b|weighs)
+*
+- the measurements
+
+@ Musical Instruments ; mus/box
+? What comes with the {item}?
+? t|{item} what's included
+? f|What is supplied with the {item}?
+? e|What is in the box with the {item}?
+? c|If I need to buy one more thing on top, I'd like to know now. What comes with the {item}?
+= (gig bag|hard case|sold separately|stand and stool|three sets|boom arm|tuner)
+*
+- what's included
+
+@ Musical Instruments ; mus/quiet
+fit: piano|keyboard|microphone|tuner
+? Can you use headphones with the {item}?
+? t|{item} headphones?
+? f|Can the {item} be used with headphones?
+? e|I can play the {item} with headphones?
+? c|{neighbor} bangs on the wall if I sneeze. Can the {item} be played quietly?
+= (headphone|mute|loud rooms)
+*
+
+@ Musical Instruments ; mus/strings
+fit: guitar|ukulele|strings
+? What strings are on the {item}?
+? t|{item} string gauge
+? f|What type of strings does the {item} have?
+? e|Which strings has the {item}?
+? c|My fingertips are soft as butter. What strings does the {item} have?
+= (steel strings|nylon strings|\.012|neck)
+*
+- the strings
+
+@ Musical Instruments ; mus/wood
+fit: guitar|ukulele|piano|keyboard
+? What wood is the {item}?
+? t|{item} solid top?
+? f|Of which wood is the {item} made?
+? e|From which wood is the {item}?
+= (spruce|mahogany)
+*
+- the wood
+
+@ Musical Instruments ; mus/tune ; post
+fit: guitar|ukulele|strings
+? The {item} won't stay in tune. I've had <it|them> three days.
+? t|{item} keeps going out of tune
+? f|The {item} <does> not stay in tune. Is this normal when new?
+? e|The {item} is always out of tune. It is broken?
+? c|I tune the {item}, I play one song, and it's gone again. Is it me?
+> New strings stretch for a week or so, that's normal. Tune, play, tune again. If it's still slipping after that, write to me.
+> It's not you. Fresh strings give at first, so keep tuning. If a peg turns on its own, that's something else, and then I want to know.
+> s|New strings stretch at first and need frequent tuning. If it continues after a week, please contact us.
+> f|New strings stretch for some days. If it persists beyond a week, please let us know.
+
+@ Office & Stationery ; off/size
+? How big <is> the {item}?
+? t|{item} size
+? f|What are the dimensions of the {item}?
+? e|How big is the {item}?
+? c|I've measured my corner office, it's a corner. How big <is> the {item}?
+= (\d+(\.\d)? (x \d+ )?in\b|A5|letter)
+*
+- the measurements
+
+@ Office & Stationery ; off/many
+? How many are in the {item}?
+fit: notebook|pens|markers|cards|paper|planner|set|journal
+? t|{item} how many
+? f|What quantity does the {item} contain?
+? e|How many are in one {item}?
+? c|People at work borrow pens and move away. How many come in the {item}?
+= (\d+ (pages|pens|cards|colors|sheets|pieces)|five reams|six colors|pack_size)
+*
+
+@ Office & Stationery ; off/build
+fit: chair|desk|cabinet|printer
+? How long does the {item} take to set up?
+? t|{item} assembly
+? f|Is assembly required for the {item}?
+? e|I must build the {item}?
+? c|I'll be doing this between two meetings. How bad is the {item} to put together?
+= (assembly|assembled|set up)
+*
+
+@ Office & Stationery ; off/load
+fit: chair|desk|cabinet
+? How much weight does the {item} hold?
+? t|{item} max load
+? f|What is the maximum load of the {item}?
+? e|How many pounds holds the {item}?
+? c|Two monitors, a printer and a cat that weighs like one. What does the {item} hold?
+= (holds|load)
+*
+- the maximum load
+
+@ Office & Stationery ; off/ink ; both
+fit: printer|pen\b|pens|markers|fountain
+no: (letter|bright|paper,)
+? What refills <does> the {item} take?
+? t|{item} ink refill
+? f|Which cartridges or refills <does> the {item} use?
+? e|Which ink I need for the {item}?
+? c|It's never the machine, it's the ink that gets you. What <does> the {item} use?
+? post|My {item} <is> running dry already. What do I buy for <it|them>?
+= (cartridges|refillable|converter|water based)
+*
+- refills
+
+@ Office & Stationery ; off/paper
+fit: notebook|planner|paper|journal|letter
+? What's the paper like in the {item}?
+? t|{item} lined or blank
+? f|What kind of paper <does> the {item} have?
+? e|The paper of the {item} is thick?
+? c|My pens bleed through everything. What's the paper like in the {item}?
+= (gsm|ruled|dotted|undated|bright|kraft|perforated|sheets)
+*
+- the paper
+
+@ Office & Stationery ; off/print
+fit: pen|marker
+? How thick do the {item} write?
+? t|{item} tip size
+? f|What line width do the {item} have?
+? e|The {item} write thin or thick?
+= (mm|fine|bold|tip)
+*
+
+@ Office & Stationery ; off/jam ; post
+fit: printer|chair|desk|cabinet
+? The {item} is up, but something's off. Is there a manual I can get online?
+? t|{item} manual pdf
+? f|Is the manual of the {item} available electronically?
+? e|I lost the book of the {item}. There is one online?
+? c|I threw out the manual of the {item} with the box, like a genius. Is there another one?
+- a manual online
+> There's none on the page, but I can ask the maker for a PDF and mail it to you.
+
+@ Bags & Luggage ; bag/wheels
+fit: suitcase|carry-on|spinner|luggage|duffel|roller
+? How do the wheels on the {item} hold up?
+? t|{item} wheels?
+? f|What wheels does the {item} have?
+? e|The {item} has good wheels?
+? c|There are cobblestones involved. What are the wheels on the {item} like?
+= (wheels)
+*
+- the wheels

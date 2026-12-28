@@ -249,7 +249,7 @@ _WHOLE = [(re.compile(a, re.IGNORECASE), b) for a, b in (
 def spell_out(text: str) -> str:
     """The same without contractions."""
     for pattern, whole in _WHOLE:
-        text = pattern.sub(whole, text)
+        text = pattern.sub(lambda m, w=whole: upper_first(m.expand(w)) if m[0][0].isupper() else m.expand(w), text)
     return text
 
 
@@ -638,9 +638,18 @@ class Bank:
             chosen = [(line, w) for line, w, fits in found if fits or not strict]
             if chosen:
                 if not strict:
+                    own = [(line, w) for line, w in chosen if line.voices is None or line.voices != _FOREIGN]
+                    if own or act in _SPARE:  # nobody turns into a beginner of English for one sentence
+                        chosen = own
+                    if not chosen:
+                        return None
                     self.bent[who, act, topics[0], setting.voice] += 1
                 return rng.choices([line for line, _ in chosen], cum_weights=list(accumulate(w for _, w in chosen)))[0]
         return None
+
+
+_FOREIGN = frozenset({"second_language"})
+_SPARE = {"ask_policy", "give_detail", "vent", "push_back"}  # what a customer can also leave unsaid
 
 
 # --- the name of a product in ordinary speech ---------------------------------------------------------------------------

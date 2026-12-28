@@ -18,7 +18,7 @@ from typing import Any
 
 import numpy as np
 
-from .goods import Kind, Product, judge
+from .goods import Kind, Product, doubts, judge
 from .seasons import GIFTS, Calendar, calendar_for, day_of
 from .types import Person
 
@@ -165,6 +165,11 @@ class Shelf:
     def verdict(self, i: int, size: str | None) -> tuple[frozenset[str], frozenset[str]]:
         """(kinds the product clashes with, kinds it is safe for), by its listing."""
         return judge(self.products[i].listing, size, self.kinds)
+
+    @cache  # noqa: B019
+    def unclear(self, i: int, size: str | None) -> frozenset[str]:
+        """Kinds for which it is open to debate whether the product is a bad buy."""
+        return doubts(self.products[i].listing, size, self.kinds)
 
     @cache  # noqa: B019
     def suits(self, size: str) -> np.ndarray:

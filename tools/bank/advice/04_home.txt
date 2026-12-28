@@ -1,0 +1,865 @@
+@ Bakeware ; bake/size
+? How big <is> the {item}?
+? t|{item} size?
+? f|What are the dimensions of the {item}?
+? e|How big is the {item}?
+? c|My oven was built for a dollhouse. How big <is> the {item}?
+= (\d+ in\b|fits a standard|up to 2 lb)
+*
+- the size
+
+@ Bakeware ; bake/wash ; both
+? Can the {item} go in the dishwasher?
+? t|{item} dishwasher ok?
+? f|<Is> the {item} dishwasher safe?
+? e|I can put the {item} in the dishwasher?
+? c|I have made a vow never to scrub again. Is the {item} okay in the dishwasher?
+? post|First cake's done and now I'm looking at the {item}. Sink or dishwasher?
+= (hand wash|dishwasher)
+*
+- the dishwasher
+
+@ Bakeware ; bake/oven
+fit: pans|sheet|dish|loaf
+? How hot can the {item} go?
+? t|{item} max oven temp
+? f|Up to what temperature is the {item} safe?
+? e|How hot can be the oven for the {item}?
+? c|I do bread at 475. Will the {item} take that?
+= (oven to|standard oven)
+*
+- the highest oven temperature
+
+@ Bakeware ; bake/power
+fit: mixer|scale
+? How strong is the {item}?
+? t|{item} watts?
+? f|What is the power of the {item}?
+? e|How strong is the motor of the {item}?
+? c|My {relative}'s bread dough has killed two mixers. What's in the {item}?
+= (\d+ W\b|up to 11|AAA)
+*
+
+@ Bakeware ; bake/made
+? What <is> the {item} made of?
+? t|{item} material?
+? f|Of what material <is> the {item} made?
+? e|From which material is the {item}?
+? c|I'm down to one pan that doesn't flake. What <is> the {item} made of?
+= (carbon steel|stoneware|rattan|stainless|silicone)
+*
+- the material
+
+@ Bakeware ; bake/set
+? What all is in the {item}?
+fit: set|kit|mixer
+? t|{item} what's included
+? f|Which parts belong to the {item}?
+? e|What is in the box of the {item}?
+? c|I'm starting from one cookie sheet and a dream. What do I get with the {item}?
+= (two sheets|hook|linen liner|stainless tips|7, 8|beaters)
+*
+- what's in the set
+
+@ Bakeware ; bake/loud
+fit: mixer
+? How loud <is> the {item}?
+? t|{item} loud?
+? f|How loud is the {item} in operation?
+? e|The {item} makes much noise?
+? c|I bake at 5 a.m. and {neighbor} is right behind that wall. How loud is the {item}?
+= (dB)
+*
+- the noise
+
+@ Bakeware ; bake/first ; post
+? The {item} got here today. Anything I should do before I use <it|them>?
+? t|{item} before first use?
+? f|Is any preparation needed before using the {item} for the first time?
+? e|The {item} arrived. Must I wash before I use?
+? c|I've got batter waiting and the {item} still has the sticker on. Do I need to do anything first?
+= (stiff at first|chips if|batteries|hand wash)
+*
+- the first use
+> The page doesn't say. A wash with warm soapy water and a good dry covers most of it.
+
+@ Bedding & Bath ; bed/fits
+fit: sheet|mattress|topper|duvet|comforter|bedding|pillow|blanket|towel|throw
+? What size <is> the {item} exactly?
+? t|{item} measurements?
+? f|What are the exact dimensions of the {item}?
+? e|How big is the {item}? For which bed?
+? c|My mattress is one of those tall ones that swallow sheets. What does the {item} fit?
+= (up to 16 in|\d+ x \d+|bed_size|12 in thick|standard 20|5 in and 4|queen)
+*
+- the measurements
+
+@ Bedding & Bath ; bed/feel
+? What <does> the {item} feel like?
+? t|{item} soft?
+? f|Could you describe how the {item} <feels>?
+? e|The {item} is soft?
+? c|I can't touch it through a screen, so tell me, what's the {item} like?
+? w|<Is> the {item} nice and soft, do you know?
+= (crisp|soft|brushed|slippery|medium|600|450|firm|rustles|lofty|waffle|breathes|breathable)
+> The page says "{detail}". I haven't slept on it, so that's all I'll claim.
+*
+- how <it feels|they feel>
+
+@ Bedding & Bath ; bed/warm
+fit: comforter|blanket|sheet|pillow|throw|duvet|bedding
+? <Is> the {item} for summer or winter?
+? t|{item} warm?
+? f|How warm <is> the {item}?
+? e|The {item} is for winter or summer?
+? c|We keep the bedroom at 64 and argue about it nightly. How warm is the {item}?
+= (warm|cool|winter|summer|heat settings|breath|dries fast)
+*
+- how warm <it is|they are>
+
+@ Bedding & Bath ; bed/wash ; both
+? Can the {item} go in the washing machine?
+? t|{item} machine washable?
+? f|How should the {item} be washed?
+? e|I can wash the {item} in the machine?
+? c|Between a dog and a toddler, everything here gets washed twice a week. Can the {item} take that?
+? post|I've got coffee on the new {item} already. Can <it|they> go in the machine?
+= (machine wash|washable|do not machine|zip-off|lint in)
+*
+- washing
+> The page skips it. The tag sewn into the seam has the instructions, and that's the one to trust.
+
+@ Bedding & Bath ; bed/made
+? What <is> the {item} filled with or made of?
+? t|{item} material?
+? f|Of what material <is> the {item} made?
+? e|From which material is the {item}?
+? c|"Luxury" isn't a material. What's the {item} really made of?
+= (cotton|polyester|linen|wool|goose|viscose|memory foam|buckwheat|glass beads|springs|gel layer)
+*
+
+@ Bedding & Bath ; bed/count
+fit: set|pack
+? What's in the {item}? How many pieces?
+? t|{item} how many pieces?
+? f|How many pieces does the {item} contain?
+? e|How many pieces are in the {item}?
+? c|The picture shows a whole pile, but pictures lie. What do I get with the {item}?
+= (pieces|shams|two bath|2-pack|set of)
+*
+
+@ Bedding & Bath ; bed/new ; post
+fit: mattress|topper|pillow|comforter|towel
+? The {item} came yesterday and <it|they> still <looks> flat. Is that normal?
+? t|{item} still flat, normal?
+? f|My {item} arrived yesterday and <has> not reached full height. Is this usual?
+? e|The {item} is still flat after one day. It is normal?
+? c|I unrolled the {item} last night and lay down next to it like it's a patient. How long till it's done?
+= (?P<x>.*(allow a day|off-gassing|lint in|rolled in one box).*)
+> That's in the details, yes: "{detail}". Give it the room and the time.
+*
+- how long that takes
+> The page gives no time. Shake it out, give it a day or two in a warm room, and if it's still flat, write to me.
+
+@ Coffee & Tea Equipment ; brew/size
+? How wide <is> the {item}?
+? t|{item} dimensions
+? f|What are the dimensions of the {item}?
+? e|How wide is the {item}?
+? c|There's one free spot between the toaster and the wall. How wide <is> the {item}?
+= (\d+(\.\d)? in wide|in deep)
+*
+- the measurements
+
+@ Coffee & Tea Equipment ; brew/holds
+? How much <does> the {item} hold?
+? t|{item} capacity?
+? f|What is the capacity of the {item}?
+? e|How many cups makes the {item}?
+? c|Two people, four cups each, no judgment. How much does the {item} hold?
+= (\d+(\.\d)? (oz|qt|L|cups?)\b)
+*
+- how much <it holds|they hold>
+
+@ Coffee & Tea Equipment ; brew/clean ; both
+? How do you clean the {item}?
+? t|{item} dishwasher?
+? f|How <is> the {item} to be cleaned?
+? e|How I clean the {item}?
+? c|If it can't go in the dishwasher it'll be ugly in a month. What about the {item}?
+? post|I've had the {item} for three weeks. Do I need to descale <it|them> already?
+= (hand wash|dishwasher|paper filters)
+*
+- cleaning
+> Not on the page. The manual in the box has a page on cleaning, that's the one to follow.
+
+@ Coffee & Tea Equipment ; brew/works
+fit: machine|dripper|coffee maker|pod|grinder|espresso
+? What kind of coffee <does> the {item} take?
+? t|{item} pods or ground?
+? f|Which type of coffee <does> the {item} use?
+? e|The {item} works with normal coffee?
+? c|I've got a cupboard full of beans from {friend}. Can I use them in the {item}?
+= (standard pods|paper filters|standard portafilter|\d+ settings)
+*
+- what coffee <it takes|they take>
+
+@ Coffee & Tea Equipment ; brew/stove
+fit: moka|kettle|teapot
+? What stoves <does> the {item} work on?
+? t|{item} which stove
+? f|On which types of stove can the {item} be used?
+? e|The {item} is good for which stove?
+= (induction|gas|stovetops|not for the stove|1,200 W)
+*
+
+@ Coffee & Tea Equipment ; brew/power
+fit: machine|grinder|coffee maker|gooseneck|espresso
+? How many watts <does> the {item} use?
+? t|{item} watts
+? f|What is the power consumption of the {item}?
+? e|How many watts has the {item}?
+? c|My kitchen has one outlet and everybody wants it. What does the {item} draw?
+= (\d+ W\b)
+*
+
+@ Coffee & Tea Equipment ; brew/hot
+fit: mug|carafe|coffee maker|teapot|kettle|cup
+? <Does> the {item} keep things hot?
+? t|{item} keeps hot how long
+? f|How long <does> the {item} keep a drink hot?
+? e|How long the coffee stays hot in the {item}?
+? c|I pour a coffee at seven and find it again at ten. How long does the {item} keep it hot?
+= (keeps hot|thermal)
+*
+- how long things stay hot
+
+@ Coffee & Tea Equipment ; brew/first ; post
+fit: machine|grinder|coffee maker|espresso|moka
+? The {item} is on the counter. Do I need to run anything through before the first cup?
+? t|{item} first use?
+? f|Must the {item} be rinsed before first use?
+? e|Before the first coffee, I must clean the {item}?
+? c|I haven't had coffee and I'm holding the manual for the {item} upside down. What do I do first?
+- the first cup
+> Not on the page. The usual thing is a round or two with plain water, and the manual says how many.
+
+@ Cookware ; cook/stove
+no: (knife|containers|utensil|cutting board)
+? What stoves <does> the {item} work on?
+? t|{item} which stovetops?
+? f|For which types of stove <is> the {item} suitable?
+? e|The {item} is good for which stove?
+? c|There's a stove here, a stove at my {relative}'s and a camp burner. What <does> the {item} work on?
+?? And what stoves is that okay for?
+= (?P<x>.*(not for induction|will not heat|gas, electric coil|for gas and electric|gas and electric coil).*)
+> Not all of them. "{detail}".
+*
+= (?P<x>.*(induction|every stovetop|all stovetops).*)
+> All the usual ones. "{detail}".
+*
+- which stoves
+
+@ Cookware ; cook/dish ; both
+? Can the {item} go in the dishwasher?
+? t|{item} dishwasher safe?
+? f|<Is> the {item} dishwasher safe?
+? e|I can put the {item} in the dishwasher?
+? c|My {relative} puts everything in the dishwasher, wood spoons, cast iron, all of it. Would the {item} survive her?
+? post|I used the {item} for the first time tonight. Dishwasher or by hand?
+? b|Dishwasher safe or not, the {item}?
+= (dishwasher safe)
+> Yes, <it's|they're> dishwasher safe.
+> Yes, in it goes. "Dishwasher safe", says the page.
+> b|Yes.
+> s|Yes, the listing states that <it is|they are> dishwasher safe.
+> f|<It is|They are>, according to the listing.
+= (?P<x>.*(hand wash|preseasoned|seasoning).*)
+> By hand. The page says "{detail}".
+*n
+- the dishwasher
+> Doesn't say. Until I know, I'd do it by hand.
+
+@ Cookware ; cook/weight
+no: (utensil|containers|cutting board|knife)
+? How heavy <is> the {item}?
+? t|{item} weight?
+? f|What <does> the {item} weigh?
+? e|<Is> the {item} heavy?
+? c|I like to toss things in the pan like the TV people. How heavy <is> the {item}?
+= (weighs|heavy|light\b)
+*
+- the weight
+
+@ Cookware ; cook/oven
+no: (utensil|cutting board|knife)
+? Can I put the {item} in the oven?
+? t|{item} oven safe?
+? f|<Is> the {item} oven safe, and up to what temperature?
+? e|I can use the {item} in the oven?
+? c|I start things on the stove and forget them in the oven. Can the {item} do both?
+= (oven safe|heat safe|microwave safe)
+*
+- the oven
+
+@ Cookware ; cook/coat
+fit: pan|skillet|cookware|wok|griddle|pots|dutch
+? <Does> food stick to the {item}?
+? t|{item} nonstick?
+? f|Which coating <does> the {item} have?
+? e|The eggs stick on the {item}?
+? c|I judge every pan by one fried egg. How would the {item} do?
+= (nonstick|ceramic coating|preseasoned|needs seasoning|enameled|tri-ply|stainless layers|tin lining)
+> No promises about your eggs, but it says "{detail}".
+*
+- a coating
+
+@ Cookware ; cook/set
+fit: set|pieces|containers|block
+? What's in the {item}, piece by piece?
+? t|{item} what's included
+? f|Which pieces does the {item} include?
+? e|How many pots are in the {item}?
+? c|Whenever they say "pieces" they count the lids. Is that the case with the {item}?
+= (pieces|containers|8, 10 and 12|lids)
+*
+
+@ Cookware ; cook/grip
+fit: pan|skillet|knife|saucepan|wok|pot
+? Does the handle of the {item} get hot?
+? t|{item} handle material?
+? f|Of what is the handle of the {item} made?
+? e|The handle of the {item} is hot when I cook?
+? c|I've burned the same hand on the same pan for years. What's the handle on the {item} like?
+= (handle|grip)
+*
+- the handle
+
+@ Cookware ; cook/stain ; post
+no: (knife|containers|utensil|cutting board|block)
+? I've used the {item} twice and there's a brown film on <it|them>. How do I get that off?
+? t|{item} brown stains
+? f|After two uses the {item} <shows|show> a brown film. How can it be removed?
+? e|After I cook, the {item} has brown spots. How I clean?
+? c|I burned rice in the new {item}. Badly. Is there a way back?
+= (polish now and then|hand wash|preseasoned|needs seasoning|chips if)
+*
+- stains
+> The page doesn't go there. Warm water, a while to soak, and a soft sponge, nothing that scratches.
+
+@ Cookware ; cook/sharp ; post
+fit: knife|block
+? How do I keep the {item} sharp? I've had <it|them> a month.
+? t|sharpen {item}?
+? f|How should the {item} be sharpened?
+? e|How I make the {item} sharp again?
+? c|{relative} cut a pizza with my new {item}, on a plate. Do I need to do anything?
+= (hand wash|58 HRC|forged)
+*
+- sharpening
+
+@ Decor & Lighting ; dec/size
+? How big <is> the {item}?
+? t|{item} size?
+? f|What are the exact measurements of the {item}?
+? e|How big is the {item}?
+? c|I hold up pieces of cardboard and squint, that's my method. What are the measurements of the {item}?
+= (\d+ x \d+|\d+ in\b|sq ft|\d+ x \d+ ft)
+*
+- the measurements
+
+@ Decor & Lighting ; dec/hang
+fit: prints|mirror|shelves|rod|frame|wallpaper|lamp
+? How does the {item} go up?
+? t|{item} hardware included?
+? f|How is the {item} mounted, and are fittings included?
+? e|What I need to hang the {item}?
+? c|I've hung exactly one picture in my life and it fell. What does the {item} need?
+= (hooks|screws|peel and stick|hangs|assembly|foot switch)
+*
+- hanging
+
+@ Decor & Lighting ; dec/light
+fit: lamp
+? How bright is the {item}?
+? t|{item} dimmable?
+? f|Can the brightness of the {item} be adjusted?
+? e|The {item} makes much light?
+? c|I want a cozy corner, not an operating room. Can you turn the {item} down?
+= (brightness|dimmer|8 W)
+*
+- the brightness
+
+@ Decor & Lighting ; dec/smell
+fit: candle
+? How strong does the {item} smell?
+? t|{item} scent
+? f|How intense is the scent of the {item}?
+? e|The {item} smells strong?
+? w|What's the {item} smell like? I love a good candle.
+= (fragrance|scent)
+*
+
+@ Decor & Lighting ; dec/made
+? What's the {item} made of?
+
+? t|{item} material
+? f|Of what material <is> the {item} made?
+? e|From which material is the {item}?
+? c|Is it real or does it just photograph well? The {item}, I mean.
+= (polyester|wool|vinyl|plexiglass|pine|marble|steel|soy|real glass|LED)
+*
+- the material
+
+@ Decor & Lighting ; dec/clean ; both
+? How do I clean the {item}?
+? t|{item} washable?
+? f|How should the {item} be cleaned?
+? e|How I clean the {item}?
+? post|There's red wine on the {item}. Don't ask. What do I do?
+? c|I have a dog who thinks everything new is his. How do you clean the {item}?
+= (machine washable|sheds|comes off without|hidden zipper)
+*
+- cleaning
+> Nothing on the page. Dab, don't rub, and try a corner nobody sees first.
+
+@ Decor & Lighting ; dec/rent ; post
+fit: wallpaper|shelves|rod|mirror|prints|rug|lamp|frame
+? The {item} is here. Is there a trick to getting it straight?
+? t|{item} tips to put up?
+? f|I have received the {item}. Is there any advice on fitting it?
+? e|The {item} is here. How I put it straight?
+? c|{friend} is holding one end of the {item} and I'm holding the phone. What do we do first?
+= (smooth walls|included|pad sold|two screws|six screws|hooks|assembly)
+*
+- fitting <it|them>
+
+@ Furniture ; furn/size
+? How big is the {item} exactly?
+? t|{item} dimensions
+? f|What are the exact dimensions of the {item}?
+? e|How big is the {item}, in inches?
+? c|I've got blue tape on the floor where the {item} would go. Give me the real numbers?
+? b|Width of the {item}?
+?? How wide is it?
+= (\d+(\.\d)? (x|in wide|in tall|in high)|in deep)
+*
+- the measurements
+
+@ Furniture ; furn/build
+? How long <does> the {item} take to put together?
+? t|{item} assembly?
+? f|Does the {item} require assembly?
+? e|I must build the {item} myself?
+? c|{relative} still brings up the bookcase of 2015. How much building is there with the {item}?
+? w|Is the {item} hard to put together, do you think?
+= (assembly|assembled|screw on|slides on|no tools|ready to use|legs)
+*
+- assembly
+
+@ Furniture ; furn/boxes
+? How does the {item} come, in one box or several?
+? t|{item} how many boxes
+? f|How is the {item} delivered, in how many boxes?
+? e|The {item} comes in how many boxes?
+? c|I need to know how many favors to call in. How does the {item} arrive?
+= (box|one piece|crate|assembled)
+*
+- the boxes
+
+@ Furniture ; furn/weight
+? How heavy is the {item}?
+? t|{item} weight
+? f|What does the {item} weigh?
+? e|How heavy is the {item}? One person can carry?
+? c|It'd be me and {neighbor}, who's seventy. How heavy is the {item}?
+= weighs (?P<x>\d+) lb
+> {x} pounds.
+> It weighs {x} pounds. I'd get a second pair of hands for anything over fifty.
+> s|The listed weight is {x} pounds.
+> f|It weighs {x} pounds.
+- the weight
+
+@ Furniture ; furn/made
+? What's the {item} made of, is that real wood?
+? t|{item} solid wood?
+? f|Of what materials is the {item} made?
+? e|The {item} is from real wood?
+? c|I've owned enough "wood" that turned out to be a printed sticker. What's the {item} made of?
+= (?P<x>.*(engineered wood|veneer).*)
+> Not solid. "{detail}".
+*
+= (?P<x>.*(solid|leather|polyester|steel|velvet|cotton|vinyl|plywood).*)
+*
+- the material
+
+@ Furniture ; furn/seat
+fit: sofa|chair|loveseat|recliner|bench|chaise|futon|sectional|ottoman
+? Is the {item} firm or soft to sit on?
+? t|{item} firm or soft
+? f|How firm is the seat of the {item}?
+? e|The {item} is hard or soft?
+? c|I sink into everything and then need a crane. How's the {item} to sit on?
+= (firm|seat \d)
+*
+- how firm the seat is
+
+@ Furniture ; furn/load
+? How much weight does the {item} hold?
+? t|{item} max weight
+? f|What load can the {item} bear?
+? e|How many pounds holds the {item}?
+? c|We're not a small family and everyone sits on everything. What does the {item} hold?
+= (load|holds)
+*
+- the maximum weight
+
+@ Furniture ; furn/clean ; post
+? How do I clean the {item}? We've had it for a month.
+? t|clean {item}
+? f|How should the {item} be cared for?
+? e|How I clean the {item}?
+? c|{friend} put a hot mug straight on the new {item}. There's a ring. Any ideas?
+- cleaning
+> The page doesn't say. A soft dry cloth first, then try anything wetter where nobody looks.
+
+@ Furniture ; furn/wobble ; post
+? I put the {item} together and it wobbles. What did I miss?
+if: assembly required|screw on|legs
+? t|{item} wobbles
+? f|I have assembled the {item}, and it is not stable. What may be the cause?
+? e|I built the {item} but it moves. What is wrong?
+? c|The {item} is up, it's gorgeous, and it dances every time someone walks by. What now?
+> Go around once more and loosen everything a little, let it settle on the floor, then tighten. If it still rocks, send me a picture.
+> Usually one bolt went tight before the others were in. Loosen all, stand it level, tighten crosswise. If that doesn't do it, write back.
+> w|Don't take it apart yet! Loosen the bolts half a turn, press it down flat, and tighten them again. If it still moves, we'll look at it together.
+> s|Please loosen all bolts slightly, place it on a level floor and tighten them again. If it remains unstable, please contact us.
+> f|I would loosen all bolts slightly, set it on level ground and tighten them evenly. If it remains unstable, please send a photo.
+
+@ Kitchen Appliances ; app/size
+? How big is the {item}?
+? t|{item} dimensions
+? f|What are the dimensions of the {item}?
+? e|How big is the {item}?
+? c|Everything I buy ends up living on top of the fridge. How big is the {item}?
+= (\d+(\.\d)? in (wide|deep|tall)|\d+ x \d+)
+*
+- the measurements
+
+@ Kitchen Appliances ; app/loud
+? How loud is the {item}?
+? t|{item} noise?
+? f|How loud is the {item} in operation?
+? e|The {item} makes much noise?
+? c|My kitchen is also my living room and my office. How loud is the {item}?
+= (dB)
+*
+- the noise
+
+@ Kitchen Appliances ; app/feeds
+? How many people does the {item} do for?
+? t|{item} capacity
+? f|What is the capacity of the {item}?
+? e|For how many persons is the {item}?
+? c|There are two of us, until {weekday}, when there are eight. How much fits in the {item}?
+< How many are you on a normal day?
+< Is that mostly for the two of you, or do you want it to cover the big day too?
+< s|May I ask for how many people you usually cook?
+< f|For how many people do you usually cook?
+<< few Two, on most days.
+<< few t|2
+<< few f|Usually two of us.
+<< few e|We are two persons.
+<< many Five, and they eat like wolves.
+<< many t|5, sometimes 6
+<< many f|Generally five or six.
+<< many e|We are five.
+= capacity: (?P<x>.+)
+>few> It holds {x}. For two that's usually more room than you need.
+>few> {x}. I can't cook for you, but for two people I'd call that plenty to compare with what you have now.
+>few> s|It holds {x}. For two people, please compare this with the pot you use now.
+>few> f|The capacity is {x}. For two, you may compare that with what you use at present.
+>many> It holds {x}. For five, picture that next to the pot you use now, you may end up doing two rounds.
+>many> {x}. With that crowd I'd fill a pot with that much water and look at it.
+>many> s|It holds {x}. For five people you may need more than one batch.
+>many> f|The capacity is {x}. For five, a second batch may be needed.
+- the capacity
+
+@ Kitchen Appliances ; app/watts
+? How many watts does the {item} draw?
+? t|{item} watts
+? f|What is the power consumption of the {item}?
+? e|How many watts has the {item}?
+? c|If I run the microwave and the hair dryer, it's candles for everybody. What does the {item} pull?
+= (\d+ W\b)
+*
+- the wattage
+
+@ Kitchen Appliances ; app/clean ; both
+? What parts of the {item} go in the dishwasher?
+? t|{item} dishwasher parts
+? f|Which parts of the {item} are dishwasher safe?
+? e|The {item} is easy to clean?
+? post|I love the {item}, I hate cleaning it. What can go in the dishwasher?
+? c|If it takes longer to clean than to use, I won't use it. How's the {item}?
+= (dishwasher|lifts out|self-cleaning|nonstick|stainless inner)
+*
+- cleaning
+
+@ Kitchen Appliances ; app/use
+? How do you work the {item}, dials or a screen?
+? t|{item} buttons or dial?
+? f|How is the {item} operated?
+? e|The {item} is easy to use?
+? c|{relative} would use it too, and she doesn't do menus. How do you run the {item}?
+= (dial|switch|presets|lever|push down|hold the button|programs|browning|hands-free|lid turns|pulse)
+*
+- the controls
+
+@ Kitchen Appliances ; app/smell ; post
+? The {item} smells like plastic. First time I turned it on. Is that okay?
+? t|{item} smells new, normal?
+? f|On first use the {item} gave off a smell of plastic. Is that to be expected?
+? e|My new {item} smells when it is hot. It is normal?
+? c|I turned on the {item} and the smoke detector had an opinion. Normal?
+- a smell on first use
+> The page doesn't mention it. Run it empty once with a window open. If it still smells after two or three times, tell me.
+> Not listed. A light smell the first time is one thing, smoke is another. If it smokes, unplug it and write to me.
+
+@ Kitchen Appliances ; app/recipes ; post
+? Is there a booklet with times for the {item}? I'm guessing at everything.
+? t|{item} manual?
+? f|Is there a guide with cooking times for the {item}?
+? e|There is a book with recipes for the {item}?
+? c|I've now made the same dish three ways in the {item}, raw, charred and sad. Is there a chart somewhere?
+- a recipe booklet
+> The page doesn't list one. There should be a manual in the box, often stuck under the cardboard.
+
+@ Party & Seasonal ; party/size
+? How big <is> the {item}?
+? t|{item} size
+? f|What are the measurements of the {item}?
+? e|How big is the {item}?
+? c|I'm decorating a porch the size of a stamp. How big <is> the {item}?
+= (\d+(\.\d)? (ft|in|gal)\b)
+*
+- the measurements
+
+@ Party & Seasonal ; party/count
+? How many people or tables <does> the {item} cover?
+fit: dinnerware|garland|ornament|diya|dispenser
+? t|{item} how many
+? f|How many pieces does the {item} contain?
+? e|How many are in the {item}?
+= (serves|pieces|1\.5 gal|set of)
+*
+
+@ Party & Seasonal ; party/power
+fit: lights|tree|lantern|karaoke
+? <Does> the {item} need an outlet?
+? t|{item} batteries or plug
+? f|How <is> the {item} powered?
+? e|The {item} works with batteries?
+? c|The nearest outlet is behind {neighbor}'s fence. What does the {item} run on?
+= (batteries|15 W|LEDs|60 W|no outlet)
+*
+- the power
+
+@ Party & Seasonal ; party/break
+? <Is> the {item} fragile?
+? t|{item} breakable?
+? f|<Is> the {item} breakable?
+? e|The {item} can break easy?
+? c|Our cat has views on decorations. How breakable is the {item}?
+= (break|shatterproof|fragile|glass|solid brass|plastic|metal lanterns)
+*
+- how fragile <it is|they are>
+
+@ Party & Seasonal ; party/extra
+? Is there anything I have to buy extra for the {item}?
+? t|{item} everything included?
+? f|Is anything further needed for the {item}?
+? e|What I must buy more for the {item}?
+? c|Nothing's open on the day itself, so what's missing from the {item}?
+= (not included|already tied|standard candles|tealights fit|three sections|carry|its bag|phone or tablet)
+*
+- extras
+
+@ Party & Seasonal ; party/outside
+? Can the {item} stay outside?
+? t|{item} outdoor ok
+? f|<Is> the {item} suitable for outdoor use?
+? e|I can put the {item} outside?
+? c|We get wind off the lake like you wouldn't believe. Can the {item} live outdoors?
+= (weatherproof|outdoor)
+*
+- outdoor use
+
+@ Party & Seasonal ; party/store ; post
+? The party's over. How do I store the {item} till next year?
+? t|storing {item}?
+? f|How should the {item} be stored until next year?
+? e|How I keep the {item} for the next year?
+? c|I'm standing in the attic with the {item}. Any wise words?
+= (packed in foam|rolls into|three sections|polish now)
+*
+- storing <it|them>
+> The page doesn't say. Dry and cool, in the box it came in if you still have it.
+
+@ Storage & Laundry ; sto/size
+? How big <is> the {item}?
+? t|{item} dimensions
+? f|What are the dimensions of the {item}?
+? e|How big is the {item}?
+? c|My closet door only opens halfway. How big <is> the {item}?
+= (\d+(\.\d)? in\b|\d+ x \d+|90 L|140 L)
+*
+- the measurements
+
+@ Storage & Laundry ; sto/holds
+? How much <does> the {item} hold?
+? t|{item} max weight
+? f|What load can the {item} carry?
+? e|How much holds the {item}?
+? c|I own too many coats, that's the whole problem. How much does the {item} take?
+= (holds|capacity|pockets|three polyester bags|hooks)
+*
+- how much <it holds|they hold>
+
+@ Storage & Laundry ; sto/build
+? <Does> the {item} need putting together?
+? t|{item} assembly?
+? f|<Does> the {item} require assembly?
+? e|I must build the {item}?
+? c|I'm all out of patience and hex keys. Do I have to build the {item}?
+= (assembl|studs|stands on its own)
+*
+- assembly
+
+@ Storage & Laundry ; sto/fold
+? <Does> the {item} fold away?
+? t|{item} foldable
+? f|Can the {item} be folded for storage?
+? e|I can fold the {item}?
+? c|If it can't disappear when {relative} visits, I can't have it. Does the {item} fold?
+= (folds|nesting|stands on its own)
+*
+- folding <it|them>
+
+@ Storage & Laundry ; sto/made
+? What <is> the {item} made of?
+? t|{item} material
+? f|Of what material <is> the {item} made?
+? e|From which material is the {item}?
+? c|The last one bent under three towels. What's the {item} made of?
+= (polyester|velvet|seagrass|steel|oak|engineered wood|mesh|plastic)
+*
+- the material
+
+@ Storage & Laundry ; sto/look
+? Can you see what's inside the {item}?
+fit: bags|baskets|caddy|hamper
+? t|{item} see through?
+? f|Is the content of the {item} visible from outside?
+? e|I can see what is inside the {item}?
+? c|If I can't see it, I forget I own it. Does the {item} have a window?
+= (window|mesh)
+*
+- a window
+
+@ Storage & Laundry ; sto/smell ; post
+? The {item} <has> a smell. Does that go away?
+? t|{item} smells
+? f|The {item} <has> a noticeable smell. Will it fade?
+? e|The new {item} smells. It goes away?
+? c|My whole closet smells like the {item} now. Is that forever?
+= (smell)
+*
+- a smell
+> Not mentioned. Air <it|them> out for a few days, and if it's still bad, write to me.
+
+@ Vacuums & Cleaning Tools ; vac/weight
+? How heavy <is> the {item}?
+fit: vacuum|cleaner|mop|purifier
+? t|{item} weight
+? f|What does the {item} weigh?
+? e|The {item} is heavy?
+? c|Three floors, one me. How heavy is the {item}?
+= (weighs|14 lb)
+*
+- the weight
+
+@ Vacuums & Cleaning Tools ; vac/loud
+fit: vacuum|cleaner|purifier
+? How loud is the {item}?
+? t|{item} how loud
+? f|What is the noise level of the {item}?
+? e|The {item} is loud?
+? c|The dog hides from the last one. How loud is the {item}?
+= (dB)
+*
+- the noise
+
+@ Vacuums & Cleaning Tools ; vac/run
+fit: vacuum|cleaner|purifier
+? How long does the {item} run, or does it have a cord?
+? t|{item} runtime or cord
+? f|What is the running time or cord length of the {item}?
+? e|The {item} has a cable or battery?
+? c|I vacuum like I'm being chased, twenty minutes, whole house. Does the {item} last?
+= (minutes on low|cord|45 W|sq ft)
+*
+- the cord or battery
+
+@ Vacuums & Cleaning Tools ; vac/parts ; both
+? What filters or bags <does> the {item} take?
+? t|{item} filter?
+? f|Which filters or bags <does> the {item} need?
+? e|Which filter I need for the {item}?
+? post|I've had the {item} since the spring. When do I change the filter?
+= (HEPA|washable|change every|fits the|refillable|sheets)
+*
+- filters
+
+@ Vacuums & Cleaning Tools ; vac/hold
+fit: vacuum
+? Do you have to hold the trigger down on the {item}?
+? t|{item} trigger lock
+? f|Must the switch of the {item} be held down continuously?
+? e|I must press the button all the time with the {item}?
+= (trigger|foot switch)
+*
+- the switch
+
+@ Vacuums & Cleaning Tools ; vac/stand
+fit: vacuum|broom|mop
+? Where do you put the {item} when you're done?
+? t|{item} stand included?
+? f|How is the {item} stored?
+? e|Where stands the {item} after cleaning?
+? c|My broom closet is mostly a rumor. How does the {item} store?
+= (wall dock|stand included|clips on|rolls on|handle)
+*
+- storing <it|them>
+
+@ Vacuums & Cleaning Tools ; vac/fit
+fit: filter|lint|mop|broom|purifier
+? What's the {item} good for, any limits?
+? t|{item} fits what
+? f|For what is the {item} intended?
+? e|The {item} fits to which machine?
+= (fits the|five rollers|four washable|plastic bristles|up to 1,000)
+*
+
+@ Vacuums & Cleaning Tools ; vac/weak ; post
+fit: vacuum|cleaner
+? The {item} doesn't pick up like it did last month. What do I check?
+? t|{item} weak suction
+? f|The {item} has lost suction since last month. What should I check?
+? e|The {item} is not strong anymore after one month. Why?
+? c|My {item} is just pushing the crumbs around now, like the rest of us. What's wrong with it?
+> Three things: empty the bin, look down the hose or tube for a clog, and check the filter. If it's still weak after that, write back.
+> Nine times out of ten it's a sock or a full filter. Look in the tube, clean the filter, and tell me how it goes.
+> Hair around the brush, a full bin, or a tired filter. Go through those three, and if none of them's it, I'll take it from there.
+> s|Please empty the container, check the tube for a blockage and look at the filter. If the suction stays weak, please contact us.
+> f|I would empty the container, look for a blockage and check the filter. Should it persist, please let us know.

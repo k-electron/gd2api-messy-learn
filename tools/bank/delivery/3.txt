@@ -1,0 +1,60 @@
+@ late
+T | My {item} <is> late. Can you find out where <it is|they are>?
+T | I'm still waiting on my {item}, and the date on the order is behind us.
+T | Where <is> my {item}? The tracking page hasn't got a date anymore.
+T | It's past the day you gave me, and there's no sign of my {item}.
+T.t | {item} late. where is it
+T.t | past the date, no {item} yet
+T.b | My {item} <is> late. When does it get here?
+T.c | I cleared a spot for my {item} and everything, and I've been walking around that empty spot for days. Where <is> <it|they>?
+T.c | {friend} ordered two days after me and has a box already. I'm not jealous, I'd just like to know where my {item} <is>.
+T.w | Hi there, just a small question. My {item} <hasn't|haven't> come yet, and I think it's past the date. Could you look?
+T.a | My {item} <is> late, and I don't want to be a pest, but should I be worried?
+T.f | My {item} <has> not arrived, although the date has passed. Could you look into it?
+T.e | My {item} is late. You can say me where it is?
+T!up | You gave me a date. It's gone by. Where's my {item}?
+T!up | How long am I supposed to wait for this {item}? It's late already.
+T.f!up | The date you gave me has passed without a word from you. Where is my {item}?
+
+@ holiday
+T | Is it the holidays, or did my {item} get lost? It should've been here by now.
+T | I figured the mail would be slow, but my {item} <is> really late now. Can you look?
+T | My {item} <is> late. Is that just the season?
+T.t | {item} late bc of holidays?
+T.b | My {item} <is> late, and don't tell me it's the holidays.
+T.c | The mail carrier waves at me now, that's how often I'm out there. Everybody on {street} gets boxes, and my {item} <is> late.
+T.w | Hi, I know you've got your hands full. My {item} <is> running late, could you peek at the tracking?
+T.a | It's such a busy time, I'm afraid my {item} got lost in the pile. Can you check?
+T.f | My {item} <is> overdue. Is this owing to the season?
+T.e | My {item} is late. It is because many packages now?
+T!up | "Holiday volume", it says. That's not my problem. Where's my {item}?
+T!up | I get that it's busy. I still want to know where my {item} <is>.
+
+@ stuck
+B | Did the carrier send you anything, a text or a card?
+B | Have you called the carrier already, or am I the first?
+B.b | Heard anything from the carrier?
+B.s | May I ask whether the carrier has contacted you?
+B.f | May I ask whether you have already spoken to the carrier?
+R none | No, nothing from them.
+R none | I tried their number. A recording told me to look at the website.
+R none | No. Just that same line on the page.
+R.t none | no
+R.t none | nope nothing
+R.c none | I got a very nice robot who told me to check the tracking. I was looking at the tracking.
+R.w none | No, I thought I'd ask you first.
+R.f none | No, I have heard nothing from them.
+R.e none | No, they don't write to me.
+
+@ holiday
+B | Any card or text from the driver yet?
+B | Did they leave you a note at any point?
+B.b | Any card on the door?
+B.s | May I ask whether the carrier has left you a message?
+B.f | Have you had any notice from the carrier?
+R none | No, nothing.
+R none | No card, no text.
+R.t none | no
+R.c none | Three cards on my door this week, and all of them are for a pizza place.
+R.f none | No, I have received nothing.
+R.e none | No, no message.

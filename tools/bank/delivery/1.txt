@@ -1,0 +1,411 @@
+@ late
+T | My {item} [was|<was>] supposed to be here by {promised}. Where <is> <it|they>?
+T | I ordered {item} and the date has come and gone. What's the holdup?
+T | It said {promised} when I ordered. [No box|Nothing at the door] so far.
+T | I'm still waiting on my {item}. It should've been here by {promised}.
+T | Can you see where my order is? The {item}, due {promised}.
+T | Tracking keeps pushing the date back on my {item}. First {promised}, now it just says "soon".
+T | The {item} I ordered [never made it by|didn't make it by] {promised}. Is it coming at all?
+T | Just checking on my {item}. The date on the order was {promised}.
+T.t | {item} due {promised}, still not here
+T.t | where's my {item}? was due {promised}
+T.t | order late. {item}. any news?
+T.t | {promised} came and went. where is it
+T.b | It's late. I want to know where it is and when it gets here.
+T.b | You said {promised}. It isn't here. When?
+T.c | So I stayed home on {promised}, had my coffee on the porch and everything, and no truck. Where's my {item}?
+T.c | Every time a truck comes down {street} I get up and look. {neighbor} has had three boxes this week and I've had none. My {item} was due {promised}.
+T.c | I told {friend} it'd be here by {promised} and now I look like I made it up. Can you find my {item}?
+T.c | I've got the tracking page open in one window and you in the other. It was due {promised}, my {item}, and the little truck is nowhere near {city}.
+T.w | Hi there, I know it's not your fault, but my {item} should've come by {promised}. Could you take a look?
+T.w | Hey, sorry to bother you. I'm a bit past the date on my {item} and wondered if you could see anything.
+T.a | My {item} was due {promised} and I'm getting worried it's lost. Can you check, please?
+T.a | I keep refreshing the page and nothing changes. It should've been here by {promised}. Did I put in a wrong address?
+T.f | My order was promised for {promised} and has not arrived. Could you tell me where it is?
+T.f | I am writing about my {item}. The delivery date of {promised} has passed. What is the status?
+T.f | I have not received my {item}, which was due on {promised}. Please advise.
+T.e | My {item} must come {promised}, but I don't have it. Where is it?
+T.e | I wait for my {item}. The date was {promised}. When it comes?
+T.e | Excuse me, my package is late. It was for {promised}. You can look?
+T!up | {promised} was days ago. Where is my {item}?
+T!up | I picked you because it said {promised}. That was the whole reason. So where's my {item}?
+T!up | Third time I've looked at that tracking page today. My {item} was due {promised}. What is going on?
+T.b!up | {promised}. That was the date. I'm tired of waiting for this {item}.
+T.c!up | I moved my whole {promised} around for this, I didn't even go to the store, and there's still no {item}. Come on.
+T.f!up | The date of {promised} was not kept, and nobody has informed me. I expect an explanation.
+S!calm | Sorry about that, it should've been there by now.
+S!calm | Yeah, that's late. I'm sorry.
+S!calm | I'm sorry you're still waiting on it.
+S!calm | That's past the date, you're right. Sorry.
+S!calm | Sorry, that's not how it's supposed to go.
+S!calm | You've waited long enough. Sorry about that.
+S.w!calm | Oh, I'm sorry. Nobody likes watching the window for a truck.
+S.w!calm | I'm sorry, and thanks for being so nice about it.
+S.s!calm | I am sorry for the delay with your order.
+S.s!calm | I apologize that your order has not arrived on time.
+S.f!calm | Please accept my apologies for the delay.
+S.f!calm | I regret that the date was not kept.
+S!up | You're right to be annoyed. We gave you a date and missed it.
+S!up | I'd be mad too. You planned around it.
+S!up | No excuse for that. I'm sorry.
+S!up | Yeah, that's on us, and I'm sorry you had to chase it.
+S.w!up | I'm really sorry. You did your part and we didn't do ours.
+S.s!up | I understand your frustration, and I am sorry the date was missed.
+S.f!up | You have every reason to be displeased. I apologize.
+B | Did you get any message from the carrier, a card or a text?
+B | Have they tried to deliver, that you know of?
+B | Any card on the door, or a text from the driver?
+B.w | Just so I don't miss anything, has the driver left you a note anywhere?
+B.b | Any card or text from the driver?
+B.s | May I ask whether the carrier has left you a message?
+B.f | May I ask whether you have had any notice from the carrier?
+R none | No, nothing.
+R none | Nope. No card, no text.
+R none | Not that I've seen. I checked the mailbox too.
+R none | No, the last thing I got was your email that it shipped.
+R.t none | no
+R.t none | nothing
+R.c none | No, and I'd have seen it, the only thing on my door is a menu for the place on {street}.
+R.f none | No, I have received nothing from them.
+R.e none | No, I have no message.
+E | It's moving, just slowly. The last scan was this morning, one stop before {city}.
+E | I see it. It sat for a couple of days and got scanned again today.
+E | Okay, it's in your state. It missed a truck, by the look of it, and it's back on the road now.
+E | So it left us on time and then lost a couple of days at a sorting center. It was scanned again [last night|this morning].
+E | The carrier has it as "in transit", with a scan from [today|last night].
+E | It's not lost. It got sent to the wrong hub first, and it's been turned around.
+E | I've got a scan from this morning, so somebody had it in their hands today.
+E | Tracking says "delayed, on the way". The last stop is about a day from {city}.
+E.w | Good news first, it's not lost. It was scanned this morning, not too far from you.
+E.w | Found it! It took a detour, poor thing, but it's headed your way again.
+E.b | Last scan today. It's moving.
+E.b | It's one stop out from {city}.
+E.y | It went to the wrong hub. Happens more than it should. It's moving again as of today.
+E.x | It missed the connection at the sorting center, so it lost two days there. The scan from this morning puts it back in the line.
+E.s | I have checked the tracking. The package is in transit and was last scanned this morning.
+E.s | According to the carrier, the package is delayed but moving. The last scan is from today.
+E.f | The tracking shows a scan from this morning. The package is under way, though late.
+E.f | It appears the package was misrouted and has since been put right. It was scanned today.
+D | It should be with you in a day or two. If you paid for express, you get that back.
+D | I'd expect it tomorrow, the day after at the latest. If it stops moving for seven days, we call it lost and send a new one.
+D | Give it two more days. If it's still not there, write to me and I'll take it up with the carrier.
+D | I can't make the truck go faster, but I've put a note on the order, so if it isn't there in two days, you won't have to explain it all again.
+D | You don't have to do anything, it'll come to your door. Two days, I'd say.
+D | It looks like tomorrow. And we missed the date, so express shipping comes off if you paid for it.
+D | I've asked the carrier to keep an eye on it. You'll get a text or an email the morning it's on the truck.
+D | Nothing to do on your end. If there's no new scan by the end of the week, tell me and we'll go from there.
+D.w | Hang in there, it's close. A day or two, and if it isn't, you come right back to me.
+D.w | I'll keep the order open on my side and look again tomorrow. You go do something nicer than watching a tracking page.
+D.b | One or two days. Express fee goes back to you if you paid it.
+D.b | Should be there tomorrow. If not, write back.
+D.y | Two days, most likely. I'd love to give you an hour, but they don't give me one either.
+D.x | From that hub it's normally one night to {city}, then the local truck. So tomorrow or the day after.
+D.s | Please allow two more days. If you paid for express shipping, that charge will be returned.
+D.s | The package should arrive within two days. If it does not, please contact us again and we will follow up with the carrier.
+D.f | I would expect it within two days. Any express charge will be returned to you, as the date was missed.
+D.f | Kindly allow two further days. Should it not arrive, I shall take the matter up with the carrier.
+
+@ stuck
+T scan=new | My {item} <hasn't|haven't> moved since {weekday}. It just sits there at some sorting place.
+T scan=new | Tracking's been showing the same line for three days. It's my {item}. Is anybody looking at it?
+T scan=new | The package with my {item} is stuck. Same city, same line, for days.
+T scan=new | It says "arrived at facility" and then nothing. That was {weekday}. What's happening with my {item}?
+T scan=new | Did my {item} fall off a truck? There hasn't been a new scan in days.
+T scan=new | I don't think my {item} <is> going anywhere. The tracking hasn't changed since {weekday}.
+T scan=new | There's a label for my {item}, one scan, and then it stops. Can you see more than I can?
+T.t scan=new | tracking stuck since {weekday}. {item}
+T.t scan=new | {item} not moving. same scan 3 days
+T.t scan=new | package stuck at some facility, can you check
+T.b scan=new | It's been in the same place for three days. Get somebody to look for it.
+T.b scan=new | The tracking stopped on {weekday}. Where's my {item}?
+T.c scan=new | My {item} <has> been in the same warehouse since {weekday}. I could've driven there and back by now, and I drive like {neighbor}.
+T.c scan=new | I check it with my coffee every morning, and every morning it's the same line about the same facility. I feel like I live there. Any idea about my {item}?
+T.c scan=new | {friend} says boxes sometimes slide behind a belt and stay there till spring. Tell me that's not my {item}.
+T.w scan=new | Hi! My package seems to have fallen asleep somewhere. No scan since {weekday}. Could you give it a nudge?
+T.a scan=new | The tracking hasn't moved in three days and I'm scared it's gone. It's my {item}. What happens now?
+T.a scan=new | Sorry, I'm probably being impatient, but my {item} <hasn't|haven't> moved since {weekday}. Is that normal?
+T.f scan=new | The tracking for my {item} has not changed since {weekday}. Could you find out why?
+T.f scan=new | My package has been at the same facility for three days. I would like to know what is being done.
+T.e scan=new | My package doesn't move. Since {weekday} is the same place. Why?
+T.e scan=new | The tracking of my {item} stopped. Three days nothing. It is lost?
+T!up scan=new | Three days in the same building! What are they doing with my {item}, reading it a story?
+T!up scan=new | I called the carrier, they said ask the store. So I'm asking the store. My {item} <hasn't|haven't> moved since {weekday}.
+T!up scan=new | Nobody can tell me where my {item} <is>. It's been stuck since {weekday} and I'm getting really tired of it.
+T.f!up scan=new | The package has been standing still since {weekday}, and the carrier sends me back to you. This is not satisfactory.
+S!calm | That's annoying, I'm sorry. Days of the same line would drive me up the wall.
+S!calm | Sorry, it shouldn't just sit there like that.
+S!calm | I'm sorry. You'd think somebody would've noticed it by now.
+S!calm | Yeah, that's too long on one scan. Sorry.
+S!calm | Sorry about that. Let's see what I can find out.
+S.w!calm | Oh no, I'm sorry. That page never says what you want to know, does it.
+S.w!calm | I'm sorry, I'd be checking it every hour too.
+S.s!calm | I am sorry that your package has stopped moving.
+S.s!calm | I apologize for the uncertainty with your package.
+S.f!calm | I am sorry to hear it. That is indeed too long for one facility.
+S.f!calm | My apologies for the standstill.
+S!up | Sorry. It stays with me now, you won't get sent around.
+S!up | You're right, it's too long, and I'm sorry.
+S!up | I get it. I'd be done with it too.
+S.w!up | I'm so sorry. You shouldn't have to be the one chasing it.
+S.s!up | I understand that this is frustrating. I am sorry for the delay.
+S.f!up | Your annoyance is entirely justified. I apologize.
+E | I see what you see, unfortunately. One scan at the sorting center and nothing after it.
+E | The last scan is the one you have. No note about damage, no wrong address, it's just sitting.
+E | You're right, it hasn't moved. It isn't marked lost either.
+E | I've got a tiny bit more than you do. It was sorted, put aside, and never loaded.
+E | It's at the sorting center. My guess is the label didn't read and it's waiting for somebody to pick it up.
+E | There's no new scan on my side. The address is fine, I checked that.
+E | Okay, so it went in, and there's no scan going out. That usually means it's sitting on a cart in there.
+E.w | I'm looking at it now. It's still at that same place, nobody has scanned it again.
+E.b | Same scan here. Nothing newer.
+E.b | It's at the sorting center. Not lost, not moving.
+E.y | Same line you've got. Their system doesn't tell me why, it never does.
+E.x | It has an arrival scan and no departure scan. So it's inside the building, usually with a label that won't read.
+E.s | I have checked the tracking. There has been no new scan, and the package is not reported lost.
+E.s | The carrier's system shows the same last scan that you see.
+E.f | I see the same entry as you. There is no later scan and no report of damage.
+E.f | The package entered the facility and has not been scanned since.
+D | I've asked them to go look for it. If there's no scan for seven days in all, it counts as lost and we send you a new one.
+D | I've opened a search with the carrier. They usually find it in a day or two, and you'll see a new scan before I do.
+D | Seven days without a scan, that's when I can call it lost and ship another. I put a reminder on your order for that.
+D | I sent the carrier a trace request just now. You'll get an email either way.
+D | They have to go find it now, that's what a trace is. If they don't, you get a new one from us, no charge.
+D | Let's give the search two days. You're not out anything here, if it's gone we replace it.
+D | I can't send a second one while the first is still in there, but I've got them looking. Seven days is the cutoff.
+D.w | I've asked them to dig it out. And don't worry, if they can't find it, you get a new one or your money, whichever you like.
+D.w | I'm putting my name on this one. I'll look at it again tomorrow and write to you when it moves.
+D.b | Trace is open. Seven days with no scan and we replace it.
+D.b | I've got them searching. You'll hear by email.
+D.y | Trace request is in. They normally find it once somebody actually has to look.
+D.x | A trace makes them check the floor by hand, and that mostly shakes it loose within two days. After seven days without a scan we treat it as lost.
+D.s | I have opened a search with the carrier. If there is no scan within seven days, we will send a replacement.
+D.s | A trace has been requested. You will be informed by email as soon as there is news.
+D.f | I have asked the carrier to trace it. After seven days without a scan we regard it as lost and replace it.
+D.f | A search is under way. Should it bring nothing, we shall send another at our expense.
+
+@ not_there
+T scan=today | It says my {item} <was> delivered today. There's nothing here.
+T scan=today | I got an email an hour ago that my {item} <was> delivered. I'm home. Nobody came.
+T scan=today | Tracking says delivered, at the front door. I'm standing at the front door.
+T scan=today | My order's marked delivered as of today, but I've been home all day and no box.
+T scan=today | "Delivered", it says, just now. I looked everywhere and I don't have my {item}.
+T scan=old | My {item} <was> marked delivered on {weekday}, and I still don't have <it|them>.
+T scan=old | The tracking says my package came on {weekday}. It didn't.
+T scan=old | It's been two days since my {item} <was> "delivered". There's no box.
+T scan=old | According to the tracking I've had my {item} since {weekday}. I haven't.
+T scan=old | I waited a couple of days in case it turned up, but my {item} never came, and it still says delivered.
+T.t scan=today | says delivered today, not here. {item}
+T.t scan=today | marked delivered 1 hr ago. no package
+T.t scan=old | says delivered {weekday}. nothing here
+T.t scan=old | {item} "delivered" 2 days ago, never got it
+T.b scan=today | It says delivered. It's not here. Where did he put it?
+T.b scan=old | You say it's delivered. I say it's not. It's been two days.
+T.c scan=today | My phone went ding, delivered, and I went out in my socks to get it, and there was nothing but {neighbor}'s cat. Where's my {item}?
+T.c scan=today | I sat by the window with a sandwich the entire afternoon. No truck, no driver, and now it tells me my {item} <was> delivered.
+T.c scan=old | I've looked behind the grill, under the bench and in the recycling. They say my {item} came on {weekday}. Well, not to me.
+T.c scan=old | {friend} asks me every day if it's come. The website says yes since {weekday}, the porch says no. It's my {item}.
+T.w scan=today | Hi, it says my {item} <was> dropped off today, but I can't find a box anywhere. Could you see where he left it?
+T.w scan=old | Hello! I gave it two days, just to be fair, but the package marked delivered on {weekday} never showed up.
+T.a scan=today | It says delivered and there's no box, and now I'm afraid somebody took it. It's my {item}. What do I do?
+T.a scan=old | My package was marked delivered on {weekday} and I never saw it. I'm worried you'll think I'm making it up.
+T.f scan=today | According to the tracking, my {item} <was> delivered today. I have not received anything.
+T.f scan=today | I was at home all day, yet the package is recorded as delivered. Could you look into this?
+T.f scan=old | My {item} <was> recorded as delivered on {weekday}. No package has reached me.
+T.f scan=old | The tracking has shown "delivered" for two days. I have received nothing.
+T.e scan=today | It says delivered today, but I have nothing. I was home.
+T.e scan=today | The message says my {item} is here. It is not here. Where is it?
+T.e scan=old | It says delivered on {weekday}. I never got it.
+T.e scan=old | Two days ago they wrote delivered, but there is no package.
+T!up scan=today | Delivered my foot. I've been home all day. Where's my {item}?
+T!up scan=today | He marked it delivered and never even slowed down, I watched him drive past. My {item} <is> still on that truck.
+T!up scan=old | It's been two days and there's no box. Somebody has my {item} and it isn't me.
+T!up scan=old | I paid for my {item} and all I've got is an email saying it came on {weekday}. It didn't.
+T.f!up scan=old | I must insist that nothing was delivered on {weekday}, whatever the tracking says.
+S!calm | Oh, that's a bad surprise. Sorry.
+S!calm | That's maddening. I'm sorry.
+S!calm | Sorry, an email's not much use without the box.
+S!calm | Ugh, sorry. Let's find out where it went.
+S!calm | I'm sorry, that's a lousy thing to find at the door. Or not find.
+S.w!calm | Oh no, I'm sorry! Let's track it down.
+S.w!calm | I'm sorry. And I believe you, don't worry about that.
+S.s!calm | I am sorry that your package is missing.
+S.s!calm | I apologize. That should not happen.
+S.f!calm | I am sorry to hear that nothing has reached you.
+S.f!calm | That is most unfortunate. My apologies.
+S!up | I'd be furious too. I'm sorry.
+S!up | You paid for it and you don't have it. That's not okay, and I'm sorry.
+S!up | Sorry. You shouldn't have to play detective on your own porch.
+S.w!up | I'm so sorry, I'd be just as upset. You won't be out the money.
+S.s!up | I understand that you are upset, and I am sorry.
+S.f!up | Your displeasure is understandable. I do apologize.
+B | Did you get a chance to look around the side of the house, or ask next door?
+B | Anybody next door who takes packages in for you?
+B | Is there a spot where drivers tend to leave things, a garage or a back door?
+B | Have you asked the neighbors yet?
+B.w | I know you've probably looked already, but could a neighbor have it?
+B.b | Did you check with the neighbors?
+B.b | Side door? Neighbors?
+B.s | May I ask whether you have checked with your neighbors?
+B.f | Might a neighbor have accepted it?
+R looked | Yeah, I asked both sides. Nothing.
+R looked | I looked all around the house and asked {neighbor}. No box.
+R looked | I did. Garage, back door, bushes, everything.
+R looked | {neighbor} would've called me. No, it's not there.
+R.t looked | yes, no luck
+R.t looked | checked. nope
+R.b looked | Of course I looked.
+R.c looked | I asked {neighbor}, who knows everything that happens on {street}, and apparently no truck stopped here at all.
+R.c looked | I even looked in the grill, because they put one in there once. No box.
+R.w looked | I did, thanks. {neighbor} went and looked in the garage too. Nothing.
+R.a looked | Yes, twice, and I looked behind the trash cans as well. It's really not here.
+R.f looked | I have asked on both sides. Nobody has it.
+R.e looked | Yes, I asked the neighbors. They don't have it.
+R notyet | Not yet, no. I came straight here.
+R notyet | No, I haven't asked anybody yet.
+R notyet | I haven't. {neighbor} sometimes takes things in, now that you say it.
+R.t notyet | not yet
+R.t notyet | no, will do
+R.c notyet | You know, I haven't. {neighbor} was out when I got home, and that hallway usually looks like a post office.
+R.f notyet | I have not asked them yet.
+R.e notyet | No, I didn't ask yet.
+E door=own | There's a photo from the driver, and it shows the number on your order, with the box in front of it.
+E door=own | I have the driver's picture here. It's your number on the wall, and there's a box on the ground. So he was there.
+E door=own | The photo has your house number in it and a box at the door. So it got that far, and somebody moved it after that.
+E door=own | Okay, there is a photo. Your number, a box by the door. I'm not saying you have it, I'm saying he left it there.
+E.b door=own | The driver's photo shows your door, with the box.
+E.w door=own | So the driver took a picture, and it really is your door in it, number and all. That makes it stranger, I know.
+E.s door=own | The carrier has provided a photo. It shows your house number and the package in front of the door.
+E.f door=own | There is a photograph from the driver. It shows your number, with the package in front of the door.
+E door=none | The carrier has it as delivered, "front door". There's no photo with it.
+E door=none | It's down as delivered, and that's all it says. No photo, no signature.
+E door=none | All I get is one word, "delivered". The driver didn't take a picture.
+E door=none | I see the delivery scan. No picture, so I can't tell you which door he was at.
+E door=none | There's a delivery scan and nothing else. Without a photo I can't say where he put it.
+E.b door=none | Scanned as delivered. No photo.
+E.w door=none | I was hoping for a photo, but there isn't one. It just says it was left at the front door.
+E.y door=none | Delivered, no photo. They're supposed to take one. They don't always.
+E.s door=none | The tracking shows a delivery scan. There is no photo and no signature.
+E.f door=none | It is recorded as delivered, though without a photograph or a signature.
+D scan=today door=none | Sometimes they scan a whole street early and bring it later. Give it till tomorrow evening, and if it's not there, I'll send a new one.
+D scan=today | I have to give it one day, because a lot of these show up a few hours after the scan. If it's not there tomorrow, write back and you'll get a new one.
+D scan=today | Wait for tomorrow, please. If there's still no box, that's our problem and not yours, and we replace it.
+D scan=today | I've asked the driver's depot about it. If you don't have it by tomorrow night, we send another one.
+D.w scan=today | Try not to worry tonight. A lot of them turn up the next day, and if yours doesn't, I'll make sure you get another.
+D.b scan=today | Wait a day. Not there tomorrow, we send a new one.
+D.y scan=today door=none | Drivers hit the button early to make their numbers. Most times it comes tomorrow. If not, we'll replace it.
+D.s scan=today | Please allow one more day. If it has not arrived by then, we will send a replacement.
+D.f scan=today | I would ask you to wait until tomorrow evening. If it has not appeared, we shall send another.
+D scan=old | Two days is long enough. I'm sending you a new one, no charge.
+D scan=old | Then it's gone, as far as I'm concerned. A new one goes out to you, and I'll fight it out with the carrier.
+D scan=old | We're responsible until it's in your hands, so I'll get another one on its way. You'll have an email in a minute.
+D scan=old | I've reported it missing. A replacement ships tomorrow, and you don't pay for it.
+D scan=old | Okay, I'm calling it lost. New one's coming, same address, unless you'd rather have it go somewhere else.
+D scan=old | You waited the day we ask for and then some. I've put in a replacement.
+D.w scan=old | You've been more than patient. I'm getting a new one out to you, and I'll put "ring the bell" on it.
+D.w scan=old | It's not on you to find it. I've ordered another one for you just now, free, of course.
+D.b scan=old | It's lost. New one ships tomorrow.
+D.b scan=old | I'm sending another. No charge.
+D.s scan=old | As the package has not appeared, we will send a replacement free of charge. You will receive a confirmation by email.
+D.s scan=old | We are responsible until the package reaches you. A replacement has been arranged.
+D.f scan=old | We regard it as lost. A replacement will be sent at no cost to you.
+D.f scan=old | The responsibility is ours until you hold it in your hands. I have arranged a replacement.
+D reply=notyet scan=today | Ask them first, that's where a lot of these end up. If it's not there by tomorrow night, write to me and I'll send another.
+D reply=notyet scan=old | Ask around once, today. If nobody has it, just answer this and I'll send a new one, you don't have to prove anything.
+D.b reply=notyet | Ask next door first. If it's not there, tell me and we replace it.
+D.s reply=notyet | Please check with your neighbors first. If they do not have it, let us know and we will send a replacement.
+D.f reply=notyet | Please inquire with them first. Should they not have it, we shall replace it.
+
+@ wrong_door
+T | The delivery photo for my {item} shows a door that isn't mine.
+T | It says delivered, with a photo, but that's not my house.
+T | I'm looking at the picture the driver took, and that's not my door. Where's my {item}?
+T | Somebody else got my {item}. The photo shows another house.
+T | My {item} went to the wrong door. You can see it in the photo, it's a different number.
+T | The photo with my delivery has somebody else's house number in it.
+T | I think the driver mixed up the streets. That's not my door in the picture.
+T.t | wrong house in the delivery photo. {item}
+T.t | thats not my door in the pic
+T.t | driver left {item} at wrong address, see photo
+T.b | Wrong door. Look at the photo.
+T.b | He left my {item} at somebody else's house and took a picture of it.
+T.c | I showed the picture to {neighbor}, who's been on {street} for {years} years and doesn't know that door either. So who's got my {item}?
+T.c | It's a perfectly good photo. The box is there, the number's there. It's just not my number. Could somebody go back for my {item}?
+T.c | I walked up and down {street} with my phone, holding up the picture next to people's doors like a crazy person. My {item} <isn't|aren't> at any of them.
+T.w | Hi, I think your driver had a long day. The photo for my {item} shows a different house. Can you help?
+T.a | The photo shows somebody else's front door. What if they just keep my {item}?
+T.a | I'm a little worried, my package is in the picture, but the house isn't mine. What happens now?
+T.f | The photograph of the delivery does not show my door. My {item} must have been left elsewhere.
+T.f | The package was evidently left at another address. The house in the photograph is not mine.
+T.e | The photo is not my house. My package is at other people.
+T.e | The driver gave my {item} to a wrong door. I see it in the picture.
+T!up | How hard is it to read a number? The photo shows somebody else's door, and my {item} in front of it.
+T!up | So a stranger has my {item} now, and there's even a photo to prove it. Great.
+T!up | That's the second time they've left something of mine at the wrong house. It's right there in the picture.
+T.f!up | The driver photographed someone else's door. I find that hard to excuse.
+S!calm | Oh, that's annoying. Sorry.
+S!calm | Sorry about that. At least he took a picture of his mistake.
+S!calm | I'm sorry, that's no fun.
+S!calm | Well, that's one way to deliver a box. Sorry.
+S.w!calm | Oh dear, I'm sorry. Good thing you looked at the photo.
+S.s!calm | I am sorry that your package went to the wrong address.
+S.f!calm | I am sorry. That was careless of the driver.
+S!up | That's just sloppy. I'm sorry.
+S!up | You're right, there's no excuse for that. The number's on the box.
+S.w!up | I'm so sorry. I'd be out there knocking on doors too.
+S.s!up | I understand your annoyance. I apologize for the mistake.
+S.f!up | You are quite right to complain. I apologize.
+B | Do you have any idea whose door that is?
+B | Does the door look like anything on your street?
+B | Do you recognize the house at all?
+B.w | Any chance it's somebody you know, a few doors down maybe?
+B.b | Do you know the house?
+B.s | May I ask whether you recognize the door in the photo?
+B.f | Do you happen to recognize the house?
+R known | I think it's the one around the corner, same number, different street.
+R known | Looks like the place across from {neighbor}'s. I don't really know them.
+R known | Yeah, that's a few doors down. Nobody opens, I tried.
+R.t known | yes, 3 doors down. nobody home
+R.c known | {friend} thinks it's the house with the loud dog on the next street, and I'm not going up there.
+R.f known | I believe it is the house around the corner. Nobody answered.
+R.e known | I think is the next street. Nobody opens.
+R unknown | No clue. Never seen it.
+R unknown | No. It's not on {street}, I can tell you that much.
+R unknown | I've never seen that door in my life.
+R.t unknown | no
+R.t unknown | no idea
+R.c unknown | I asked {neighbor} and {friend}, and between them they know every door around here. Nobody knows that one.
+R.f unknown | I do not recognize it.
+R.e unknown | No, I don't know this house.
+E | I've got the photo next to your address. You're right, that's a different number.
+E | Yeah, that's not your place. The number on the wall doesn't match the order.
+E | I'm looking at the same picture. Wrong house, no question.
+E | The address on the label is yours, so it's the driver who got it wrong. The photo's clearly another door.
+E | Okay, I see it. Our label's right, and the door in the picture isn't yours.
+E.w | I just put the photo and your address side by side. You're right, that isn't your door.
+E.b | Photo doesn't match your address. Driver's mistake.
+E.y | Yep. Right label, wrong door.
+E.x | The label has your number, and the drop was scanned somewhere else. So it's a misdelivery and not a wrong address.
+E.s | I have compared the photo with your address. They do not match. The package was left at the wrong door.
+E.f | I have compared the photograph with your address. It shows a different house, as you say.
+D | I'm sending the driver back to get it. If he doesn't have it by tomorrow evening, you get a new one.
+D | The driver has to go back and pick it up, they know where he was from the scan. If it's gone, I'll replace it.
+D | I'll have them go back tomorrow. You don't need to ring anybody's bell. No box by the day after, and I send another.
+D | I've reported it as delivered to the wrong house. They get one day to fetch it, and then a new one goes out.
+D | You don't have to go hunting for it. The driver goes back, and if that doesn't work, a new one comes to you free.
+D | They'll bring it over tomorrow if the people there still have it. If not, I don't argue about it, I send a new one.
+D.w | Please don't go knocking on strangers' doors for us. The driver will go back for it, and if it's gone, you'll get another one from me.
+D.w | I've sent the photo back to the depot with a note. If you don't have your box by tomorrow night, I'll replace it.
+D.b | Driver goes back tomorrow. If that fails, we send a new one.
+D.b | They pick it up or we replace it. One day.
+D.y | I've told the depot. The driver won't like it, but he's going back. And if he comes up empty, you get a new one.
+D.x | The scan has a location, so the depot knows exactly where it was dropped. They'll get it tomorrow, or I send a new one.
+D.s | I have asked the carrier to collect the package and bring it to you. If this fails by tomorrow, we will send a replacement.
+D.s | The driver has been instructed to return to that address. Otherwise you will receive a replacement free of charge.
+D.f | The driver will be sent back to collect it. Should that fail, we shall send you another at our expense.
+D.f | I have asked the depot to retrieve it by tomorrow. Failing that, a replacement will be sent.
+D reply=known | Then I'll put that in the note for the driver, it saves him the search. He goes back tomorrow, and if it's gone, I send a new one.
+D reply=known | Good, that helps. You don't have to go there. The driver picks it up tomorrow, or you get a new one from us.
+D.s reply=known | Thank you, I will pass that on to the driver. If he cannot collect it by tomorrow, we will send a replacement.
+D.f reply=known | Thank you, that is useful. I shall pass it on, and if the driver returns without it, we replace it.
+D reply=unknown | No problem, the scanner logs where he was standing. He goes back tomorrow, and if that's no good, a new one ships.
+D reply=unknown | Doesn't matter, the depot can see where it was scanned. Give them tomorrow, and after that I send another.

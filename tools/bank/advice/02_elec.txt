@@ -1,0 +1,768 @@
+@ Audio ; audio/battery
+fit: earbuds|headphones|speaker|headset
+no: (3\.5 mm plug|headphone amplifier|needs an amplifier|USB-C plug)
+? How long <does> the battery last on the {item}?
+? t|{item} battery life?
+? c|My shift is ten hours and I live in headphones. How long <do|do> the {item} go on a charge?
+? f|What is the battery life of the {item}?
+? e|How many hours the {item} works with one charge?
+? b|How many hours do I really get out of the {item}?
+?? How long does the battery go?
+= (?P<x>\d+) (h|hours) with the case
+> {x} hours, counting the case. The page doesn't give a number for the buds alone.
+> {x} hours with the case. Without it, less, but they don't say how much.
+> b|{x} hours, case included.
+> s|The listing states {x} hours, including the charging case.
+> f|It is given as {x} hours, including the case.
+= (?P<x>\d+) h battery
+> {x} hours.
+> {x} hours, according to the page. Loud music eats into that.
+> w|They promise {x} hours. That's on a full charge, of course.
+> s|The listed battery life is {x} hours.
+> f|The battery life is given as {x} hours.
+- the battery life
+
+@ Audio ; audio/connect
+? What <does> the {item} connect with, Bluetooth or a cable?
+? t|{item} bluetooth or cable?
+? f|How <does> the {item} connect?
+? e|How I connect the {item}, with cable or without?
+? c|I still have a whole shoebox of cables in a drawer. Do I need any of them for the {item}?
+? w|Could you tell me how the {item} <hooks|hook> up?
+?? And how do I hook <it|them> up?
+= (HDMI|optical|3\.5 mm|bluetooth|USB|banana|RCA|any speaker|needs an? .*amplifier)
+*
+
+@ Audio ; audio/box
+? Is a cable in the box with the {item}, or do I need to buy one?
+? t|{item} cable included?
+? f|Which accessories come with the {item}?
+? e|What is in the box of the {item}?
+? b|What else do I have to buy to use the {item}?
+= (?P<x>.*(in the box|both in the box|included|spare|sizes of silicone tips|tip sizes|sold separately|remote).*)
+*
+- cables or extras
+
+@ Audio ; audio/size
+fit: speaker|soundbar|radio|turntable|amplifier|subwoofer|surround
+? How big <is> the {item}?
+? t|{item} dimensions
+? f|What are the dimensions of the {item}?
+? e|How wide <is> the {item}?
+? c|I have exactly one shelf and it's full of {relative}'s old records. How wide <is> the {item}?
+= (\d+ in\b|palm|\d x \d)
+*
+- the measurements
+
+@ Audio ; audio/controls
+? How do you control the {item}, buttons or touch?
+? t|{item} buttons or touch?
+? f|How <is> the {item} operated?
+? e|The {item} has buttons for the volume?
+? c|I keep hanging up on people by scratching my ear. <Is> the {item} touch or real buttons?
+= (touch controls|buttons|knob|dial|remote|volume wheel|one button|app optional)
+*
+- the controls
+
+@ Audio ; audio/fit
+fit: earbuds|headphones|headset|in-ear
+? How do the {item} sit, on the ear or in it?
+? t|{item} different ear tips?
+? c|Everything I put in my ears falls out by the second block. What sizes do the {item} come with?
+? f|Which sizes are included with the {item}?
+? e|The {item} have different sizes for the ear?
+= (sizes|headband|over-ear|on-ear|spare tip)
+*
+
+@ Audio ; audio/pair ; post
+fit: bluetooth|wireless
+? I've got the {item} here and my phone won't find <it|them>. What am I missing?
+? t|{item} won't pair
+? f|The {item} arrived, but my telephone does not detect <it|them>. What do you suggest?
+? e|I have the {item} now but the phone does not find <it|them>. What I do?
+? c|I've had the {item} for an hour and we're not friends yet. How do I get <it|them> to show up on my phone?
+< Is Bluetooth switched on, and is <it|are they> maybe still tied to another device?
+< Quick check first. <Was it|Were they> ever paired with something else, like a tablet or a TV?
+< s|May I ask whether the device was previously paired with another phone or tablet?
+< f|May I ask whether another device nearby is already connected?
+<< other Oh, the tablet. It was on the tablet the whole time.
+<< other My {relative} tried it first on another phone, now that you say it.
+<< other t|yeah tablet probably
+<< other f|Indeed, a tablet was connected first.
+<< other e|Yes, before it was with the tablet.
+<< none No, nothing else. First time out of the box.
+<< none t|no, brand new
+<< none f|No, no other device has been connected.
+<< none e|No, only my phone.
+>other> That's it, then. Turn Bluetooth off on that one, or tell it to forget <it|them>, and try your phone again.
+>other> There's your thief. Disconnect the other one first, then search again on the phone.
+>other> s|Please remove the device from the other one, then search again on your phone.
+>other> f|That explains it. Please disconnect the other device and search again.
+>none> Then put <it|them> in pairing mode again. The booklet shows which button to hold. If your phone still doesn't see <it|them> after two tries, write back and we'll treat <it|them> as faulty.
+>none> Okay. Turn the phone's Bluetooth off and on, start pairing the way the leaflet shows, and stay close. If that fails twice, tell me and I'll sort it out.
+>none> s|Please restart Bluetooth on your phone and follow the pairing steps in the manual. If it fails again, please contact us.
+>none> f|In that case please restart Bluetooth and follow the pairing steps in the manual. Should it fail again, let us know.
+
+@ Audio | Gaming | Phones & Accessories | Computers & Accessories | TV & Streaming | Wearables | Cameras | Smart Home | Kitchen Appliances | Coffee & Tea Equipment | Vacuums & Cleaning Tools | Tools & Hardware | Health & Mobility Aids | Lawn & Outdoor Living | Furniture | Strength Training | Cycling | Musical Instruments ; any/warranty ; both
+? How long is the warranty on the {item}?
+? t|{item} warranty?
+? f|What warranty applies to the {item}?
+? e|How long is the guarantee of the {item}?
+? c|Things die on me the day after the warranty ends, it's a gift. How long is it on the {item}?
+? post|I never sent in any card for the {item}. How long <is> <it|they> covered if something breaks?
+?? What if it breaks after a couple of months?
+?? And if it dies on me next spring?
+?? How long is the warranty?
+?? Is there a warranty on that?
+?? f|And what warranty applies?
+?? t|warranty?
+?? e|And the guarantee is how long?
+> Thirty days with us, then a year with the maker.
+> The first thirty days you deal with me. After that it's the maker's warranty, one year.
+> If something's wrong in the first thirty days, write to us. Later than that, the maker covers it for a year.
+> A year from the maker. In the first month you don't even have to bother them, you come to us.
+> One year. First month, talk to us. After that, talk to the maker.
+> If it quits in the first thirty days, we take care of it. For the rest of the year it's the maker.
+> There's a one-year warranty from the maker, and for the first thirty days you've got us on top of that.
+> It's covered for a year if it's a fault. Us for thirty days, then the maker. Dropping it doesn't count, I'm afraid.
+> w|You're covered for a year. The first thirty days that's us, and after that the maker, so hang on to your order email.
+> b|Thirty days us, one year maker.
+> s|For the first thirty days we handle any fault. After that the maker's one-year warranty applies.
+> f|Faults within thirty days are handled by us. Thereafter the maker's one-year warranty applies.
+
+@ Cameras ; cam/beginner
+fit: camera|lens
+? <Is> the {item} something a beginner can use?
+? t|{item} ok for beginner?
+? f|<Is> the {item} suitable for a beginner?
+? e|I never had a real camera. The {item} is easy?
+? c|My {relative} wants to start taking pictures of birds. Is the {item} a mean first camera?
+< Have <you|you> used anything besides a phone before?
+< What would it be for, mostly? Trips, people, video?
+< s|May I ask what you would mainly use it for?
+< f|May I ask what kind of pictures you have in mind?
+<< use Trips and family, mostly. Nothing fancy.
+<< use c|Birds, kids' birthdays, the occasional sunset like everybody else.
+<< use t|just trips
+<< use f|Chiefly travel and family occasions.
+<< use e|For travel and for the family.
+= (APS-C|4K)
+>use> For trips and family you don't need to know much, automatic does it. The page says "{detail}", and the rest you learn as you go.
+>use> Then I'd look at size as much as anything, because a camera you leave at home takes no pictures. The listing says "{detail}".
+>use> s|Thank you. The listing states "{detail}". It does not rate the camera by experience.
+>use> f|I see. The listing mentions "{detail}", but it does not say for which level it is meant.
+
+@ Cameras ; cam/weight
+? How heavy <is> the {item}?
+? t|{item} weight
+? f|What <does> the {item} weigh?
+? e|<Is> the {item} heavy to carry?
+? c|My neck and I have an agreement about cameras. What does the {item} weigh?
+= (weighs|\d+ (lb|oz)|6 L)
+*
+- the weight
+
+@ Cameras ; cam/film ; both
+fit: instant|digital|action
+? What <does> the {item} run on, batteries or a charger?
+? t|{item} batteries?
+? f|Which power supply <does> the {item} use?
+? e|The {item} works with batteries or with cable?
+? post|I unpacked the {item} and there's no charger. Should there be?
+= (AA batteries|USB cable)
+*
+- the battery
+
+@ Cameras ; cam/fits ; both
+fit: lens|film|tripod|bag
+? What <does> the {item} fit?
+? t|will {item} fit my camera
+? f|With which cameras <is> the {item} compatible?
+? e|The {item} is good for every camera?
+? c|I don't know what my camera is called, it's black. What <does> the {item} work with?
+= (for mirrorless|fits instant|holds 17|dividers|mount)
+*
+- which cameras <it fits|they fit>
+
+@ Cameras ; cam/screen
+fit: camera
+no: lens
+? How big is the screen on the back of the {item}?
+? t|{item} screen size
+? f|What size is the display of the {item}?
+? e|The {item} has a screen? How big?
+? c|I like to check that nobody blinked. Is there a decent screen on the {item}?
+= (screen)
+*
+- the screen
+
+@ Cameras ; cam/water
+fit: camera|bag
+? Can the {item} get wet?
+? t|{item} waterproof?
+? f|Is the {item} protected against water?
+? e|The {item} can go in the water?
+? c|We're going to the lake with {friend}'s kids, so the {item} will get splashed. Will it live?
+= (waterproof|rain cover|weather)
+*
+- water
+
+@ Cameras ; cam/files ; post
+fit: digital|action|mirrorless
+? How do I get the pictures off the {item} and onto my computer?
+? t|{item} how to get photos off
+? f|How do I transfer pictures from the {item} to a computer?
+? e|I have the {item}. How I bring the photos to the computer?
+? c|I've got two hundred pictures of {neighbor}'s garden stuck in the {item}. How do they get out?
+= (USB cable|app|phone)
+*
+- moving the pictures
+> The page doesn't go into it. The quick guide in the box should, usually near the end.
+
+@ Computers & Accessories ; pc/ports
+fit: laptop|hub|tablet|ssd|webcam|keyboard
+? What ports <does> the {item} have?
+? t|{item} ports?
+? f|Which ports <does> the {item} offer?
+? e|How many USB has the {item}?
+? c|I have a mouse, a printer and a stick from 2009. Where do they go on the {item}?
+?? What can I plug into it?
+= (USB|HDMI)
+*
+- the ports
+
+@ Computers & Accessories ; pc/work
+fit: laptop
+? <Is> the {item} fast enough for normal office stuff?
+? t|{item} ok for work?
+? f|Is the {item} adequate for office work?
+? e|The {item} is good for office and internet?
+? c|I open forty tabs and then complain. Can the {item} take it?
+< What would you run on it? Just mail and documents, or video editing and the like?
+< What do you mostly do on it?
+< s|May I ask which programs you would like to use?
+< f|Which programs do you intend to use?
+<< light Mail, documents, video calls. That's my whole life.
+<< light t|email and netflix
+<< light f|Correspondence, spreadsheets and video calls.
+<< light e|Only email, internet and documents.
+<< heavy Some photo and video editing, on weekends.
+<< heavy c|I cut little movies of our bowling league. So, video.
+<< heavy f|Video editing, in addition to the usual.
+<< heavy e|I make videos also.
+= (?P<n>\d+) GB RAM
+>light> For that, {n} GB of memory is what it has, and mail and documents don't ask for much.
+>light> Mail and calls are easy work. It has {n} GB of memory, and you can hold that against what you use now.
+>light> s|Thank you. It has {n} GB of memory. The page does not list any restrictions for office programs.
+>light> f|It has {n} GB of memory. Ordinary office programs state their requirements, and those are usually modest.
+>heavy> Then check what your editing program asks for. This one has {n} GB of memory, and that's usually where it pinches.
+>heavy> Video's hungry. It has {n} GB of memory, so I'd compare that with the program's minimum before you order.
+>heavy> s|It has {n} GB of memory. Please compare this with the requirements of your editing software.
+>heavy> f|It has {n} GB of memory. I would compare that with the requirements of your software first.
+
+@ Computers & Accessories ; pc/weight
+fit: laptop|tablet|e-reader|backpack
+? How heavy is the {item}?
+? t|{item} weight?
+? f|What does the {item} weigh?
+? e|The {item} is heavy to carry?
+? c|I walk to work with it every day. What does the {item} weigh?
+= weighs (?P<x>[\d.]+) lb
+> {x} pounds.
+> It's {x} pounds, without the charger I'd assume.
+> w|Let me see, {x} pounds. The charger comes on top.
+> s|The listed weight is {x} pounds.
+> f|The weight is given as {x} pounds.
+- the weight
+
+@ Computers & Accessories ; pc/fits
+fit: hub|ssd|keyboard|webcam|sleeve|grip|wi-fi
+? <Does> the {item} work with any computer?
+? t|{item} work with my laptop?
+? f|With which devices is the {item} compatible?
+? e|The {item} works with every computer?
+? c|My laptop's older than my {relative}'s car. Will the {item} talk to it?
+= (for laptops|adapter|no driver|without software|any provider|15\.6 in|android only|USB, )
+*
+- what <it works|they work> with
+
+@ Computers & Accessories ; pc/offline
+fit: laptop|tablet|e-reader|wi-fi
+? <Does> the {item} work without the internet?
+? t|{item} offline?
+? f|Can the {item} be used without an internet connection?
+? e|Without internet, the {item} works?
+? c|The train to {city} has no signal at all. What can I do on the {item} without internet?
+= (offline|needs Wi-Fi|account required|wi-fi)
+*
+- using <it|them> offline
+
+@ Computers & Accessories ; pc/setup ; post
+fit: laptop|tablet|e-reader|wi-fi|hub|webcam|ssd
+? The {item} arrived. Is there anything I need to do before I use it?
+? t|got the {item}, now what
+? f|I have received the {item}. What is required to set it up?
+? e|I have the {item} now. What I must do first?
+? c|The {item} is on my kitchen table and it's judging me. Where do I start?
+= (set up in the app|account required|no driver|without software|download)
+*
+- the first steps
+> Not on the page. There's a quick start sheet in the box, and that's the one I'd follow.
+
+@ Computers & Accessories ; pc/storage
+fit: laptop|ssd|tablet|e-reader
+? How much storage <does> the {item} have?
+? t|{item} storage?
+? f|What is the storage capacity of the {item}?
+? e|How many gigabytes has the {item}?
+? c|I've got eleven years of photos of the same cat... I mean everything. How much fits on the {item}?
+= storage: (?P<x>.+)
+> {x}.
+> It has {x}. The system itself takes a slice of that.
+> s|The listed storage is {x}.
+> f|The storage is given as {x}.
+
+@ Gaming ; game/with
+fit: controller|headset|keyboard|dock|stick|monitor|vr
+? What <does> the {item} work with?
+? t|{item} pc or console?
+? f|With which systems <is> the {item} compatible?
+? e|The {item} works with computer also?
+? c|It's for my {relative}'s setup and I don't speak gamer. What <does> the {item} work with?
+? b|PC, console or both on the {item}?
+= (console|PC\b|USB|HDMI|bluetooth)
+*
+
+@ Gaming ; game/cable
+fit: controller|headset|keyboard
+? <Is> the {item} wireless?
+? t|{item} wired or wireless
+? f|<Does> the {item} require a cable?
+? e|The {item} is without cable?
+? c|I've tripped over one controller cable too many. Does the {item} have one?
+= (cable|bluetooth|USB plug|rechargeable|2\.4 GHz)
+*
+
+@ Gaming ; game/feel
+fit: controller|keyboard|headset
+? How big <is> the {item}, and <is> <it|they> comfortable?
+? t|{item} size?
+? f|How large <is> the {item}?
+? e|How big is the {item}?
+? c|I play for about five hours on a Sunday, don't tell anyone. <Is> the {item} comfortable that long?
+= (grips|\d in|heads up to|compact)
+*
+
+@ Gaming ; game/include
+fit: desktop|console|dock|stick|chair|monitor|vr
+? What comes in the box with the {item}?
+? t|{item} what's included
+? f|What is supplied with the {item}?
+? e|What is inside the box of the {item}?
+? c|There's always one thing you have to buy extra. What is it with the {item}?
+= (not included|built in|charges two|account required|assembly)
+*
+- what's in the box
+
+@ Gaming ; game/online
+fit: stick|vr|console|desktop|headset
+? <Does> the {item} need internet all the time?
+? t|{item} play offline?
+? f|<Does> the {item} require a permanent internet connection?
+? e|I can play with the {item} without internet?
+? c|We're taking it to a cabin with no Wi-Fi and three bored teenagers. Does the {item} work there?
+= (offline|needs 5 GHz|account required|stream)
+*
+- playing offline
+
+@ Gaming ; game/drift ; post
+fit: controller|keyboard|headset|dock
+? I've been using the {item} for two weeks. How do I clean <it|them> without breaking anything?
+? t|cleaning {item}?
+? f|How should the {item} be cleaned? I have had <it|them> for two weeks.
+? e|I use the {item} every day. How I clean?
+? c|My {relative} ate chips and then used my {item}. How do I get the orange off?
+- cleaning
+> The page doesn't say. Unplug it, a barely damp cloth, and no spray straight on it.
+
+@ Gaming ; game/stand ; post
+fit: chair|monitor|desktop|vr|console|stick
+? The {item} came today. How long does it take to get going?
+? t|{item} setup time?
+? f|I have received the {item}. How is it set up?
+? e|The {item} arrived. How I start it?
+? c|I promised my {relative} the {item} would be running tonight. How bad is the setup?
+= (assembly required|account required|screws on|built in|works offline)
+*
+- the setup
+
+@ Gaming ; game/screen
+fit: monitor|console|laptop
+? How big is the screen of the {item}?
+? t|{item} resolution?
+? f|What are the resolution and size of the {item}?
+? e|How big is the screen from the {item}?
+? c|I sit way too close, my mother's been right since 1998. How big is the {item}?
+= (screen|2560|\d+ in wide)
+*
+
+@ Phones & Accessories ; phone/fits
+fit: case|protector|cable|charger|stand|pack|earbuds|lens|bank|grip
+? Which phones <does> the {item} fit?
+? t|{item} which phones
+? f|With which telephones <is> the {item} compatible?
+? e|The {item} is for which phone?
+? b|Will the {item} fit my phone or not?
+? c|I never remember which phone I have, it's the one with the crack. What <does> the {item} work with?
+< Which phone do you have? It's in the settings, under "About".
+< What's the phone? The model name is enough.
+< s|Could you tell me the exact model of the phone, please?
+< f|May I ask which model you have?
+<< told Hang on. Okay, it only says the size, 6.1 inches.
+<< told t|6.1 inch one
+<< told f|According to the settings it is a 6.1 inch model.
+<< told e|I look. It says 6.1 inches.
+<< unsure No clue, it's my {relative}'s.
+<< unsure c|It's {relative}'s phone and I'm not supposed to know about any of this, it's a surprise.
+<< unsure t|not sure
+<< unsure f|I do not know, it belongs to someone else.
+<< unsure e|I don't know, it is not my phone.
+= (iphone|android|any phone|fits|for phones|USB-C)
+>told> Here's what it's made for: "{detail}". Hold that against your 6.1 inches and the maker of the phone.
+>told> Okay, 6.1. The page says "{detail}", so check both the size and the plug at the bottom of the phone.
+>told> s|Thank you. The listing states "{detail}". Please compare this with your 6.1 inch model.
+>told> f|Thank you. The listing says "{detail}". Please compare that with your 6.1 inch model.
+>unsure> Then have a peek at it when nobody's looking. The page says "{detail}", so you need the size and the kind of plug.
+>unsure> I'd find out first. It says "{detail}", and with these it either fits or it doesn't.
+>unsure> s|I would recommend checking the model first. The listing states "{detail}".
+>unsure> f|I would suggest finding out first. The listing says "{detail}".
+*
+
+@ Phones & Accessories ; phone/carrier
+fit: smartphone|flip phone
+? <Does> the {item} work with any carrier?
+? t|{item} unlocked?
+? f|<Is> the {item} tied to a particular carrier?
+? e|Can I put my SIM card in the {item}?
+? c|I've had the same phone plan since the dinosaurs. Can I keep it with the {item}?
+= (unlocked|carrier|SIM)
+*
+- the carrier
+
+@ Phones & Accessories ; phone/box
+fit: smartphone|charger|stand|bank|pack|cordless
+? <Does> the {item} come with a charger?
+? t|{item} charger included?
+? f|Is a charger supplied with the {item}?
+? e|The {item} comes with the charger?
+? b|What's not in the box this time? The {item}, I mean.
+= (?P<x>.*(not included|in the box|cable).*)
+> Read this bit before you order: "{detail}".
+*
+- a charger
+
+@ Phones & Accessories ; phone/camera
+fit: smartphone
+? How good is the camera on the {item}?
+? t|{item} camera?
+? f|What camera does the {item} have?
+? e|The {item} makes good photos?
+? c|I mostly take pictures of my lunch. Is the camera on the {item} any good?
+= (MP\b|triple camera)
+> The page only gives the number, "{detail}". Whether you like the pictures is another matter.
+*
+- the camera
+
+@ Phones & Accessories ; phone/size
+fit: smartphone|flip phone
+? How big is the {item}?
+? t|{item} size
+? f|What are the dimensions of the {item}?
+? e|The {item} is a big phone?
+? c|Every phone I've had was too big for my jacket pocket. How big is the {item}?
+= (\d\.\d in\b.*wide|\d\.\d in\b)
+*
+
+@ Phones & Accessories ; phone/old
+fit: smartphone
+? Is the {item} a current model? What does it run?
+? t|{item} android version?
+? f|Which version of the operating system does the {item} run?
+? e|The {item} gets updates?
+? b|How old is the {item}, really?
+= (android)
+*
+
+@ Phones & Accessories ; phone/power
+fit: bank|charger|stand|pack
+? How fast <does> the {item} charge?
+? t|{item} how many watts
+? f|What is the output of the {item}?
+? e|How strong is the {item} for charging?
+? c|I'm always at four percent. How fast <is> the {item}?
+= (\d+ ?W\b|mAh|two USB-A)
+*
+- the charging speed
+
+@ Phones & Accessories ; phone/setup ; post
+fit: smartphone|flip phone|cordless
+? The {item} is here. How do I get my numbers onto it?
+? t|move contacts to {item}?
+? f|How do I transfer my contacts to the {item}? It has just arrived.
+? e|I have the new {item}. How I bring my contacts?
+? c|I'm sitting here with the old phone, the {item} and a cup of coffee. How do my numbers get across?
+- moving contacts
+> The page doesn't cover it. The first screens usually offer to copy things over, and the quick guide shows it.
+
+@ Phones & Accessories ; phone/stick ; post
+fit: protector|case|grip|mount|cable|pack|lens
+? I put the {item} on and it's a bit off. Can I take it off and try again?
+
+? t|{item} put it on crooked
+? f|I have applied the {item} slightly crooked. Can it be removed and reapplied?
+? e|I put the {item} not straight. Can I do it again?
+? c|There's a bubble under my new {item} and I can't stop looking at it. Can I redo it?
+= (alignment frame|sheets|sticks to any|magnetic)
+*
+- putting it on twice
+
+@ Smart Home ; home/setup
+? What do I need to set up the {item}?
+? t|{item} setup?
+? f|What is required to install the {item}?
+? e|What I need for the {item} to work?
+? c|{neighbor} spent a whole Sunday on hers. What does it take to set up the {item}?
+? b|Do I need three accounts to use the {item}?
+= (app|account|hub needed|no Wi-Fi|remote)
+*
+
+@ Smart Home ; home/install
+? How <does> the {item} go up, do I need tools?
+? t|{item} how to mount
+? f|How <is> the {item} mounted?
+? e|I need tools for the {item}?
+? c|I own one screwdriver and it's holding a window open. What do I need for the {item}?
+= (screw|adhesive|stands on|wired|E26|fits one half|mounts)
+*
+
+@ Smart Home ; home/power
+fit: doorbell|deadbolt|sensors|tracker|vacuum|bulbs|lamp
+? How long <does> the battery in the {item} last?
+? t|{item} battery?
+? f|How <is> the {item} powered?
+? e|The {item} works with battery?
+? c|I don't want to be up a ladder every two weeks. What powers the {item}?
+= (batter|coin cells|9 W)
+*
+- the battery
+
+@ Smart Home ; home/voice
+fit: speaker|camera|doorbell|thermostat
+? Can you switch the microphone off on the {item}?
+? t|{item} mic off?
+? f|Can the microphone of the {item} be disabled?
+? e|Can I turn off the microphone of the {item}?
+? c|My {relative} is convinced these things listen. Can you mute the {item}?
+= (mute|muted)
+*
+- a mute switch
+
+@ Smart Home ; home/size
+? How big <is> the {item}?
+? t|{item} dimensions?
+? f|What are the dimensions of the {item}?
+? e|How big is the {item} in real?
+= (\d in (tall|color|)\b|3\.\d in|900|1000 ft|one half)
+*
+- the size
+
+@ Smart Home ; home/picture
+fit: camera|doorbell
+? How good is the picture on the {item}?
+? t|{item} night vision?
+? f|What resolution does the {item} offer?
+? e|The {item} sees also in the night?
+? c|Something eats my tomatoes at 2 a.m. Will the {item} show me what?
+= (1080p|2K|4K|night vision)
+*
+
+@ Smart Home ; home/offline ; post
+? The {item} keeps dropping off. What should I try first?
+? t|{item} offline again
+? f|The {item} has lost its connection repeatedly since I installed <it|them>. What do you advise?
+? e|My {item} is always offline. What can I do?
+? c|Third time this week the {item} went quiet. What do I kick first, the router or the wall?
+= (?P<x>.*(2\.4 GHz|5 GHz|strong Wi-Fi|Wi-Fi 6|no wi-fi|does not use).*)
+> Start with the router, off for ten seconds. And there's this on the page: "{detail}".
+> Check which network <it's|they're> on. The page says "{detail}".
+> Restart the router first. If that doesn't hold, look at this line: "{detail}".
+> s|Please restart your router first. The listing also states "{detail}".
+> f|I would restart the router first. Please note as well: "{detail}".
+- a fix for that
+> Nothing on the page about that. Take the power or batteries out for ten seconds, put them back, and tell me if it comes back.
+
+@ TV & Streaming ; tv/ports
+fit: tv|projector|soundbar|speaker
+? How many HDMI ports <does> the {item} have?
+? t|{item} hdmi ports?
+? f|How many HDMI connections <does> the {item} have?
+? e|How many cables I can connect to the {item}?
+? c|There's a cable box, a game console and my {relative}'s mystery gadget. Enough holes in the back of the {item}?
+= (HDMI|RCA)
+*
+- the ports
+
+@ TV & Streaming ; tv/size
+fit: tv|projector|soundbar|speaker
+? How wide is the {item}, edge to edge?
+? t|{item} width without stand?
+? f|What are the exact dimensions of the {item}?
+? e|How many inches wide is the {item}?
+? c|I measured the wall twice and got two answers. How wide is the {item}?
+= (\d+ in wide)
+*
+- the width
+
+@ TV & Streaming ; tv/apps
+fit: smart tv|streaming|dongle|karaoke
+? <Does> the {item} have the streaming apps built in?
+? t|{item} apps built in?
+? f|Are streaming applications preinstalled on the {item}?
+? e|The {item} has already the apps?
+? c|{relative} just wants her shows. Is everything already on the {item}?
+= (built-in streaming|streaming apps|account|install the app)
+*
+- the apps
+
+@ TV & Streaming ; tv/mount
+fit: tv|mount
+no: (stick|soundbar|speaker|camera|karaoke|remote)
+? What do I need to hang the {item} on the wall?
+? t|{item} wall mount?
+? f|What is required to mount the {item} on a wall?
+? e|How I put the {item} on the wall?
+? c|{neighbor} hung his with four screws and a prayer. What does it take for the {item}?
+= (studs|weighs|hardware included|feet)
+*
+- hanging <it|them>
+
+@ TV & Streaming ; tv/works
+fit: stick|remote|cable|antenna|converter|dongle|speaker|projector|mount
+? What TVs <does> the {item} work with?
+? t|{item} work with any tv?
+? f|With which televisions <is> the {item} compatible?
+? e|The {item} works with every television?
+? b|Will the {item} work on my TV, yes or no?
+= (any HDMI|any TV|every HDMI|fits 32|controls a TV|old and new|HDMI player|HDMI ARC|HDMI and USB)
+*
+- which TVs
+
+@ TV & Streaming ; tv/monthly
+fit: stick|antenna|smart tv|dongle|fitness
+? <Does> the {item} cost anything every month?
+? t|{item} subscription?
+? f|Are there any running costs with the {item}?
+? e|Must I pay every month for the {item}?
+? c|Everything's a subscription now, even my razor. Is the {item} one of those?
+= (no subscription|free account)
+*
+- monthly costs
+> Nothing on the page about a fee for the thing itself. What the streaming services charge is between you and them.
+
+@ TV & Streaming ; tv/remote ; post
+fit: tv|stick|remote|soundbar|projector
+? The remote for my new {item} does nothing. What do I try?
+? t|{item} remote not working
+? f|The remote control of my new {item} does not respond. What do you suggest?
+? e|The remote of the {item} does nothing. What I do?
+? c|I've pointed the {item} remote at everything but the dog. Nothing. Is there a trick?
+< Did you pull the little plastic tab out of the battery slot?
+< Are fresh batteries in, and the plus and minus the right way around?
+< s|Have you already replaced the batteries?
+< f|May I ask whether the batteries have been checked?
+<< yes Yes, new batteries, right way in. Still nothing.
+<< yes t|yes. nothing
+<< yes f|Yes, new batteries have been inserted correctly.
+<< yes e|Yes, I put new batteries. Nothing.
+<< tab Oh for heaven's sake. There's a tab.
+<< tab c|There is a tab. I'm going to sit down for a minute.
+<< tab f|I see now that a strip had not been removed.
+<< tab e|Ah, there was plastic inside. Now it works.
+>tab> Ha, happens every week. You're all set, then.
+>tab> There we go. Enjoy it.
+>tab> s|I am glad that solved it.
+>tab> f|I am glad it was that simple.
+>yes> Then unplug the set for a minute and pair the remote again, the steps are in the guide. If it stays dead, write back and we'll replace it.
+>yes> Okay, that's not you. Try pairing it once more from the guide. If nothing happens, it counts as faulty and we take care of it.
+>yes> s|Please pair the remote again as shown in the manual. If it still fails, we will replace it.
+>yes> f|Please pair it once more as described in the manual. Should that fail, we will treat it as a fault.
+
+@ Wearables ; wear/battery
+? How often do I have to charge the {item}?
+? t|{item} battery life?
+? f|How long does the battery of the {item} last?
+? e|How many days the {item} works without charging?
+? c|I forget to charge everything I own. How long does the {item} last?
+= (?P<x>\d+) days
+> {x} days, they say. With everything switched on it'll be less.
+> Every {x} days or so.
+> s|The listed battery life is {x} days.
+> f|The battery life is given as {x} days.
+
+@ Wearables ; wear/phone
+? What phone do I need for the {item}?
+? t|{item} which phones?
+? f|With which telephones is the {item} compatible?
+? e|The {item} works with my phone?
+? b|Which phones does the {item} work with? Don't say all of them.
+= (iphone and android|android only|requires android|no phone|android app)
+*
+
+@ Wearables ; wear/water ; both
+? Can I shower with the {item}?
+? t|{item} waterproof?
+? f|Is the {item} water resistant?
+? e|Can I swim with the {item}?
+? c|I do my laps at the Y on {weekday}s. Does the {item} come along?
+? post|I forgot I was wearing the {item} and got in the shower. Do I need to worry?
+- water
+> The page says nothing about water, and I wouldn't take that as a yes.
+> Not mentioned, so I'd take it off for the shower until I've asked the maker for you.
+
+@ Wearables ; wear/tracks
+? What does the {item} actually measure?
+? t|{item} heart rate?
+? f|Which functions does the {item} offer?
+? e|What the {item} can count, only steps?
+? c|{friend} knows how deep she sleeps now and won't stop telling me. What does the {item} track?
+= (heart rate|sleep|steps|maps|GPS)
+*
+
+@ Wearables ; wear/band
+? What's the strap of the {item} made of?
+? t|{item} strap material
+? f|Of what material is the strap of the {item}?
+? e|From which material is the band of the {item}?
+? c|I'd wear the {item} day and night. What's the band made of?
+= (strap|case\b)
+*
+- the strap
+
+@ Wearables ; wear/screen
+? How big is the screen on the {item}?
+? t|{item} screen?
+? f|What size is the display of the {item}?
+? e|How big is the display from the {item}?
+? c|Is the {item} one of those tiny postage-stamp screens?
+= (screen|digits)
+*
+- the screen
+
+@ Wearables ; wear/steps ; post
+? The {item} counts steps while I'm driving. Is that normal?
+? t|{item} wrong step count
+? f|I have worn the {item} for a week and the step count seems too high. Is that usual?
+? e|My {item} counts too many steps. It is normal?
+? c|According to the {item} I walked four miles while folding laundry. Should I be proud or worried?
+- how exact the count is
+> The page doesn't promise a number for that. Wear it a bit tighter and compare a counted hundred steps. If it's way off, write back.

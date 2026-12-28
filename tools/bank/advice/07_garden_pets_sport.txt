@@ -1,0 +1,1559 @@
+@ Car Care & Accessories ; car/fits
+? Will the {item} fit my car?
+? t|{item} fit all cars?
+? f|With which vehicles <is> the {item} compatible?
+? e|The {item} is good for every car?
+? c|I drive a nineteen-year-old truck named {friend}. Would the {item} work on it?
+= (gas engines|12 V socket|bucket seats|hook-type|from 1996|most gasoline|trim to fit|lifts from|suction mount|26 in and 18)
+*
+- which cars
+
+@ Car Care & Accessories ; car/size
+? How big <is> the {item}?
+? t|{item} dimensions
+? f|What are the dimensions and weight of the {item}?
+? e|How big is the {item}?
+? c|The trunk's already half full of things I might need. How big <is> the {item}?
+= (\d+ in\b|weighs|folds flat|5 qt|three sections)
+*
+- the size
+
+@ Car Care & Accessories ; car/set
+? What's in the {item}?
+fit: kit|set|pack|mats|covers
+? t|{item} what's included
+? f|What does the {item} include?
+? e|What is in the {item}?
+= (shampoo|front and rear|jumper cables|pieces|eight cards|cloths|80%)
+*
+
+@ Car Care & Accessories ; car/power
+fit: starter|inflator|cam|reader
+? How do you power the {item}?
+? t|{item} powered how
+? f|How is the {item} powered?
+? e|The {item} works with which power?
+? c|My car battery died twice this winter, so nothing surprises me. What does the {item} run on?
+= (plugs into|power bank|mAh)
+*
+
+@ Car Care & Accessories ; car/smell
+fit: fresheners|conditioner|wash|mats|cloths
+? What <does> the {item} smell like?
+? t|{item} smell
+? f|How <does> the {item} smell?
+? e|How smells the {item}?
+? c|Something spilled in there in August. Would the {item} beat it?
+= (fragrance|scent|odorless)
+*
+- the smell
+
+@ Car Care & Accessories ; car/shows
+fit: cam|reader|inflator
+? How do I get the video or the numbers off the {item}?
+? t|{item} screen or app
+? f|How are the data of the {item} displayed?
+? e|I see the result on the {item} or on the phone?
+= (phone app|own screen|digits)
+*
+
+@ Car Care & Accessories ; car/made
+fit: mats|covers|blades|cloths|organizer|jack
+? What <is> the {item} made of?
+? t|{item} material
+? f|Of what material <is> the {item} made?
+? e|From which material is the {item}?
+? c|Salt, slush, two kids, it all ends up on the floor. What <is> the {item} made of?
+= (TPE|polyester|rubber|steel)
+*
+
+@ Car Care & Accessories ; car/noise ; post
+fit: blades|mats|covers|organizer|cam|jack
+? I put the {item} in on {weekday} and it's not sitting right. What do I check?
+? t|{item} not fitting right
+? f|The {item} <does> not sit properly. What should I check?
+? e|The {item} <does> not fit good. What I check?
+? c|The {item} <slides|slide> around like a hockey puck. Did I do something wrong?
+= (trim to fit|hooks underneath|hook-type|suction mount|non-slip|two-piece)
+> Look at this bit first: "{detail}". If that's how you have it, send me a photo.
+*
+- the fitting
+
+@ Gardening ; gar/size
+? How big <is> the {item}?
+? t|{item} dimensions
+? f|What are the dimensions of the {item}?
+? e|How big is the {item}?
+? c|I paced it out in my socks and got two answers. How big <is> the {item}?
+= (\d+ x \d+|\d+(\.\d)? (in|ft|gal|qt|cu ft)\b)
+*
+- the measurements
+
+@ Gardening ; gar/cuts
+fit: shears|loppers|pruner|trowel|tool set
+? How thick a branch <does> the {item} cut?
+? t|{item} max branch
+? f|Up to what diameter does the {item} cut?
+? e|How thick branch can cut the {item}?
+? c|There's a rosebush on my fence with a trunk like an elbow. Can the {item} deal with it?
+= (cuts|trowel)
+*
+
+@ Gardening ; gar/where
+fit: bed|planters|kit|seeds|houseplant|lights|light|mix|herb
+? Where does the {item} need to stand, sun or shade?
+? t|{item} indoor or outdoor
+? f|<Is> the {item} intended for indoors or outdoors?
+? e|The {item} is for inside or outside?
+? c|I've got a north window and a lot of optimism. Would the {item} do anything there?
+= (indoor|outdoor|full sun|low light|windowsill|pots and beds)
+*
+- light
+
+@ Gardening ; gar/start
+fit: seeds|herb|mushroom|houseplant|mix|food
+? When can you plant or start the {item}?
+? t|{item} when to start
+? f|At what time of year should the {item} be started?
+? e|When I can plant the {item}?
+? c|Everything I touch dies by June. How fast does something happen with the {item}?
+= (first harvest|sowing guide|keeps for|covers 1,000|timer)
+*
+- the timing
+
+@ Gardening ; gar/made
+? What's the {item} made of?
+? t|{item} material
+? f|Of what material <is> the {item} made?
+? e|From which material is the {item}?
+? c|The last one rusted before the tomatoes did. What <is> the {item} made of?
+= (cedar|steel|ceramic|copper|brass|nitrile|compost|foam|granules)
+*
+- the material
+
+@ Gardening ; gar/weight
+? How heavy <is> the {item}?
+? t|{item} weight
+? f|What <does> the {item} weigh?
+? e|The {item} is heavy?
+? c|It has to get from the curb to the back fence somehow. How heavy <is> the {item}?
+= (weighs|\d+ lb)
+*
+- the weight
+
+@ Gardening ; gar/yellow ; post
+fit: houseplant|herb|seeds|mushroom|grow light|planters|mix|food
+? We've had the {item} for two weeks and the leaves are going yellow. What am I doing wrong?
+? t|{item} yellow leaves
+? f|After two weeks with the {item} the leaves are turning yellow. What might be the reason?
+? e|The leaves are yellow, I have the {item} two weeks. What is wrong?
+? c|I talk to it, I water it, I play it the radio. And the plant in my {item} is still yellow. Why?
+- yellow leaves
+> The page doesn't go into that. Yellow is too much water more often than too little, so let it dry out and see.
+
+@ Gardening ; gar/leak ; post
+fit: hose|can|pruner|shears|loppers|gloves|tool|bed|lights|kneeler
+? How do I put the {item} away for winter?
+? t|{item} winter storage
+? f|How should the {item} be stored over the winter?
+? e|How I keep the {item} in the winter?
+? c|Last year I left everything out and spring was a crime scene. How do I store the {item}?
+= (untreated|turns green|folds|safety latch|rust|sleeve for)
+*
+- winter
+> Not on the page. Empty, dry, and somewhere frost doesn't get, that covers most things.
+
+@ Grills & Outdoor Cooking ; gril/size
+? How big is the {item}?
+? t|{item} cooking area
+? f|What are the dimensions of the {item}?
+? e|How big is the {item}?
+? c|I cook for four and it always turns into eleven. How big is the {item}?
+= (sq in|in wide|14 pieces|20 lb|six 3 oz|four probes)
+*
+
+@ Grills & Outdoor Cooking ; gril/build
+fit: grill|smoker|griddle
+? How long does it take to put the {item} together?
+? t|{item} assembly time
+? f|How long does the assembly of the {item} take?
+? e|I must build the {item}? How long?
+? c|The guests come at four. If I start on the {item} at noon, am I fine?
+= (assembly|lid clips|hood not)
+*
+
+@ Grills & Outdoor Cooking ; gril/fuel
+fit: grill|smoker|griddle|charcoal
+? What does the {item} burn?
+? t|{item} gas or charcoal
+? f|Which fuel does the {item} use?
+? e|The {item} works with gas or charcoal?
+? c|I ran out of propane on the Fourth once and nobody has let it go. What does the {item} run on?
+= (propane|charcoal|pellets|hickory)
+*
+
+@ Grills & Outdoor Cooking ; gril/heat
+fit: grill|smoker|griddle|thermometer|charcoal
+? How hot does the {item} get, and how fast?
+? t|{item} btu
+? f|What output does the {item} have?
+? e|How hot is the {item}?
+? c|I like a steak that hisses at me. Is the {item} up to it?
+= (BTU|dial sets|lights in)
+*
+- the heat
+
+@ Grills & Outdoor Cooking ; gril/move
+fit: grill|smoker|griddle
+? Can I take the {item} along, to the park say?
+? t|{item} portable?
+? f|Is the {item} portable?
+? e|I can carry the {item}?
+? c|{friend} has a lake and I have the food. Does the {item} travel?
+= (weighs|wheels|lid clips)
+*
+
+@ Grills & Outdoor Cooking ; gril/kit
+fit: tool|thermometer|rub|charcoal
+? What do I get with the {item}?
+? t|{item} what's included
+? f|What does the {item} include?
+? e|What is in the {item}?
+= (stainless|probes|jars|20 lb|smoky|oak)
+*
+
+@ Grills & Outdoor Cooking ; gril/app
+fit: smoker|thermometer
+? Is the {item} complicated to use?
+? t|{item} app needed
+? f|How is the {item} operated?
+? e|The {item} is difficult to use?
+? c|I want to sit down with a beer while it cooks, that's the dream. How does the {item} work?
+= (dial sets|without an app|display|feed on their own)
+*
+
+@ Grills & Outdoor Cooking ; gril/clean ; post
+fit: grill|smoker|griddle|tool
+? First cookout's done. How do I clean the {item}?
+? t|clean {item}
+? f|How should the {item} be cleaned after use?
+? e|After the barbecue, how I clean the {item}?
+? c|The {item} looks like a tar pit and it was brand new on {weekday}. How do I clean it?
+- cleaning
+> The page doesn't say. Brush it while it's still warm, and look at the manual before you put water anywhere.
+
+@ Lawn & Outdoor Living ; lawn/size
+? How big <is> the {item}?
+? t|{item} dimensions
+? f|What are the dimensions of the {item}?
+? e|How big is the {item}?
+? c|I've got a porch swing and a bad idea. How big is the {item}?
+= (\d+ in\b|holds|weighs|5 ft)
+*
+- the measurements
+
+@ Lawn & Outdoor Living ; lawn/yard
+fit: mower|blower|feeder|shovel
+? How much yard can the {item} do?
+? t|{item} for how big a yard
+? f|For what area is the {item} suitable?
+? e|For how big garden is the {item}?
+? c|There's a hill, a ditch and a lot of dandelions. How far does the {item} get?
+= (acre|any window|24 in|branch or pole)
+*
+
+@ Lawn & Outdoor Living ; lawn/battery
+fit: mower|blower
+? How long does the battery of the {item} last?
+? t|{item} runtime
+? f|What battery does the {item} use?
+? e|How long works the {item} with the battery?
+? c|My extension cord and I are finished. What battery is in the {item}?
+= (\d+ V)
+> "{detail}". It doesn't give minutes, only that.
+*
+
+@ Lawn & Outdoor Living ; lawn/build
+fit: set|bench|mower|chair|feeder
+? How much work is the {item} to put together?
+? t|{item} assembly
+? f|Does the {item} require assembly?
+? e|I must build the {item}?
+? c|I want to sit in it, not read about it. How long does the {item} take to put together?
+= (assembly|folds|hangs|sticks)
+*
+
+@ Lawn & Outdoor Living ; lawn/out ; both
+fit: set|bench|chair|feeder
+? Can the {item} stay out all year?
+? t|{item} weatherproof?
+? f|Can the {item} remain outdoors throughout the year?
+? e|The {item} can be outside in the winter?
+? post|There's snow coming on {weekday}. Do I bring the {item} in?
+= (weathers|resin|patio, pool|outdoors|outside of any)
+*
+- winter weather
+
+@ Lawn & Outdoor Living ; lawn/weight
+? How heavy is the {item} to handle?
+? t|{item} weight
+? f|What does the {item} weigh?
+? e|How heavy is the {item}?
+= (weighs (?P<x>[\d.]+) lb)
+> {x} pounds.
+> It's {x} pounds.
+> s|The listed weight is {x} pounds.
+> f|It weighs {x} pounds.
+- the weight
+
+@ Lawn & Outdoor Living ; lawn/hold
+fit: chair|bench|feeder|set
+? How much does the {item} hold?
+? t|{item} max load
+? f|What is the capacity of the {item}?
+? e|How much can hold the {item}?
+? c|{neighbor} drops into a chair like a tree coming down. What does the {item} hold?
+= (holds|load|capacity)
+*
+- the maximum load
+
+@ Tools & Hardware ; tool/power
+fit: drill|saw|vacuum|heater|flashlight|alarm|radiator
+? How strong is the {item}?
+? t|{item} specs
+? f|What is the power output of the {item}?
+? e|How strong is the {item}?
+? c|These walls are plaster over God knows what. How strong is the {item}?
+= (in-lb|\d+ ?W\b|\d+ V\b|lumens|HP|amp)
+*
+
+@ Tools & Hardware ; tool/box
+? What do I get with the {item}?
+? t|{item} what's included
+? f|What does the {item} include?
+? e|What is in the box with the {item}?
+? c|My toolbox is a drawer with a hammer and soy sauce. What comes in the {item}?
+= (batteries and charger|two 20 V|one battery|bits|pieces|hammer|roller|slots|canvas roll|included|six in the box)
+*
+
+@ Tools & Hardware ; tool/weight
+? How heavy <is> the {item}?
+fit: drill|saw|ladder|vacuum|tool|staple|heater|radiator
+? t|{item} weight
+? f|What <does> the {item} weigh?
+? e|How heavy is the {item}?
+? c|I'd be holding it over my head for an afternoon. How heavy is the {item}?
+= (weighs)
+*
+- the weight
+
+@ Tools & Hardware ; tool/size
+? What size <is> the {item}?
+? t|{item} dimensions
+? f|What are the dimensions of the {item}?
+? e|Which size is the {item}?
+? c|I wrote it on my hand and then washed my hands. What size <is> the {item} again?
+= (\d+ x \d+|\d+ (ft|in)\b|1/4|6 gal|one gallon)
+*
+
+@ Tools & Hardware ; tool/holds
+fit: strips|ladder|anchors|lock|tape
+? How much weight <does> the {item} hold?
+? t|{item} max weight
+? f|What load <does> the {item} bear?
+? e|How many pounds holds the {item}?
+? c|There's a mirror from my {relative} that I'm not allowed to break. What <does> the {item} hold?
+= (hold up to|rated for|drywall anchors|tears by hand)
+*
+- the load
+
+@ Tools & Hardware ; tool/loud
+fit: drill|saw|vacuum|heater|radiator
+? How loud is the {item}?
+? t|{item} noise
+? f|How loud is the {item}?
+? e|The {item} is loud?
+? c|{neighbor} works nights, so I get dirty looks for a doorbell. How loud is the {item}?
+= (dB|silent)
+*
+- the noise
+
+@ Tools & Hardware ; tool/safe
+fit: heater|radiator|alarm|ladder|lock
+? <Is> the {item} safe to leave on overnight?
+? t|{item} safety features
+? f|Which safety features <does> the {item} have?
+? e|The {item} is safe?
+= (tip-over|sealed 10-year|rated for|rust resistant|no fan|not a room|no power strip)
+*
+- safety features
+
+@ Tools & Hardware ; tool/paint ; both
+fit: paint|roller|filters|tape|screws|strips
+? How far does one {item} go?
+? t|{item} coverage
+? f|For what quantity of work does the {item} suffice?
+? e|How much I can do with one {item}?
+? post|I'm halfway through the {item} and not halfway through the room. Is that normal?
+? c|I always buy one too few. How far do I get with the {item}?
+= (covers|change every|30 yd|1,000 pieces|per four|two weeks|5 brushes)
+*
+
+@ Tools & Hardware ; tool/stuck ; post
+fit: drill|saw|vacuum|lock|staple|alarm|flashlight
+? The {item} won't do anything. I've had it for two weeks. What can I check?
+? t|{item} dead after 2 weeks
+? f|The {item} no longer responds after two weeks. What should I check?
+? e|The {item} does nothing. I have it two weeks. What can I check?
+? c|The {item} worked on {weekday} and today it's a paperweight. Anything I can try?
+< Is there a battery in it, and has it had a full charge or a fresh one?
+< First the boring one. Have you tried a full charge or new batteries?
+< s|Has the battery been fully charged or replaced?
+< f|May I ask whether the battery or the outlet has been checked?
+<< yes Yes, charged all night. Nothing.
+<< yes t|yes. still dead
+<< yes f|Yes, both have been checked, without result.
+<< yes e|Yes, I tried. Nothing.
+<< no Uh. No. Let me go do that first.
+<< no t|no lol, trying now
+<< no f|I have not, no. I will do so.
+<< no e|No, I try it now.
+>yes> Then it's done, and that's our problem. You're inside the thirty days, so we'll replace it or give you your money back once it's here.
+>yes> Okay, that's a fault, then. Two weeks in, you deal with us, not the maker. I'll send you a label.
+>yes> s|Then it is a fault. As you are within thirty days, we will handle it. You will receive a return label by email.
+>yes> f|In that case it is defective. You are within thirty days, so we shall take care of it.
+>no> Good, do that. If it still plays dead afterward, write back, you're inside the thirty days.
+>no> Try it. You've got time, and if it doesn't wake up, I'm here.
+>no> s|Please try that first. If it does not help, contact us again within the thirty days.
+>no> f|Please try that first. Should it not help, you may contact us within the thirty days.
+
+@ Birds ; bird/for
+? What birds <is> the {item} for?
+? t|{item} for cockatiels?
+? f|For which birds <is> the {item} suitable?
+? e|The {item} is good for which bird?
+? c|{relative} left me a bird and no instructions. What birds <is> the {item} for?
+= (parakeets|parrots|bars 0\.5|canary seed)
+*
+- the kind of bird
+
+@ Birds ; bird/size
+? How big is the {item}?
+? t|{item} size
+? f|What are the dimensions of the {item}?
+? e|How big is the {item}?
+? c|I want him to be able to actually fly. How big is the {item}?
+= (\d+ in\b|\d+ lb|six pieces|eight)
+*
+
+@ Birds ; bird/inside
+? What's in the {item}?
+? t|{item} ingredients
+? f|What does the {item} consist of?
+? e|What is inside the {item}?
+= (millet|pepperwood|wood, paper|cuttlebones|bars)
+*
+
+@ Birds ; bird/safe
+? Is there anything in the {item} a bird could swallow?
+? t|{item} safe to chew
+? f|Are there parts of the {item} that a bird might swallow?
+? e|The {item} is safe if the bird eats it?
+? a|Mine eats first and thinks later. Is the {item} safe to chew?
+= (loose threads|metal clips|bark|to shred)
+*
+- what's safe to chew
+
+@ Birds ; bird/mount
+? How does the {item} go in the cage?
+fit: perches|toys|cuttlebone|cage
+? t|{item} how to attach
+? f|How is the {item} attached?
+? e|How I put the {item} in the cage?
+= (wing bolts|metal clips|assembly|rope)
+*
+
+@ Birds ; bird/keep ; both
+fit: seed|cuttlebone
+? How long does the {item} last?
+? t|{item} shelf life
+? f|How long does the {item} keep?
+? e|How long I can keep the {item}?
+? post|The {item} is open now. How do I keep it from getting moths?
+- keeping it fresh
+> The page doesn't say. A tin with a tight lid keeps the moths out, and the date's on the bag.
+
+@ Birds ; bird/scared ; post
+? He won't go near the {item}. It's been a week. Is that normal?
+? t|bird ignores {item}
+? f|The bird has avoided the {item} for a week. Is that to be expected?
+? e|My bird has fear of the {item}. It is normal?
+? c|The {item} is in there and he's glaring at it from the far corner. Give it time?
+- shy birds
+> Nothing about that on the page. Hang it farther away and move it closer over a few days, most of them come around.
+
+@ Birds ; bird/clean
+fit: cage|perches|toys
+? How do you clean the {item}?
+? t|{item} cleaning
+? f|How is the {item} cleaned?
+? e|How I clean the {item}?
+= (on wheels)
+*
+- cleaning
+
+:PETFOOD = Cats | Dogs
+@ Cats | Dogs ; pet/inside
+fit: food|treats|chews|pâté|biscuits|sticks
+? What's in the {item}?
+? t|{item} ingredients
+? f|What are the main ingredients of the {item}?
+? e|What is inside the {item}?
+? c|I read his label more carefully than mine. What's in the {item}?
+? w|Do you know what's in the {item}, the first few things?
+= (turkey|chicken|salmon|rabbit|beef|lamb|duck|tuna|fish|puree|wheat flour|rawhide|collagen)
+> The page says "{detail}". The whole list is on the bag.
+*
+
+@ Cats | Dogs ; pet/age
+fit: food|treats|chews|pâté|biscuits
+? What age is the {item} for?
+? t|{item} for seniors?
+? f|For what age is the {item} intended?
+? e|The {item} is for old or for young?
+? c|She's getting gray around the nose. Is the {item} right for her age?
+= (life_stage: .+|adult|months|over \d+|senior|puppies|all breeds)
+*
+- the age
+
+@ Cats | Dogs ; pet/kibble
+fit: dry|biscuits|kibble
+? How big are the pieces in the {item}?
+? t|{item} kibble size
+? f|How large is the kibble of the {item}?
+? e|How big is one piece of the {item}?
+? c|He swallows first and asks later. How big are the bits in the {item}?
+= (kibble|small bites|2 in)
+*
+- the size of the kibble
+
+@ Cats | Dogs ; pet/switch ; both
+fit: food|litter|pâté
+? Do I have to switch to the {item} slowly?
+? t|switching to {item}
+? f|How should one change over to the {item}?
+? e|How I change to the {item}?
+? post|I put down the {item} this morning and got a look. Should I have mixed it?
+? c|Last time I changed something overnight, I regretted it by breakfast. How do you switch to the {item}?
+= (gradually|mix in|mix with|same recipe|recipe unchanged)
+*
+- switching
+> The page doesn't give a plan. A little of the new in with the old, more each day for a week or so, is how most people do it.
+
+@ Cats | Dogs ; pet/amount
+fit: food|treats|chews|pâté|biscuits|litter|bags|pads
+? How long does one pack of the {item} last?
+? t|{item} how much is in it
+? f|How much does one pack of the {item} contain?
+? e|How long I have with one pack {item}?
+? c|I seem to be carrying one of these up from the car every week. How much is in the {item}?
+= (\d+ (lb|oz|cans|bags|count|pads|tubes)|six cans|one a day)
+*
+
+@ Cats | Dogs ; pet/taste
+fit: food|treats|pâté|biscuits|chews
+? What flavors does the {item} come in?
+? t|{item} flavors
+? f|In which flavors is the {item} available?
+? e|Which taste has the {item}?
+= (flavor|flavour)
+*
+
+@ Cats | Dogs ; pet/refuse ; post
+fit: food|treats|pâté|biscuits|chews|toy|bone|bed|litter
+? We got the {item} and there's no interest at all. Any tips?
+? t|won't touch the {item}
+? f|The {item} is being ignored entirely. Is there any advice?
+? e|My pet does not want the {item}. What can I do?
+= (gradually|mix in|mix with|hollow center|catnip)
+*
+- getting a pet used to <it|them>
+> The page has nothing on that. Put it next to what he already likes and don't make a fuss, that's about all I know.
+> No tips on the page. I'd give it a few days, and keep the rest of the pack closed in case you want to return it.
+
+@ Dogs ; dog/size
+? What size dog is the {item} for?
+fit: bed|harness|coat|chew|toy|kennel|crate|ring|ball|bone|collar|antler|leash|food|sticks|cot
+? t|{item} what size dog
+? f|For what size of dog is the {item} intended?
+? e|The {item} is for which size of dog?
+? c|He's a mix of a mix, nobody knows how big he'll get. What size is the {item} for?
+< What does your dog weigh, roughly?
+< How many pounds is he, or she?
+< s|May I ask how much your dog weighs?
+< f|May I ask what your dog weighs?
+<< mid About forty pounds.
+<< mid t|40 lb
+<< mid f|Approximately forty pounds.
+<< mid e|He has forty pounds, more or less.
+<< mid c|Forty at the vet, fifty if you ask my couch.
+<< small Fifteen, soaking wet.
+<< small t|15
+<< small f|Around fifteen pounds.
+<< small e|Fifteen pounds.
+= (?P<x>.*(for dogs|dogs (of|up|over|\d)|breeds|chest \d|up to \d+ lb|all sizes).*)
+>mid> Hold your forty against this: "{detail}".
+>mid> At forty pounds, check this line: "{detail}". Close to the edge I'd measure too.
+>mid> s|Thank you. The listing states "{detail}". Please compare that with forty pounds.
+>mid> f|Thank you. The listing gives "{detail}". Please compare that with forty pounds.
+>small> Fifteen pounds against this: "{detail}". That tells you.
+>small> For fifteen pounds, have a look at what it says: "{detail}".
+>small> s|Thank you. The listing states "{detail}". Please compare that with fifteen pounds.
+>small> f|Thank you. The listing gives "{detail}". Please compare that with fifteen pounds.
+*
+
+@ Dogs ; dog/tough
+fit: toy|bone|ring|tug|ball|bed|leash|chew|antler|rope|plush|harness|collar
+? How tough is the {item}?
+? t|{item} indestructible?
+? f|How durable is the {item}?
+? e|The {item} is strong?
+? c|{friend}'s dog ate a remote, so that's the bar. How tough is the {item}?
+= (strong jaws|chewers|tested|frays|tear-resistant|welded|solid|double-stitched|hard|metal buckles|plastic side|not for dogs that)
+*
+- how tough <it is|they are>
+
+@ Dogs ; dog/wash ; both
+fit: bed|coat|harness|leash|mat|toy|collar
+? Can you wash the {item}?
+? t|{item} washable
+? f|Is the {item} washable?
+? e|I can wash the {item}?
+? c|There's a pond. There's always a pond. Can the {item} go in the wash?
+? post|The {item} met a skunk last night. Can it be washed?
+= (machine washable|zips off|rinse|waterproof)
+*
+- washing
+> Not on the page. Lukewarm water and mild soap by hand is the safe way.
+
+@ Dogs ; dog/gps
+fit: gps|kennel|crate|cot|bags|pads
+? What's the {item} like in practice, anything I should know first?
+? t|{item} details
+? f|What should one know about the {item} before ordering?
+? e|What is important with the {item}?
+= (subscription|folds flat|no tools|assembly|dispenser|days per charge|six layers|leakproof)
+*
+
+@ Cats ; cat/size
+? How big is the {item}?
+fit: tree|box|pan|carrier|perch|shelves|toy|tunnel|pad
+? t|{item} dimensions
+? f|What are the dimensions of the {item}?
+? e|How big is the {item}?
+? c|She's more of a loaf than a cat. How big is the {item}?
+= (\d+ x \d+|\d+ in\b|up to 18|holds)
+*
+
+@ Cats ; cat/litter
+fit: litter\b|litter,
+? What kind of litter is the {item}?
+? t|{item} clumping?
+? f|Is the {item} a clumping litter?
+? e|The {item} makes clumps?
+? c|I've tried them all except sand from the beach. What's the {item} like?
+= (clump|clay|tofu|pine)
+*
+
+@ Cats ; cat/dust
+fit: litter
+no: (box|pan)
+? <Is> the {item} dusty?
+? t|{item} dust?
+? f|How much dust does the {item} produce?
+? e|The {item} makes much dust?
+? c|After I pour the last one, I look like a baker. Is the {item} dusty?
+= (dust|fine grain)
+*
+- the dust
+
+@ Cats ; cat/clean ; both
+fit: box|pan|fountain|carrier|hammock|tree
+? How do you clean the {item}?
+? t|{item} easy to clean
+? f|How is the {item} cleaned?
+? e|How I clean the {item}?
+? post|We've had the {item} for a month. How often do you scrub the whole thing?
+? c|I'm the one who does it, so I'm asking. How do you clean the {item}?
+= (rinses|filter|fleece pad|no lid|swing door)
+*
+- cleaning
+
+@ Cats ; cat/power
+fit: self-cleaning|fountain
+? How loud is the {item}?
+? t|{item} noise
+? f|How loud is the {item}?
+? e|The {item} makes noise?
+? c|She runs from the toaster. How loud is the {item}?
+= (dB|hum)
+*
+- the noise
+
+@ Cats ; cat/up
+fit: tree|perch|shelves|tunnel|pads
+? How does the {item} go up, is there assembly?
+? t|{item} assembly
+? f|Does the {item} require assembly?
+? e|How I put the {item}?
+? c|He'll be sitting in the box before I've read page one. How long does the {item} take to put up?
+= (assembly|suction cups|screws|folds flat|turn over)
+*
+
+@ Fish & Aquatics ; fish/size
+? How big a tank is the {item} for?
+? t|{item} what tank size
+? f|For which tank size is the {item} suitable?
+? e|For how big aquarium is the {item}?
+? c|We've got one goldfish and he's not small anymore. What size tank goes with the {item}?
+= (\d+(\.\d)? gal)
+*
+- the tank size
+
+@ Fish & Aquatics ; fish/set
+? What comes with the {item}?
+? t|{item} what's included
+? f|What does the {item} include?
+? e|What is in the {item}?
+? c|I'm starting from zero, not even a net. What do I get with the {item}?
+= (hood|filter|branch|ammonia|carbon|LED)
+*
+
+@ Fish & Aquatics ; fish/heavy
+fit: aquarium|tank|driftwood
+? What does the {item} weigh with water in it?
+? t|{item} weight full
+? f|What is the weight of the {item} when full?
+? e|How heavy is the {item} with water?
+? c|It would stand on my {relative}'s old dresser. How heavy does the {item} get?
+= (weighs|weight|rock 8)
+*
+- the weight with water
+
+@ Fish & Aquatics ; fish/quiet
+fit: aquarium|tank|heater
+? Does the {item} make noise?
+? t|{item} noise
+? f|Does the {item} produce any noise?
+? e|The {item} makes noise in the night?
+= (silent)
+*
+
+@ Fish & Aquatics ; fish/water
+fit: flakes|rock|kit|cartridges|driftwood|heater
+? Does the {item} do anything to the water?
+? t|{item} cloud water?
+? f|Does the {item} affect the water?
+? e|The {item} changes the water?
+? c|I've finally got it clear and I'd like to keep it that way. Does the {item} mess with the water?
+= (cloud|tint|pH|carbon)
+*
+- the water
+
+@ Fish & Aquatics ; fish/often ; both
+? How often do you change or use the {item}?
+? t|{item} how often
+? f|How often should the {item} be used or changed?
+? e|How often I must change the {item}?
+? post|I've had the {item} going for a month now. What needs doing, and how often?
+= (monthly|800 tests|rinse and soak|change)
+*
+- how often
+
+@ Fish & Aquatics ; fish/start ; post
+fit: aquarium|tank|driftwood|heater|kit
+? The {item} is set up. How long before I can put fish in?
+? t|{item} when to add fish
+? f|The {item} is set up. When may fish be added?
+? e|The {item} is ready. When I put the fish?
+? c|There's a boy here with a bag of fish and very big eyes. The {item} went up an hour ago. How long do we wait?
+= (rinse and soak)
+*
+- adding fish
+> The page doesn't say. Not today, though. Most guides talk about weeks, so ask where the fish come from.
+
+@ Fish & Aquatics ; fish/food
+fit: flakes|test|cartridges
+? What's the {item} for exactly?
+? t|{item} for tropical?
+? f|For what purpose is the {item} intended?
+? e|The {item} is for which fish?
+= (tropical|pH|fits the)
+*
+
+@ Pet Health & Grooming ; groom/weight
+fit: drops|chews|gel
+? What weight is the {item} for?
+? t|{item} weight range
+? f|For which body weight is the {item} intended?
+? e|The {item} is for how many pounds?
+? c|She was 20 pounds on the vet's scale and offended about it. What's the range on the {item}?
+= (weight_range: .+|for (dogs|cats) .*lb.*|per 30 lb)
+*
+- the weight range
+
+@ Pet Health & Grooming ; groom/often ; both
+? How often do you use the {item}?
+? t|{item} how often
+? f|How often should the {item} be used?
+? e|How many times I use the {item}?
+? post|I used the {item} last week. When's the next time?
+= (once a month|one chew)
+*
+- how often
+> The page doesn't say. It's on the pack, and with anything that goes in or on an animal I'd follow that.
+
+@ Pet Health & Grooming ; groom/loud
+fit: grinder|brush
+? <Is> the {item} loud? He's a nervous one.
+? t|{item} noise
+? f|How loud is the {item}?
+? e|The {item} is loud?
+? c|He hears the drawer open and he's under the bed. How loud is the {item}?
+= (dB)
+*
+- the noise
+
+@ Pet Health & Grooming ; groom/inside
+fit: chews|shampoo|gel|drops
+? What's in the {item}?
+? t|{item} ingredients
+? f|What are the active ingredients of the {item}?
+? e|What is inside the {item}?
+? a|He's had a reaction before. What's in the {item}?
+= (glucosamine|oatmeal|malt|chamomile|chemical)
+*
+- the ingredients
+
+@ Pet Health & Grooming ; groom/smell
+fit: shampoo|drops|chews|gel
+? What does the {item} smell like?
+? t|{item} smell
+? f|What is the smell of the {item}?
+? e|How smells the {item}?
+? c|He sleeps at my feet, so what he smells like, I smell like. What about the {item}?
+= (scent|smell|flavor)
+*
+- the smell
+
+@ Pet Health & Grooming ; groom/last
+? How long does one {item} last?
+? t|{item} how many in it
+? f|For how long does one pack of the {item} suffice?
+? e|How long I can use one {item}?
+= (six tubes|90 chews|1 gal|two 3\.5|120 count)
+*
+
+@ Pet Health & Grooming ; groom/hand
+fit: brush|grinder|shampoo|gel
+? How do you use the {item}? He's never had it done.
+? t|{item} how to use
+? f|How is the {item} used?
+? e|How I use the {item}?
+? c|The last time I tried this, I needed a bandage and he got a treat. How does the {item} work?
+= (button|two speeds|pump|squeeze|one hand)
+*
+
+@ Pet Health & Grooming ; groom/after ; post
+fit: drops|chews|shampoo|gel
+? I gave the {item} yesterday and she's scratching more. Is that normal?
+? t|scratching after {item}
+? f|Since using the {item} yesterday the animal scratches more. Is this usual?
+? e|After the {item} my animal scratches more. It is normal?
+> That's one for the vet, please, and today rather than tomorrow. Have the pack in your hand when you call.
+> I can't judge that from here. Call your vet and read them the label. If they say it's the product, write to me and we'll take it back.
+> s|Please contact your veterinarian and have the packaging at hand. We cannot assess this from here.
+> f|Please consult your veterinarian, with the packaging at hand. I am not able to judge this.
+
+@ Camping & Hiking ; camp/weight
+? How heavy <is> the {item}?
+? t|{item} weight
+? f|What <does> the {item} weigh?
+? e|How heavy <is> the {item}?
+? c|Everything I carry has to earn its place. What do you have for the weight of the {item}?
+= (weighs|weight)
+*
+- the weight
+
+@ Camping & Hiking ; camp/size
+fit: tent|backpack|bag|chair|bottle|poles|hat
+? How big is the {item}?
+? t|{item} size
+? f|What are the dimensions of the {item}?
+? e|How big is the {item}?
+? c|There's two of us and a cooler that needs its own bed. How big is the {item}?
+= (\d+ x \d+|sq ft|torso|\d+ L\b|\d+ (to|x) \d+|55 to|61 to|seat 17|\d\d oz)
+*
+
+@ Camping & Hiking ; camp/warm
+fit: sleeping
+? How cold can it get with the {item}?
+? t|{item} temp rating
+? f|For what temperatures is the {item} rated?
+? e|The {item} is ok for cold nights?
+? c|Last October I slept in my hat, my gloves and {friend}'s jacket. How warm is the {item}?
+= (?P<x>\d+) °F
+> It's rated to {x} °F.
+> {x} °F on the page. Ratings are optimistic, so leave yourself some margin.
+> s|It is rated to {x} °F.
+> f|The rating is {x} °F.
+
+@ Camping & Hiking ; camp/rain
+fit: tent|boots|shoes|backpack|bag|hat
+? How <does> the {item} do in the rain?
+? t|{item} waterproof
+? f|<Is> the {item} waterproof?
+? e|<Is> the {item} good for rain?
+? c|We don't camp, we attract storms. How <does> the {item} do in the rain?
+= (waterproof|taped|rain cover|UPF)
+*
+- rain
+
+@ Camping & Hiking ; camp/setup
+fit: tent|poles|chair
+? How long does the {item} take to set up?
+? t|{item} setup time
+? f|How is the {item} set up?
+? e|The {item} is easy to build?
+? c|It's always dark when we get there. How fast does the {item} go up?
+= (10 minutes|trekking poles|flip locks)
+*
+- setting <it|them> up
+
+@ Camping & Hiking ; camp/hold
+fit: chair|bottle|backpack|tent|poles|bottles
+? What can the {item} take? How much, I mean.
+? t|{item} max load
+? f|What load or volume can the {item} take?
+? e|How much can hold the {item}?
+= (holds|cold for|capacity|55 L)
+*
+- the maximum
+
+@ Camping & Hiking ; camp/dry ; post
+fit: tent|sleeping|boots|shoes|backpack
+? We're back and the {item} <is> damp. How do I store <it|them>?
+? t|storing {item}
+? f|The {item} <is> damp after our trip. How should <it|they> be stored?
+? e|After the trip the {item} <is> wet. How I dry?
+? c|The {item} <has> been in the trunk since Sunday, wet. I know. What do I do now?
+- drying and storing
+> The page doesn't cover it. Get it all the way dry before it goes away, spread out and in the shade, or it'll smell till spring.
+
+@ Cycling ; cyc/size
+? What size rider <is> the {item} for?
+? t|{item} what height
+? f|For which size of rider <is> the {item} suitable?
+? e|For which size of person <is> the {item}?
+? c|I'm buying the {item} for my {relative}, who won't stand still for a tape measure. What does it fit?
+= (cm\b|frame|tall riders|for riders|wheels)
+*
+- the sizing
+
+@ Cycling ; cyc/build
+fit: bike|trainer
+no: helmet
+? How much of the {item} do I have to put together myself?
+? t|{item} assembly
+? f|How much assembly does the {item} require?
+? e|The {item} comes ready or I must build it?
+? c|I can change a tube, that's where my talent ends. How much is left to do on the {item}?
+= (assembl|to fit)
+*
+
+@ Cycling ; cyc/weight
+? How heavy is the {item}?
+fit: bike|helmet|trainer
+? t|{item} weight
+? f|What does the {item} weigh?
+? e|How heavy is the {item}?
+? c|I'd carry the {item} up to the train platform twice a day. What does it weigh?
+= (weighs)
+*
+- the weight
+
+@ Cycling ; cyc/gears
+fit: bike
+no: helmet
+? How many gears does the {item} have?
+? t|{item} speeds
+? f|How many gears does the {item} have, and what brakes?
+? e|How many speeds has the {item}?
+? c|Everything around {city} is uphill, both ways. How many gears are on the {item}?
+= (speed|coaster)
+*
+
+@ Cycling ; cyc/wear
+fit: shorts|jersey
+? How tight <is> the {item}?
+? t|{item} fit
+? f|How <does> the {item} fit?
+? e|The {item} <is> very tight?
+? c|I'd like to ride, not audition for something. How snug <is> the {item}?
+= (race fit|snug cut|stretch|compress)
+*
+- how <it fits|they fit>
+*
+
+@ Cycling ; cyc/fast
+fit: helmet
+? How does the {item} adjust?
+? t|{item} adjustable
+? f|How is the {item} adjusted?
+? e|How I adjust the {item}?
+? c|Mine always ends up on the back of my head like a bonnet. How do you set the {item}?
+= (dial|pad sets|buckle)
+*
+
+@ Cycling ; cyc/light
+fit: helmet|bike
+? Is there a light on the {item}?
+? t|{item} light?
+? f|Is a light included with the {item}?
+? e|The {item} has a light?
+= (light\b)
+*y
+- a light
+
+@ Cycling ; cyc/click ; post
+fit: bike|trainer
+no: helmet
+? The {item} clicks when I pedal. I put it together myself, so, you know. What do I check?
+? t|{item} clicking noise
+? f|The {item} clicks while pedaling. What should be checked?
+? e|The {item} makes click when I ride. What is it?
+> Pedals first, they need to be really tight, then the bolts on the crank. If it still clicks, have a shop look and send me what they say.
+> Nine times out of ten it's a pedal. Tighten both, remember the left one turns the other way. If that's not it, write back.
+> s|Please check that both pedals and the crank bolts are tight. If the noise remains, please contact us.
+> f|I would check the pedals and crank bolts first. If the noise persists, please let us know.
+
+@ Cycling ; cyc/washjersey ; post
+fit: shorts|jersey|helmet
+? How do I wash the {item} after a sweaty ride?
+? t|washing {item}
+? f|How should the {item} be washed?
+? e|How I wash the {item}?
+- washing
+> The page doesn't say. Cool water, mild soap, and hang to dry, never the dryer.
+
+@ Fishing ; fish2/for
+? What kind of fishing is the {item} for?
+? t|{item} good for bass?
+? f|For what kind of fishing is the {item} intended?
+? e|The {item} is for which fish?
+? c|I mostly feed the fish and go home. What's the {item} meant for?
+= (line 6|medium power|5 weight|30 lb test|casts from|lures|wear with boots)
+*
+- the kind of fishing
+
+@ Fishing ; fish2/size
+? How long or how big is the {item}?
+? t|{item} length
+? f|What are the measurements of the {item}?
+? e|How long is the {item}?
+? c|It has to ride in the back of {friend}'s hatchback. How big is the {item}?
+= (\d+ ft|\d+ in\b|500 yd|three trays|pieces)
+*
+
+@ Fishing ; fish2/set
+? What comes with the {item}, do I need anything else?
+? t|{item} ready to fish?
+? f|What is included with the {item}?
+? e|What I need more to use the {item}?
+? c|We leave at five on {weekday} and there's no store open. Is the {item} complete?
+= (reel, line|lures|fitted|stocking foot|two pieces|neoprene socks|app shows)
+*
+- what's included
+
+@ Fishing ; fish2/pack
+fit: rod|outfit|combo
+? How does the {item} pack down?
+? t|{item} breaks down?
+? f|Into how many sections does the {item} divide?
+? e|The {item} can be made small for travel?
+= (two pieces|four pieces|folds down|tube case)
+*
+
+@ Fishing ; fish2/hand
+fit: rod|combo|outfit
+? Can you reel the {item} with the left hand?
+? t|{item} left handed?
+? f|Can the {item} be used by left-handed anglers?
+? e|The {item} is ok for left hand?
+? w|My {relative}'s left-handed. Would the {item} work for him?
+= (left or right|handle)
+*
+- left-handed use
+
+@ Fishing ; fish2/battery
+fit: sonar|finder
+? How long does the {item} run?
+? t|{item} battery
+? f|How long does the battery of the {item} last?
+? e|How many hours works the {item}?
+= (5 h)
+*
+
+@ Fishing ; fish2/water
+fit: waders|line|box|sonar
+? How does the {item} hold up in the water?
+? t|{item} waterproof
+? f|How does the {item} perform in water?
+? e|The {item} is strong in the water?
+= (breathable|fades|plastic|328 ft|mono)
+*
+
+@ Fishing ; fish2/care ; post
+? First trip with the {item} is behind me. Do I rinse <it|them> or what?
+? t|{item} care after trip
+? f|How should the {item} be cared for after use?
+? e|After fishing, I must wash the {item}?
+? c|Everything smells like the lake, including the {item}. How do I clean up?
+- the care
+> The page doesn't say. Fresh water and a dry spot, especially after salt. That never hurt anything.
+
+@ Golf ; golf/who
+fit: club|balls|rangefinder|mat
+? Is the {item} all right for a beginner?
+? t|{item} for beginners
+? f|Is the {item} suitable for a beginner?
+? e|I am beginner in golf. The {item} is good?
+? c|My {relative} has retired and somebody has to get him out of the house. Would the {item} do?
+= (regular flex|soft core|one button|rolls the ball|small marks|standard length)
+*
+- the level
+
+@ Golf ; golf/height
+fit: club
+? What height are the {item} made for?
+? t|{item} what height
+? f|For what height are the clubs of the {item} intended?
+? e|The {item} is for which height?
+? c|{friend} gave me his old ones and I look like I'm sweeping. What height is the {item} for?
+= (standard length)
+*
+
+@ Golf ; golf/hat
+fit: hat|cap|polo
+? What sizes does the {item} fit?
+? t|{item} size
+? f|Which sizes does the {item} fit?
+? e|Which size is the {item}?
+= (one size|61 to|snaps|elastic)
+*
+
+@ Golf ; golf/set
+? What do you get with the {item}?
+? t|{item} what's included
+? f|What does the {item} comprise?
+? e|What is in the {item}?
+= (twelve clubs|24 balls|48 balls|stand bag|ramp|10 ft)
+*
+
+@ Golf ; golf/rain
+fit: shoes|polo|cap|hat
+? What <is> the {item} like in the sun or the rain?
+? t|{item} waterproof / upf
+? f|<Does> the {item} offer protection from sun or rain?
+? e|<Is> the {item} good for the sun and the rain?
+= (waterproof|UPF|raffia)
+*
+
+@ Golf ; golf/play
+fit: rangefinder|mat|balls
+? How does the {item} work out on the course?
+? t|{item} any good
+? f|What are the main properties of the {item}?
+? e|How works the {item}?
+? c|I lose about one ball per hole, so nothing fancy. What's the {item} like?
+= (6x|slope|low spin|graded|lies flat|indoors)
+*
+
+@ Golf ; golf/post ; post
+no: shoes
+? I took the {item} out for the first time on {weekday}. How do I look after <it|them>?
+? t|{item} care
+? f|How should the {item} be cared for?
+? e|How I take care of the {item}?
+- the care
+> The page doesn't say. Dry <it|them> off before <it goes|they go> back in the bag, and keep <it|them> out of a hot trunk.
+
+@ Running ; run/for
+fit: shoes|sneakers
+? What are the {item} good for, road or trail?
+? t|{item} road or trail
+? f|For what kind of running are the {item} intended?
+? e|The {item} are for street or for forest?
+? c|I run on sidewalks, gravel and once, by accident, a creek. What are the {item} for?
+= (road|trail|lugs|cushion|drop|foam|carbon plate|memory insole)
+*
+
+@ Running ; run/weight
+fit: shoes|sneakers|vest|pad
+? How heavy <is> the {item}?
+? t|{item} weight
+? f|What <does> the {item} weigh?
+? e|How heavy <is> the {item}?
+= (weighs)
+*
+- the weight
+
+@ Running ; run/life ; both
+fit: shoes
+? How many miles do the {item} last?
+? t|{item} how many miles
+? f|How many miles can be expected from the {item}?
+? e|How many miles I can run with the {item}?
+? post|I've got about two hundred miles on the {item}. Is that it already?
+? c|I got a year out of my last pair and two lost toenails. How long do the {item} hold up?
+= (miles of life)
+*
+- the mileage
+
+@ Running ; run/pocket
+fit: tights|shorts|vest|cap|treadmill|pad
+? Is there somewhere to put a phone on the {item}?
+? t|{item} phone pocket
+? f|Does the {item} have a pocket for a telephone?
+? e|There is a place for the phone in the {item}?
+? c|I hold my phone the whole run like a relay stick. Is there a pocket on the {item}?
+= (pocket|flasks)
+*
+
+@ Running ; run/tights
+fit: tights|shorts|cap|vest
+? What's the {item} made of?
+? t|{item} fabric
+? f|Of what material <is> the {item} made?
+? e|From which fabric is the {item}?
+? c|I sweat like a faucet. What's the {item} made of?
+= (nylon|polyester|mesh)
+*
+
+@ Running ; run/pad ; both
+fit: treadmill
+? How fast does the {item} go, and is it loud?
+? t|{item} speed
+? f|What speeds does the {item} reach?
+? e|How fast is the {item}?
+? c|I'd be walking through conference calls. How fast and how loud is the {item}?
+= (mph|dB)
+*
+
+@ Running ; run/lace ; post
+fit: shoes|sneakers
+? My heel slides in the {item}. Can I lace them differently?
+? t|heel slip {item}
+? f|My heel slips in the {item}. Is there a remedy?
+? e|My foot moves in the {item}. What can I do?
+- lacing
+> The page doesn't show it, but there's an extra hole at the top on most pairs. Look up a "heel lock", it takes a minute.
+
+@ Strength Training ; str2/weight
+? What weights <does> the {item} come in?
+? t|{item} how heavy
+? f|Which weights or levels does the {item} offer?
+? e|How heavy is the {item}?
+? c|I'm strong on Mondays only. What weight or level is the {item}?
+= (^\d+ (to \d+ )?lb|tubes|levels|light, medium|tension)
+*
+
+@ Strength Training ; str2/size
+? How much room <does> the {item} take?
+? t|{item} dimensions
+? f|What are the dimensions of the {item}?
+? e|How big is the {item}?
+? c|It'd share a corner with the Christmas boxes. How big is the {item}?
+= (\d+(\.\d)? (to \d+ )?in\b|fits doorways)
+*
+- the size
+
+@ Strength Training ; str2/hold
+fit: bar|rowing|bands|belt|loops
+? How much can the {item} take?
+? t|{item} max weight
+? f|What load is the {item} rated for?
+? e|How many pounds holds the {item}?
+? c|I'm not a small guy and I don't want to meet the floor. What does the {item} hold?
+= (holds|load|10 to 50|double-prong)
+*
+- the maximum load
+
+@ Strength Training ; str2/build
+fit: rowing|bar|pedal|dumbbells
+? Does the {item} need assembly?
+? t|{item} assembly
+? f|Is assembly of the {item} required?
+? e|I must build the {item}?
+? c|I bought it to work out, not to work on. How long to put the {item} together?
+= (assembly|no screws|trays included)
+*
+- assembly
+
+@ Strength Training ; str2/loud
+fit: rowing|pedal|dumbbells|kettlebell
+? How loud is the {item}?
+? t|{item} noise
+? f|How loud is the {item} in use?
+? e|The {item} makes noise?
+? c|I train at five and {neighbor} doesn't. How loud is the {item}?
+= (dB|coated|flat base)
+*
+- the noise
+
+@ Strength Training ; str2/made
+? What's the {item} made of?
+? t|{item} material
+? f|Of what material <is> the {item} made?
+? e|From which material is the {item}?
+= (latex|cast iron|leather|neoprene|cotton|magnetic)
+*
+- the material
+
+@ Strength Training ; str2/start ; post
+? I've got the {item} now. Is there a plan or anything that comes with <it|them>?
+? t|{item} workout guide?
+? f|Is an exercise plan supplied with the {item}?
+? e|There is a plan for exercises with the {item}?
+? c|Day one with the {item}: I looked at <it|them> and <it|they> looked at me. Is there a beginner's plan?
+- a plan
+> Nothing listed. Start lighter than you think, and maybe check the leaflet if there is one.
+
+@ Swimming ; swim/fit
+fit: swimsuit|jammers|trunks|tankini|goggles|cap|vest
+? How <does> the {item} fit?
+? t|{item} sizing
+? f|How <does> the {item} fit?
+? e|How is the size of the {item}?
+? c|I haven't bought one since the nineties. How <does> the {item} fit?
+= (tight|adjustable|racer back|drawstring|drawcord|nose pieces|one size|30 to 50|shelf bra|inseam)
+*
+
+@ Swimming ; swim/chlorine
+fit: swimsuit|jammers|trunks|tankini|cap
+? <Does> the {item} hold up in a pool?
+? t|{item} chlorine ok?
+? f|<Is> the {item} resistant to chlorine?
+? e|The {item} is ok with chlorine?
+? c|The pool at the Y could strip a car. Will the {item} survive it?
+= (chlorine-resistant|polyester|nylon|latex)
+*
+
+@ Swimming ; swim/set
+fit: goggles|board|kit|kickboard|cap
+? What comes with the {item}?
+? t|{item} what's included
+? f|What does the {item} include?
+? e|What is in the {item}?
+= (two pairs|hand pump|mesh bag|case|board and buoy|3-pack)
+*
+
+@ Swimming ; swim/hold
+fit: paddle|vest|kickboard
+? How much weight does the {item} carry?
+? t|{item} weight limit
+? f|What is the maximum load of the {item}?
+? e|How many pounds for the {item}?
+? c|It's me, a cooler and my {relative}, who can't swim. How much does the {item} hold?
+= (holds|30 to 50)
+*
+
+@ Swimming ; swim/kids
+fit: vest|goggles|kickboard
+? Is the {item} okay for a kid who can't swim yet?
+? t|{item} for kids?
+? f|Is the {item} suitable for children who cannot swim?
+? e|The {item} is safe for a child?
+= (not a life-saving)
+*
+
+@ Swimming ; swim/fog
+fit: goggles|cap
+? Do the {item} fog up?
+? t|{item} fog
+? f|Do the {item} fog?
+? e|The {item} get fog inside?
+= (anti-fog)
+*
+
+@ Swimming ; swim/care ; post
+? How do I rinse the {item} after the pool?
+? t|{item} care
+? f|How should the {item} be cared for after swimming?
+? e|After the pool, how I wash the {item}?
+? c|The {item} came home in a wet towel and stayed there two days. Did I ruin <it|them>?
+= (powder before|packs into)
+*
+- the care
+> Not on the page. Clear cold water right after, then dry in the shade, not on a radiator.
+
+@ Team Sports ; team/size
+? What size is the {item}?
+? t|{item} size
+? f|Which size is the {item}?
+? e|Which size has the {item}?
+? c|The coach said a size, I nodded, and now it's gone. What size is the {item}?
+= (size \d|29\.5|12 in|7\.5 to|20 ft|4\.25|5\.5 in)
+*
+- the size
+
+@ Team Sports ; team/where
+? Where can you play with the {item}?
+? t|{item} indoor or outdoor
+? f|For which surfaces is the {item} suitable?
+? e|The {item} is for inside or outside?
+? c|It'd be the driveway most days and the gym in winter. Is the {item} okay for that?
+= (gym floor|natural grass|firm ground|driveway|lawn)
+*
+- where to use <it|them>
+
+@ Team Sports ; team/made
+? What <is> the {item} made of?
+? t|{item} material
+? f|Of what material <is> the {item} made?
+? e|From which material is the {item}?
+? c|We're on ball number three this season. What <is> the {item} made of?
+= (polyurethane|synthetic|leather|composite|fiberglass|carbon)
+*
+- the material
+
+@ Team Sports ; team/set
+fit: set|paddle|hoop|glove|guards
+? What's all in the {item}?
+? t|{item} what's included
+? f|What does the {item} include?
+? e|What is in the {item}?
+= (four rackets|two paddles|cleats and)
+*
+
+@ Team Sports ; team/build
+fit: hoop|net|volleyball
+? How long does the {item} take to put up?
+? t|{item} assembly
+? f|How long does the {item} take to set up?
+? e|It is difficult to build the {item}?
+? c|I promised it'd be up by {weekday}. How long does the {item} take?
+= (assembly|poles and stakes)
+*
+
+@ Team Sports ; team/handle
+fit: paddle|glove|ball
+? How does the {item} feel, heavy or light?
+? t|{item} weight
+? f|What are the weight and handle size of the {item}?
+? e|The {item} is heavy?
+= (weighs|handle|stiff)
+*
+- the weight
+
+@ Team Sports ; team/air ; post
+? The {item} <is> stiff as a board, straight out of the box. Does that get better?
+? t|{item} stiff
+? f|The {item} <is> very stiff when new. Does this improve?
+? e|The new {item} <is> very hard. It becomes better?
+fit: glove|cleats|ball
+= (takes weeks)
+*
+- whether <it gets|they get> softer
+> The page doesn't say. Most of them loosen up with use, so give it a couple of games.
+
+@ Team Sports ; team/lost ; post
+fit: hoop|set|net|paddle
+? Something's missing from the {item}. Can I get just the one part?
+? t|{item} missing part
+? f|A part is missing from the {item}. Can it be supplied separately?
+? e|One part of the {item} is not in the box. You can send it?
+> If it wasn't in the box, that's on us. Tell me which part, or send a picture of what you've got, and I'll fix it.
+> Which one is it? If I can't get the single part, I'll replace the whole thing.
+> s|We are sorry. Please tell us which part is missing. If it cannot be supplied alone, we will replace the item.
+> f|I am sorry. Please tell me which part it is. If it cannot be supplied singly, we shall replace the item.
+
+@ Yoga & Pilates ; yoga/thick
+? How thick <is> the {item}?
+fit: mat|cushion|blocks
+? t|{item} thickness
+? f|How thick <is> the {item}?
+? e|How thick is the {item}?
+? c|The studio floor is concrete with a rumor of wood. How thick <is> the {item}?
+= (thick|1/4|6 in high|solid cork)
+*
+- how thick <it is|they are>
+
+@ Yoga & Pilates ; yoga/slip
+fit: mat
+? Does the {item} slip?
+? t|{item} slippery?
+? f|Is the {item} slip-resistant?
+? e|The {item} is slippery with wet hands?
+? c|In down dog I end up in the next room. Does the {item} hold still?
+= (slippery|natural rubber|alignment)
+*
+- slipping
+
+@ Yoga & Pilates ; yoga/size
+? How big <is> the {item}?
+? t|{item} dimensions
+? f|What are the dimensions of the {item}?
+? e|How big is the {item}?
+? c|I'd roll it out between the bed and the dresser. How big is the {item}?
+= (\d+ x \d+|14 in|folds to|8 ft)
+*
+- the size
+
+@ Yoga & Pilates ; yoga/made
+? What <is> the {item} made of?
+? t|{item} material
+? f|Of what material <is> the {item} made?
+? e|From which material is the {item}?
+= (foam|rubber|cork|cotton|PVC|nylon)
+*
+
+@ Yoga & Pilates ; yoga/weight
+? How heavy <is> the {item} to carry?
+? t|{item} weight
+? f|What <does> the {item} weigh?
+? e|How heavy is the {item}?
+? c|I bike to class with everything on my back. How heavy <is> the {item}?
+= (weighs)
+*
+- the weight
+
+@ Yoga & Pilates ; yoga/set
+? What's included with the {item}?
+fit: set|reformer|bra|cushion|mat
+? t|{item} what's included
+? f|What does the {item} include?
+? e|What comes with the {item}?
+= (^strap|two solid|removable pads)
+*
+
+@ Yoga & Pilates ; yoga/smell ; post
+fit: mat|blocks
+? The {item} smells pretty strong. Does that go away?
+? t|{item} smell
+? f|The {item} has a strong smell. Will it fade?
+? e|The new {item} smells strong. It goes away?
+? c|I unrolled the {item} and the whole room smells like a tire shop. How long does that last?
+= (smells new)
+*
+- the smell
+> The page doesn't mention one. Hang it over a door by an open window for a few days. If it's no better, write to me.
+
+@ Yoga & Pilates ; yoga/clean ; post
+fit: mat|bra|cushion|blocks|reformer
+? How do I clean the {item} after class?
+? t|clean {item}
+? f|How should the {item} be cleaned?
+? e|How I clean the {item}?
+- cleaning
+> The page doesn't say. A damp cloth with a drop of mild soap, and let it dry before you roll it up.

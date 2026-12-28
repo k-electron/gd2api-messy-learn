@@ -4,13 +4,19 @@
 picture is a small 3D scene, drawn by three.js in the headless Chromium that comes with Playwright, then treated like a phone photo. So a
 photo is true by construction: it shows what the scene says and nothing else.
 
+**All pictures look like 3D renderings, not like phone photos.** Every reader so far saw that at once. They test whether a model can use what a
+picture shows, not whether it copes with real customer photos.
+
 ```python
 from gd2.shop.photos import render
 render(scenes, "data/store/photos", workers=3)   # writes <photo_id>.jpg, returns the paths
 ```
 
 `python -m gd2.shop.photos --demo out/` draws one of everything and `out/sheet.jpg`. `render(..., resume=True)` keeps files that exist,
-to continue a long run whose scenes have not changed.
+to continue a long run whose scenes have not changed. `render(..., draft=True)` is a rough, quick pass to find scenes that cannot be drawn.
+
+A photo that fails does not stop the others, and a browser that dies is replaced. After the run a `RuntimeError` names every failed photo, one
+per line; the same call with `resume=True` tries only those again.
 
 ## What a scene may ask for
 
@@ -30,16 +36,27 @@ to continue a long run whose scenes have not changed.
 |---|---|---|---|
 | `family` | all, **required** | one of `FAMILIES`, the shape | |
 | `hex` | all, **required** | product colour, `#rrggbb` | |
-| `title` | all | product name. Printed on packs, order pages and parcels, and its words choose the shape: "stainless", "hoodie", "ladder", "robot vacuum" | family name |
+| `title` | all | product name. Printed on packs, order pages and parcels, and its words choose the shape and every amount in the picture (see below) | family name |
 | `hint` | all | more words to choose the shape, never printed | |
 | `skin` | people | 0 (light) to 4 (dark). Pass the same for one person | drawn from the seed |
-| `sizes` | `two_boxes` | two or three size names as text. Leave it out for things without sizes: then two colours, "Option A" and "Option B" | by family |
-| `price` | `tag_tucked` | dollars on the tag | 128 |
+| `sizes` | `two_boxes` | two or three size names as text. Leave it out for things without sizes: then two colours, "Option A" and "Option B" | clothes M and L, shoes 8 and 9, bedding Queen and King unless the title names a size |
+| `price` | `tag_tucked` | dollars on the tag | a tag without a price |
 | `inches` | `tape_door` | width of the door, 18 to 60. Must match what the person says in words | 27 |
 | `sleeve` | tops | sleeve length, 0.35 to 1 | by title |
 | `actual_hex` | `colour_off`, `wrong_item` | colour that arrived | a clearly different one |
 | `got_family`, `got_hex`, `got_title` | `wrong_item` | what arrived instead | a similar product |
-| `listed`, `measured` | `size_off` | whole inches on the order page and on the tape | tape: true size of the shape; page: 1.5 times that |
+| `listed`, `measured` | `size_off` | whole inches on the order page and on the tape | page: the length in the title; tape: about two thirds of it. Without a length in the title no inches at all: a tiny product beside a drinks can |
+
+### What the title decides
+
+`photos/title.js` reads the listing title, so that no print contradicts it:
+
+- **Amounts.** Packs and order pages carry the amount in the title ("15 LB", "24 X 3 OZ") or none.
+- **Sets.** "Set of 4", "3-Pack", "Pair" and "Trio" set how many pieces the order page states; `missing_part` shows one fewer. Suits, costumes and
+  pajama sets are laid out as their pieces, one absent. Sets too large to count, and boxed products, are an opened tray with two empty places.
+- **Lengths.** "12 in" and "5 x 7 ft" are used by `size_off`. Heel heights, inseams, "up to 65 in" and the like are not lengths of the product.
+- **Products without a drawing** (wallpaper, recliner, smoke alarm, food processor; 182 of the 764 photographed titles in the first dataset) are shown
+  as their labelled box, damage included. `MISFIT` and `ONLY` list them; add new titles there.
 
 If the conversation states a number, a size or a colour that the picture shows too, pass it. Otherwise the picture picks its own.
 
@@ -50,9 +67,10 @@ size_off. Any defect can be asked for on any family. These depend on the product
 
 - `loose_part`: a button on its last threads (clothes), a sole that gapes (shoes, also for `peeling`), pages falling out (books), otherwise a part
   that came off, with its screws.
-- `missing_part`: the empty mount, torn page stubs (books), or two pieces beside an order page that shows three.
-- `leak`: a puddle, filling that comes out (coats, pillows, bedding, plush), or a flat ball.
-- `dead`: dark next to a lit power strip, next to a phone that says "No device found", or a test sheet where the ink gives out.
+- `missing_part`: the empty mount, torn page stubs (books), a button gone (shirts), or a set beside an order page that shows one piece more.
+- `leak`: a puddle, a heap of the dry contents, filling that comes out (coats, pillows, bedding, plush), or a flat ball.
+- `dead`: dark next to a lit power strip, next to a phone that says "Not connected", or a test sheet where the ink gives out.
+- `dent` and `bent` change the shape itself; they are not painted on.
 - `wrong_item`, `colour_off`, `size_off`: the product beside the printed order page.
 
 ### Circumstances
@@ -60,39 +78,58 @@ size_off. Any defect can be asked for on any family. These depend on the product
 | Subject | What is seen |
 |---|---|
 | `foot_bulge`, `heel_gap` | foot bursting out of the shoe beside a broad bare foot; finger in the gap behind a narrow heel |
-| `short_sleeve`, `hem_drag` | cuffs far above the wrists; cloth heaped on the floor round the feet |
-| `hand_scale` | a small hand between the product and a tape |
+| `short_sleeve`, `hem_drag` | cuffs far above the wrists, or trousers that end at the shin; sleeves over the hands (tops, coats), or cloth heaped on the floor round the feet |
+| `hand_scale` | a small hand that does not fill the S outline of a printed hand chart, beside the product |
 | `red_arm`, `red_wrist` | flat red patches on the forearm under a wool label; a red band at the wrist beside the jewelry |
-| `hob_symbol` | glass top marked INDUCTION with "E1 pan not detected" |
+| `hob_symbol` | glass top marked INDUCTION with the code E1 and a crossed-out pan |
 | `tape_door` | tape across a door frame, stairs behind |
 | `crowded_room`, `full_counter` | a small room or a counter without free space |
 | `bare_wall` | furniture and its brackets beside a LEASE page: no holes in walls |
-| `outlet_strip`, `router_far`, `tv_ports` | full strip and a tripped breaker; one bar of 2.4 GHz with the router down the hall; a TV with old sockets only, and an HDMI plug |
-| `chewed_corner`, `shredded_toy`, `dog_too_big`, `cat_turned_away` | bite marks among baby things; torn toy before a dog; dog larger than its bed or cage; cat with its back to a full bowl |
-| `stiff_hands`, `back_brace`, `wrist_splint` | swollen finger joints beside a pill box; lumbar belt beside a parcel marked 52 lb; a splint on the **right** wrist |
-| `loose_parts`, `two_boxes`, `tag_tucked` | boards, screws and step 3 of 34; the same thing in two sizes; a price tag still on, beside an invitation for Saturday |
+| `outlet_strip`, `router_far`, `tv_ports` | full strip under a breaker panel with one orange switch; one weak bar of 2.4 GHz with the router down the hall; a TV with old sockets only, and an HDMI plug |
+| `chewed_corner`, `shredded_toy`, `dog_too_big`, `cat_turned_away` | bite marks among baby things; torn toy before a dog; dog that spills over its bed, beside a tiny cage, toy or chew; cat with its back to a full bowl |
+| `stiff_hands`, `back_brace`, `wrist_splint` | swollen finger joints beside a pill box; lumbar belt beside a parcel; a splint on the **right** wrist |
+| `loose_parts`, `two_boxes`, `tag_tucked` | boards (furniture) or tubes and sheet metal, screws and step 3 of 34; the same thing in two sizes; a price tag still on, beside an invitation for Saturday |
 
 ## How it is made
 
 - `photos/` holds the page: `util.js` (materials, shapes), `stage.js` (rooms, light, camera, phone look), `wear.js`, `home.js`, `misc.js` (one builder per
-  family), `kinds.js` (shapes chosen by title), `defects.js`, `cases.js`, `life.js` (circumstances), `scenes.js` (who stands where). It must not get an
+  family), `kinds.js` (shapes chosen by title), `title.js` (what the title says), `defects.js`, `cases.js`, `life.js` (circumstances), `scenes.js` (who stands where). It must not get an
   `__init__.py`, which would hide `photos.py`.
 - A photo is the mean of 14 or more renders with a moving lens, light and hand, which gives soft shadows, depth of field and shake. Then come exposure, white
   balance, noise, sharpening and two rounds of JPEG.
-- Size: 1024 x 768 or 768 x 1024, at most 120 KB. Pixels only, no metadata.
+- Size: 1024 x 768 or 768 x 1024. JPEG quality 48 to 58, about 46 KB on average, never above 120 KB. Three photos compared with quality 92 lost no
+  text and no mark. Pixels only, no metadata.
 - The same scene gives the same bytes on the same machine, in any order and with any number of workers. Another Chromium version may differ slightly.
 - Nothing is reachable from the page but its own folder. three.js 0.188.0 is vendored unchanged under its MIT licence (`vendor/LICENSE-three.txt`); in
   `DecalGeometry.js` only the import path differs.
 
 ## Cost
 
-About 6 CPU seconds a photo, measured with 3 workers: 2.6 to 4 s of waiting on a machine that other work kept busy. On 4 free cores that comes to about
-1.5 to 2 s, so 4,000 photos take about two hours. The mean file is about 80 KB, so 4,000 photos are about 310 MB.
+Measured on the shared 4-core machine with 2 or 3 browsers: 3 to 5 s of waiting per photo. About 3,200 photos take three to four hours and 150 MB.
+
+## Is the subject visible?
+
+A reader who knew neither the code nor the scenes got 40 photos under neutral names, one per subject, drawn at random from the real scenes of the first
+dataset. It wrote which product it saw, what the photo shows and which text it could read. The answers were then compared with the scenes. The reader
+was an AI model, not a person, and each pack had a new one. The mark, set before, was 80%.
+
+| Pack | Right | Missed |
+|---|---|---|
+| A, first version | 36 of 40 | a dent read as a scorch mark, a small hand, a dog too big for the product, a bent notebook |
+| B, after the corrections, other photos | 38 of 40 | a dog too big for the product (read as a dog that ignores its chew); a peeling box (read as torn open; 39 if that counts) |
+
+After pack A the missed subjects were redrawn, numbers were tied to the title, words that gave the answer away were removed (TRIPPED, HEAVY 52 LB, LUMBAR
+SUPPORT), damage lost its drawn outlines, and focus, light, thumb and order page vary more. After pack B the dog got a bed that is plainly too small, and
+stains stop at the edge of the cloth. No blind reader has seen that last change.
+
+Text still helps: the reader noted that the lease clause, the joint gel label and the order pages give part of the answer by themselves.
 
 ## Weak spots
 
-- Shapes are simple. Titles with an unusual shape get the nearest one (a skirt looks like a dress, a sewing machine like a countertop appliance), with
-  the title on packs and order pages. Family `other` is always a printed box.
-- People are mannequin-like, dogs and cats plain. The arms and brace of `back_brace` are the least lifelike.
-- A loose sole looks the same for `loose_part` and `peeling`.
-- A defect the product cannot have in life is drawn anyway, as a mark on its surface.
+- Everything looks rendered. Shapes are simple, people mannequin-like, dogs and cats plain.
+- About one title in four has no drawing of its own and appears as a printed box. Its damage is then damage to the box.
+- `peeling` on a box looks torn, and a loose sole looks the same for `loose_part` and `peeling`.
+- `chewed_corner` always shows the same baby book; `crowded_room`, `full_counter`, `outlet_strip`, `router_far`, `tv_ports` and `tape_door` show the
+  place, not the product.
+- A defect the product cannot have in life is drawn anyway, as a mark on its surface: a steel pan with a crack, for example. Whoever writes the scenes
+  should ask for `dent` there.

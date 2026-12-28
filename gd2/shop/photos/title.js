@@ -28,7 +28,6 @@ const MISFIT = {
   mobility_aid: /rollator/i,
   keyboard: /mouse/i,
   cat_litter: /top-entry|self-cleaning/i,
-  cage: /hard-sided/i,
   building_set: /stacking cups/i,
   board_game: /clock|teasers/i,
   appliance_box: /flat iron|can opener|sewing|die-cutting|jar opener|refrigerator|grinder|food processor|heater|ice maker|multi-styler/i, backpack: /carrier|vest/i, bag: /packing cubes|sling|belt bag/i, baking_tin: /banneton|stoneware/i, bed_linen: /mattress|sleeping bag/i,

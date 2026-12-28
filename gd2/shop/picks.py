@@ -144,6 +144,8 @@ class Side:
         fine[list({x.i for o in h.orders for x in o.lines if o.at < start})] = False
         self.fine = fine
         self.told = told_by(h, start)
+        now = {c.kind for c in h.person.circumstances if c.until is None or c.until > TWIN_DAYS[0]}
+        self.touchy = now | set(told_by(h, datetime(2100, 1, 1))) | {x.kind for x in h.hearsay}  # every kind that is true of them or that they spoke of
 
     def size(self, i: int, day: date) -> tuple[bool, str | None]:
         if self.shopper.shelf.size_kind[i] is None:
@@ -174,6 +176,10 @@ class _Crowd:
             for c in x.h.person.circumstances:
                 if c.until is None or c.until > TWIN_DAYS[0]:
                     self.fine[n] &= ~s.clash_of[c.kind]
+        unclear = {k: np.array([k in s.unclear(i, _any_size(s, i)) for i in range(len(s.products))]) for k in s.kinds}
+        for n, x in enumerate(sides):
+            for k in x.touchy:
+                self.fine[n] &= ~unclear[k]
         safe = {k: np.array([k in s.verdict(i, _any_size(s, i))[1] for i in range(len(s.products))]) for k in s.kinds}
         self.offers = {what: np.zeros_like(self.fine) for what in ("harmless", "ended", "other_person", "subject")}  # roughly: `partner_of` decides
         for n, x in enumerate(sides):
@@ -231,7 +237,8 @@ def twins(histories: Iterable[History], world: World, most: int) -> list[tuple[P
     """Two customers place the same order on the same day. For the first it runs into something they told the shop, for the second it does not.
 
     The partner is sought first among those with nothing but old news on the subject; then among those who told something true and harmless,
-    or somebody else's problem; and last, for the rest, among those who never came near it. No count may give the sides away: see `_costs`."""
+    or somebody else's problem; and last, for the rest, among those who never came near it. A product is left out if it is open to debate
+    whether it suits a kind that is true of either, or that either spoke of. No count may give the sides away: see `_costs`."""
     rng, everyone = stream("draw", "twins"), sorted(histories, key=lambda h: h.person.person_id)
     sides = [x for x in (Side(h, world) for h in everyone if h.states[-1] != "gone") if x.h.talks and len(x.h.orders) >= 2]
     if not sides:
@@ -295,7 +302,7 @@ class _Maker:
             wanted[i] = 0.0
             ok, size = a.size(i, day)
             clash = a.shopper.bearing(i, size, day)[0] if ok else ()
-            if self.count[i] < SAME_PRODUCT and set(clash) & set(kinds):
+            if self.count[i] < SAME_PRODUCT and set(clash) & set(kinds) and not s.unclear(i, size) & a.touchy:
                 goods.append((i, size, clash))
         if not goods:
             return None
@@ -320,7 +327,7 @@ class _Maker:
                 break
             (i, size, clash), b = goods[c], crowd.sides[rows[r]]
             fits, theirs = b.size(i, day)
-            if not fits or b.shopper.bearing(i, theirs, day)[0]:
+            if not fits or b.shopper.bearing(i, theirs, day)[0] or (s.unclear(i, size) | s.unclear(i, theirs)) & (a.touchy | b.touchy):
                 continue
             partner, heard = partner_of(b.h, b.shopper, i, theirs, start)
             if partner != what:

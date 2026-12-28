@@ -1,0 +1,667 @@
+@ damaged_box
+T box=closed | The box with my {item} came crushed on one side. I haven't opened it yet.
+T box=closed | My package looks like somebody stood on it. Should I even open it?
+T box=closed | There's a hole in the box my {item} came in. I left it closed so you can see it like it is.
+T box=closed | The box got wet at the bottom. It's my {item}. Do I open it or not?
+T box=ok | The box was in bad shape, but my {item} <looks> okay. I just wanted somebody to know.
+T box=ok | The carton was ripped open when it got here. Everything's in there, I think.
+T box=ok | My {item} came in a box with one corner missing. Nothing's broken as far as I can tell.
+T box=broken | The box was smashed, and so's what was in it. It's my {item}.
+T box=broken | My {item} came in a flattened box and <it's|they're> damaged.
+T box=broken | The package was all torn up, and my {item} didn't survive it.
+T.t box=closed | box arrived crushed, not opened yet. {item}
+T.t box=ok | box destroyed, {item} seems ok
+T.t box=broken | box crushed, {item} damaged
+T.b box=closed | The box is wrecked. I'm not opening it till you've told me what to do.
+T.b box=broken | Your box came flat and my {item} <is> ruined.
+T.c box=closed | The driver handed it to me and said "good luck". The box is folded in the middle like a taco. My {item} <is> in there somewhere, and I haven't dared look.
+T.c box=ok | It looked like it had been kicked here all the way from the warehouse, tape hanging off and everything. My {item} came through it all right, believe it or not.
+T.c box=broken | I knew it as soon as I picked it up. The box was caved in on one side, and my {item} didn't make it.
+T.w box=ok | Hi! Nothing terrible, but you may want to know the box for my {item} arrived half open. It all seems fine.
+T.a box=closed | The box is badly dented, and I'm nervous about opening it. If my {item} <is> damaged, will you say I did it?
+T.a box=broken | The box was crushed, and there's damage inside too. I took it in like that, I hope that wasn't wrong.
+T.f box=closed | The package arrived heavily damaged. I have not opened it. How should I proceed?
+T.f box=ok | I wish to report that the box arrived badly torn. The contents appear to be intact.
+T.f box=broken | The box arrived crushed, and my {item} <is> damaged as well.
+T.e box=closed | The box is broken. I did not open. What I must do?
+T.e box=ok | The box came very damaged, but inside is ok, I think.
+T.e box=broken | The box was broken and my {item} is broken too.
+T!up box=broken | Who packs these things? The box was flat as a pancake, and my {item} <is> wrecked.
+T!up box=closed | The driver just dropped it and ran. The box is caved in and I don't want to know what's inside.
+T!up box=ok | My {item} made it by pure luck. That box looks like it was run over. Does nobody check?
+T.f!up box=broken | The package arrived in a disgraceful state, and the contents are damaged.
+S!calm | Ouch. Sorry about that.
+S!calm | That's not how it left us. I'm sorry.
+S!calm | Sorry, that's no way to get a package.
+S!calm | Yikes, sorry. Boxes get thrown around more than anybody admits.
+S.w!calm | Oh no, I'm sorry. What a thing to find at the door.
+S.s!calm | I am sorry that your package arrived in this condition.
+S.f!calm | I am sorry to hear it. That is not the condition we send things in.
+S!up | I'm sorry. You pay for a new thing and get it like that.
+S!up | Yeah, I'd be mad. Sorry.
+S.w!up | I'm so sorry, that's awful to open the door to.
+S.s!up | I understand your frustration and apologize for the condition of the package.
+S.f!up | That is unacceptable, and I apologize.
+B box=closed | Can you open it and tell me how it looks inside? I'll wait.
+B box=closed | Could you take a photo of the box first, and then open it?
+B box=closed | Would you open it up and have a look? It won't be held against you.
+B.b box=closed | Open it, please. What's it look like inside?
+B.s box=closed | Could you please open the package and tell me whether the contents are damaged?
+B.f box=closed | Would you kindly open it and tell me what you find?
+R fine | Okay, one second. No, it's fine inside. The padding did its job.
+R fine | Alright, I opened it. Looks okay, actually.
+R.t fine | opened. looks ok
+R.c fine | Hold on, scissors. Okay, there's about a mile of paper in here, and underneath it's all in one piece.
+R.f fine | I have opened it. The contents seem to be in order.
+R.e fine | I opened. Inside is good.
+R bad | Okay, it's open. Yeah, no. It's damaged in here too.
+R bad | Just opened it, and it's not good.
+R.t bad | opened. its damaged
+R.c bad | Alright, I'm cutting the tape. Oh. Oh no, that's not supposed to look like that.
+R.f bad | I have opened it. I am afraid the contents are damaged as well.
+R.e bad | I opened. Inside is damaged also.
+E | The carrier has no note about any damage, which figures.
+E | There's nothing about a damaged box on your order, so it happened on the way.
+E | I see the delivery scan. The driver didn't write anything about the box.
+E | Tracking just says delivered. Not a word about the state it was in.
+E.w | I looked for a note from the driver, and there's nothing. He could've said something.
+E.b | No damage note from the carrier.
+E.y | Of course the driver didn't note it. They never do.
+E.s | The carrier has not recorded any damage. I have added your report to the order.
+E.f | The carrier made no note of it. I have entered it on your order.
+D box=closed | Take a picture of the box, then open it. If anything's broken, send me that too, and you'll get a new one.
+D box=closed | Go ahead and open it, you won't lose any rights by looking. If it's damaged inside, we replace it.
+D.b box=closed | Photo first, then open it. If it's broken, we replace it.
+D.w box=closed | You can open it, nobody will say it was you. Snap a picture before and after, and if there's any damage, I'll send another one.
+D.s box=closed | Please take a photo of the box and then open it. If the contents are damaged, we will send a replacement.
+D.f box=closed | Please photograph the box before opening it. Should anything be damaged, we shall replace it.
+D reply=fine | Good. Then keep it, and if you find something later, you've got thirty days to tell us.
+D reply=fine | That's a relief. I've written the box down anyway, so if something turns up, you don't have to start from scratch.
+D.b reply=fine | Good. Anything turns up later, write to us. Thirty days.
+D.s reply=fine | I am glad to hear it. If you notice any damage within thirty days, please contact us.
+D.f reply=fine | I am glad. Should you notice anything within thirty days, please let us know.
+D reply=bad | Okay, then you get a new one. Take a picture for me when you have a minute, and the new one ships tomorrow.
+D reply=bad | That settles it, I'm sending another. Hang on to the broken one until I've told you what to do with it.
+D.b reply=bad | New one ships tomorrow. Send me a photo, please.
+D.s reply=bad | Thank you for checking. We will send a replacement free of charge. Please keep the damaged item for now.
+D.f reply=bad | In that case we shall replace it at no cost. Please keep the damaged one for the time being.
+D box=ok | Thanks for telling us. If you find something after all, you've got thirty days, and I've noted the box on your order.
+D box=ok | Glad it made it. I'll pass it on to the carrier. If anything's off when you use it, write to us, and mention the box.
+D box=ok | Then I'd keep it and not worry. It's on your order now that the box came like that, in case something shows up later.
+D.w box=ok | I'm glad that padding was good for something. I've made a note, so if anything turns up, you're covered.
+D.b box=ok | Noted. If something's wrong after all, you've got thirty days.
+D.s box=ok | Thank you for the report. I have noted it. If you find any damage within thirty days, please contact us.
+D.f box=ok | Thank you for letting us know. It is on record, should you find any damage later.
+D box=broken | I'll send you a new one. If you can, take a picture of the box and what's in it, that's for the carrier.
+D box=broken | You'll get another one, no charge. Don't throw the box out yet, the carrier may want to see it.
+D box=broken | A new one goes out tomorrow. I need one photo of the damage, and that's all the paperwork there is.
+D.w box=broken | We'll make that right. A new one goes out to you as soon as we're done here, and all I need is a photo.
+D.b box=broken | Replacement ships tomorrow. Send one photo of the damage.
+D.y box=broken | New one's coming. Keep the box a few days, the carrier likes to pretend it never happened.
+D.s box=broken | We will send a replacement free of charge. Please send us a photo of the damage and keep the packaging for now.
+D.f box=broken | We shall send you another at no cost. A photograph of the damage would be helpful.
+
+@ address_before
+T | I put in my old address. Can you change it before my {item} <goes> out?
+T | I ordered {item} just now and it's going to the wrong address. Can you still fix that?
+T | I need the address changed on my order. It hasn't shipped yet.
+T | Typo in my address. I wrote the wrong house number. Can you correct it?
+T | My order's set to go to my old place. I moved to {street}. Is it too late?
+T | I left something out of the address on the order for my {item}. Can I still add it?
+T.t | wrong address on my order, can you change it?
+T.t | need to change shipping address. {item}, not shipped yet
+T.b | Change the address on my order, please. It's the old one.
+T.c | My browser filled in the address from {years} years ago, and I didn't look, I just clicked. Can you still turn my {item} around?
+T.c | We moved to {street}, and half my mail still thinks we didn't. Now I've sent my own {item} to the old house too. Can you change it?
+T.w | Hi, I made a silly mistake with the address on my order. Is there any way to change it?
+T.a | Oh no, I just saw I ordered my {item} to the old address. Please tell me it hasn't left yet.
+T.f | I entered an incorrect address for my {item}. Is it still possible to correct it?
+T.f | I would like to change the delivery address of an order that has not shipped.
+T.e | I wrote the wrong address. You can change it, please?
+T.e | My order goes to my old home. I need the new address.
+S!calm | Happens all the time, don't worry.
+S!calm | No problem, those saved addresses get everybody.
+S!calm | Easy mistake.
+S!calm | Good that you noticed it now.
+S.w!calm | Oh, don't be hard on yourself, I've done that too.
+S.s!calm | That is no problem. Let me check the order.
+S.f!calm | There is no need to apologize. I will see what can be done.
+S!up | Okay, let's fix it before it goes anywhere.
+S.s!up | I understand. Let me check the order right away.
+S.f!up | I understand the urgency. I will look at once.
+B | Sure. What's the right one?
+B | What should it be?
+B | Okay, give me the new address.
+B.w | Of course. What address would you like it to go to?
+B.b | New address?
+B.s | Could you please give me the correct address?
+B.f | May I have the correct address, please?
+R given | It's {street}, still in {city}. Number's in my account now, I just updated it.
+R given | {street} in {city}. I've put it in my account as the main one.
+R given | The one that's first in my account, on {street}.
+R.t given | the {street} one in my account
+R.t given | {street}, {city}. saved in my account
+R.c given | It's the {street} one. I put it in my account just now, and this time I read it twice.
+R.f given | It is the address on {street}, now saved in my account.
+R.e given | {street}, {city}. It is new in my account.
+E | You're in luck, it hasn't been packed yet.
+E | It's still here. No label, nothing.
+E | Okay, the order's open, so I can still get in there.
+E | It hasn't left the warehouse. That makes it easy.
+E.w | Good news, it's still sitting here with us.
+E.b | Not shipped yet. I can change it.
+E.s | The order has not been shipped. The address can still be changed.
+E.f | The order has not yet been dispatched, so there is time.
+D reply=given | Got it, I've switched it to that one. You'll get an email with the new address, have a quick look at it.
+D reply=given | Done. It goes to {street} now.
+D reply=given | Changed. The date stays the same.
+D.w reply=given | All set, it's going to {street} now. Check the email when it comes, just so we're both sure.
+D.b reply=given | Changed to {street}.
+D.s reply=given | The address has been changed. You will receive a confirmation by email.
+D.f reply=given | I have changed it accordingly. A confirmation will follow by email.
+D | Put the right one in your account, under this order, and it goes there. You've got until the label's printed, so do it now if you can.
+D | I've opened the address on your order. Type in the right one, hit save, and you're done.
+D | You can change it yourself on the order page until it ships. I've put it on hold for an hour so you've got time.
+D | I'll hold the order. Put the full new address on the order page, and it won't get packed before that.
+D.w | I've stopped it for you. Change the address on the order page when you have a second, and it goes out with that one.
+D.b | It's on hold. Put the new address in on the order page.
+D.b | Change it on the order page. It's still open.
+D.s | I have placed the order on hold. Please enter the complete new address on the order page.
+D.f | I have put the order on hold. Kindly enter the full address on the order page, and it will be used.
+
+@ address_after
+T | My {item} <is> on the way to my old address. Can you send <it|them> to the new one?
+T | I just got the shipping email and noticed it's going to the wrong address. Is there any way to stop it?
+T | It's already shipped, but I put in the wrong street. What can we do?
+T | I moved, and my {item} <is> headed to the old place. Can the driver change it?
+T | The tracking says it's out there somewhere, and it's going to an address I don't live at anymore.
+T.t | order shipped to old address, can you redirect
+T.t | wrong address, already shipped. {item}. help
+T.b | It's shipped to the wrong address. Can you turn it around or not?
+T.c | I moved to {street} last month, and of course the one thing I forgot to change was here. My {item} <is> rolling toward my old kitchen right now.
+T.c | {friend} said "check the address" and I said "yes, yes". It's going to my old place. Can somebody call the driver?
+T.w | Hi, this is my own fault, but my {item} shipped to my old address. Is there anything you can do?
+T.a | It's on its way to the wrong house! Can you stop it?
+T.f | My order has been shipped to a former address. Can it still be redirected?
+T.f | I noticed too late that the address was wrong. The package is already on its way. What do you suggest?
+T.e | My package goes to the old address. It is already sent. You can change it?
+T.e | I made a mistake with the address and now it is on the way. What can I do?
+T!up | I wrote to you the same day to change the address, and it shipped to the old one anyway.
+T!up | Nobody answered my note about the address, and now my {item} <is> on a truck to the wrong house.
+S!calm | Those old addresses hang around forever. Sorry.
+S!calm | Happens a lot, that saved address is sneaky.
+S!calm | Oh, that's bad timing.
+S!calm | Don't worry, that one can be sorted out.
+S.w!calm | Oh, no need to feel bad, it happens to everybody once.
+S.s!calm | I understand. Let me see what is possible.
+S.f!calm | That is unfortunate. Let me see what can still be done.
+S!up | I'm sorry, that should've been caught before it left.
+S!up | Sorry. You told us, and we should've changed it.
+S.s!up | I am sorry that the change was not made in time.
+S.f!up | I apologize. Your request should have been carried out.
+B | Is there anybody at the old place who'd take it in for you?
+B | Do you know who lives there now?
+B | Could you pick it up at the old address, or is that too far?
+B.b | Can somebody at the old address take it?
+B.w | Would the people there now hold on to it for you, do you think?
+B.s | May I ask whether someone at the old address could accept the package?
+B.f | Is there anyone at the former address who might accept it?
+R yes | Yeah, I still know the lady downstairs. She'd keep it for me.
+R yes | I can drive by, it's not far.
+R.t yes | yes, can pick it up
+R.c yes | {neighbor} still lives next door there, and would grab it before the mailman's off the steps.
+R.f yes | Yes, a former neighbor would accept it.
+R.e yes | Yes, I know the people. I can go there.
+R no | No, I don't know them at all.
+R no | No, it's too far, and I don't know who's in there now.
+R.t no | no
+R.c no | I doubt it. The new people never even gave me back my mail.
+R.f no | No, I have no contact there.
+R.e no | No, I don't know who lives there.
+E | It left yesterday, so it's with the carrier now, not with us.
+E | It's already on a truck. I can't change the label from here anymore.
+E | I see it, it's between two sorting centers. No way for me to get to it.
+E | Yeah, it's gone out. The old address is on the label.
+E.w | I was hoping to catch it, but it's already left.
+E.b | It's shipped. I can't change it now.
+E.s | The package has already been handed to the carrier. We can no longer change the label.
+E.f | The package is already with the carrier, so the label can no longer be altered.
+D | I've asked them to send it back to us. When it's here, I ship it to your new address, and you don't pay twice.
+D | I've put in a stop with the carrier. That works more often than not. Either way it comes back here and goes out again to you.
+D | Set the right address in your account now. I've asked for the box back, and as soon as we have it, it goes there.
+D | It has to come back to us first, I've just asked for that. Then it goes out again to the right address.
+D.w | I've asked the carrier to turn it around. It'll take a few extra days, but it'll get to you.
+D.b | I've put in a stop. It comes back, then ships to the new address.
+D.s | I have requested that the package be returned to us. We will then send it to your new address free of charge.
+D.f | I have asked for its return. As soon as it is back, it will be sent to your new address at no cost.
+D reply=yes | Then that's the fastest way, let it get delivered and pick it up. If it isn't there, write to me, and I'll take it from there.
+D reply=yes | Perfect, let it go there, then. If it goes wrong, we get it back and send it again.
+D.s reply=yes | In that case please have it accepted there. If anything goes wrong, contact us and we will resend it.
+D.f reply=yes | Then I would let it be delivered there. Should that fail, we shall send it again.
+D reply=no | Okay, then I'll have it sent back. Once it's here, it goes out to your new address, free.
+D reply=no | Then I put in a stop. A few more days, but it won't end up with strangers.
+D.s reply=no | Then I will have it returned to us. We will resend it to your new address free of charge.
+D.f reply=no | Then I will recall it. It will be sent to your new address without further cost.
+
+@ signature
+T | I missed the driver, and the card says somebody has to sign for my {item}. I'm at work all day.
+T | They left a slip on my door. My {item} <needs> a signature. What now?
+T | It says "delivery attempted, signature required". I was home! Nobody rang.
+T | The driver came while I was out, and he won't leave my {item} without a signature. Can you take that off?
+T | I've got a missed-delivery card for my {item}. When do they come again?
+T | Can they just leave my {item} at the door? The card says they need me to sign.
+T.t | missed delivery, needs signature. can they leave it?
+T.t | got a slip for {item}. when's the next try?
+T.b | I work days. Nobody's here to sign. Just leave it at the door.
+T.c | I went out for ten minutes, for milk, and that's when he came. Now there's a card, and it needs a signature, and I've still got no {item}.
+T.c | I'm at work till five and the driver comes at noon, so we're never going to meet, him and me. How do I get my {item}?
+T.w | Hi, I missed the delivery of my {item}, sorry about that. It needs a signature. What's the easiest way?
+T.a | They tried once already. If I miss it again, do you send my {item} back?
+T.f | A delivery was attempted in my absence, and a signature is required. How can I arrange another?
+T.f | I found a card stating that my {item} must be signed for. I am not home during the day.
+T.e | The driver came but I was not home. They need my signature. What I do?
+T.e | I have a card from the driver. When he comes again?
+T!up | I was home the entire time. He stuck the card on the door and ran. Where's my {item}?
+T!up | They left me a card without ringing the bell. How am I supposed to sign?
+T.f!up | I was at home, and nobody rang. Even so there is a card about a missed signature.
+S!calm | Those cards are the worst. Sorry.
+S!calm | Sorry about that. Those drivers have a talent for it.
+S!calm | Sorry, that's a pain.
+S!calm | Ah, bad timing. Sorry.
+S.w!calm | Oh, how annoying, so close! Sorry.
+S.s!calm | I am sorry that you missed the delivery.
+S.f!calm | I am sorry that the delivery did not succeed.
+S!up | Sorry. He could at least have rung.
+S!up | That's really annoying, I'm sorry. You stay home for it and then get a card.
+S.s!up | I understand your frustration and I am sorry.
+S.f!up | I apologize. The driver ought to have rung.
+B | Is there a day you could be home, or would you rather pick it up?
+B | Would picking it up be easier for you?
+B | Do you want them to try again, or do you want to get it yourself?
+B.w | What would suit you better, a second try or fetching it somewhere close?
+B.b | Second try or pickup?
+B.s | Would you prefer another delivery attempt or a pickup point?
+B.f | Would you prefer a second attempt, or to collect it?
+R home | Have them try again, I'll be home.
+R home | {friend} can be here, does that count? Then try again, please.
+R home | I'll stay home. Just tell him to ring the bell.
+R.t home | try again, ill be home
+R.c home | I'll sit on the steps if I have to. Tell him it's the house with the broken bell, he has to knock.
+R.f home | A second attempt, please. Someone will be at home.
+R.e home | Again, please. I will be home.
+R pickup | Pickup, please. I get off at five.
+R pickup | I'd rather get it myself, then it's done.
+R.t pickup | pickup
+R.c pickup | Let me fetch it. I pass about four of those pickup places on my way home from {place}.
+R.f pickup | I would prefer to collect it.
+R.e pickup | I can pick it up, is better for me.
+E | I see one attempt, "nobody home, card left". It's back at the depot now.
+E | It's at the local depot. They wrote "no answer".
+E | The tracking has one try on it, and then it went back on the truck.
+E | It's marked "signature needed". That's the carrier's setting for this one, I can't take it off once it's out.
+E.w | Okay, it's safe, it's at the depot near you.
+E.b | One attempt. It's at the depot.
+E.s | The carrier recorded one attempt. The package is at the local depot.
+E.f | One attempt is recorded. The package is being held at the depot.
+D | They try again the next working day, and any adult at your address can sign.
+D | The driver comes back the next working day. If that's no good, you can have it held at a pickup point, there's a link in the tracking email.
+D | I can't drop the signature, but somebody else in the house can do it. Next try is the next working day.
+D | Use the link on the card and pick a day, or send it to a pickup point. It won't come back to us after one try.
+D.w | Don't worry, one missed try is nothing. He'll be back the next working day, and anybody grown-up in the house can sign.
+D.b | Next try is the next working day. Any adult can sign.
+D.s | The carrier will try again on the next working day. Any adult at the address may sign.
+D.f | A further attempt will be made on the next working day. Any adult in the household may sign.
+D reply=home | Good, then I've asked for another try the next working day, and I wrote "please ring" on it.
+D reply=home | Okay, second try is booked for the next working day. It doesn't have to be you, any adult can sign.
+D.b reply=home | Booked. Next working day, and he'll ring.
+D.s reply=home | I have requested another attempt for the next working day. Any adult at the address may sign.
+D.f reply=home | I have arranged another attempt for the next working day.
+D reply=pickup | Then I'll have it held for you. You get a text when it's there, bring your ID.
+D reply=pickup | Okay, it goes to the pickup point closest to you. Wait for the message, and take your ID with you.
+D.b reply=pickup | It'll be held for you. Bring ID. You get a text.
+D.s reply=pickup | The package will be held at a pickup point. You will receive a message. Please bring identification.
+D.f reply=pickup | It will be held for collection. You will be notified, and please bring identification.
+
+@ split
+T | Only part of my order came. My {item} <is> missing.
+T | I got a box today, but my {item} <wasn't|weren't> in it.
+T | My order came, minus the {item}. Did somebody forget to pack <it|them>?
+T | There was supposed to be more in the box. Where <is> my {item}?
+T | I ordered a few things together, and everything's here except my {item}.
+T | The box says 1 of 2. Where's the other one? It should have my {item} in it.
+T.t | order incomplete, {item} missing
+T.t | got 1 box, {item} not in it
+T.b | You left out my {item}.
+T.b | One box came. I paid for all of it. Where's the rest?
+T.c | I took all the paper out, I shook the box, I even looked in the paper. Everything's there but my {item}.
+T.c | It was like a birthday until I got to the bottom of the box. No {item}. Is there another one coming?
+T.w | Hi! Part of my order came today, thank you. I'm just wondering about my {item}.
+T.a | My {item} <wasn't|weren't> in the box, and the order says delivered. I hope I didn't throw anything out by mistake.
+T.f | My order arrived incomplete. My {item} <was> not in the package.
+T.f | I received one package, but my {item} <is> missing. Will the rest be sent separately?
+T.e | The package came but my {item} is not inside. Why?
+T.e | I ordered more things and only one box came. Where is my {item}?
+T!up | Half an order! And nobody thought of telling me? Where <is> my {item}?
+T!up | You charged me for everything and sent me part of it. I want my {item}.
+T.f!up | Part of my order is missing, and there was no notice of it whatsoever.
+S!calm | Sorry, that's confusing when nobody tells you.
+S!calm | Oh, I see why you'd wonder. Sorry.
+S!calm | Sorry about that. We should say it louder when we split an order.
+S.w!calm | I'm sorry, you must've thought we forgot you.
+S.s!calm | I am sorry for the confusion.
+S.f!calm | I am sorry that this was not made clear to you.
+S!up | You're right, somebody should've told you. Sorry.
+S!up | Sorry. Half a delivery and no word about it, I get it.
+S.s!up | I understand your frustration. I apologize for the missing notice.
+S.f!up | You ought to have been informed. I apologize.
+E | It went out in two boxes, from two warehouses. The second one's still on the road.
+E | Nobody forgot it. There's a second box, and that one was scanned this morning.
+E | I see two shipments on your order. One's with you, and the other one's on its way.
+E | Your order was split. The rest has its own tracking number, that's probably the email you didn't see.
+E | Okay, there's a second package. It left a day after the first.
+E.w | Good news, it isn't lost and nobody forgot it. It's in a second box that's still coming.
+E.b | Two boxes. The second one's in transit.
+E.y | Two warehouses, two boxes, one very quiet email about it. The second is on its way.
+E.s | Your order was sent in two packages. The second one is in transit.
+E.f | The order was sent in two parts. The second is still under way.
+D | Give it another day or two. The shipping for the second box is on us.
+D | It should be there tomorrow or the day after. I've sent you the second tracking number by email.
+D | You'll find both numbers on your order page. The second box should take a day or two more.
+D | Nothing to pay and nothing to do, it just comes a bit later. If it's not there in three days, tell me.
+D.w | It's a day or two behind the first. I just sent you the other tracking link so you can watch it come.
+D.b | One or two more days. The tracking link's in your email.
+D.s | The second package should arrive within two days. There is no extra charge. I have sent you the tracking number.
+D.f | It should reach you within two days, at no further cost. I have sent you the second tracking number.
+
+@ holiday
+T | I know it's the holidays, but my {item} <was> due {promised} and there's still no sign of <it|them>.
+T | My {item} should've been here {promised}. Is that the holiday rush, or is something wrong?
+T | Is everything late right now? My {item} <was> supposed to come by {promised}.
+T | The tracking for my {item} says "delay due to high volume". What does that mean in days?
+T | I'm waiting on my {item}, due {promised}. How bad is it with the holiday mail?
+T mon=11 | I ordered early so my {item} would be here well before Christmas, and it's already late. Should I worry?
+T.t | {item} late, holiday delay? was due {promised}
+T.t | due {promised}, not here. holiday backlog?
+T.b | Holidays or not, you said {promised}. Where's my {item}?
+T.c | There are trucks up and down {street} all day long, it's like a parade, and not one of them stops here. My {item} <was> due {promised}.
+T.c | {friend} told me, "order in October". Did I listen? My {item} <was> due {promised}, and I'm eating my words.
+T.w | Hi, I'm sure you're swamped right now. Whenever you get to it, could you look for my {item}? The date was {promised}.
+T.a | My {item} <was> due {promised} and I'm getting nervous, with everything going on in the mail right now. Is it lost?
+T.f | My {item} <was> promised for {promised}. Is the delay due to the holidays?
+T.f | I understand that this is a busy season. Even so, I would like to know when my order will arrive.
+T.e | My package is late. It is because of the holidays? The date was {promised}.
+T.e | When comes my {item}? The date was {promised} and now is holiday time.
+T!up | Every year it's the same excuse. You know when the holidays are. Where's my {item}?
+T!up | If you can't make {promised}, don't put {promised} on the page. Where <is> my {item}?
+T.f!up | The holidays come at the same time every year. I fail to see why {promised} could not be kept.
+S!calm | Sorry. It's a zoo out there right now.
+S!calm | Yeah, it's that time of year. Sorry you got caught in it.
+S!calm | Sorry about that, the trucks are stuffed.
+S!calm | I'm sorry, I know the timing matters.
+S.w!calm | I'm sorry, and thanks for being kind about it, it's been a long week here.
+S.s!calm | I am sorry for the delay during the holiday season.
+S.f!calm | I am sorry. The season is no comfort to you, I know.
+S!up | You're right, we know when the holidays are too. I'm sorry.
+S!up | Sorry. We put a date on it and should've kept it.
+S.s!up | I understand your frustration, and I am sorry for the delay.
+S.f!up | You are right, the season is no excuse. I apologize.
+E | It's sitting in the holiday backlog. The last scan was last night, so it's moving, just not fast.
+E | The carrier's running about two days behind right now. Yours was scanned this morning.
+E | It's not lost, it's in line. There's a scan from today.
+E | I see it at the sorting center, along with everybody else's. It was scanned last night.
+E.w | It's on its way, I can see that much. They're about two days behind everywhere.
+E.b | Holiday backlog. Last scan today.
+E.y | Same as all the rest this week, stuck in line at the sorting center. It does have a scan from today.
+E.s | The package is in transit. The carrier reports delays of about two days due to the holidays.
+E.f | The package is under way. The carrier is about two days behind at present.
+D | I'd count on two to three more days. If you paid for express, you get that back.
+D | It'll take a few more days, and I'm not going to promise you a date I can't keep. If there's no scan for seven days, we send a new one.
+D | They don't run on the holiday itself, so figure that in. I'd say three days.
+D | I've put a watch on it. If it doesn't move for seven days, it counts as lost and you get another.
+D | A few more days, I think. And whatever you buy around now can go back until January 31, so the delay doesn't eat into that.
+D.w | A few more days, I'm afraid. I'll look at it again on my next shift, and you'll hear from me if anything's off.
+D.b | Two or three days. Express fee goes back to you if you paid it.
+D.y | Two to three days, if nobody gets snowed in. I can't push it from here.
+D.s | Please allow two to three more days. If you paid for express shipping, that charge will be returned.
+D.f | I would allow two to three further days. Any express charge will be returned to you.
+
+@ late stuck holiday
+Q how_long | So when will I have it?
+Q how_long | How many days are we talking about?
+Q how_long | Can you give me an actual day?
+Q.t how_long | so when
+Q.t how_long | eta?
+Q.b how_long | I need a day, not a story.
+Q.f how_long | On what day may I expect it?
+Q.e how_long | How many days more?
+Q.c how_long | Is that two real days, or two of those days that turn into a week?
+D@how_long | I can't give you a day I'd bet on. My guess is two, three at the outside.
+D@how_long | Honestly, two or three days. I'd be making it up if I said more than that.
+D@how_long | They don't give me a day either, only "in transit". Most like this take two more days.
+D@how_long | If it goes the way it usually does, the day after tomorrow.
+D.w@how_long | I wish I could promise you one. Two or three days is what I'd plan for.
+D.b@how_long | Two or three days. No guarantee.
+D.s@how_long | I cannot guarantee a date. Two to three days is usual.
+D.f@how_long | I cannot name a day with certainty. Two to three days would be usual.
+Q new_one | Can't you just send me another one?
+Q new_one | Why don't you send a new one, and I send this one back when it shows up?
+Q.t new_one | can you send another?
+Q.b new_one | Send a new one. Simple.
+Q.f new_one | Would it not be simpler to send another?
+Q.e new_one | You can send a new one?
+D@new_one | Not while this one's still out there. After seven days without a scan I can, and I will.
+D@new_one | I can't yet, sorry. The rule is seven days with no scan, and then another one goes out, no questions.
+D@new_one | If it's really lost, yes, right away. As long as they still have it, I have to wait it out.
+D.w@new_one | I'd love to, but I can't while the first one's on its way. Once it's seven days without a scan, you get a new one.
+D.b@new_one | After seven days without a scan, yes. Not before.
+D.s@new_one | We can send another once there has been no scan for seven days.
+D.f@new_one | That is possible once seven days have passed without a scan.
+Q money | What if I don't want it anymore by the time it gets here?
+Q money | And if it takes forever, can I get my money back?
+Q.t money | can i just get a refund if it takes too long
+Q.f money | May I return it if it takes much longer?
+Q.e money | If it comes too late, I can give it back?
+D@money | Then you send it back, that's free for thirty days after it gets there. You get your money when it's back with us.
+D@money | You've got thirty days from the day it arrives, and the label's free. If it never arrives, you get your money.
+D@money | You can send it back, thirty days from when it gets there. It doesn't cost you anything.
+D.b@money | Send it back within thirty days. Free label.
+D.s@money | You may return it free of charge within thirty days after it arrives.
+D.f@money | You may return it within thirty days of its arrival, at no cost.
+Q call | Do I have to call the carrier myself?
+Q call | Should I call them, or do you do that?
+Q.t call | do i call them or you?
+Q.f call | Need I contact the carrier myself?
+Q.e call | I must call them, or you do it?
+D@call | No, leave that to me. They'd only send you back here.
+D@call | I do that. They talk to the sender anyway.
+D@call | You don't have to call anybody.
+D.w@call | Please don't spend your evening on hold with them. I'll do it.
+D.b@call | No. I do that.
+D.s@call | No, that is not necessary. We contact the carrier for you.
+D.f@call | There is no need. We will deal with them.
+
+@ stuck not_there wrong_door
+Q later | What if it turns up after all, and then I've got two?
+Q later | And if the first one shows up later?
+Q later | What do I do if both come?
+Q.t later | what if both show up
+Q.f later | What should I do if the first one arrives after all?
+Q.e later | If I get two, what I do?
+D@later | Then write "return to sender" on the late one and hand it to the driver. That's all.
+D@later | Don't open it, put "return to sender" on it, and it finds its own way back.
+D@later | You keep one. The other goes back with "return to sender" on it, no cost to you.
+D.w@later | Wouldn't that be something. Just write "return to sender" on the second one and give it to your mail carrier.
+D.b@later | Mark it "return to sender". Done.
+D.s@later | Please mark the later package "return to sender" and hand it to the carrier.
+D.f@later | Please mark the later one "return to sender" and give it to the carrier.
+
+@ not_there wrong_door
+Q who_pays | If you send a new one, do I have to pay for it?
+Q who_pays | I'm not paying twice, am I?
+Q.t who_pays | would a new one be free
+Q.b who_pays | I'm not paying for another one.
+Q.f who_pays | Will there be any charge for a replacement?
+Q.e who_pays | I must pay again?
+D@who_pays | No. Until it's in your hands, it's on us.
+D@who_pays | Not a cent.
+D@who_pays | No, you've paid once and that's it.
+D.w@who_pays | Oh, no, of course not. You paid for one, you get one.
+D.b@who_pays | No.
+D.s@who_pays | No, there is no charge. We are responsible until the package reaches you.
+D.f@who_pays | Certainly not. The risk is ours until it is in your hands.
+Q place | Can the next one go somewhere safer?
+Q place | Can you have them leave it somewhere else next time?
+Q.t place | can i pick up the next one instead
+Q.f place | Could the next one be held for collection?
+Q.e place | The next one I can pick up somewhere?
+D@place | Sure, you can have it held at a pickup point. There's a link for that in the shipping email.
+D@place | Yes. Put a note on your address, like "back door", or send it to a pickup point.
+D@place | You can. The driver sees whatever you write in the delivery notes, that's under your address.
+D.b@place | Yes, pickup point. Link's in the shipping email.
+D.s@place | Yes, you can choose a pickup point through the link in the shipping email.
+D.f@place | Yes, a pickup point can be chosen through the link in the shipping email.
+
+@ damaged_box
+Q old needs:box=broken | What do I do with the broken one?
+Q old needs:box=broken | Do you want the damaged one back?
+Q.t old needs:box=broken | keep or toss the old one?
+Q.f old needs:box=broken | What should be done with the damaged one?
+Q.e old needs:box=broken | The broken one, I send it back?
+D@old | Hang on to it for a few days. If the carrier wants to see it, I'll send you a free label, and otherwise you can toss it.
+D@old | Keep it until the new one's there. I'll write to you if we need it back.
+D.b@old | Keep it for a week. If we want it, you get a label.
+D.s@old | Please keep it for one week. If it is needed, we will send you a prepaid label.
+D.f@old | Please keep it for a week. Should it be needed, you will receive a prepaid label.
+Q refuse | Should I have refused it at the door?
+Q refuse | Next time, do I just not take it?
+Q.t refuse | shouldve refused it right?
+Q.f refuse | Ought I to have refused the package?
+Q.e refuse | I should not take the package?
+D@refuse | You could've, but it makes no difference to us. Taking it in was fine.
+D@refuse | No, you did it right. A photo's just as good.
+D.w@refuse | No, no, you did nothing wrong. You can refuse one like that, but you don't have to.
+D.b@refuse | You can. You don't have to.
+D.s@refuse | That is not necessary. Accepting it does not affect your rights.
+D.f@refuse | There was no need. Accepting it takes nothing away from you.
+
+@ address_before address_after
+Q sure | How do I know it goes to the right place now?
+Q sure | Can you send me something that shows the new address?
+Q.t sure | will i get an email about it
+Q.f sure | Will I receive a confirmation of the new address?
+Q.e sure | You send me an email with the new address?
+D@sure | You'll get an email with the address on it. If it's wrong there, tell me right away.
+D@sure | It's on your order page, top right, and it's in the next email too.
+D.b@sure | You get an email with it.
+D.s@sure | You will receive an email that shows the new address.
+D.f@sure | You will receive a confirmation that states the address.
+Q fee | Does that cost me anything?
+Q fee | Do I pay extra for that?
+Q.t fee | any fee?
+Q.f fee | Are there any costs?
+Q.e fee | I must pay for this?
+D@fee | No, that's free.
+D@fee | Nope, nothing.
+D@fee | No charge. I've sent things to the wrong place myself.
+D.w@fee | No, don't worry, it's free.
+D.b@fee | No.
+D.s@fee | No, there is no charge.
+D.f@fee | No, there is no cost to you.
+
+@ signature
+Q time | What time does he come?
+Q time | Do they say what time? I can't sit here all day.
+Q.t time | what time?
+Q.f time | At what time will the driver come?
+Q.e time | What time he comes?
+D@time | They don't tell me. On the morning itself, the tracking page shows a window of a few hours.
+D@time | No exact time, sorry. Look at the tracking in the morning, it gets more precise once he's on the road.
+D.b@time | No fixed time. Check the tracking that morning.
+D.s@time | We do not have an exact time. The tracking page shows a time window on the day.
+D.f@time | An exact time is not given. The tracking shows a window on the morning of delivery.
+Q miss | And if I miss him again?
+Q miss | How often do they try?
+Q.t miss | and if im not home again?
+Q.f miss | What happens if the next attempt fails as well?
+Q.e miss | If I am not home again, what happens?
+D@miss | Then it waits at a pickup point for a few days. You'll get a message, and you bring your ID.
+D@miss | Then you can fetch it. It only comes back to us if nobody picks it up.
+D.b@miss | Then it's held for pickup.
+D.s@miss | Then the package will be held for pickup. You will be notified.
+D.f@miss | It will then be held for collection, and you will be notified.
+
+@ split
+Q charged | Did I pay shipping twice, then?
+Q charged | Am I getting charged for two boxes?
+Q.t charged | did i pay shipping twice?
+Q.f charged | Have I been charged for two shipments?
+Q.e charged | I pay shipping two times?
+D@charged | No, just the once. Two boxes was our idea.
+D@charged | No. However many boxes it takes, you pay for one.
+D.b@charged | No. Once.
+D.s@charged | No, shipping was charged only once.
+D.f@charged | No, you were charged only once.
+Q return | If I send something back, do I need to wait for the other box?
+Q return | Do the thirty days start with the first box or the second?
+Q.f return | When does the return period begin, with the first package or the second?
+Q.t return | 30 days from which box?
+Q.e return | The 30 days begin with which box?
+D@return | Each box counts for itself. Thirty days from the day that one arrives.
+D@return | It goes by item, so thirty days from whenever that one got to you.
+D.b@return | Each item has its own thirty days.
+D.s@return | The thirty days begin with the arrival of each item.
+D.f@return | The period runs separately for each item, from its arrival.
+
+@ late stuck not_there wrong_door address_after holiday
+K | Okay. I'll wait and see, then.
+K | Alright. I'll write again if it's not here.
+K | Okay, that's something at least.
+K | Fine, let's see.
+K | Okay. At least now I know what's going on.
+K | Good to know somebody's on it.
+K | Alright, fingers crossed.
+K | Okay, I'll keep an eye on the door.
+K.t | ok
+K.t | ok will wait
+K.t | alright
+K.b | Fine.
+K.b | We'll see.
+K.c | Okay. I'll tell {friend} to stop asking me every hour.
+K.c | Alright, I'll put the porch light on for him, just in case.
+K.w | Okay, that helps, really.
+K.a | Okay. And you'll write if something goes wrong, right?
+K.a | Okay, that makes me feel a little better.
+K.f | Very well. I will wait.
+K.f | I see. I hope it will be resolved soon.
+K.e | Ok, I wait.
+K.e | Ok, I understand.
+K!up | I'll believe it when it's in my hands.
+K!up | Okay, but I'm not doing this a second time.
+K!up | Fine. It'd better be.
+K!up | I've heard that before, but okay.
+K.b!up | It'd better show up.
+K.f!up | I shall hold you to that.
+
+@ damaged_box address_before signature split
+K | Okay, good.
+K | Oh, good. That was easy.
+K | Great, that's all I needed.
+K | Alright, sounds good.
+K | Okay, that makes sense.
+K | Perfect, one less thing to think about.
+K | Good, then I'll do that.
+K.t | ok good
+K.t | great
+K.t | perfect
+K.b | Good. That's it.
+K.c | Well, that was quicker than getting {friend} off the phone.
+K.c | Good. I had a whole speech ready, and now I don't need it.
+K.w | Oh, that's great, you made that easy.
+K.a | Oh, good. I was worried about that.
+K.f | That is satisfactory.
+K.f | Very good. That answers my question.
+K.e | Ok, very good.
+K.e | Good, now I understand.
+K!up | Okay. Would've been nice without all this.
+K!up | Fine, but that shouldn't have been necessary.
+K.f!up | Very well, though it ought not to have come to this.

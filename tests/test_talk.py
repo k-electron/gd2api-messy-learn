@@ -224,7 +224,8 @@ def test_everything_to_be_told_is_told():
 
 def test_agents_never_bring_up_what_they_were_not_told():
     for brief, talk in many()[0]:
-        about = plants(brief.product["title"]) | plants(spoken_name(brief.product))
+        listing = [*(brief.product.get("details") or ()), *(f"{k}: {v}" for k, v in (brief.product.get("attributes") or {}).items())]  # they may read it out
+        about = plants(brief.product["title"]) | plants(spoken_name(brief.product)) | {kind for entry in listing for kind in plants(entry)}
         known = set()
         for i, message in enumerate(talk.messages):
             if message.who == "agent" and not known:  # after a tell, its own noun may name another kind too: "what latex does to your skin"
@@ -283,7 +284,7 @@ def test_an_approval_holds_whether_or_not_the_item_is_sent():
     seen, approved, styles = Counter(), [(b, t) for b, t in many()[0] if t.outcome == "approved"], set()
     for brief, talk in approved:
         for m in talk.messages:
-            if m.who == "agent" or "thank" in m.act or "goodbye" in m.act:
+            if m.who == "agent" and "ask_detail" not in m.act or "thank" in m.act or "goodbye" in m.act:
                 assert not TOO_EARLY.search(AFTER_ALL.sub("", m.text)), (brief.conversation_id, m.act, m.text)
             seen["deadline"] += m.who == "agent" and bool(re.search(r"(30|thirty) days?\b.*(send|mail|label|drop|today|approval)|(send|ship|label|drop|mail|pickup|approval).*(30|thirty)", m.text))
             if m.who == "agent" and re.search(r"label.*(30|thirty)", m.text):

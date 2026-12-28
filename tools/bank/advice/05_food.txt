@@ -1,0 +1,313 @@
+@ Coffee & Tea ; tea/form
+fit: coffee|beans|tea|sencha|chai|darjeeling|matcha|rooibos|chamomile
+? Is the {item} whole or ground, bags or loose?
+
+? t|{item} ground or whole
+? f|In what form is the {item} supplied?
+? e|The {item} is in bags or loose?
+? c|I don't own a grinder and I'm not starting now. How does the {item} come?
+= (whole bean|ground\b|bags|loose|whole leaf|pods|freeze dried|whole flowers)
+*
+
+@ Coffee & Tea ; tea/strong
+? How strong is the {item}?
+? t|{item} strong?
+? f|How strong is the {item}?
+? e|The {item} is strong?
+? c|{friend}'s coffee could take paint off a boat, and I miss it. How strong is the {item}?
+= (dark|medium|light roast|strong|full bodied|classic roast|mg caffeine|smooth)
+*
+- how strong <it is|they are>
+
+@ Coffee & Tea ; tea/taste
+? What does the {item} taste like?
+? t|{item} flavor?
+? f|Could you describe the flavor of the {item}?
+? e|How is the taste of the {item}?
+? c|Half of these descriptions read like perfume. What does the {item} actually taste like?
+= (floral|citrus|chamomile, peppermint|cardamom|peppermint leaf|orange|assam|steamed)
+*
+- the taste
+> The page doesn't describe it, and I'd be inventing if I did.
+
+@ Coffee & Tea ; tea/many
+? How many cups do I get out of the {item}?
+? t|{item} how much
+? f|How many cups does the {item} yield?
+? e|How many cups I can make with the {item}?
+? c|We go through it like a fire station. How big is the {item}?
+= (cups|\d+ (bags|pods|oz|lb)|two 32)
+*
+
+@ Coffee & Tea ; tea/fits
+fit: pods
+? What machine do the {item} fit?
+? t|{item} which machine
+? f|With which machines are the {item} compatible?
+? e|The {item} are for which machine?
+? b|Do the {item} fit a normal pod machine or not?
+= (standard single-serve)
+*y
+
+@ Coffee & Tea ; tea/brew ; both
+? How do you make the {item}? How long, how hot?
+? t|{item} steep time
+? f|How is the {item} to be prepared?
+? e|How I prepare the {item}?
+? post|I got the {item} and my first cup was awful. How are you supposed to make it?
+= (steep|dilute|ground for drip|stone ground)
+*
+- how to make <it|them>
+> Not on the page. The pack usually has it on the back, times and all.
+
+@ Coffee & Tea | Pantry | Snacks & Sweets ; food/date ; both
+? How long does the {item} keep?
+? t|{item} expiration?
+? f|What is the shelf life of the {item}?
+? e|Until when is good the {item}?
+? c|We're only two and we eat like birds. How long does the {item} stay good?
+? post|I just opened the {item}. How long have I got?
+? post|My {item} came today. Where's the date printed?
+= (keeps for|eat within|shelf stable|harvest date|years)
+*
+- the date
+> It's different for each batch, so it's not on the page. You'll find it printed on the pack.
+> The date's on the pack itself, bottom or back. If yours comes in short, tell me and I'll fix that.
+> s|The date varies by batch and is printed on the packaging.
+> f|It depends on the batch. The date is printed on the packaging.
+
+@ Coffee & Tea | Pantry | Snacks & Sweets ; food/return
+? If nobody likes the {item}, can I send it back?
+? t|{item} return if opened?
+? f|May the {item} be returned?
+? e|If we don't like the {item}, I can send back?
+? c|I live with three critics. What if they hate the {item}?
+> Unopened, sure, within thirty days. Once it's open, no, that's a food safety thing.
+> If the pack's still closed, thirty days. Open food stays with you, I'm afraid.
+> Closed, yes. Opened, no, unless something's wrong with it.
+> s|Unopened food can be returned within thirty days. Opened food cannot be returned.
+> f|Unopened, it may be returned within thirty days. Opened food cannot be taken back.
+
+@ Pantry ; pan/inside
+? What's in the {item}?
+? t|{item} ingredients
+? f|What are the ingredients of the {item}?
+? e|What is inside the {item}?
+? c|If I can't pronounce it, {relative} won't eat it. What's in the {item}?
+= (contains|wheat|peanuts|%|quinoa|vinegar|soybean|rice, potato|bourbon|barley|whole milk)
+> The short version is "{detail}". The full list is printed on the pack.
+*
+- the ingredients
+
+@ Pantry ; pan/size
+? How big is the {item}?
+? t|{item} how many oz
+? f|What is the net weight of the {item}?
+? e|How many pounds is the {item}?
+? c|My pantry is one shelf and a prayer. How big is the {item}?
+= (\d+ (oz|lb|gal|L)\b|\d+ (packs|boxes|cans|cartons|jars)|three bottles)
+*
+
+@ Pantry ; pan/cook ; both
+? How long does the {item} take to cook?
+fit: rice|ramen|macaroni|quinoa|oats|barley|soup
+? t|{item} cooking time
+? f|What is the cooking time of the {item}?
+? e|How long I cook the {item}?
+? post|I'm at the stove with the {item} and the pack's in the recycling. How long do I cook it?
+= (minutes)
+*
+- the cooking time
+> The page doesn't give one. It's on the back of the pack.
+
+@ Pantry ; pan/pack
+? What does the {item} come in?
+? t|{item} glass or plastic
+? f|How is the {item} packaged?
+? e|The {item} is in glass or in plastic?
+? c|I reuse every jar I get. What's the {item} packed in?
+= (glass|jug|sack|bag|plastic|cartons|pouch|cork|lids|box)
+*
+
+@ Pantry ; pan/taste
+? What does the {item} taste like?
+fit: oil|sauce|vinegar|syrup|peanut|ramen|vanilla|soup|spice
+? t|{item} taste?
+? f|How would you describe the taste of the {item}?
+? e|The {item} is spicy or sweet?
+? c|My {relative} says pepper is spicy. How far would the {item} go?
+= (mild to|flavor|garlic|chicken noodle)
+*
+- the taste
+
+@ Pantry ; pan/use
+fit: flour|oil|syrup|vinegar|milk
+? What's the {item} good for, baking or frying?
+? t|{item} good for baking?
+? f|For what is the {item} best suited?
+? e|I can use the {item} for baking?
+? c|I bake one thing, and I bake it a lot. Would the {item} work in bread?
+= (protein|smoke point|one for one|squeeze|shelf stable)
+*
+- what <it's|they're> best for
+
+@ Pantry ; pan/store ; post
+? Once the {item} <is> open, does <it|they> go in the fridge?
+? t|{item} fridge after opening?
+? f|How should the {item} be stored once opened?
+? e|After open, the {item} goes in the fridge?
+? c|{relative} says fridge, I say cupboard, and the {item} is on the counter till we agree. Who's right?
+- storing <it|them>
+> The page stays out of it. The label usually says, look for "after opening".
+
+@ Snacks & Sweets ; snack/inside
+? What's in the {item}?
+? t|{item} ingredients
+? f|What do the {item} contain?
+
+? e|What is inside the {item}?
+? c|The office shares everything, so what's in the {item}?
+= (contains|almonds|potatoes|flax|wheat flour|cream|beef|nothing added|natural flavor|recipe|chickpeas)
+> "{detail}", that's what the page has. The complete list is on the pack.
+*
+- the ingredients
+
+@ Snacks & Sweets ; snack/flavors
+? What flavors are in the {item}?
+? t|{item} flavors
+? f|Which flavors are included in the {item}?
+? e|Which flavors has the {item}?
+? c|I only ever eat the one kind and {neighbor} gets the rest. What flavors are in the {item}?
+fit: variety|mix|assortment|bars|candy|crisps|bites|popcorn|chips|water|drink|jerky|box
+= (flavor|butterscotch|strawberry|six countries|chocolate, caramel|dark chocolate|black pepper)
+*
+- the flavors
+
+@ Snacks & Sweets ; snack/count
+? How many are in the {item}?
+? t|{item} how many
+? f|How many pieces does the {item} contain?
+? e|How many pieces are in the {item}?
+? c|It's for {friend}'s class, twenty-two kids. How many do I get in the {item}?
+= (\d+ (bags|bars|pieces|cans|sweets|boxes|items)|\d+ (count|pieces?|items|pack)|(24|20) sweets)
+*
+- the count
+
+@ Snacks & Sweets ; snack/single
+? Are the {item} wrapped one by one?
+fit: truffles|candy|caramels|bites|bars|cookies|chocolate|assortment|mix|crackers
+? t|{item} individually wrapped?
+? f|Are the {item} individually wrapped?
+? e|The {item} are packed one by one?
+? c|They'd ride around in my truck for a week. Are the {item} wrapped?
+= (wrapped singly|hand wrapped)
+*y
+- the wrapping
+
+@ Snacks & Sweets ; snack/pack
+? How do the {item} come, a tub, a bag?
+? t|{item} packaging
+? f|How are the {item} packaged?
+? e|The {item} come in a bag or a box?
+? w|Do the {item} look nice enough to give to somebody?
+= (^\d+ (bags|cans)|tub\b|\btin\b|piece box)
+*
+
+@ Snacks & Sweets ; snack/ship
+fit: truffles|chocolate|caramels|bites|candy|cookies
+? Will the {item} melt on the way? It's hot here.
+? t|{item} melt in shipping?
+? f|Are the {item} shipped in a way that protects them from heat?
+? e|The {item} will melt in the truck?
+? c|My porch gets sun till five. Will the {item} arrive as soup?
+- shipping in the heat
+> The page doesn't promise anything about heat. If it arrives melted, send a photo, that's on us.
+
+@ Snacks & Sweets ; snack/broken ; post
+? Half of the {item} came broken. Is that normal?
+fit: cookies|crackers|chips|pretzel|bars|crisps|truffles
+? t|{item} all broken
+? f|Many of the {item} were broken on arrival. Is that usual?
+? e|The {item} arrived broken, many pieces. It is normal?
+? c|I opened the {item} and it's mostly crumbs with ambition. Does that happen?
+> A few broken ones, sure. Half isn't. Send me a photo and we'll make it right.
+> No, not half. Can you take a picture of the open pack? Then I can sort it out.
+> w|Oh, that's a shame. One or two happens, half shouldn't. Send me a picture, please.
+> s|A few broken pieces can occur, but not half. Please send a photo and we will resolve it.
+> f|A few may break in transit, but not half. Please send a photograph and we shall put it right.
+
+@ Household Supplies ; house/count
+? How long does one pack of the {item} last?
+? t|{item} how many
+? f|How much is in one pack of the {item}?
+? e|How many are in the {item}?
+? c|We're five people and one washer that never stops. How far does the {item} go?
+= (\d+ (pods|loads|tablets|rolls|bags|count)|tubs|loads|\d+ (mega|double|cube)|\d+ in a tray|hours each|six pairs|38 oz|64 oz|32 oz|150 oz)
+> "{detail}". How long that is depends on your house, not on us.
+*
+
+@ Household Supplies ; house/smell
+? <Does> the {item} smell of anything?
+no: (batteries|bulbs)
+? t|{item} scented?
+? f|<Is> the {item} scented?
+? e|The {item} has perfume?
+? w|What does the {item} smell like, do you know?
+= (scent|fragrance|perfume)
+*
+- the smell
+
+@ Household Supplies ; house/machine
+fit: detergent|dishwasher|dryer
+? What machines <does> the {item} work in?
+? t|{item} HE washer ok?
+? f|<Is> the {item} suitable for high-efficiency machines?
+? e|The {item} is good for every machine?
+? c|My washer's older than my {relative}'s marriage. Will the {item} work in it?
+= (high-efficiency|hard water|cold water|instead of dryer)
+*
+- machines
+
+@ Household Supplies ; house/on
+fit: cleaner|remover|wipes|soap|spray|cleaning
+? What can I use the {item} on?
+? t|{item} safe on wood?
+? f|For which surfaces is the {item} suitable?
+? e|I can use the {item} on wood?
+? c|There's a mystery stain on the couch and a dog who isn't talking. Would the {item} work?
+= (enzymes|bacteria|grease|dilute|glass spray)
+*
+- which surfaces <it's|they're> safe on
+> The page doesn't list surfaces. Try a corner nobody sees before you do the whole thing.
+
+@ Household Supplies ; house/size
+fit: gloves|bags|bulbs|batteries|tealights|foil|towels|paper|tissue
+? What size are the {item}?
+? t|{item} size
+? f|What are the specifications of the {item}?
+? e|Which size have the {item}?
+? c|I always come home with the wrong ones. What size are the {item}?
+= (medium|13 gal|E26|alkaline|long cuff|loose cuff)
+*
+
+@ Household Supplies ; house/pack
+? How <does> the {item} come packed?
+? t|{item} packaging
+? f|How <is> the {item} packaged?
+? e|In what comes the {item}?
+? c|I'm trying to stop buying plastic by the pound. How <is> the {item} packed?
+= (tub|bottle|bucket|cardboard|tray|no plastic|jug)
+*
+- the packaging
+
+@ Household Supplies ; house/use ; post
+? How much of the {item} do I use at a time? I think I'm overdoing it.
+fit: detergent|cleaner|tablets|soap|sheets|remover|balls
+? t|{item} how much per load
+? f|What amount of the {item} should be used at a time?
+? e|How much {item} I use for one time?
+? c|There was foam coming out of the washer, so I may be using too much of the {item}. What's normal?
+= (dilute|measuring cap|no need to unwrap|1,000 loads)
+*
+- the amount
+> Not on the page. The back of the pack has a little table, and if in doubt, less.

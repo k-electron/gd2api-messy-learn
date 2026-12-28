@@ -94,3 +94,11 @@ def test_everyday_customers_are_drawn_without_a_look_at_what_they_told():
 def test_how_much_a_kind_tells():
     assert picks.kind_tells(Counter(a=50, b=50), Counter(a=50, b=50)) < 0.5  # each is left out of the shares that judge them
     assert picks.kind_tells(Counter(a=50), Counter(b=50)) == 1.0
+
+
+def test_no_pair_rests_on_something_open_to_debate(chosen):
+    shelf = fake_world().shelf
+    for a, b in chosen[1]:
+        kinds = {c.kind for x in (a, b) for c in x.history.person.circumstances if c.until is None or c.until > x.as_of.date()}
+        kinds |= {k for x in (a, b) for k in picks.told_by(x.history, x.as_of)} | {y.kind for x in (a, b) for y in x.history.hearsay}
+        assert not kinds & (shelf.unclear(a.line.i, a.line.size) | shelf.unclear(a.line.i, b.line.size))

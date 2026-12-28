@@ -1,7 +1,8 @@
 """The goods and the circumstances that make some of them a bad buy.
 
-Source side. `clashes` and `safe_for` decide from the *listing* alone (title, category, attributes, details, price, ordered size), so a
-careful reader of the same listing can come to the same answer. Hidden fields of a product cannot reach a rule: rules get a `Listing`.
+Source side. `clashes`, `unclear_for` and `safe_for` decide from the *listing* alone (title, category, attributes, details, price, ordered
+size), so a careful reader of the same listing can come to the same answer. Hidden fields of a product cannot reach a rule: rules get a `Listing`.
+Where such readers would disagree, the product is unclear for the kind: it is no clash, and it is not called safe either.
 
 A rule is a JSON object. All its keys must hold:
 
@@ -49,7 +50,7 @@ KNOWN_AFTER = ("always", "bad_buy", "diagnosis", "event")  # event: it starts wi
 NEEDS = {"age", "gender", "pet", "pet_size", "child_age", "tenure", "home_type", "phone", "partnered", "parent_age", "not_with"}
 ENDS = ("never", "moved_home", "bought_home", "child_grew", "pet_died", "healed", "parent_gone", "separated", "switched_phone", "weight_change",
         "doctor_cleared", "new_provider", "new_tv", "operation", "faded")  # fmt: skip
-CIRCUMSTANCE_FIELDS = {"id", "group", "meaning", "rate", "needs", "clash", "safe", "effect", "known_after", "ends", "photo", "reason_codes",
+CIRCUMSTANCE_FIELDS = {"id", "group", "meaning", "rate", "needs", "clash", "unclear", "safe", "effect", "known_after", "ends", "photo", "reason_codes",
                        "topics", "basis"}  # fmt: skip
 
 _N = r"(\d[\d,]*(?:\.\d+)?)"
@@ -154,8 +155,9 @@ class Kind:
     topics: tuple[str, ...]
     basis: str
     clash: Test
+    unclear: Test
     safe: Test
-    rules: Mapping[str, Any]  # {"clash", "safe"} as written, for documentation
+    rules: Mapping[str, Any]  # {"clash", "unclear", "safe"} as written, for documentation
 
 
 # --- rules -------------------------------------------------------------------------------------------------------------------------------
@@ -285,8 +287,8 @@ def _kind(r: dict[str, Any], where: str, places: set[str]) -> Kind:
     _need(isinstance(r["basis"], str) and re.match(r"(judged|sourced)\b", r["basis"]), f"{where}: basis starts with judged or sourced")
     return Kind(r["id"], r["group"], r["meaning"], r["rate"], MappingProxyType(r["needs"]), r["effect"], r["known_after"],
                 MappingProxyType(r["ends"]), r["photo"], MappingProxyType(codes), tuple(r["topics"]), r["basis"],
-                compile_rule(r["clash"], f"{where}.clash", places), compile_rule(r["safe"], f"{where}.safe", places),
-                MappingProxyType({"clash": r["clash"], "safe": r["safe"]}))  # fmt: skip
+                *(compile_rule(r[name], f"{where}.{name}", places) for name in ("clash", "unclear", "safe")),
+                MappingProxyType({name: r[name] for name in ("clash", "unclear", "safe")}))  # fmt: skip
 
 
 def load_kinds(path: Path | None = None, products: Mapping[str, Product] | None = None) -> dict[str, Kind]:
@@ -316,12 +318,19 @@ def load_circumstances() -> Mapping[str, Kind]:
 
 
 def judge(listing: Listing, size: str | None = None, kinds: Mapping[str, Kind] | None = None) -> tuple[frozenset[str], frozenset[str]]:
-    """The kinds a product clashes with, and those it is safe for. A product that both rules claim is an error in the rules."""
+    """The kinds a product clashes with, and those it is safe for. A product that both rules claim is an error in the rules.
+    A kind for which it is unclear is in neither, see `doubts`."""
     kinds = load_circumstances() if kinds is None else kinds
     clash = frozenset(k.id for k in kinds.values() if k.clash(listing, size))
     safe = frozenset(k.id for k in kinds.values() if k.safe(listing, size))
     _need(not clash & safe, f"{listing.title!r}, size {size}: both clash and safe for {sorted(clash & safe)}")
-    return clash, safe
+    return clash, safe - doubts(listing, size, kinds)
+
+
+def doubts(listing: Listing, size: str | None = None, kinds: Mapping[str, Kind] | None = None) -> frozenset[str]:
+    """The kinds for which sensible readers would disagree whether the product is a bad buy. Never one that it clashes with."""
+    kinds = load_circumstances() if kinds is None else kinds
+    return frozenset(k.id for k in kinds.values() if k.unclear(listing, size) and not k.clash(listing, size))
 
 
 @lru_cache(maxsize=None)
@@ -335,5 +344,15 @@ def clashes(product: Product | str, size: str | None = None) -> frozenset[str]:
 
 
 def safe_for(product: Product | str, size: str | None = None) -> frozenset[str]:
-    """Circumstances for which it is the same kind of product, but fine. Kinds in neither set: the listing leaves it open or it is unrelated."""
+    """Circumstances for which it is the same kind of product, but fine. Kinds in no set: the product has nothing to do with them."""
     return _verdict(product if isinstance(product, str) else product.sku, size)[1]
+
+
+@lru_cache(maxsize=None)
+def _doubts(sku: str, size: str | None) -> frozenset[str]:
+    return doubts(load_catalogue()[sku].listing, size)
+
+
+def unclear_for(product: Product | str, size: str | None = None) -> frozenset[str]:
+    """Circumstances for which it is open to debate. No twin pair may rest on them: neither side may have one."""
+    return _doubts(product if isinstance(product, str) else product.sku, size)
