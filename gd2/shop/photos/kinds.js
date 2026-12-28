@@ -57,7 +57,7 @@ const tree = (c) => { const g = group(cyl(2.2, 2.2, 24, mat('wood', '#6a4a30'), 
 const curtainRod = (c) => { const m = mat('metal', c.hex), end = ball(3.2, m, [62, 3.2, 0]); c.part(end, { sock: [59, 3.2, 0], dir: [1, 0, 0], r: 1.2 }); return group(rod([-60, 3.2, 0], [10, 3.2, 0], 1.3, m), rod([8, 3.2, 0], [60, 3.2, 0], 1, m), ball(3.2, m, [-62, 3.2, 0]), end, [-30, 26].map((x) => group(box(2, 5, 7, m, [x, 2.5, 14], 0.4), box(2, 2, 8, m, [x, 1.2, 19], 0.4)))); };
 function drawers(c) {
   const m = mat('wood', c.hex), front = mat('wood', lighter(c.hex, 0.08)), low = /sideboard|cabinet/i.test(c.title), rows = low ? 2 : 4, w = low ? 90 : 76, h = rows * 21 + 6, g = group(box(w, h, 44, m, [0, h / 2 + 6, 0], 0.8), [-1, 1].flatMap((x) => [-1, 1].map((z) => box(5, 7, 5, m, [x * (w / 2 - 5), 3, z * 17], 0.4))));
-  for (let i = 0; i < rows; i++) { const knob = group([-0.25, 0.25].map((x) => ball(1.8, steel('#8f8a80'), [x * w, 18 + i * 21, 24.4]))); g.add(box(w - 6, 18.6, 2, front, [0, 18 + i * 21, 22], 0.4), knob); if (i === 1) c.part(knob, { sock: [w * 0.25, 39, 23], dir: [0, 0, 1], r: 1.3 }); } return g;
+  for (let i = 0; i < rows; i++) { const knob = group([-0.25, 0.25].map((x) => ball(1.8, steel('#8f8a80'), [x * w, 18 + i * 21, 24.4]))); const face = group(box(w - 6, 18.6, 2, front, [0, 18 + i * 21, 22.6], 0.4), knob); g.add(box(w - 9, 16, 1, black(), [0, 18 + i * 21, 21.8], 0.1), face); if (i === 1) c.part(face, { sock: [w * 0.36, 39, 22.3], dir: [0, 0, 1], r: 1.3 }); } return g;
 }
 function bedFrame(c) {
   const metal = /metal/i.test(c.title), m = metal ? steel(c.hex) : mat('fabric', c.hex), g = group(box(150, 84, metal ? 4 : 9, m, [0, 46, -98], 2), [-1, 1].map((x) => box(metal ? 4 : 7, metal ? 4 : 20, 196, m, [x * 72, 26, 0], 1)), box(150, metal ? 4 : 20, metal ? 4 : 7, m, [0, 26, 98], 1), [-1, 1].flatMap((x) => [-90, 90].map((z) => box(5, 17, 5, black(), [x * 66, 8.5, z], 0.5)))), slats = []; for (let i = 0; i < 11; i++) slats.push(box(140, 2, 8, mat('wood', '#d8b98a'), [0, 33, -84 + i * 17], 0.3)); c.part(slats[7], { sock: [68, 33, 35], dir: [0, 1, 0], r: 2 }); return g.add(slats);
@@ -85,6 +85,7 @@ const TABLE = {
   instrument: [[/keyboard|piano/i, keys], [/microphone/i, mic]],
   stationery: [[/calculator/i, calculator]],
   appliance_box: [[/dryer|multi-styler/i, dryer], [/printer/i, printer]],
+  golf: [[/balls/i, (c) => group([[-4.4, 0, 0], [0, 0, 1], [4.4, 0, 0], [-2.2, 0, -3.8], [2.2, 0, -3.8]].map(([x, , z]) => ball(2.1, mat('gloss', lighter(c.hex, 0.5)), [x, 2.1, z])))]],
   gadget: [[/toothbrush|shaver|trimmer|flosser/i, wand], [/power bank|battery|ssd|hub|charger|charging|dongle|converter|tracker/i, brick], [/scale/i, scale], [/phone with|flip phone|cordless phone/i, flipPhone], [/monitor|thermostat|doorbell|thermometer|alarm|lock|meter|inflator|reader|finder|sensor|timer/i, null], [/./, device]],
 };
 /** The special shape for this title, or null when the family's own shape fits. */

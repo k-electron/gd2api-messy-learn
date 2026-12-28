@@ -14,6 +14,7 @@ import re
 import tempfile
 import threading
 import time
+from collections import deque
 from dataclasses import dataclass
 from email.utils import parsedate_to_datetime
 from functools import cache
@@ -90,6 +91,7 @@ class Client:
         self.use_cache = use_cache
         self.sent = 0  # every attempt, including retries and failures
         self._sent_lock = threading.Lock()
+        self._ratios: deque[float] = deque(maxlen=200)  # real tokens per estimated token, latest answers
         # trust_env stays on (the default) so HTTPS_PROXY and SSL_CERT_FILE are honoured.
         self._http = httpx.Client(transport=transport, timeout=TIMEOUT_S, follow_redirects=False)
 
@@ -132,7 +134,7 @@ class Client:
         while True:
             headers = {"x-goog-api-key": _api_key()}
             try:
-                reservation = self.quota.reserve(estimate)
+                reservation = self.quota.reserve(self._corrected(estimate))
             except TooBig as e:
                 raise ApiError(f"not sent: {e}", 413) from None
             with self._sent_lock:
@@ -141,6 +143,7 @@ class Client:
             try:
                 http = self._http.post(URL, json=body, headers=headers)
             except httpx.RequestError as e:  # includes undecodable bodies, not just transport
+                self.quota.settle(reservation)
                 _raise_if_blocked_by_proxy(e)
                 if transient >= MAX_TRANSIENT_RETRIES:
                     raise ApiError(_redact(f"{type(e).__name__}: {e}")) from e
@@ -148,12 +151,14 @@ class Client:
                 transient += 1
                 continue
             latency_ms = (time.perf_counter() - start) * 1000
+            tokens = _tokens_used(http)
+            self.quota.settle(reservation, tokens)
 
             if http.status_code == 200:
                 response = _parse_success(http)
-                tokens = (response.get("usage") or {}).get("total_input_tokens")
-                if isinstance(tokens, int):
-                    self.quota.settle(reservation, tokens)
+                if tokens is not None:
+                    with self._sent_lock:
+                        self._ratios.append(tokens / estimate)
                 _raise_if_unanswered(response, request["questions"])
                 return _Reply(response, time.time(), latency_ms)
 
@@ -174,6 +179,14 @@ class Client:
             else:
                 raise failure
 
+    def _corrected(self, estimate: int) -> int:
+        """`estimate_tokens` is too high on purpose. Once there are enough answers, reserve what nearly all of them would have needed."""
+        with self._sent_lock:
+            ratios = sorted(self._ratios)
+        if len(ratios) < 30:
+            return estimate
+        return math.ceil(estimate * min(1.0, 1.01 * ratios[int(0.95 * len(ratios))]))
+
     def _back_off(self, http: httpx.Response, error: dict, attempt: int) -> None:
         """Record a 429 in the shared ledger; the next reserve() of any process waits it out."""
         now = self.quota.clock()
@@ -182,6 +195,7 @@ class Client:
             if self.quota.wait:
                 return
             raise QuotaExceeded(f"Google says the daily limit is reached: {_describe(429, error)}")
+        self.quota.refused()
         delay = _retry_delay(http, error, now)
         if delay is None:
             delay = min(60.0, 15.0 * 2**attempt)
@@ -288,6 +302,15 @@ def _api_key() -> str:
 
 def _redact(text: str) -> str:
     return text.replace(_api_key(), "[key]")
+
+
+def _tokens_used(http: httpx.Response) -> int | None:
+    """None if the response does not say. Never raises: whatever came back, the request has to be settled."""
+    try:
+        tokens = http.json()["usage"]["total_input_tokens"]
+    except (ValueError, KeyError, TypeError):
+        return None
+    return tokens if type(tokens) is int and tokens >= 0 else None
 
 
 def _parse_success(http: httpx.Response) -> dict[str, Any]:

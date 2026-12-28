@@ -36,9 +36,10 @@ PAST = (date(2025, 9, 1), date(2026, 9, 1))
 SETTLED = timedelta(days=45)  # after so long an order is kept or back, whatever the day of the week
 SIZES = {"everyday": 6000, "twin": 1500, "past": 12000}  # what a full build tries for; twins in pairs
 SHARES = {"past": 0.36, "twin": 0.15}  # of customers, at random; the rest are for everyday orders
-SHOWN = {"past": 0.10, "twin": 0.70}  # the same for the few who showed something in a photo and never said it: twins are a designed set, and a third of
+SHOWN = {"past": 0.0, "twin": 0.85}  # the same for the few who showed something in a photo and never said it: twins are a designed set, and a third of
 # them are to be told by photo only. Everyday rows of such customers weigh more in return (`weight`)
 SAME_PRODUCT = 8  # pairs about one product
+PHOTO_ONLY = 1 / 3
 SAME_SUBJECT = 0.62  # how often the other twin is first sought among those who told something on the same subject; about half are found there
 SIMILAR = 2.0  # twins have orders and conversations within this factor of each other
 TWIN_DAYS = (date(2026, 9, 5), date(2026, 12, 20))
@@ -168,8 +169,17 @@ def twins(histories: Iterable[History], world: World, most: int) -> list[tuple[P
                 pairs.append(pair)
                 used |= {x.history.person.person_id for x in pair}
                 count[pair[0].line.i] += 1
+    return _mixed(rng, pairs)
+
+
+def _mixed(rng: Random, pairs: list[tuple[Pick, Pick]]) -> list[tuple[Pick, Pick]]:
+    """The first N pairs are what a run asks about. One in three of them was told by photo only, for as long as there are any."""
     rng.shuffle(pairs)
-    return pairs
+    shown = [p for p in pairs if (told := told_by(p[0].history, p[0].as_of)) and all(told[k] == {"photo"} for k in p[0].line.clash if k in told)]
+    rest, out = [p for p in pairs if p not in shown], []
+    while rest or shown:
+        out.append(shown.pop() if shown and (not rest or rng.random() < PHOTO_ONLY) else rest.pop())
+    return out
 
 
 class _Others:

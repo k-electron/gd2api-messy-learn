@@ -50,8 +50,9 @@ class _SkippingClock:
         return time.time() + self._skipped
 
     def sleep(self, seconds: float) -> None:
-        with self._lock:
-            self._skipped += seconds
+        until = self.now() + seconds
+        with self._lock:  # threads that sleep at the same time do not add up
+            self._skipped = max(self._skipped, until - time.time())
 
 
 def _handle(http_request: httpx.Request) -> httpx.Response:

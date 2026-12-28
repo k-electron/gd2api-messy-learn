@@ -225,6 +225,14 @@ The survey asked only people who had returned something in the past year, so all
 | Stuck with goods because the deadline had passed | 15% of US adults (Savings.com 2025) | (i) |
 | Implied share of attempts denied | 5.0% (30.2% at 7 returns), 6.2% (36% at 7), 5.6% (36% at 7.7), 2.7% (30.2% at 13), 1.9% (12.5% at 7), if every attempt were equally likely to be denied | (iii), our arithmetic |
 
+**Approved but never sent back** (added 2026-12-28)
+
+| | Number | |
+|---|---|---|
+| Share of approved returns that are never sent | no published figure found. We use 4-8% | judged |
+| How it ends | at the return service Loop, customers have 28 days to ship; then the request expires and they get no refund ([Loop help](https://help.loopreturns.com/en/articles/1909569)) | (i) |
+| Related: thought about a return and kept the item | 80.6% of US online shoppers who had made no return ([Self 2026](https://www.self.inc/info/e-commerce-returns-report/)). These never asked, so it is no estimate of the rate above | (i) |
+
 First-time buyers with a second order within a year: 20.1% at the typical shop ([ReferralCandy](https://www.referralcandy.com/blog/repeat-purchase-rate-by-industry/)) (ii).
 Close to Montaguti's 18% (i, calc).
 

@@ -100,6 +100,13 @@ There are also conversations without a return: advice, delivery, exchange, and *
   courtesy credit or wait for a supervisor's answer, depending on both people. **The tables then count the item as kept**, with no more than "refused" beside it, while the conversation says that the customer
   was unhappy with it and why. What they say about themselves is as true as in any other conversation, and a circumstance learned this way raises the odds of the next
   clash just the same. A denial also moves the relationship, and it teaches some customers to ask sooner or to stop asking.
+- **Approved, never sent.** The shop says yes, and the item never comes: the customer forgets, finds the parcel too much trouble, gets used to the thing or gives it away.
+  30 days after the approval the request lapses and the order goes back to closed, kept. It counts as **not returned**, although the conversation says that the customer wanted to
+  be rid of it and why. *(aim: 4-8% of approved requests; our judgement, no published rate found.)* It happens through the form as well as after a conversation.
+  - **Nothing may hint at it early.** Whether somebody sends the item is drawn apart from the conversation, and the conversation is written without knowing it. An approved request looks
+    the same in every table until the item arrives or the request lapses: open. So a conversation that ends in a yes has the outcome `approved`, never `refunded`, and an agent
+    promises the refund, credit or replacement for when the item arrives, never as already done.
+  - The chance depends only on what is fixed when the order is placed: the person's patience and habits, the price, the size of the parcel, the reason. So `p_return` stays exact.
 - Red herrings are common: weather, a holiday, a neighbour's dog. Many conversations hold nothing useful.
 - The reason code in the table is what the agent or the form ticked. It is coarse and sometimes wrong.
 
@@ -120,7 +127,7 @@ or what surrounds it, and an amateur's camera. A photo can
 
 Logistic, all weights in one table (`RETURN_ODDS`): base rate of the category, the person's habit, defect rate, how far the listing
 oversells, size misfit, price against means, gift, impulse, **clash with a circumstance**, **state of the relationship**. The outcome is one draw.
-`p_return` is the chance of a **completed** return: the customer wants to send it back, asks in time, and the shop accepts. What the policy excludes, and the listing says so (final sale,
+`p_return` is the chance of a **completed** return: the customer wants to send it back, asks in time, the shop accepts, and the item is really sent. What the policy excludes, and the listing says so (final sale,
 opened food, personal care), comes back less often.
 
 ## Calibration: the shop has to behave like a real general store
@@ -131,8 +138,9 @@ Rates are **measured from what the personas do**, never set directly. The bands,
 |---|---|---|
 | Completed returns, share of order lines | 13-17% | published figures for general merchandise and marketplaces run from 10 to 20%; judged |
 | Completed returns, share of sales value | 16-20% | 19.3% of online sales, NRF 2025 (sourced); dearer goods come back more |
-| Attempts to return, share of order lines | 14-18% | completed plus denied |
+| Attempts to return, share of order lines | 14.5-19% | completed, denied and never sent |
 | Denied, share of attempts | 4-6% | worked out from surveys: 30-36% of people had one denied in a year, at about 7 returns each. The estimates run from 2 to 6% |
+| Approved but never sent, share of approved | 4-8% | judged. Return services let requests lapse (28 days at Loop), but no published rate was found |
 | Why denied | window about 35%; goods that cannot go back about 30%; condition about 35% | Blue Yonder 2025 for the first two (31% and 26%); the rest judged |
 | By category | the bands in research.md, "Returns, contacts, photos" | mixed |
 | Reasons for returns | the same table | mixed |
@@ -185,7 +193,8 @@ JSONL in `store/`, gzipped where large, exactly these fields:
 - **product_months**: `sku, month, units_sold, units_returned, reasons{}, returned_by_month{}`, as in the old experiment: all other customers of the shop.
 - **customers**: `customer_id, account_opened, region, marketing_opt_in`, all as given when the account was opened. No name, age, sex or address.
 - **orders**: `order_id, customer_id, ordered_at, gift_option, ship_to` (`home|other`), `lines[{line_id, sku, size, qty, unit_price, discount_pct}]`.
-- **returns**: `order_id, line_id, opened_at, returned_at, reason, via` (`form|email|chat|phone`), `outcome` (`refunded|replaced|store_credit|refused`).
+- **returns**: `order_id, line_id, opened_at, returned_at, reason, via` (`form|email|chat|phone`), `outcome` (`refunded|replaced|store_credit|refused|not_sent`), `closed_at`.
+  `not_sent` has `returned_at` null and `closed_at` 30 days after the approval; before that moment the case is open like any other. `closed_at` is null for all other outcomes.
   Refused cases have `returned_at` null and do not count as returned; a refusal is known from the end of its conversation, or from `opened_at` for a form.
 - **conversations**: `conversation_id, customer_id, agent_id, channel, topic_code` (`return|advice|delivery|exchange`), `started_at, ended_at, order_id, line_id, sku,
   outcome, messages[{at, from, text, photos[]}]`. `order_id` and `line_id` are null for advice before buying.
@@ -195,7 +204,7 @@ JSONL in `store/`, gzipped where large, exactly these fields:
 - **past**: `order_id, line_id`: the settled lines that Google rates too.
 
 `hidden/truth.jsonl`, one line per test and past order: `id` (the checkout's, or `order_id/line_id`), `set` (`everyday|twin|past`), `person_id, p_return, returned, cause, clash[]` (kinds),
-`told[]` (kinds the customer had told by then), `told_how` (`text|photo|both|null`), `told_in_denied` (a circumstance was told in a denied return), `ended[]`, `near_miss[]`, `relationship, twin_id, weight, terms{}`.
+`told[]` (kinds the customer had told by then), `told_how` (`text|photo|both|null`), `told_in_denied` (a circumstance was told in a denied return), `told_in_unsent` (the same for an approved one that was never sent), `ended[]`, `near_miss[]`, `relationship, twin_id, weight, terms{}`.
 
 The trained models get everything tabular, contacts included: number of conversations, channel, topic code, outcome, reason codes, refusals,
 days since the last contact, message and photo counts. Only words and pictures are Google's alone.

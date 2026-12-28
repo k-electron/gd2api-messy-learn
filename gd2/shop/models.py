@@ -182,9 +182,10 @@ def dataset(frame: pd.DataFrame, rows: Array, hit: Array, codes: bool, reference
 
     names = columns_for(frame, codes)
     x = frame.to_numpy(np.float32)[np.ix_(rows, [frame.columns.get_loc(n) for n in names])]
-    return lightgbm.Dataset(x, np.asarray(hit, dtype=float), reference=reference, params=_FIXED, categorical_feature=[names.index(k) for k in KINDS if k in names]).construct()
+    return lightgbm.Dataset(x, np.asarray(hit, dtype=float), reference=reference, params=dict(_FIXED), categorical_feature=[names.index(k) for k in KINDS if k in names]).construct()
 
 
+# LightGBM writes into the params that it is given, so hand it copies.
 _FIXED = {"objective": "binary", "metric": "binary_logloss", "bagging_freq": 1, "deterministic": True, "force_row_wise": True, "num_threads": 1, "verbosity": -1,
           "cat_smooth": 50, "cat_l2": 30, "min_data_per_group": 100, "max_bin": 127, "feature_pre_filter": False}  # fmt: skip
 

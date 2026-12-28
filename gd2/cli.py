@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import importlib
 import json
 import re
 import time
@@ -89,33 +90,9 @@ def cmd_show(args):
     print(f"{item.id}  {json.dumps(item.meta)}\nabout {live.expected_tokens(item):,} tokens\n\n{view.readable(item)}")
 
 
-def cmd_report(args):
-    from .shop.score import write_report  # needs numpy
-
-    report = write_report(args.run_dir, args.past_run)
-    if report["notice"]:
-        print(report["notice"])
-    print("\n".join(f"{v['id']:<3} {v['verdict'].replace('_', ' '):<12} {v['question']}" for v in report["verdicts"]))
-    print(args.run_dir / "report.md")
-    return report
-
-
-def cmd_watch(args):
-    """Until the run is complete. A folder without enough answers yet is tried again later."""
-    from .shop.score import NothingYet, publish
-
-    while True:
-        done = False
-        try:
-            done = not cmd_report(args)["provisional"]
-            print(f"{time.strftime('%H:%M')} {publish(args.run_dir, args.to)}", flush=True)
-        except NothingYet as e:
-            if args.once:
-                raise
-            print(e, flush=True)
-        if done or args.once:
-            return
-        time.sleep(args.every)
+def _scoring(name):
+    """`gd2 report` and `gd2 watch` read the hidden truth. Their code is loaded only when they are called, never by a command that asks."""
+    return lambda args: getattr(importlib.import_module("gd2.scoring"), name)(args)
 
 
 def cmd_quota(args):
@@ -160,8 +137,8 @@ def main(argv=None):
     s = add("show", cmd_show, "print one request", store=True)
     s.add_argument("order", help="checkout ID, or order_id/line_id for a past order")
     s.add_argument("--condition", choices=view.CONDITIONS, default="messy")
-    for name, fn, help in (("report", cmd_report, "score a run, finished or not, into its report.md and report.json"),
-                           ("watch", cmd_watch, "score a running run again and again, for a web page")):  # fmt: skip
+    for name, fn, help in (("report", _scoring("report"), "score a run, finished or not, into its report.md and report.json"),
+                           ("watch", _scoring("watch"), "score a running run again and again, for a web page")):  # fmt: skip
         s = add(name, fn, help)
         s.add_argument("--run-dir", type=Path, required=True, help="the run on the test orders")
         s.add_argument("--past-run", type=Path, help="the run on past orders, from which GBM + Google learns")

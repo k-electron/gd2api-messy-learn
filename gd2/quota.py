@@ -10,7 +10,7 @@ import sqlite3
 import threading
 import time
 from contextlib import closing
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Callable
@@ -24,9 +24,14 @@ PUBLISHED_RPD = 10_000
 
 PACIFIC = ZoneInfo("America/Los_Angeles")  # Google resets the daily count at midnight here
 
-# Longer than a minute because a request reaches Google a little after we record it, and we do
-# not know how Google aligns its own window.
-WINDOW_S = 65.0
+# A request counts from its reservation until this long after its answer arrived. It reached Google in between, so
+# no 60 seconds at Google, however aligned, hold more than our cap.
+WINDOW_S = 60.5
+# Of several waiting requests, the largest that fits goes first, so that little room stays empty. Nobody is overtaken for longer than this.
+PATIENCE_S = 60.0
+# One 429 is waited out. Each further one within this time also lowers the pace by a tenth, down to a half.
+SLOW_FOR_S = 1800.0
+SAME_429_S = 10.0  # several requests in flight are refused together: that counts once
 # Estimates are often settled downwards while we wait, so look again at least this often.
 MAX_NAP_S = 5.0
 LONG_NAP_S = 60.0  # when waiting for the next day
@@ -85,6 +90,14 @@ def _pacific(ts: float) -> str:
     return datetime.fromtimestamp(ts, PACIFIC).strftime("%Y-%m-%d %H:%M %Z")
 
 
+@dataclass(eq=False)
+class _Waiting:
+    tokens: int
+    since: float
+    request_id: int | None = None  # set once it may be sent
+    wake: threading.Event = field(default_factory=threading.Event)
+
+
 class Quota:
     """`wait`: when a day's cap is reached, wait for the next day instead of raising QuotaExceeded."""
 
@@ -103,6 +116,8 @@ class Quota:
         self.sleep = sleep or self._stopped.wait  # so that `stop` ends a sleep of any length
         self.wait = wait
         self._turn = threading.Lock()
+        self._queue: list[_Waiting] = []
+        self._real_time = sleep is None
         self._announced = 0.0
         self.path.parent.mkdir(parents=True, exist_ok=True)
         with closing(self._connect()) as db:
@@ -112,42 +127,73 @@ class Quota:
             )
             db.execute("CREATE INDEX IF NOT EXISTS requests_ts ON requests (ts)")
             db.execute("CREATE TABLE IF NOT EXISTS blocks (until REAL NOT NULL)")
+            db.execute("CREATE TABLE IF NOT EXISTS refusals (ts REAL NOT NULL)")
 
     def reserve(self, est_tokens: int) -> int:
-        """Record one request, first sleeping until it fits. Call it before every send.
-
-        One thread at a time: otherwise small requests would keep taking the room that a big one waits for.
-        """
+        """Record one request, first sleeping until it fits. Call it before every send."""
         if est_tokens < 0:
             raise ValueError("est_tokens must not be negative")
         if est_tokens > self.limits.tpm:
             raise TooBig(
                 f"one request of ~{est_tokens:,} tokens exceeds the budget of {self.limits.tpm:,} tokens per minute"
             )
+        me = _Waiting(est_tokens, self.clock())
         with self._turn:
+            self._queue.append(me)
+        try:
             while True:
-                if self._stopped.is_set():
-                    raise Stopped("not sent: the run was stopped")
-                request_id, wait = self._try_reserve(est_tokens)
-                if request_id is not None:
-                    return request_id
-                if wait > MAX_BLOCK_WAIT_S:
-                    self._announce(self.clock() + wait)
-                self.sleep(min(wait, MAX_NAP_S if wait <= MAX_BLOCK_WAIT_S else LONG_NAP_S))
+                with self._turn:
+                    if self._stopped.is_set():
+                        raise Stopped("not sent: the run was stopped")
+                    if me.request_id is None:
+                        wait = self._let_go()
+                    if me.request_id is not None:
+                        return me.request_id
+                    if wait > MAX_BLOCK_WAIT_S:
+                        self._announce(self.clock() + wait)
+                self._nap(me, min(wait, MAX_NAP_S if wait <= MAX_BLOCK_WAIT_S else LONG_NAP_S))
+        finally:
+            with self._turn:
+                self._queue.remove(me)
+
+    def _nap(self, me: _Waiting, seconds: float) -> None:
+        """Until something may have changed for `me`, at most so long."""
+        if self._real_time:
+            me.wake.wait(seconds)
+            me.wake.clear()
+        else:
+            self.sleep(seconds)
+
+    def _wake_all(self) -> None:
+        with self._turn:
+            for one in self._queue:
+                one.wake.set()
 
     def stop(self) -> None:
         """Send nothing more: every waiting or later `reserve` raises Stopped."""
         self._stopped.set()
+        self._wake_all()
 
     def _announce(self, until: float) -> None:
         if abs(until - self._announced) > 1:
             self._announced = until
             print(f"  waiting until {_pacific(until)}", flush=True)
 
-    def settle(self, request_id: int, actual_tokens: int) -> None:
-        """Replace the estimate with the real count. The request itself is never refunded."""
+    def settle(self, request_id: int, actual_tokens: int | None = None) -> None:
+        """The request is over: count it from now, with its real tokens if they are known. It is never refunded."""
         with closing(self._connect()) as db:
-            db.execute("UPDATE requests SET tokens = ? WHERE id = ?", (actual_tokens, request_id))
+            db.execute("UPDATE requests SET ts = MAX(ts, ?), tokens = COALESCE(?, tokens) WHERE id = ?",
+                       (self.clock(), actual_tokens, request_id))  # fmt: skip
+        self._wake_all()  # there may be more room now
+
+    def refused(self) -> None:
+        """Google said that we were too fast."""
+        with closing(self._connect()) as db:
+            now = self.clock()
+            db.execute("BEGIN IMMEDIATE")
+            if not db.execute("SELECT 1 FROM refusals WHERE ts > ?", (now - SAME_429_S,)).fetchone():
+                db.execute("INSERT INTO refusals VALUES (?)", (now,))
+            db.execute("COMMIT")
 
     def block_until(self, ts: float) -> None:
         """Make every process using this ledger wait until `ts`. Never shortens a block."""
@@ -161,27 +207,29 @@ class Quota:
                 dict(zip(("requests", "tokens"), _totals(db, since)))
                 for since in (now - WINDOW_S, day_start(now))
             )
-            blocked = _blocked_until(db)
+            blocked, pace = _blocked_until(db), _pace(db, now)
         return {
             "minute": minute,
             "day": day,
             "limits": asdict(self.limits),
             "day_resets": _pacific(next_reset(now)),
             "blocked_until": _pacific(blocked) if blocked > now else None,
+            "pace": pace,
         }
 
     def _connect(self) -> sqlite3.Connection:
         # One short-lived connection per operation keeps this safe across threads and forks.
         return sqlite3.connect(self.path, timeout=60, isolation_level=None)
 
-    def _try_reserve(self, est_tokens: int) -> tuple[int | None, float]:
-        """Return (id, 0) when recorded, else (None, seconds to wait)."""
+    def _let_go(self) -> float:
+        """Record every waiting request that fits now, the largest first. Returns the seconds until another one may fit."""
         with closing(self._connect()) as db:
             # Take the write lock before reading, so no other process can use the same room.
             # Closing the connection without COMMIT rolls back.
             db.execute("BEGIN IMMEDIATE")
             now = self.clock()
-            if _totals(db, day_start(now))[0] >= self.limits.rpd:
+            sent_today = _totals(db, day_start(now))[0]
+            if sent_today >= self.limits.rpd:
                 if not self.wait:
                     raise QuotaExceeded(
                         f"daily budget of {self.limits.rpd:,} requests is used up; "
@@ -190,29 +238,42 @@ class Quota:
                 if _blocked_until(db) < next_reset(now):
                     db.execute("INSERT INTO blocks VALUES (?)", (next_reset(now) + RESET_MARGIN_S,))
                     db.execute("COMMIT")
-                return None, _blocked_until(db) - now
+                return _blocked_until(db) - now
             wait = _blocked_until(db) - now
             if wait > MAX_BLOCK_WAIT_S and not self.wait:
                 raise QuotaExceeded(f"told to stop until {_pacific(now + wait)}")
-            if wait <= 0:
-                wait = self._window_wait(db, now, est_tokens)
             if wait > 0:
-                return None, wait
-            db.execute("DELETE FROM requests WHERE ts < ?", (now - 7 * 86400,))
-            cur = db.execute("INSERT INTO requests (ts, tokens) VALUES (?, ?)", (now, est_tokens))
-            db.execute("COMMIT")
-            return cur.lastrowid, 0.0
+                return wait
 
-    def _window_wait(self, db: sqlite3.Connection, now: float, est_tokens: int) -> float:
+            window = db.execute("SELECT ts, tokens FROM requests WHERE ts > ? ORDER BY ts", (now - WINDOW_S,)).fetchall()
+            pace = _pace(db, now)
+            waiting = [one for one in self._queue if one.request_id is None]
+            if now - waiting[0].since >= PATIENCE_S:
+                waiting = waiting[:1]
+            fits, waits = [], []
+            for one in sorted(waiting, key=lambda one: -one.tokens):
+                wait = self._window_wait(window, now, one.tokens, pace)
+                if wait > 0:
+                    waits.append(wait)
+                elif sent_today + len(fits) < self.limits.rpd:
+                    cur = db.execute("INSERT INTO requests (ts, tokens) VALUES (?, ?)", (now, one.tokens))
+                    fits.append((one, cur.lastrowid))
+                    window.append((now, one.tokens))
+            if fits:
+                db.execute("DELETE FROM requests WHERE ts < ?", (now - 7 * 86400,))
+                db.execute("COMMIT")
+            for one, request_id in fits:
+                one.request_id = request_id
+                one.wake.set()
+            return min(waits, default=0.1)
+
+    def _window_wait(self, window: list[tuple[float, int]], now: float, est_tokens: int, pace: float) -> float:
         """Seconds until enough old requests leave the window for this one to fit."""
-        rows = db.execute(
-            "SELECT ts, tokens FROM requests WHERE ts > ? ORDER BY ts", (now - WINDOW_S,)
-        ).fetchall()
-        requests = len(rows)
-        tokens = sum(used for _, used in rows)
+        requests = len(window)
+        tokens = sum(used for _, used in window)
         wait = 0.0
-        for ts, used in rows:
-            if requests < self.limits.rpm and tokens + est_tokens <= self.limits.tpm:
+        for ts, used in window:
+            if requests < self.limits.rpm * pace and tokens + est_tokens <= self.limits.tpm * pace:
                 break
             requests -= 1
             tokens -= used
@@ -224,6 +285,12 @@ def _totals(db: sqlite3.Connection, since: float) -> tuple[int, int]:
     return db.execute(
         "SELECT COUNT(*), COALESCE(SUM(tokens), 0) FROM requests WHERE ts >= ?", (since,)
     ).fetchone()
+
+
+def _pace(db: sqlite3.Connection, now: float) -> float:
+    """1, or less after repeated 429s. A request too big for a lowered cap still goes when nothing else is in the window."""
+    refusals = db.execute("SELECT COUNT(*) FROM refusals WHERE ts > ?", (now - SLOW_FOR_S,)).fetchone()[0]
+    return max(0.5, 1 - 0.1 * max(0, refusals - 1))
 
 
 def _blocked_until(db: sqlite3.Connection) -> float:

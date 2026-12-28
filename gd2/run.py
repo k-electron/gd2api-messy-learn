@@ -32,6 +32,7 @@ from .schema import RUNS_DIR, Item, Result
 FAILURES_IN_A_ROW = 20  # an outage: stop, instead of spending the day's requests on it
 # With --wait, an outage is waited out instead: 5 minutes, then 10, up to an hour each, about a day in all.
 PAUSE_S, LONGEST_PAUSE_S, MAX_PAUSES = 300.0, 3600.0, 26
+WORKERS = 16  # few are ever sending: the others wait, so that there is one of the right size for the room left in a minute
 MAX_PASSES = 5  # failed requests are asked again at the end, as long as that helps
 
 
@@ -232,7 +233,7 @@ def _sigterm_as_interrupt() -> Iterator[None]:
         signal.signal(signal.SIGTERM, before)
 
 
-def stream(client, items: Sequence[Item], out: Path, recipe: dict[str, Any], *, workers: int = 4) -> None:
+def stream(client, items: Sequence[Item], out: Path, recipe: dict[str, Any], *, workers: int = WORKERS) -> None:
     """Ask for every item that `out` holds no answer to yet, retrying the failed ones.
 
     `items` may build them on demand: each is used once to check the folder and once to ask. `recipe` goes into meta.json

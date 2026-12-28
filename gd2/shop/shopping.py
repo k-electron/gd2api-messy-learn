@@ -10,6 +10,7 @@ from __future__ import annotations
 import hashlib
 import heapq
 import math
+import re
 from collections.abc import Callable, Collection, Mapping
 from dataclasses import dataclass, field
 from datetime import date, datetime, time, timedelta
@@ -268,6 +269,7 @@ AT_THE_DOOR = {"home", "family"}  # groups that bear on a delivery
 AGAIN = 0.35  # times this for what the shop was told before
 PHOTO = {"defect": 0.52, "not_as_described": 0.34, "shown": 0.85, "asked": 0.60, "beside": 0.25, "misfit_small": 0.05, "misfit_large": 0.05, "else": 0.03}  # in email and chat.
 # "shown": where a circumstance that a camera can show is the matter; "asked": where it bears on what they ask about; "beside": on what goes back
+A_WIDTH = re.compile(r"\b(2\d|3\d|[Tt]hirty)[ -]inch")
 PHOTO_ROLE = {"repeats": 0.35, "only": 0.35, "off": 0.30}  # off: looks fine, contradicts, or shows nothing useful
 
 # --- shopping habits ------------------------------------------------------------------------------------------------------------------------
@@ -1002,6 +1004,9 @@ class Shopper:
             "messages": [{"at": stamp(m.at), "from": m.who, "text": m.text, "photos": list(m.photos)} for m in talk.messages],
         }  # fmt: skip
         self.h.talks.append(record)
+        for m in talk.messages if brief.photo and brief.photo.subject == "tape_door" else ():
+            if m.who == "customer" and (found := A_WIDTH.search(m.text)):  # the tape shows what they say
+                brief.photo.params["inches"] = 30 if found[1].isalpha() else int(found[1])
         if brief.photo and brief.photo.photo_id in used:
             self.h.scenes.append(brief.photo)
         self.h.notes.append({

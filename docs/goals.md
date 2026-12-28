@@ -78,3 +78,7 @@ No mark has changed, and no test order had been sent.
 - **Question 5:** the everyday set holds one order per customer, so frequent buyers are under-counted. Shares are weighted by the number of the customer's order lines in the
   test period (`weight` in `truth.jsonl`). The ranking questions stay unweighted: they are about telling customers' orders apart.
 - **No verdict on fewer than 30** orders or pairs.
+
+**2026-12-28, approved returns that are never sent.** The owner asked for them: the shop approves, the item never comes, and the order goes back to closed, kept. They count as
+not returned. One more group is reported, without a verdict: test orders whose customer had such a case before. The band for attempts rises from 14-18% to 14.5-19% of order lines,
+because attempts now include these. No mark has changed, no test order had been sent, and the final store was not built.

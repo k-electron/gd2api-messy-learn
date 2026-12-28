@@ -73,6 +73,33 @@ def test_builds_from_a_lone_store_directory(tmp_path):
     assert done.stdout.splitlines() == want and len(want) == 13
 
 
+ASKING = """
+import sys
+from pathlib import Path
+
+def no_peeking(event, args):
+    if event in ("open", "os.listdir", "os.scandir") and {"hidden", "source"} & set(Path(str(args[0])).parts):
+        raise PermissionError("wall: " + str(args[0]))
+
+sys.addaudithook(no_peeking)
+from gd2 import cli, run
+run.RUNS_DIR = cli.RUNS_DIR = Path(sys.argv[1])
+cli.main(sys.argv[2:])
+print("LOADED", *sorted(m for m in sys.modules if m.startswith("gd2") or m in ("numpy", "lightgbm")))
+"""
+
+
+@pytest.mark.parametrize("command", ["plan", "show k30517", "run --mock", "run --mock --past", "status", "quota"])
+def test_commands_that_ask_never_load_the_scoring(tmp_path, command):
+    store = [] if command in ("status", "quota") else ["--store", str(MINI)]
+    done = subprocess.run([sys.executable, "-c", ASKING, str(tmp_path), *command.split(), *store], cwd=ROOT, capture_output=True, text=True)
+    assert done.returncode == 0, done.stderr
+    loaded = done.stdout.splitlines()[-1].split()
+    assert loaded[0] == "LOADED" and "gd2.shop.view" in loaded
+    asking = {"cli", "client", "quota", "run", "schema", "mock", "shop", "shop.store", "shop.view", "shop.live"}
+    assert {m.removeprefix("gd2.") for m in loaded[1:]} - {"gd2"} <= asking
+
+
 @pytest.mark.parametrize("path", ["shop/store.py", "shop/view.py", "shop/live.py", "client.py", "run.py", "schema.py", "quota.py", "cli.py"])
 def test_no_module_on_this_side_imports_the_other(path):
     code = (ROOT / "gd2" / path).read_text(encoding="utf-8")
@@ -84,6 +111,7 @@ def test_no_module_on_this_side_imports_the_other(path):
         else:
             continue
         for name in names:
+            assert "scoring" not in name.split(".") and "metrics" not in name.split("."), f"{path} imports {name}"
             parts = [p for p in name.split(".") if p]
             if "shop" in parts:
                 parts = parts[parts.index("shop") + 1 :]

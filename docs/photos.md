@@ -84,4 +84,15 @@ size_off. Any defect can be asked for on any family. These depend on the product
 - Nothing is reachable from the page but its own folder. three.js 0.188.0 is vendored unchanged under its MIT licence (`vendor/LICENSE-three.txt`); in
   `DecalGeometry.js` only the import path differs.
 
-COST_AND_WEAK
+## Cost
+
+About 6 CPU seconds a photo, measured with 3 workers: 2.6 to 4 s of waiting on a machine that other work kept busy. On 4 free cores that comes to about
+1.5 to 2 s, so 4,000 photos take about two hours. The mean file is about 80 KB, so 4,000 photos are about 310 MB.
+
+## Weak spots
+
+- Shapes are simple. Titles with an unusual shape get the nearest one (a skirt looks like a dress, a sewing machine like a countertop appliance), with
+  the title on packs and order pages. Family `other` is always a printed box.
+- People are mannequin-like, dogs and cats plain. The arms and brace of `back_brace` are the least lifelike.
+- A loose sole looks the same for `loose_part` and `peeling`.
+- A defect the product cannot have in life is drawn anyway, as a mark on its surface.

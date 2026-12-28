@@ -39,7 +39,7 @@ from .wants import Shelf
 
 PEOPLE = 16_000
 CHUNK = 60
-PACKED = {"product_months", "orders", "conversations"}
+PACKED = {"product_months", "orders", "returns", "conversations"}
 COUNTED = ("shopping", "dialogue", "mood", "case")  # chains whose moves are counted against the odds they were drawn from
 CLOCK_END = "2027-01-01"  # nothing later is on record
 
@@ -152,7 +152,7 @@ def plain(value: Any) -> Any:
 def write(path: Path, rows: Iterable[Any], pack: bool = False) -> int:
     path = path.with_name(path.name + ".gz") if pack else path
     data = "".join(json.dumps(r, ensure_ascii=False, separators=(",", ":"), default=plain) + "\n" for r in rows).encode()
-    path.write_bytes(gzip.compress(data, 6, mtime=0) if pack else data)
+    path.write_bytes(gzip.compress(data, 9, mtime=0) if pack else data)
     return len(data)
 
 
@@ -160,9 +160,14 @@ def hidden_lines(shelf: Shelf, histories: dict[str, History]) -> Iterator[dict[s
     for h in histories.values():
         for o in h.orders:
             for x in o.lines:
-                yield {"order_id": o.order_id, "line_id": x.line_id, "person_id": h.person.person_id, "at": o.at, "sku": shelf.products[x.i].sku,
+                yield {"order_id": o.order_id, "line_id": x.line_id, "person_id": h.person.person_id, "sku": shelf.products[x.i].sku,
                        "source": x.source, "p_return": round(x.p, 5), "returned": x.returned, "wanted": x.wants, "denied": x.denied, "cause": x.cause if x.wants else None, "clash": x.clash,
-                       "relationship": o.state, "terms": {k: round(v, 4) for k, v in x.terms.items() if v}}  # fmt: skip
+                       "relationship": o.state}  # fmt: skip
+
+
+def _scene_rows(hidden: Path) -> dict[str, str]:
+    path = hidden / "scenes.jsonl"
+    return {json.loads(row)["photo_id"]: row for row in path.read_text(encoding="utf-8").splitlines()} if path.exists() else {}
 
 
 def build(people: list[Person], out: Path, processes: int = 4, photos: bool = False, sizes: dict[str, int] = picks.SIZES,
@@ -181,10 +186,11 @@ def build(people: list[Person], out: Path, processes: int = 4, photos: bool = Fa
     tables = store_tables(shelf, histories, tests, past, world.agents, crowd)
 
     store, hidden = out / "store", out / "hidden"
+    drawn = _scene_rows(hidden)
     for folder in (store, hidden):
         folder.mkdir(parents=True, exist_ok=True)
         for old in folder.iterdir():
-            if old.name != ".gitkeep":
+            if old.name not in (".gitkeep", "photos"):
                 shutil.rmtree(old) if old.is_dir() else old.unlink()
     for name, rows in tables.items():
         write(store / f"{name}.jsonl", rows, name in PACKED)
@@ -206,8 +212,12 @@ def build(people: list[Person], out: Path, processes: int = 4, photos: bool = Fa
     clocked("files written")
     for scene in scenes:
         camera.validate(scene)
+    same = {name for name, row in _scene_rows(hidden).items() if drawn.get(name) == row}
+    for old in (store / "photos").glob("*"):  # a photo of a scene that is as before is still right
+        if old.stem not in same:
+            old.unlink()
     if photos:
-        camera.render(scenes, store / "photos")
+        camera.render(scenes, store / "photos", workers=processes, resume=True)
         clocked(f"{len(scenes):,} photos")
     load_store(store, photos=photos)
     clocked("the store passes its checks")
@@ -227,7 +237,7 @@ def trial_people(n: int, seed: int) -> list[Person]:
 def main() -> None:
     args = argparse.ArgumentParser(description=__doc__)
     args.add_argument("--people", type=int, default=PEOPLE)
-    args.add_argument("--photos", action="store_true", help="render the photos too, which takes far longer")
+    args.add_argument("--photos", action="store_true", help="render the photos too, which takes far longer. Those of unchanged scenes are kept: delete them after a change to the camera")
     args.add_argument("--processes", type=int, default=4)
     args.add_argument("--out", type=Path, default=DATA_DIR)
     args.add_argument("--seed", type=int, default=1, help="another one gives a trial population, for calibration")
