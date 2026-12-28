@@ -163,3 +163,5 @@ The power analysis was corrected at the same time: it had assumed one everyday o
   doesn't stand in the way". The mark stays on all hard pairs.
 - **Two requests are left out.** In 17 of 30,831 talks about an order, all about delivery, the talk begins minutes or hours before the order: a mistake in our generator. Two of them reach a request: the everyday order `K93G7SVV8E4`, which shows
   a talk about itself, and the past line `OD8ZVJFGA95/L1`. Both are neither sent nor scored, so 15,696 everyday lines and 9,410 past lines remain. The talks say nothing about a return. The store stays as it is.
+- **Question 6, when it falls short** (added the same day, still before any request): with photos Google is at or below 50% on these pairs, or the gain from photos is surely under 5 points. Anything between is undecided. These are the older rules, now
+  applied to the 179 pairs.
