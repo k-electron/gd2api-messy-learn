@@ -11,8 +11,7 @@ while [ "$(date +%s)" -lt $until_ ]; do
   sleep 60
   if jq -se 'all(.finished)' runs/live-{test,past}/meta.json > /dev/null 2>&1; then why="THE RUN IS FINISHED"; break; fi
   if ! pgrep -f "gd2 run --all" > /dev/null; then why="THE RUN HAS STOPPED"; break; fi
-  pgrep -f "tools/waves.sh runs" > /dev/null || { why="THE HOURLY BACKUP HAS STOPPED"; break; }
-  pgrep -f "gd2 watch" > /dev/null || { why="THE PROVISIONAL FIGURES HAVE STOPPED"; break; }
+  pgrep -f "tools/waves.sh runs" > /dev/null || { why="THE BACKUP AND THE PROVISIONAL FIGURES HAVE STOPPED"; break; }
 done
 now=$(answered)
 echo "$why. $now answered, $((now - first)) in $(( ($(date +%s) - began) / 60 )) minutes. Errors: $(cat runs/live-{test,past}/meta.json | jq -s 'map(.errors) | add')."
