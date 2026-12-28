@@ -396,6 +396,7 @@
 ~+ f | I have [replaced|given up] my old television, [and the new one has ARC|and the new one is a smart one].
 ~+ f | You may [note|record] a new television with [ARC|all current connections].
 ~+ e | I have [a new TV|now a new television], [with ARC|with internet], the old is gone.
+~+ e | My old TV is [away|gone], now I have [a smart one|one with ARC].
 ~+ e | The TV is not more old, [it is a smart one now|the new one has all the plugs].
 # no_apps
 + - | I [don't use|don't want] apps, so [nothing that needs one|things with buttons].
