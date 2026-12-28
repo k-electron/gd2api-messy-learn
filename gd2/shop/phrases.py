@@ -20,7 +20,7 @@ KEYS = {"who", "act", "topic", "part", "detail", "voices", "channels", "moods", 
         "needs", "forbids", "sets", "facets", "asks", "answers", "pair", "path",  # what is known, asked and answered; `facets` is the old `sets`
         "link", "kind", "shows", "goods",  # circumstances; `goods` is what a question about something else is about
         "if", "assumes", "about_item", "starts", "number", "near", "defect", "fault", "when"}  # customers, problems.jsonl
-LINKS = ("reason", "matter", "aside", "side")
+LINKS = ("reason", "matter", "aside", "side", "note")
 
 
 class BankError(LookupError):
@@ -35,7 +35,7 @@ _FACTS = [(re.compile(topic), fact, value, re.compile(text, re.IGNORECASE)) for 
                          r"|tags are still on|haven't even broken the seal|put it right back|still closed|never cooked in it|as good as new|only opened the box|still in the box|stayed in the box$"),
     (r".", "used", "yes", r"used once|\bused it\b|I've used|lasted|stopped working after|ordinary use|stopped day|couple of times|wore (it|them)"),
     (r".", "opened", "no", r"hasn't been opened|\bunopened|never (been )?opened|still (sealed|closed)|the seal\b.*\b(on|intact)|haven't even (opened|broken)|didn't even open"),
-    (r".", "opened", "yes", r"only opened|got it out\b|put it right back|took it out|tried (it|them) on|opened (it|the box|the package|them)\b"),
+    (r".", "opened", "yes", r"only opened|got it out\b|put it right back|took it out|tried (it|them) on|opened (it|the (box|package|bag|jar|can|tin|bottle|\{item\})|them)\b"),
     (r"defect|any|to/", "noticed", "first", r"day one|from the start|right out of the box|first (day|use|time)|before I even|(came|arrived) (damaged|broken|defective)"
                                             r"|with a (crack|flaw|defect)|on arrival|pre-broken|opened the package|the whole time|from the beginning"),
     (r"defect|any|to/", "noticed", "later", r"after about a week|\{days\} days|worked fine at first|acting up|day \{days\}|worse every day|first it was"),
@@ -126,6 +126,8 @@ def _facts(line: dict[str, Any]) -> dict[str, str]:
         for topic, fact, value, text in _FACTS:
             if fact not in found and topic.search(about) and text.search(line["text"]):
                 found[fact] = value
+    if line["act"] == "give_circumstance" and line.get("link") != "side" and "used" not in found:
+        found |= {fact: value for topic, fact, value, text in _FACTS if fact == "opened" and value == "yes" and text.search(line["text"])}
     if line["who"] == "agent" and line["act"] == "advise" and line["topic"] == "advice":
         found.setdefault("about", "which")
     return found
@@ -380,7 +382,7 @@ class Line:
     on: frozenset[str] | None
     listing: re.Pattern[str] | None
     unless: re.Pattern[str] | None
-    link: str | None  # circumstance lines: reason (for the return), matter (for this product), side (for a question about another one)
+    link: str | None  # circumstance lines: reason (for the return), matter (for this product), side (for a question about another one), note (for the account)
     placed: bool  # says itself which products it belongs to
     pair: str | None
     path: str | None
@@ -556,7 +558,7 @@ def _line(number: int, raw: dict[str, Any], basic: frozenset[str] = frozenset())
         needs.add(raw["when"])
     if raw.get("shows"):
         needs.add(f"has:{raw['shows']}")
-    if act != "give_circumstance" and raw["topic"] != "red_herring":
+    if act != "give_circumstance" and raw["topic"] != "red_herring" and not raw["topic"].startswith("side/"):
         needs |= {need for need, pattern in _FEATURES if pattern.search(text)}
     if _ADJECTIVE.search(text):
         needs.add("sg")
@@ -565,7 +567,7 @@ def _line(number: int, raw: dict[str, Any], basic: frozenset[str] = frozenset())
     kinds = None
     if who == "agent" and act != "give_circumstance":
         kind = raw.get("kind")
-        kinds = frozenset([kind] if isinstance(kind, str) else kind) if kind else None if raw.get("pair") or raw.get("path") else plants(text) or None
+        kinds = frozenset([kind] if isinstance(kind, str) else kind) if kind else None if raw.get("pair") or raw.get("path") or raw["topic"].startswith("side/") else plants(text) or None
     listing, unless = (re.compile(raw[key], re.IGNORECASE) if raw.get(key) else None for key in ("listing", "unless"))
     slots = frozenset(SLOT.findall(text))
     asks = raw.get("asks")

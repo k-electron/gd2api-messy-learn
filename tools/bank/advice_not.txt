@@ -1,7 +1,7 @@
 coat/pack|slim enough to wear
 dress/closure|elasticated bodice|adjustable straps
 dress/lining|built-in shorts
-dress/occasion|sateen|jersey|silk crepe|viscose|cotton-poly|polyester crepe|crepe in|elasticated|tailored fit
+dress/occasion|tennis|sateen|jersey|silk crepe|viscose|cotton-poly|polyester crepe|crepe in|elasticated|tailored fit
 knit/pill|brushed inside
 suit/lining|half canvas|satin shawl
 suit/press|machine washable
@@ -60,7 +60,7 @@ diaper/tub|hangs to dry
 aid/hold|weighs
 aid/size|four tip|adds 5
 aid/easy|push-button lids
-aid/fold|weighs
+aid/fold|weighs|legs click|carbon|aluminum
 bake/oven|standard oven
 bake/size|standard oven
 bake/first|chips|AAA
@@ -138,7 +138,7 @@ craft/need|50 sticks
 craft/stuck|threader|numbered areas
 gp/long|rules in two
 gp/size|1,500|spiral
-gp/pieces|folds with pieces
+gp/pieces|holds up|deck|folds with pieces
 gp/hard|gluing|rules for six|rewritten|answers at|solutions
 mus/begin|clips to|full size|no drivers|stand and stool|silent practice
 mus/size|boom arm
@@ -221,3 +221,7 @@ yoga/thick|cork blocks|14 in across
 yoga/slip|latex
 yoga/set|cork
 house/count|1,000 loads
+cat/up|turn over
+book/type|large format
+nurs/age|heights|toddler rail
+fish/often|rinse

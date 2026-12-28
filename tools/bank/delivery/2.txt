@@ -358,7 +358,7 @@ E | It went out in two boxes, from two warehouses. The second one's still on the
 E | Nobody forgot it. There's a second box, and that one was scanned this morning.
 E | I see two shipments on your order. One's with you, and the other one's on its way.
 E | Your order was split. The rest has its own tracking number, that's probably the email you didn't see.
-E | Okay, there's a second package. It left a day after the first.
+E | Okay, there's a second package. It left later than the first.
 E.w | Good news, it isn't lost and nobody forgot it. It's in a second box that's still coming.
 E.b | Two boxes. The second one's in transit.
 E.y | Two warehouses, two boxes, one very quiet email about it. The second is on its way.
@@ -368,7 +368,7 @@ D | Give it another day or two. The shipping for the second box is on us.
 D | It should be there tomorrow or the day after. I've sent you the second tracking number by email.
 D | You'll find both numbers on your order page. The second box should take a day or two more.
 D | Nothing to pay and nothing to do, it just comes a bit later. If it's not there in three days, tell me.
-D.w | It's a day or two behind the first. I just sent you the other tracking link so you can watch it come.
+D.w | Give it a day or two more. I just sent you the other tracking link so you can watch it come.
 D.b | One or two more days. The tracking link's in your email.
 D.s | The second package should arrive within two days. There is no extra charge. I have sent you the tracking number.
 D.f | It should reach you within two days, at no further cost. I have sent you the second tracking number.

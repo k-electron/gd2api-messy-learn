@@ -601,15 +601,103 @@ fit: bed|harness|coat|chew|toy|kennel|crate|ring|ball|bone|collar|antler|leash|f
 << small t|15
 << small f|Around fifteen pounds.
 << small e|Fifteen pounds.
-= (?P<x>.*(for dogs|dogs (of|up|over|\d)|breeds|chest \d|up to \d+ lb|all sizes).*)
->mid> Hold your forty against this: "{detail}".
->mid> At forty pounds, check this line: "{detail}". Close to the edge I'd measure too.
->mid> s|Thank you. The listing states "{detail}". Please compare that with forty pounds.
->mid> f|Thank you. The listing gives "{detail}". Please compare that with forty pounds.
->small> Fifteen pounds against this: "{detail}". That tells you.
->small> For fifteen pounds, have a look at what it says: "{detail}".
->small> s|Thank you. The listing states "{detail}". Please compare that with fifteen pounds.
->small> f|Thank you. The listing gives "{detail}". Please compare that with fifteen pounds.
+= S up to 30 lb, M up to 50 lb
+>mid> "{detail}". For forty pounds that's the M.
+>mid> Take the M. It says "{detail}".
+>mid> s|The listing states "{detail}". For forty pounds, this means size M.
+>mid> f|The listing gives "{detail}". For forty pounds that would be the M.
+>small> "{detail}". For fifteen pounds that's the S.
+>small> Take the S. It says "{detail}".
+>small> s|The listing states "{detail}". For fifteen pounds, this means size S.
+>small> f|The listing gives "{detail}". For fifteen pounds that would be the S.
+*
+= S up to 25 lb, M up to 45 lb
+>mid> "{detail}". For forty pounds that's the M.
+>mid> Take the M. It says "{detail}".
+>mid> s|The listing states "{detail}". For forty pounds, this means size M.
+>mid> f|The listing gives "{detail}". For forty pounds that would be the M.
+>small> "{detail}". For fifteen pounds that's the S.
+>small> Take the S. It says "{detail}".
+>small> s|The listing states "{detail}". For fifteen pounds, this means size S.
+>small> f|The listing gives "{detail}". For fifteen pounds that would be the S.
+*
+= (dogs 25 to 50|about 35 to 60|dogs 30 to 65|dogs over 20) lb
+>mid> "{detail}". Forty pounds is in there, so that one should fit.
+>mid> The page says "{detail}". At forty, that works.
+>mid> It says "{detail}", so your dog is right in the range.
+>mid> s|The listing states "{detail}". Forty pounds is within that range.
+>mid> f|The listing gives "{detail}". Forty pounds is within that.
+>small> "{detail}". At fifteen pounds, yours is too small for that one. Look for a smaller size.
+>small> The page says "{detail}". That's too big for fifteen pounds.
+>small> It says "{detail}". So not for a fifteen pound dog, take a smaller one.
+>small> s|The listing states "{detail}". For fifteen pounds, this is too large. We suggest a smaller size.
+>small> f|The listing gives "{detail}". For fifteen pounds that is too large. I would look at a smaller one.
+*
+= (dogs over 40|dogs 41 to 70) lb
+>mid> "{detail}". Forty is right on the edge, so I'd measure first.
+>mid> The page says "{detail}". With forty you're at the very bottom of that, so it may be roomy.
+>mid> s|The listing states "{detail}". Forty pounds is at the lower limit. Please measure first.
+>mid> f|The listing gives "{detail}". Forty pounds is at the lower limit. I would measure first.
+>small> "{detail}". At fifteen pounds, yours is too small for that one. Look for a smaller size.
+>small> The page says "{detail}". That's too big for fifteen pounds.
+>small> It says "{detail}". So not for a fifteen pound dog, take a smaller one.
+>small> s|The listing states "{detail}". For fifteen pounds, this is too large. We suggest a smaller size.
+>small> f|The listing gives "{detail}". For fifteen pounds that is too large. I would look at a smaller one.
+*
+= (dogs over (50|70|90)|dogs of 90 to 150) lb
+>mid> "{detail}". At forty pounds, yours is too small for that one. Look for a smaller size.
+>mid> The page says "{detail}". That's too big for forty pounds.
+>mid> It says "{detail}". So not for a forty pound dog, take a smaller one.
+>mid> s|The listing states "{detail}". For forty pounds, this is too large. We suggest a smaller size.
+>mid> f|The listing gives "{detail}". For forty pounds that is too large. I would look at a smaller one.
+>small> "{detail}". At fifteen pounds, yours is too small for that one. Look for a smaller size.
+>small> The page says "{detail}". That's too big for fifteen pounds.
+>small> It says "{detail}". So not for a fifteen pound dog, take a smaller one.
+>small> s|The listing states "{detail}". For fifteen pounds, this is too large. We suggest a smaller size.
+>small> f|The listing gives "{detail}". For fifteen pounds that is too large. I would look at a smaller one.
+*
+= dogs up to (45|70|110|150) lb
+>mid> "{detail}". Forty pounds is in there, so that one should fit.
+>mid> The page says "{detail}". At forty, that works.
+>mid> It says "{detail}", so your dog is right in the range.
+>mid> s|The listing states "{detail}". Forty pounds is within that range.
+>mid> f|The listing gives "{detail}". Forty pounds is within that.
+>small> "{detail}". Fifteen pounds is in there, so that one should fit.
+>small> The page says "{detail}". At fifteen, that works.
+>small> It says "{detail}", so your dog is right in the range.
+>small> s|The listing states "{detail}". Fifteen pounds is within that range.
+>small> f|The listing gives "{detail}". Fifteen pounds is within that.
+*
+= (dogs up to 25|breeds under 20) lb
+>mid> "{detail}". At forty pounds, yours is too heavy for that one. Go bigger.
+>mid> The page says "{detail}". That's too small for forty pounds.
+>mid> s|The listing states "{detail}". For forty pounds, this is too small. We suggest a larger size.
+>mid> f|The listing gives "{detail}". For forty pounds that is too small. I would look at a larger one.
+>small> "{detail}". Fifteen pounds is in there, so that one should fit.
+>small> The page says "{detail}". At fifteen, that works.
+>small> It says "{detail}", so your dog is right in the range.
+>small> s|The listing states "{detail}". Fifteen pounds is within that range.
+>small> f|The listing gives "{detail}". Fifteen pounds is within that.
+*
+= (all sizes|all breeds)
+>mid> It says "{detail}", so forty pounds is fine.
+>mid> "{detail}". So the weight doesn't matter here.
+>mid> s|The listing states "{detail}". Forty pounds is no problem.
+>mid> f|The listing gives "{detail}". Forty pounds is no difficulty.
+>small> It says "{detail}", so fifteen pounds is fine.
+>small> "{detail}". So the weight doesn't matter here.
+>small> s|The listing states "{detail}". Fifteen pounds is no problem.
+>small> f|The listing gives "{detail}". Fifteen pounds is no difficulty.
+*
+= chest \d+ to \d+ in
+>mid> "{detail}". There's no weight on the page, so put a tape around the chest.
+>mid> It goes by the chest, "{detail}". Measure right behind the front legs.
+>mid> s|The listing states "{detail}". Please measure the chest first.
+>mid> f|The listing gives "{detail}". I would measure the chest first.
+>small> "{detail}". There's no weight on the page, so put a tape around the chest.
+>small> It goes by the chest, "{detail}". Measure right behind the front legs.
+>small> s|The listing states "{detail}". Please measure the chest first.
+>small> f|The listing gives "{detail}". I would measure the chest first.
 *
 
 @ Dogs ; dog/tough

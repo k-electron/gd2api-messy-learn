@@ -1,0 +1,248 @@
+# wide_feet
+= - | I've got wide feet, so I can't just run into town and grab another pair
+= b | wide feet, hardly any choice, and then this
+= w | with feet as wide as mine I don't get to buy shoes often, so I do look forward to it
+# narrow_feet
+= - | my feet are narrow, so finding shoes is a project every single time
+= c | I shop for shoes about twice a year, because with my narrow feet it takes me about that long to get over the last time
+= e | with my narrow feet is every new pair a big thing for me
+# tall
+= - | I'm 6'4", so there's no store around here where I can just pick up another one
+= b | I'm 6'4". I buy clothes online or not at all
+= f | At six feet four I depend on ordering my clothes by mail
+# petite
+= - | I'm barely five feet tall, so I do all my clothes shopping online, there's nothing near me
+= c | I'm five feet nothing, and the last shop in town for my size turned into a phone store
+= a | it's hard enough to find clothes at five feet tall, so I get a little worked up about it
+# between_sizes
+= - | I'm one size on top and another on the bottom, so buying clothes is never quick for me
+= t | two sizes in one body here. shopping's slow
+= w | I'm between sizes, bless me, so I've gotten to know a lot of return desks
+# small_hands
+= - | my hands are very small, so I look at everything three times before I order it
+= b | small hands. I can't borrow anybody else's
+= e | because of my small hands I must search long for such things
+# big_head
+= - | my head's 25 inches around, so there's never one at the store I can try
+= c | I've got such a big head that the man at the hat store just shook his, so I order everything
+= f | As my head is unusually large, I am obliged to order such things
+# fragrance_sensitive
+= - | scent gives me migraines, so I open every package by the window first
+= a | I'm so sensitive to scent that I'm nervous every time I open a box
+= b | perfume gives me migraines, so I smell everything before I use it
+# wool_itch
+= - | wool makes me itch, so I read every label before I order, that's how I got to your page
+= c | I itch from wool, and my closet's basically a cotton field
+= e | from wool my skin is itching, so I look always first at the label
+# nickel_allergy
+= - | I'm allergic to nickel, so I don't buy these things at the corner store
+= a | with my nickel allergy I always wait a day with a new piece and watch my skin
+= f | Owing to a nickel allergy I choose such pieces with some care
+# latex_allergy
+= - | I'm allergic to latex, so I read up on a thing before I order it
+= b | latex allergy. I check everything
+= w | I'm allergic to latex, so my friends know to ask before they lend me anything
+# sleeps_hot
+= - | I overheat every night, so what's on my bed matters more to me than it should
+= c | I sleep like a radiator, and I've probably tried half the bedding in this country by now
+= e | I am always hot in the night, so the bed is a big theme for me
+# noise_sensitive
+= - | loud noise hurts me, so I had my hand on the plug the whole time
+= a | I'm so sensitive to noise that I ask about everything twice before I order
+= t | noise is hard on me, so I'm picky
+# gluten_free
+= - | I've got celiac, so I can't just get something from the gas station instead
+= b | celiac. I can't eat what's in the vending machine
+= w | I've got celiac, so my pantry's small and I plan it like a trip
+# no_caffeine
+= - | my doctor's got me off caffeine, so my mornings are a delicate matter
+= c | I'm not allowed caffeine anymore, heart thing, so I've become one of those people who read the side of the box
+= e | the doctor has forbidden me caffeine, so I look good what I buy
+# low_sugar
+= - | I'm diabetic, so I plan what's in the cupboard a week ahead
+= f | As a diabetic I keep a strict account of what I order
+= t | diabetic, so I can't just eat whatever's here
+# vegan
+= - | I'm vegan, so I don't have a lot of stores to choose from
+= b | I'm vegan. The store here has one shelf
+= w | I'm vegan, and my friends say I read more labels than books
+# induction_hob
+= - | we cook on induction, so most of what's in the thrift store is no good to us
+= c | ours is an induction stove, and I walk around stores with a magnet in my pocket like some kind of spy
+= e | we have an induction stove, therefore I bought new things for the kitchen
+% - | we've got an induction stove and most of my old pans don't work on it, so I'm cooking everything in one pot till it's here
+# narrow_stairs
+= - | everything that comes in here has to go up a narrow staircase, there's no elevator
+= b | narrow stairs, no elevator. Nothing's simple here
+^ - | is it a big box? I ask because our stairs are narrow and there's no elevator, so I'd need somebody here
+^ t | tell the driver narrow stairs, no elevator
+^ e | please tell the driver that the stairs are narrow and there is no lift
+^ w | the poor driver, our stairs are so narrow and there's no elevator, I'd like to come down and meet him
+# small_apartment
+= - | I live in one room, so there's nowhere to put a box while this gets sorted out
+= t | one-room apartment, box is in the way
+% - | I live in one small room, so I made space for it on the date you gave me, and now there's a hole in the middle of it
+^ a | my apartment's so tiny that I can't have two deliveries at once, so I need to know the day
+^ f | My apartment consists of a single small room, so I must plan each delivery with care
+# tiny_counter
+= - | I've got next to no counter, so whatever's standing there has to earn it
+= w | it's a tiny counter, and I'd cleared the whole of it
+% - | I've got about two feet of counter, and I gave the old one away to make room, so now there's just a clean spot
+% b | tiny counter. I cleared it for this
+# no_drilling
+= - | I rent, and no holes in the walls is right there in the lease, so I'm careful what I order
+= f | My lease forbids any drilling, which narrows the choice considerably
+^ - | the front desk won't take parcels, and I can't put up a box or a hook by the door, no drilling, it's in my lease
+^ b | I rent, I'm not allowed to screw a parcel box to the wall. Where else would he leave it?
+# no_outdoor_space
+= - | there's no yard or balcony here, so everything I own lives inside
+= e | we have no garden and no balcony, all is inside
+^ - | there's no porch or yard here, just a door on a hallway, so he can't have left it outside
+^ t | no porch, no yard. where would he put it
+^ w | I've got no yard and no porch, just the hallway, and my neighbors would've told me
+^ e | here is no garden and no balcony, he can not leave it outside
+# old_wiring
+= - | the wiring's old here and the breaker trips, so I plug new things in with one eye closed
+= a | our wiring's so old that I hold my breath every time I plug something in
+^ - | if nobody answered the bell, that's the wiring, it's old here and half the time the breaker's out
+^ c | our doorbell's on the same ancient wiring as the kitchen, and when the breaker trips, there's no light, no toaster and no ding-dong, so he should knock
+# weak_wifi
+= - | our Wi-Fi's weak and only does 2.4, so anything with a signal is a gamble here
+= b | bad Wi-Fi here, always has been. So I read the small print
+^ - | I can't get the tracking page to load, our Wi-Fi's too weak, so could you just tell me where it is
+^ e | the page with the map does not open, my Wi-Fi is very weak. Can you say me where it is
+^ f | As my wireless connection is weak, the tracking page does not load, so I must ask you for the status
+# iphone_home
+= - | we've all got iPhones here, so that's what I go by when I order
+= e | in our house are only iPhones, so I look always for this
+^ - | the tracking link does nothing on my iPhone, and an iPhone's all any of us has
+# android_home
+= - | we're all on Android here, so I check that first, always
+= w | it's Androids all around at our house, so I've learned to look
+^ - | the tracking link won't open on my Android, and there's nobody here with anything else
+# old_tv
+= - | our TV's an old one, no ARC and nothing smart about it, so I spent an evening behind it with a flashlight before I ordered
+= t | old tv, no ARC. so I read all the specs
+% - | the TV here is ancient, no ARC and no smart anything, so I haven't touched the cables yet, I'm waiting for this
+# no_apps
+= - | I don't use apps, so I read the page twice before I ordered
+= c | I don't do apps or accounts, my phone makes calls and that's plenty, so I take a good long look before I buy a gadget
+^ - | your text says to track it in the app, and I don't do apps, so I'm asking you
+^ b | I don't use apps. Where's my package
+^ f | I use no applications, and I would therefore ask you to tell me where the parcel is
+# mouthing_toddler
+= - | we've got a toddler who puts everything in his mouth, so I go over every new thing on my hands and knees
+= e | our small child puts all in the mouth, so I look at each new thing exactly
+^ - | please don't have him leave it on the step, our toddler gets there first and he eats cardboard
+^ w | our little one puts everything in his mouth, tape and labels too, so I like to be the one who opens the door
+# sleeping_baby
+= - | our baby wakes up from every sound, so I've only got nap time to deal with this
+= t | baby wakes up from anything, so writing this fast
+^ - | I might've missed the knock, the bell's off, our baby wakes up from everything
+^ t | bell's off, baby wakes up from it. did he knock?
+^ a | he didn't ring, did he? I turned the bell off because the baby wakes at every sound, and now I'm worried I missed him
+# heavy_chewer
+= - | my dog shreds everything, so I go through more of these things than most people
+= b | my dog eats everything I buy him. I should get a discount
+^ - | if it got left outside, my dog's had it by now, he tears up anything soft, but there's not even a scrap
+^ c | I checked the yard twice, because my dog would shred a parcel before I got my shoes on, he's done it, but there's no cardboard anywhere
+# big_dog
+= - | my dog's a hundred and thirty pounds, so I order everything for him, the pet store's got nothing that size
+= e | my dog has 60 kilo, in the shops is nothing for him
+^ - | did the driver see my dog? He's a hundred and thirty pounds and sits in the window, and some of them drive right on
+^ w | he's a hundred and forty pounds, my dog, but he only wants to say hello, so please tell the driver not to be scared
+# picky_cat
+= - | my cat won't have anything new, so I introduce things an inch at a time
+= f | My cat rejects whatever is new, so I proceed slowly with every purchase
+# helps_parent
+= - | I do the shopping for my mother, she's got arthritis, so I've got two lists going at all times
+= a | I buy for my mother because of her arthritis, and I hate having to tell her it didn't work out
+^ - | could he leave it with me and not at my mother's? Her hands are bad with arthritis and she can't get a door open quickly
+^ w | my mother's hands are stiff with arthritis, and it takes her a while to get to the door, so I'd ask for a little patience from the driver
+# low_vision
+= - | my eyes are bad, so I had to have your page read out loud to me before I ordered
+= f | My eyesight is poor, and I study a page at length before I order anything
+^ - | I can't make out the little print on your tracking page, my eyes are bad, so could you tell me
+^ b | bad eyes, can't read that map of yours. Where is it
+# back_injury
+= - | my back's hurt, so I can't lift anything, and I had someone carry it in for me
+= t | hurt my back, can't lift, so go easy on me
+^ - | can he carry it in for me? My back's out, and I can't lift or bend
+# wrist_injury
+= - | my wrist's in a splint, so everything takes me three times as long, this too
+= c | I've got one hand in a splint, so opening the box was a whole evening's entertainment, scissors between the knees and all
+^ - | I've only got one good hand, the other's in a splint, so I can't get to the door and open it as fast as he'd like
+# hates_assembly
+= - | I don't put things together, so I read the whole page before I order anything with legs
+= b | I don't assemble. Never have
+# hates_synthetics
+= - | I can't stand synthetic fabric, so I feel everything with my eyes closed first
+= e | I wear only natural material, so I need always long to find something
+# no_plastic_food
+= - | I don't let plastic near my food, so I've been replacing my kitchen one piece at a time
+= w | I'm getting all the plastic out of my kitchen, nothing I eat should touch it, so there's a lot of ordering going on
+# partner_vetoes
+= - | anything expensive for the house gets talked over with my partner first, so this has been a topic at dinner
+= f | My partner and I decide jointly on larger purchases for the house, so there are two of us waiting for your reply
+# orders_to_compare
+= - | I always order a few and keep one, so I know your return labels by heart
+= b | I order several and keep one. It's how I shop
+# one_event
+= - | party clothes get worn once at my house, one evening and that's it, so I don't shop for them often
+= w | I dress up for the one party and then never put the thing on again, so I'm no expert at this
+% - | I've got one party this year, and what I wear there I never wear again, so I had it all timed
+# near
+wide_feet = - | {friend} needs a 4E and I don't, so I got the size it said
+narrow_feet = b | my {relative} has feet like skis, narrow ones. Mine are normal
+tall = c | my {relative} is 6'5" and buys his pants from a special catalog, and I get to wear whatever's on the rack
+petite = w | {friend} is a tiny thing and hems everything, I just cut the tags off and go
+between_sizes = t | same size top and bottom, always have been
+small_hands = - | my {relative} can't hold half the things I own, her hands are so small, but it's no trouble for me
+big_head = p | my {relative} can't get a hat over his head, and mine fall down to my ears
+fragrance_sensitive = c | my coworker gets a headache from perfume, so I save my good stuff for the weekend
+wool_itch = - | my {relative} itches from wool and I could sleep in it
+nickel_allergy = p | {friend} breaks out from cheap metal, I've worn the same dime-store ring since high school
+latex_allergy = - | they asked me about latex at the clinic last week, and no, I'm fine with it
+sleeps_hot = w | my {relative} sweats all night, and I sleep in socks
+noise_sensitive = b | my {relative} jumps at every noise. I grew up next to a train
+gluten_free = - | my {relative} has celiac, so there are two toasters at Thanksgiving, and I use the regular one
+no_caffeine = c | they took my {relative} off coffee, and I've been drinking his share, so I'm a bit wound up
+low_sugar = p | my {relative} is diabetic, and I put sugar on everything
+vegan = b | my {relative} went vegan. I didn't
+induction_hob = f | My sister has an induction stove, whereas I cook with gas
+narrow_stairs = - | {friend} can't get a couch up his stairs, and we've got it all on one floor
+small_apartment = e | my {relative} has only one room, we have a big house
+tiny_counter = - | {friend} has no counter at all, and I've got so much that it's always a mess
+no_drilling = w | {friend}'s landlord won't allow a single nail, and I'm forever hanging something up
+no_outdoor_space = p | my {relative} doesn't have a yard, so he does his barbecuing at ours
+old_wiring = - | the lights go out at my {relative}'s if you make toast, we just had ours checked and it's fine
+weak_wifi = c | {friend} has to stand on the porch to get a signal, and ours reaches all the way to the neighbors, who I think are using it
+iphone_home = b | everybody at work has the new iPhone. I don't care what I've got
+android_home = p | my {relative} swears by his Android, he brings it up at dinner
+old_tv = - | my {relative} still has a TV from the nineties, and ours is so new that I haven't found all the buttons
+no_apps = a | my {relative} won't have an app in the house, and I'd be lost without mine
+mouthing_toddler = - | {friend}'s toddler eats anything he finds, I just hide my keys when he comes
+sleeping_baby = t | neighbor's baby is up all night, not mine
+heavy_chewer = - | my {relative}'s dog has eaten two couches, I count my shoes after every visit
+big_dog = w | {friend}'s dog is bigger than her sofa, I just get to pet him
+picky_cat = - | my {relative}'s cat eats only one kind of food, and he drives forty minutes for it
+helps_parent = p | {friend} does everything for her mom because of the arthritis, and mine does everything for me
+low_vision = b | my {relative} needs a magnifying glass for the menu. I don't
+back_injury = - | my {relative} is flat on his back since {weekday}, so I'm the one carrying things at the moment
+wrist_injury = c | {friend} broke her wrist at a wedding, doing the chicken dance, and I've been laughing with both hands
+hates_assembly = - | my {relative} calls me when there's furniture to build, I actually like it
+hates_synthetics = e | my {relative} wants only cotton, for me is all good
+no_plastic_food = - | my {relative} threw out all her plastic bowls, and I took them home
+partner_vetoes = p | {friend} has to clear every purchase at home, and I'm the one who does the buying at ours
+orders_to_compare = w | my {relative} orders six and sends back five, and I'm a one-and-done kind of person
+one_event = - | {friend} buys something new for every party, and I wear mine till it falls apart
+narrow_stairs ^ p | he can drive right up to the door, no stairs or anything
+no_outdoor_space ^ - | there's a big porch and a yard, so he had plenty of places to leave it
+sleeping_baby ^ b | tell him to ring twice, I sleep like a rock
+big_dog ^ - | there's no dog here, whatever the note says, that's the one next door, he's huge
+heavy_chewer ^ w | the dog across the street carries things off, but he's never chewed up a parcel yet
+weak_wifi ^ e | the page opens fast, the Wi-Fi is good, but there is no date
+no_apps ^ c | I've got your app open and the map open and my email open, and all three say something different
+helps_parent ^ p | my mother's there all day and she's quick on her feet, so somebody would've opened
+low_vision ^ - | I read the tracking page twice, small print and all, and it doesn't say
+back_injury ^ t | can carry it myself, just leave it

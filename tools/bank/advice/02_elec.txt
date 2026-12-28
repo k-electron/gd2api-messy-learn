@@ -427,11 +427,41 @@ fit: case|protector|cable|charger|stand|pack|earbuds|lens|bank|grip
 << unsure t|not sure
 << unsure f|I do not know, it belongs to someone else.
 << unsure e|I don't know, it is not my phone.
+= (any phone|for iphone and android|charges iphone and android)
+>told> "{detail}", so yours is fine, whatever it is.
+>told> It says "{detail}". So with 6.1 inches or without, it works.
+>told> s|The listing states "{detail}". Your model is covered.
+>told> f|The listing gives "{detail}". Your model is covered.
+>unsure> Then have a peek at it when nobody's looking. The page says "{detail}", so you need the size and the kind of plug.
+>unsure> I'd find out first. It says "{detail}", and with these it either fits or it doesn't.
+>unsure> s|I would recommend checking the model first. The listing states "{detail}".
+>unsure> f|I would suggest finding out first. The listing says "{detail}".
+*
+= 6\.5 in
+>told> "{detail}". Yours is 6.1, so no, that one's too big.
+>told> It says "{detail}", and yours is 6.1. That won't fit.
+>told> s|The listing states "{detail}". With 6.1 inches, yours does not fit.
+>told> f|The listing gives "{detail}". At 6.1 inches, yours would not fit.
+>unsure> Then have a peek at it when nobody's looking. The page says "{detail}", so you need the size and the kind of plug.
+>unsure> I'd find out first. It says "{detail}", and with these it either fits or it doesn't.
+>unsure> s|I would recommend checking the model first. The listing states "{detail}".
+>unsure> f|I would suggest finding out first. The listing says "{detail}".
+*
+= 6\.1 in
+>told> "{detail}". The size is right, so if it's an iPhone, you're good.
+>told> It says "{detail}". 6.1 matches. Is it an iPhone? Then yes.
+>told> s|The listing states "{detail}". The size matches, provided that it is an iPhone.
+>told> f|The listing gives "{detail}". The size matches, provided that it is an iPhone.
+>unsure> Then have a peek at it when nobody's looking. The page says "{detail}", so you need the size and the kind of plug.
+>unsure> I'd find out first. It says "{detail}", and with these it either fits or it doesn't.
+>unsure> s|I would recommend checking the model first. The listing states "{detail}".
+>unsure> f|I would suggest finding out first. The listing says "{detail}".
+*
 = (iphone|android|any phone|fits|for phones|USB-C)
->told> Here's what it's made for: "{detail}". Hold that against your 6.1 inches and the maker of the phone.
->told> Okay, 6.1. The page says "{detail}", so check both the size and the plug at the bottom of the phone.
->told> s|Thank you. The listing states "{detail}". Please compare this with your 6.1 inch model.
->told> f|Thank you. The listing says "{detail}". Please compare that with your 6.1 inch model.
+>told> Here's what it's made for: "{detail}". The size doesn't matter for that, but who makes the phone does.
+>told> Okay, 6.1. The page says "{detail}", so look at the plug at the bottom of the phone.
+>told> s|Thank you. The listing states "{detail}". Please check the maker and the plug of your phone.
+>told> f|Thank you. The listing says "{detail}". Please check the maker and the plug of your phone.
 >unsure> Then have a peek at it when nobody's looking. The page says "{detail}", so you need the size and the kind of plug.
 >unsure> I'd find out first. It says "{detail}", and with these it either fits or it doesn't.
 >unsure> s|I would recommend checking the model first. The listing states "{detail}".

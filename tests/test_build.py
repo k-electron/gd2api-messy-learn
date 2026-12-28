@@ -51,9 +51,11 @@ def test_store_passes_its_own_checks_and_holds_no_future(built):
     photos = {f"{p}.jpg" for c in tables["conversations"] for m in c["messages"] for p in m["photos"]}
     store = make_store(tables, photos)
     assert store.checkouts
+    last = {c["customer_id"]: c["as_of"] for c in sorted(store.checkouts.values(), key=lambda c: c["as_of"])}
+    for who, end in last.items():  # the records stop at the last test order
+        assert all(s.order["ordered_at"] < end for s in store.sales[who])
     for c in store.checkouts.values():
-        assert all(s.order["ordered_at"] < c["as_of"] for s in store.sales[c["customer_id"]])
-        assert len(known_sales(store, c["customer_id"], c["as_of"])) == len(store.sales[c["customer_id"]])
+        assert all(s.order["ordered_at"] < c["as_of"] for s in known_sales(store, c["customer_id"], c["as_of"]))
         assert known_talks(store, c["customer_id"], c["as_of"])
 
 

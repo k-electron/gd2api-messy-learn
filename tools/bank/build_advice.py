@@ -1,4 +1,5 @@
 import json,re,sys,random,glob,collections
+from fnmatch import fnmatch
 from pathlib import Path
 HERE=Path(__file__).parent
 from quotes import *
@@ -144,11 +145,11 @@ def emit(pairs,cat):
                 if not any(k for k,_,_ in b['a']) and not p['rep']:
                     for name,(samples,rx,ans) in S.items():
                         if any(re.search(b['re'],x,re.I) for x in samples) and name not in p['skip']:
-                            brs.append(dict(re=wrap(p['id'],rx),silent=None,q=[],a=[(None,)+code(t) for t in pick_shape(ans)],shape=1))
+                            brs.append(dict(re=wrap(p['id'],rx),silent=None,q=[],a=[(None,)+code(t) for t in pick_shape(ans)],shape=1,name=name))
                     if any(re.search(b['re'],e,re.I) for e in ATTRS[tuple(p['subs'])]):
                         old=b['re']
                         if not b['a']: brs.append(dict(b,re=rf"^(?![a-z_]+: )(?=.*?(?:{strip(old)}))",a=[]));b=None
-                        if re.search(old,'pieces: 24',re.I): brs.append(dict(re=r"^pieces: (?P<x>\d+)$",silent=None,q=[],a=[(None,)+code(t) for t in pick_shape(PIECES)],shape=1))
+                        if re.search(old,'pieces: 24',re.I): brs.append(dict(re=r"^pieces: (?P<x>\d+)$",silent=None,q=[],a=[(None,)+code(t) for t in pick_shape(PIECES)],shape=1,name='PIECES'))
                         brs.append(dict(re=rf"^(?=.*(?:{strip(old)}))[a-z_]+: (?P<x>.+)$",silent=None,q=[],a=[(None,)+code(t) for t in pick_shape(ATTR)],shape=1))
             if b: brs.append(b)
             tb=next((x for x in brs[::-1] if x['re'] and not x.get('shape') and set(x['q'])&{'','y'}),None) if b is None or b['re'] and set(b['q'])&{'','y'} else None
@@ -173,21 +174,18 @@ def emit(pairs,cat):
             elif b['silent']:
                 have={v for k,v,t in lines}
                 ab=b['silent']
-                lines+=[(None,'',ABT(t,ab)) for t in R.sample(SILENT,3)]
-                rest=[(None,v,ABT(t,ab)) for v,l,k in (('',SILENT_Q,2),('w',SILENT_QW,1),('s',SILENT_QS,1),('f',SILENT_QF,1)) for t in R.sample(l,k)] if ab!='that' else []
-                b['quote']=rest
+                lines+=[(None,'',ABT(t,ab)) for t in R.sample(SILENT,5)]
                 if 's' not in have: lines.append((None,'s',ABT(R.choice(SILENT_S),ab)))
                 if 'f' not in have: lines.append((None,'f',ABT(R.choice(SILENT_F),ab)))
             else:
                 have={v for k,v,t in lines}
                 if not {'','s','f'}<=have and not p['rep']: print('no s/f',pid)
-            lines=[(*l,None) for l in lines]+[(*l,FIRST) for l in b.get('quote',())]
             whole=b['re'] and not b.get('shape') and re.search(r"\(\?P<x>\.\*",b['re'])
-            for k,v,t,lst in lines:
-                if whole: t=t.replace('{x}','{detail}')
+            if whole: lines=[(k,v,t.replace('{x}','{detail}')) for k,v,t in lines]
+            for rx,k,v,t in concluded(p,b,lines) if b['re'] else [(None,*l) for l in lines]:
                 for num,x in variants(t):
                     d={'who':'agent','act':'answer',**base,'part':'whole','detail':det(v,x),'text':x,'subs':p['subs'],'answers':pid}
-                    if b['re'] or lst: d['listing']=b['re'] or lst
+                    if rx: d['listing']=rx
                     if seen: d['unless']='|'.join(f'(?:{strip(u)})' for u in seen)
                     if k: d['needs']={'reply':k}
                     if v in AV: d['voices']=AV[v]
@@ -195,6 +193,65 @@ def emit(pairs,cat):
                     out.append(d)
             if b['re']: seen.append(b['re'])
     return out
+STOCK={re.sub(r' ?\[[^\]]*\.(\|[^\]]*)?\]$','',code(t)[1]) for t in QUOTE+WARM+BRISK+YES+NO+SCRIPT+FORMAL+TITLE+ATTR+PIECES+[x for v in S.values() for x in v[2]]}
+def load_ends():
+    """advice_ends.txt: for each pair or shape, what follows from a quoted fact, by what the fact says."""
+    out=[];ids=None
+    for l in open(HERE/'advice_ends.txt',encoding='utf-8'):
+        l=l.rstrip('\n')
+        if not l.strip() or l[0]=='#': continue
+        if l.startswith('% '): out.append((l[2:].split(),blocks:=[]));cur=None
+        elif l[0]=='[' and l[-1]==']': blocks.append((l[1:-1],cur:=[]))
+        else:
+            if cur is None: blocks.append(('.',cur:=[]))
+            cur.append(code(l))
+    return out
+ENDS=load_ends()
+def ends_for(name):
+    for exact in (True,False):
+        for pats,blocks in reversed(ENDS):
+            if name in pats if exact else any(fnmatch(name,x) for x in pats if '*' in x): return blocks
+def plain(t):
+    """Conclusions read stiffly when each begins or ends the same way."""
+    if t.startswith('So ') and not re.match(r'So (none|as|less|not|better|for|with|within|metal|wood)\b',t) and R.random()<.6: t=re.sub(r'^<(.)([^|>]*)\|(.)',lambda m:f'<{m[1].upper()}{m[2]}|{m[3].upper()}',t[3:]) if t[3]=='<' else t[3].upper()+t[4:]
+    if 'therefore' in t and R.random()<.7: t=re.sub(r' therefore\b','',t)
+    if t.endswith(', then.') and R.random()<.6: t=t[:-7]+'.'
+    return t
+def concluded(p,b,lines):
+    """Each quoted fact gets a conclusion that follows from it; a line that already has one stays as it is."""
+    def bare(t):
+        t=re.sub(r' ?\[[^\]]*\.(\|[^\]]*)?\]$','',t)
+        rest=re.sub(r'^.*(\{x\}|\{detail\}|\{n\})','',re.sub(r'\[[^\]]*\]','',t)) if '{' in t else re.sub(r'^(No|Yes|Nope|Yep|Sorry)[.,] ','',t)
+        return t,not re.search(r'[.?!]"? \S',rest) and (t in STOCK or len(re.sub(r'\{.*','',t))<45)
+    own=[(b['re'],k,v,t) for k,v,t in lines if k or not bare(t)[1]]
+    todo=[(k,v,bare(t)[0]) for k,v,t in lines if not k and bare(t)[1]]
+    if not todo: return own
+    blocks=ends_for('shape:'+b['name']) if b.get('name') else ends_for(p['id'])
+    if not blocks: raise SystemExit('no conclusion for '+p['id'])
+    facts=facts_of(p,b['re']);before=[]
+    for cond,ends in blocks:
+        hit=[e for e in facts if re.search(cond,e,re.I)]
+        if not hit: continue
+        facts=[e for e in facts if e not in hit]
+        rx=b['re']
+        if before or facts: rx=(rf"^(?!.*(?:{'|'.join(before)}))" if before else '^')+(rf"(?=.*?(?:{cond}))" if cond!='.' else '')+rf"(?=.*?(?:{b['re']}))"
+        before.append(cond)
+        by=collections.defaultdict(list)
+        for v,t in ends: by[v].append(t)
+        for v in by: R.shuffle(by[v])
+        for v,want in (('',5),('w',1),('b',2),('s',2),('f',2)):
+            have=[t for _,w,t in todo if w==v] or [t for _,w,t in todo if w=='']
+            tail=by.get(v) or by['']
+            if v in ('s','f') and not by.get(v): raise SystemExit(f"{p['id']} {cond}: no {v}")
+            for i in range(bool(have) and min(want,max(len(have),len(tail)))): own.append((rx,None,v,have[i%len(have)].strip()+' '+plain(tail[i%len(tail)])))
+    return own
+def facts_of(p,rx):
+    out=[]
+    for s in CAT:
+        t=s['title'].lower()
+        if s['subcategory'] not in p['subs'] or p['fit'] and not any(x in t for x in p['fit']): continue
+        out+=[e for e in s['details']+[f"{k}: {x}" for k,x in s['attributes'].items()]+[s['title']] if re.search(rx,e,re.I)]
+    return list(dict.fromkeys(out))
 def titles_only(p,rx):
     out=[]
     for s in CAT:
@@ -206,7 +263,6 @@ def pick_shape(ans):
     out=[]
     for v,l in by.items(): out+=R.sample(l,min(len(l),4 if v=='' else 1))
     return out
-FIRST=r'^(?![a-z_]+: ).{6,}$'
 CAT=[json.loads(l)['store'] for l in open(HERE.parents[1]/'data/source/catalogue.jsonl')]
 class _A(dict):
     def __missing__(self,subs):
@@ -216,7 +272,7 @@ ATTRS=_A()
 PL=lambda ab: bool(re.fullmatch(r"(the |a |an )?[\w ,']+s( or \w+)?|[\w ]+ and [\w ]+",ab)) and not re.match(r"(how|what|which|who|whether|\w+ing)\b",ab)
 def ABT(t,ab):
     if PL(ab):
-        for a,b in ((" just isn't"," just aren't"),(" isn't"," aren't"),(" is not"," are not"),(" does not"," do not"),(" doesn't"," don't")):
+        for a,b in ((" just isn't"," just aren't"),(" isn't"," aren't"),(" is what decides"," are what decide"),(" is not"," are not"),(" does not"," do not"),(" doesn't"," don't")):
             t=t.replace('ABOUT'+a,'ABOUT'+b)
     # capital at sentence start
     t=re.sub(r"(^|[.?!] )ABOUT",lambda m:m[1]+ab[0].upper()+ab[1:],t)

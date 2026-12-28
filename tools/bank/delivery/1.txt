@@ -106,32 +106,32 @@ D.f | I would expect it within two days. Any express charge will be returned to 
 D.f | Kindly allow two further days. Should it not arrive, I shall take the matter up with the carrier.
 
 @ stuck
-T scan=new | My {item} <hasn't|haven't> moved since {weekday}. It just sits there at some sorting place.
+T scan=new | My {item} <hasn't|haven't> moved in three days. It just sits there at some sorting place.
 T scan=new | Tracking's been showing the same line for three days. It's my {item}. Is anybody looking at it?
 T scan=new | The package with my {item} is stuck. Same city, same line, for days.
-T scan=new | It says "arrived at facility" and then nothing. That was {weekday}. What's happening with my {item}?
+T scan=new | It says "arrived at facility" and then nothing. That was three days ago. What's happening with my {item}?
 T scan=new | Did my {item} fall off a truck? There hasn't been a new scan in days.
-T scan=new | I don't think my {item} <is> going anywhere. The tracking hasn't changed since {weekday}.
+T scan=new | I don't think my {item} <is> going anywhere. The tracking hasn't changed in three days.
 T scan=new | There's a label for my {item}, one scan, and then it stops. Can you see more than I can?
-T.t scan=new | tracking stuck since {weekday}. {item}
+T.t scan=new | tracking stuck for 3 days. {item}
 T.t scan=new | {item} not moving. same scan 3 days
 T.t scan=new | package stuck at some facility, can you check
 T.b scan=new | It's been in the same place for three days. Get somebody to look for it.
-T.b scan=new | The tracking stopped on {weekday}. Where's my {item}?
-T.c scan=new | My {item} <has> been in the same warehouse since {weekday}. I could've driven there and back by now, and I drive like {neighbor}.
+T.b scan=new | The tracking stopped three days ago. Where's my {item}?
+T.c scan=new | My {item} <has> been in the same warehouse for three days. I could've driven there and back by now, and I drive like {neighbor}.
 T.c scan=new | I check it with my coffee every morning, and every morning it's the same line about the same facility. I feel like I live there. Any idea about my {item}?
 T.c scan=new | {friend} says boxes sometimes slide behind a belt and stay there till spring. Tell me that's not my {item}.
-T.w scan=new | Hi! My package seems to have fallen asleep somewhere. No scan since {weekday}. Could you give it a nudge?
+T.w scan=new | Hi! My package seems to have fallen asleep somewhere. No scan in three days. Could you give it a nudge?
 T.a scan=new | The tracking hasn't moved in three days and I'm scared it's gone. It's my {item}. What happens now?
-T.a scan=new | Sorry, I'm probably being impatient, but my {item} <hasn't|haven't> moved since {weekday}. Is that normal?
-T.f scan=new | The tracking for my {item} has not changed since {weekday}. Could you find out why?
+T.a scan=new | Sorry, I'm probably being impatient, but my {item} <hasn't|haven't> moved in three days. Is that normal?
+T.f scan=new | The tracking for my {item} has not changed in three days. Could you find out why?
 T.f scan=new | My package has been at the same facility for three days. I would like to know what is being done.
-T.e scan=new | My package doesn't move. Since {weekday} is the same place. Why?
+T.e scan=new | My package doesn't move. It is three days the same place. Why?
 T.e scan=new | The tracking of my {item} stopped. Three days nothing. It is lost?
 T!up scan=new | Three days in the same building! What are they doing with my {item}, reading it a story?
-T!up scan=new | I called the carrier, they said ask the store. So I'm asking the store. My {item} <hasn't|haven't> moved since {weekday}.
-T!up scan=new | Nobody can tell me where my {item} <is>. It's been stuck since {weekday} and I'm getting really tired of it.
-T.f!up scan=new | The package has been standing still since {weekday}, and the carrier sends me back to you. This is not satisfactory.
+T!up scan=new | I called the carrier, they said ask the store. So I'm asking the store. My {item} <hasn't|haven't> moved in three days.
+T!up scan=new | Nobody can tell me where my {item} <is>. It's been stuck for three days and I'm getting really tired of it.
+T.f!up scan=new | The package has been standing still for three days, and the carrier sends me back to you. This is not satisfactory.
 S!calm | That's annoying, I'm sorry. Days of the same line would drive me up the wall.
 S!calm | Sorry, it shouldn't just sit there like that.
 S!calm | I'm sorry. You'd think somebody would've noticed it by now.
@@ -189,38 +189,38 @@ T scan=today | I got an email an hour ago that my {item} <was> delivered. I'm ho
 T scan=today | Tracking says delivered, at the front door. I'm standing at the front door.
 T scan=today | My order's marked delivered as of today, but I've been home all day and no box.
 T scan=today | "Delivered", it says, just now. I looked everywhere and I don't have my {item}.
-T scan=old | My {item} <was> marked delivered on {weekday}, and I still don't have <it|them>.
-T scan=old | The tracking says my package came on {weekday}. It didn't.
+T scan=old | My {item} <was> marked delivered two days ago, and I still don't have <it|them>.
+T scan=old | The tracking says my package came two days ago. It didn't.
 T scan=old | It's been two days since my {item} <was> "delivered". There's no box.
-T scan=old | According to the tracking I've had my {item} since {weekday}. I haven't.
+T scan=old | According to the tracking I've had my {item} for two days. I haven't.
 T scan=old | I waited a couple of days in case it turned up, but my {item} never came, and it still says delivered.
 T.t scan=today | says delivered today, not here. {item}
 T.t scan=today | marked delivered 1 hr ago. no package
-T.t scan=old | says delivered {weekday}. nothing here
+T.t scan=old | says delivered 2 days ago. nothing here
 T.t scan=old | {item} "delivered" 2 days ago, never got it
 T.b scan=today | It says delivered. It's not here. Where did he put it?
 T.b scan=old | You say it's delivered. I say it's not. It's been two days.
 T.c scan=today | My phone went ding, delivered, and I went out in my socks to get it, and there was nothing but {neighbor}'s cat. Where's my {item}?
 T.c scan=today | I sat by the window with a sandwich the entire afternoon. No truck, no driver, and now it tells me my {item} <was> delivered.
-T.c scan=old | I've looked behind the grill, under the bench and in the recycling. They say my {item} came on {weekday}. Well, not to me.
-T.c scan=old | {friend} asks me every day if it's come. The website says yes since {weekday}, the porch says no. It's my {item}.
+T.c scan=old | I've looked behind the grill, under the bench and in the recycling. They say my {item} came two days ago. Well, not to me.
+T.c scan=old | {friend} asks me every day if it's come. The website says yes for two days now, the porch says no. It's my {item}.
 T.w scan=today | Hi, it says my {item} <was> dropped off today, but I can't find a box anywhere. Could you see where he left it?
-T.w scan=old | Hello! I gave it two days, just to be fair, but the package marked delivered on {weekday} never showed up.
+T.w scan=old | Hello! I gave it two days, just to be fair, but the package that's marked delivered never showed up.
 T.a scan=today | It says delivered and there's no box, and now I'm afraid somebody took it. It's my {item}. What do I do?
-T.a scan=old | My package was marked delivered on {weekday} and I never saw it. I'm worried you'll think I'm making it up.
+T.a scan=old | My package was marked delivered two days ago and I never saw it. I'm worried you'll think I'm making it up.
 T.f scan=today | According to the tracking, my {item} <was> delivered today. I have not received anything.
 T.f scan=today | I was at home all day, yet the package is recorded as delivered. Could you look into this?
-T.f scan=old | My {item} <was> recorded as delivered on {weekday}. No package has reached me.
+T.f scan=old | My {item} <was> recorded as delivered two days ago. No package has reached me.
 T.f scan=old | The tracking has shown "delivered" for two days. I have received nothing.
 T.e scan=today | It says delivered today, but I have nothing. I was home.
 T.e scan=today | The message says my {item} is here. It is not here. Where is it?
-T.e scan=old | It says delivered on {weekday}. I never got it.
+T.e scan=old | It says delivered two days ago. I never got it.
 T.e scan=old | Two days ago they wrote delivered, but there is no package.
 T!up scan=today | Delivered my foot. I've been home all day. Where's my {item}?
 T!up scan=today | He marked it delivered and never even slowed down, I watched him drive past. My {item} <is> still on that truck.
 T!up scan=old | It's been two days and there's no box. Somebody has my {item} and it isn't me.
-T!up scan=old | I paid for my {item} and all I've got is an email saying it came on {weekday}. It didn't.
-T.f!up scan=old | I must insist that nothing was delivered on {weekday}, whatever the tracking says.
+T!up scan=old | I paid for my {item} and all I've got is an email saying it came two days ago. It didn't.
+T.f!up scan=old | I must insist that nothing was delivered two days ago, whatever the tracking says.
 S!calm | Oh, that's a bad surprise. Sorry.
 S!calm | That's maddening. I'm sorry.
 S!calm | Sorry, an email's not much use without the box.
@@ -240,7 +240,7 @@ S.s!up | I understand that you are upset, and I am sorry.
 S.f!up | Your displeasure is understandable. I do apologize.
 B | Did you get a chance to look around the side of the house, or ask next door?
 B | Anybody next door who takes packages in for you?
-B | Is there a spot where drivers tend to leave things, a garage or a back door?
+B | Could a neighbor have taken it in, or is it at the back door?
 B | Have you asked the neighbors yet?
 B.w | I know you've probably looked already, but could a neighbor have it?
 B.b | Did you check with the neighbors?
@@ -249,15 +249,15 @@ B.s | May I ask whether you have checked with your neighbors?
 B.f | Might a neighbor have accepted it?
 R looked | Yeah, I asked both sides. Nothing.
 R looked | I looked all around the house and asked {neighbor}. No box.
-R looked | I did. Garage, back door, bushes, everything.
-R looked | {neighbor} would've called me. No, it's not there.
+R looked | I did. {neighbor} doesn't have it, and it's not in the garage or out back.
+R looked | Nobody next door has it, and it's not by the back door.
 R.t looked | yes, no luck
 R.t looked | checked. nope
-R.b looked | Of course I looked.
+R.b looked | Of course I asked. Nobody has it.
 R.c looked | I asked {neighbor}, who knows everything that happens on {street}, and apparently no truck stopped here at all.
-R.c looked | I even looked in the grill, because they put one in there once. No box.
+R.c looked | I asked {neighbor}, and I even looked in the grill, because they put one in there once. No box.
 R.w looked | I did, thanks. {neighbor} went and looked in the garage too. Nothing.
-R.a looked | Yes, twice, and I looked behind the trash cans as well. It's really not here.
+R.a looked | Yes, I asked next door twice, and I looked behind the trash cans as well. It's really not here.
 R.f looked | I have asked on both sides. Nobody has it.
 R.e looked | Yes, I asked the neighbors. They don't have it.
 R notyet | Not yet, no. I came straight here.

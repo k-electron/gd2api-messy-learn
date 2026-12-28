@@ -18,10 +18,20 @@ def person(x):
 
 def test_no_customer_is_in_two_sets(chosen):
     daily, pairs, past = chosen
-    tests = [person(x) for x in daily] + [person(x) for pair in pairs for x in pair]
-    assert len(tests) == len(set(tests))
-    assert not set(tests) & {person(x) for x in past}
-    assert max(Counter(person(x) for x in past).values()) <= 2
+    twins = [person(x) for pair in pairs for x in pair]
+    assert len(twins) == len(set(twins))
+    assert not set(twins) & {person(x) for x in daily}
+    assert not {*twins, *(person(x) for x in daily)} & {person(x) for x in past}
+    assert max(Counter(person(x) for x in past).values()) <= picks.PAST_EACH
+    assert len({x.id for x in daily}) == len({(x.history.person.person_id, x.line.line_id, x.as_of) for x in daily}) == len(daily)
+
+
+def test_every_everyday_line_is_as_likely_as_any_other():
+    lives = fake_lives()
+    daily, _, _ = picks.choose_all(lives, fake_world(), {"everyday": 10**6, "twin": 0, "past": 0})
+    ours = [h for h in lives.values() if picks.group_of(h) == "everyday"]
+    assert len(daily) == sum(picks.talked_before(h, o.at) for h, o, _ in picks._lines(ours, *picks.TEST))
+    assert {x.weight for x in daily} == {1.0}
 
 
 def test_everyday_orders_are_real_ones_after_a_talk(chosen):

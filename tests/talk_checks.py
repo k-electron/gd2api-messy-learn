@@ -3,6 +3,8 @@
 import re
 from datetime import datetime
 
+from gd2.shop.phrases import product_tags
+
 I = re.IGNORECASE
 UNUSED = re.compile(r"\b(never|not|n't|hasn't been|haven't) (even )?(used?|worn|wore|opened)\b(?! to)|\bunused\b|\bunworn\b|still (sealed|closed)|never used|stayed in the box$", I)
 USED = re.compile(r"\b(I|we|he|she)('ve| have)? (used|wore|washed|worn|cooked|slept|rode) (it|them|this|these)\b(?! to)|\bafter (two|three|a few|a couple of|\d+) (uses|washes|wears)|\bused (once|twice)\b|pan's full", I)
@@ -13,7 +15,7 @@ REFUND = {"late": re.compile(r"hasn't turned up|haven't seen the refund|no refun
           "credit": re.compile(r"store credit|taken the credit off|credit was all|credit be (changed|converted)", I)}
 APPROVED = re.compile(r"(return|exchange|refund)('s| is| has been) (now )?(approved|arranged|authorized|in\b)|I('ve| have) approved|^approved", I)
 NO = re.compile(r"\b(can't|cannot|can not|unable to|not able to|won't) (approve|take (it|them|this|that) back|accept|refund (it|this|that)|return it)|has closed, and|not eligible|isn't returnable|aren't returnable|not returnable", I)
-RIGHT = re.compile(r"^(yes|yeah|yep|mm-hm)\b.*(that's (right|it|the one)|correct)", I)
+RIGHT = re.compile(r"^(yes|yeah|yep|mm-hm)\b.{0,12}(that's (right|it|the one)|correct)", I)
 CASE_ARGUMENT = re.compile(r"make a fair case|follow your point|see your point|appreciate your point", I)
 
 
@@ -32,7 +34,7 @@ def breaks(brief, talk):
     acts = acts_of(talk)
     theirs = [(i, own(m)) for i, m in enumerate(talk.messages) if m.who == "customer"]
     ours = [(i, own(m)) for i, m in enumerate(talk.messages) if m.who == "agent"]
-    said = " \n ".join(t for _, t in theirs)
+    said = " \n ".join(t for i, t in theirs if "push_back" not in talk.messages[i].act)  # "You want me to buy things and not use them?" is no report
     returns = brief.topic not in ("advice", "delivery", "refund_dispute")
 
     # one story
@@ -58,9 +60,9 @@ def breaks(brief, talk):
         found += [("approved and refused", t) for t in promised]
     if talk.outcome == "approved":
         found += [("refused and approved", NO.search(t)[0]) for i, t in ours if NO.search(t) and "difference" not in t]
-        if brief.product["category"] == "Grocery & Household" and brief.topic not in ("defect", "not_as_described") and re.search(r"it's (been )?opened|I opened it|had a taste", said):
+        if product_tags(brief.product) & {"food", "care"} and brief.topic not in ("defect", "not_as_described") and re.search(r"it's (been )?opened|I opened it|had a taste", said):
             found.append(("opened food taken back",))
-        if any(re.search(r"if (it|they|you).{0,25}(isn't|aren't|haven't|hasn't).{0,12}(used|worn)|as long as (it|they)", t) and APPROVED.search(t) for _, t in ours):
+        if any(re.search(r"if (it|they|you).{0,25}(isn't|aren't|haven't|hasn't).{0,12}(used|worn)|as long as (it|they)('s| is|'re| are)? ?(not|un)", t) and APPROVED.search(t) for _, t in ours):
             found.append(("approved on a condition",))
 
     # what is asked is answered
@@ -79,7 +81,7 @@ def breaks(brief, talk):
     for (i, text), before in ((x, own(talk.messages[x[0] - 1])) for x in theirs if x[0] and talk.messages[x[0] - 1].who == "agent"):
         if RIGHT.search(text) and "?" not in before:
             found.append(("yes to no question", before[-80:], text[:60]))
-        if RIGHT.search(text) and re.search(r"(let me|I'll just) .*look", before, I):
+        if RIGHT.search(text) and re.search(r"(let me|I'll just) [^.?!]*look[^.?!]*[.?!]*$", before, I):
             found.append(("yes to a look", before[-80:], text[:60]))
     for who, act, i in acts:
         if who == "agent" and CASE_ARGUMENT.search(talk.messages[i].text) and not any(a == "push_back" for w, a, j in acts if j < i):
