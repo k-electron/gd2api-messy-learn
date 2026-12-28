@@ -239,10 +239,10 @@ e SW | Is there a swimming cap from silicone? Latex I can not have on the skin.
 # sleeps_hot
 - BE | Do you have linen sheets? I overheat every night, and what I've got is like sleeping in a plastic bag.
 - BE | Which of your pillows stay cool? I wake up with my hair soaked, I run hot when I sleep.
-- UN | I need pajamas that breathe, I wake up drenched in anything thick. Do you sell a light pair?
+- UN | I sleep hot and need pajamas that breathe, I wake up drenched in anything thick. Do you sell a light pair?
 p BE | I sleep hot. Is there a thin summer comforter?
 t DE,KA | quiet fan for a bedroom? I sleep hot
-c BE | My bed's the Sahara by midnight, every cover I own ends up on the floor. Do you sell a comforter that weighs about nothing?
+c BE | I sleep so hot that my bed's the Sahara by midnight and every cover I own ends up on the floor. Do you sell a comforter that weighs about nothing?
 f BE | I become very warm at night. Do you offer bedding in percale rather than flannel?
 b BE | I sweat through everything at night. What's your coolest mattress topper?
 a BE,UN | I haven't slept through in weeks, I wake up boiling and then I'm up. Is there anything you carry for people who sleep hot?

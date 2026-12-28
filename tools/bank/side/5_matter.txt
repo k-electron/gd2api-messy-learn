@@ -44,7 +44,7 @@
 = w | I'm allergic to latex, so my friends know to ask before they lend me anything
 # sleeps_hot
 = - | I overheat every night, so what's on my bed matters more to me than it should
-= c | I sleep like a radiator, and I've probably tried half the bedding in this country by now
+= c | I sleep so hot I'm like a radiator, and I've probably tried half the bedding in this country by now
 = e | I am always hot in the night, so the bed is a big theme for me
 # noise_sensitive
 = - | loud noise hurts me, so I had my hand on the plug the whole time
@@ -158,7 +158,7 @@
 = - | I do the shopping for my mother, she's got arthritis, so I've got two lists going at all times
 = a | I buy for my mother because of her arthritis, and I hate having to tell her it didn't work out
 ^ - | could he leave it with me and not at my mother's? Her hands are bad with arthritis and she can't get a door open quickly
-^ w | my mother's hands are stiff with arthritis, and it takes her a while to get to the door, so I'd ask for a little patience from the driver
+^ w | it's for my mother, her hands are stiff with arthritis, and it takes her a while to get to the door, so I'd ask for a little patience from the driver
 # low_vision
 = - | my eyes are bad, so I had to have your page read out loud to me before I ordered
 = f | My eyesight is poor, and I study a page at length before I order anything
@@ -182,11 +182,11 @@
 = - | I don't let plastic near my food, so I've been replacing my kitchen one piece at a time
 = w | I'm getting all the plastic out of my kitchen, nothing I eat should touch it, so there's a lot of ordering going on
 # partner_vetoes
-= - | anything expensive for the house gets talked over with my partner first, so this has been a topic at dinner
-= f | My partner and I decide jointly on larger purchases for the house, so there are two of us waiting for your reply
+= - | anything expensive for the house gets talked over with my partner first, or it goes back, so this has been a topic at dinner
+= f | My partner and I decide jointly on larger purchases for the house and return what we do not agree on, so there are two of us waiting for your reply
 # orders_to_compare
-= - | I always order a few and keep one, so I know your return labels by heart
-= b | I order several and keep one. It's how I shop
+= - | I always order a few, keep one and send back the rest, so I know your return labels by heart
+= b | I order several, keep one and send back the others. It's how I shop
 # one_event
 = - | party clothes get worn once at my house, one evening and that's it, so I don't shop for them often
 = w | I dress up for the one party and then never put the thing on again, so I'm no expert at this

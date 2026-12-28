@@ -500,8 +500,8 @@
 ~+ e | My cat now eats [all|everything], the picky one [has died|is not more here].
 # helps_parent
 + - | I [shop|buy] for my mother, she has arthritis, [so easy to open|so easy to hold].
-+ - | [Just|Only] that a lot of it's for my mother, [her hands have arthritis|she has arthritis in her hands].
-+ - | I need things that are [easy to open and close|easy on the hands], my mother has arthritis.
++ - | [Just|Only] that a lot of what I buy is for my mother, [her hands have arthritis|she has arthritis in her hands].
++ - | I buy for my mother, she has arthritis, so I need things that are [easy to open and close|easy on the hands].
 + - | My mother has arthritis, and I [do her shopping|buy her things], [no buttons, no tight lids|so nothing stiff].
 + t | [buying for my mother|shopping for my mother], [arthritis|she has arthritis], [easy to open|nothing stiff]
 + b | [I buy for my mother|It's for my mother]. Arthritis. [No buttons|Easy to open].
@@ -602,15 +602,15 @@
 + e | I want [no plastic|not plastic] with the food, [glass is good|only glass or steel].
 + e | For kitchen please [without plastic|not from plastic], the food must not [touch it|come on it].
 # partner_vetoes
-+ - | My partner and I decide on [big things|expensive things] together, [so I'll have to ask first|so I can't just order them].
-+ - | [Just|Only] that [big purchases|expensive things for the house] go past my partner first.
++ - | My partner and I decide on [big things|expensive things] together, [or they go back|and what I buy alone goes back].
++ - | [Just|Only] that [big purchases|expensive things for the house] go past my partner first, or they go back.
 + - | If it's expensive and for the house, [my partner has to like it|we both have to like it], or it goes back.
-+ - | My partner has [a say|a vote] in [anything big|anything expensive] for the house.
-+ t | [expensive stuff for the house|big buys], [partner decides too|we decide together]
++ - | My partner has [a say|a vote] in [anything big|anything expensive] for the house, and a no means it goes back.
++ t | [expensive stuff for the house|big buys], [partner decides too|we decide together], or it goes back
 + b | [Big purchases|Expensive things]: my partner has [a say|to agree]. [Otherwise they go back|Or it goes back].
-+ f | [Costly|Large] purchases for the house I [discuss with|must agree with] my partner first.
-+ f | You may [note|record] that my partner must agree to [costly purchases|anything expensive for the house].
-+ e | For [expensive|big] things in the house my partner must [say yes|also like it].
++ f | [Costly|Large] purchases for the house I [discuss with|must agree with] my partner first, or they are returned.
++ f | You may [note|record] that my partner must agree to [costly purchases|anything expensive for the house], failing which it is returned.
++ e | For [expensive|big] things in the house my partner must [say yes|also like it], if not I send it back.
 + e | We decide the expensive things [together|in two], if my partner [does not like it|says no] it goes back.
 ~+ - | I decide on [everything|the big things] by myself now, [there's no partner to ask|we split up].
 ~+ - | My partner and I [split up|separated], so [it's only my say now|I don't have to ask anybody].
@@ -620,15 +620,15 @@
 ~+ e | I have [no partner now|not more a partner], [nobody must say yes|I buy what I want].
 # orders_to_compare
 + - | I [usually|always] order [a few|several] and keep one, [so expect returns|the rest comes back].
-+ - | [Just|Only] that I order several to compare and [send the rest back|keep one].
-+ - | When I order [three or four|a few] of something, it's to compare, [I keep one|only one stays].
-+ - | [I compare at home|I like to compare at home], so [most of what I order comes back|I keep one and return the others].
-+ t | [order several, keep one|i order a few to compare], [rest comes back|others go back]
++ - | [Just|Only] that I order several to compare, keep one and [send the rest back|return the others].
++ - | When I order [three or four|a few] of something, it's to compare, [I keep one and return the rest|one stays and the others go back].
++ - | [I compare at home|I like to compare at home], so [all but one of what I order comes back|I keep one and return the others].
++ t | [order several, keep one|i order a few, keep one], [rest comes back|others go back]
 + b | I [order a few|order several] and keep one. [The rest comes back|Rest goes back].
-+ f | I [regularly|usually] order several articles to compare, [and return all but one|and keep only one].
-+ f | You may [note|record] that I order more than I keep, [in order to compare|as I like to compare at home].
++ f | I [regularly|usually] order several articles to compare, [and return all but one|keep only one and return the rest].
++ f | You may [note|record] that I order several articles, keep one and return the others, [in order to compare|as I like to compare at home].
 + e | I order [some|three or four] and keep only one, the others [I send back|come back].
-+ e | I like to compare at home, so I order [many|more], and [one stays|I keep one].
++ e | I like to compare at home, so I order [many|more], [one stays|I keep one] and the others go back.
 # one_event
 + - | [Party clothes|Dressy clothes] I [only wear once|wear one time], [for the one event|for one evening].
 + - | [Just|Only] that when I buy something for a party, [it's for that one night|I won't wear it again].

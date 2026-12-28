@@ -19,9 +19,9 @@ e PC | The Wi-Fi does not come until my room, it is only 2.4. Do you have someth
 ~ - TV | We've got a new internet provider, and the Wi-Fi's finally strong in every room. Which of your 4K sticks do people like?
 ~ - SM | I switched providers and our weak Wi-Fi is history, 5 GHz and all. Do you have a doorbell camera with a good picture?
 ~ t SM | new provider, fast wifi now. 4K camera?
-~ c GA,TV | They finally ran fiber down our road, and after years of a spinning wheel I watched a whole movie without one stop. What do you have for streaming games?
+~ c GA,TV | They finally ran fiber down our road, and after years of weak Wi-Fi and a spinning wheel I watched a whole movie without one stop. What do you have for streaming games?
 ~ f SM | We have changed our provider, and the wireless signal is no longer weak. Do you offer cameras that record online?
-~ b PC,GA | New provider, real speed, no more dropouts. What headset do you have for online games?
+~ b PC,GA | New provider, fast Wi-Fi, no more dropouts. What headset do you have for online games?
 ~ a SM | The Wi-Fi's good now, new company, and I almost don't trust it. Can I use a baby camera or a pet camera over it, do you sell one?
 ~ w PH,DE | We changed our internet company and now I can see my sister's face when she calls. Would you have one of those digital photo frames?
 ~ e TV | Now I have a new internet, very fast, before it was weak. Do you have something for films on the TV?
@@ -155,7 +155,7 @@ e SM | Is there a camera without account? I don't use apps.
 * e | I wanted a normal machine, I use not any app
 # mouthing_toddler
 - TO | Do you have toys for a one-year-old who puts everything in his mouth? No small parts, please.
-- DE,FU | What do you sell to cover table corners? Our toddler chews on everything he can reach.
+- DE,FU | What do you sell to cover table corners? Our toddler puts everything he can reach in his mouth.
 - FE | Is there a teether that's made in one piece? Our little one eats whatever he gets hold of.
 p TO | We've got a toddler who puts everything in his mouth. Which of your blocks are big enough?
 t TO | toys w/o small parts? kid eats everything
@@ -173,7 +173,7 @@ e TO | The baby is one year and eats every small thing. Which toy has no little 
 > f TO,GP,BC,NU | The recommended age and any warnings are stated on the page of each toy.
 ~ - GB,TO | Our son turned four, and nothing goes in his mouth anymore but food. Do you have building sets with the small bricks?
 ~ - GP | She's past the stage of putting everything in her mouth, she's three and a half now. Which board games do you have for that age?
-~ t GB | kid's 4, doesn't eat toys anymore. marble run?
+~ t GB | kid's 4, doesn't put toys in his mouth anymore. marble run?
 ~ c CR,GB | For two years I fished things out of his cheeks, and now he's nearly four and lectures me about choking hazards. Do you sell a bead set?
 ~ f GB | Our child no longer puts objects into the mouth, being almost four. Do you offer construction toys for that age?
 ~ b TO,GB | Ours quit eating the toys, he's four. What's good that has real parts?
@@ -192,10 +192,10 @@ e TO | The baby is one year and eats every small thing. Which toy has no little 
 # sleeping_baby
 - VA | Do you have a vacuum that won't wake a baby? Ours is up at every little sound.
 - DE,NU | Is there a night light that doesn't hum or click? The baby wakes if somebody drops a sock.
-- KA,CT | Which of your coffee makers is the quietest? Ours sets the baby off every morning.
+- KA,CT | Which of your coffee makers is the quietest? Ours wakes the baby every morning, she wakes up from anything.
 p FU,NU | Our baby wakes up from any noise. Do you have a rocking chair that doesn't creak?
 t SM | silent doorbell? baby wakes up from everything
-c FU | I've oiled every hinge in the house and we still crawl past the nursery like burglars, that baby hears grass grow. Do you sell a chair that slides without a scrape?
+c FU | I've oiled every hinge in the house and we still crawl past the nursery like burglars, that baby wakes up when the grass grows. Do you sell a chair that slides without a scrape?
 f KA | Our infant wakes at the slightest sound. Do you state how loud your bottle warmers and blenders are?
 b HA,VA | Baby wakes up if I breathe. Got any hair dryer that isn't a jet?
 a NU | We haven't slept in months, she wakes from every sound, and I'd try anything. Do you have a crib that doesn't squeak?
@@ -250,7 +250,7 @@ e DO | Everything soft my dog makes kaputt. Is there a toy from hard rubber?
 ~ t DO | dog's old now, stopped chewing stuff up. memory foam bed?
 ~ c DO | He used to go through a bed a month, and now he's twelve and carries one stuffed duck around like a baby. Do you sell those with the squeaker?
 ~ f DO | In his old age my dog no longer destroys his things. Do you offer a plush bed for an older animal?
-~ b DO | Dog quit wrecking things. Too old. Got a nice blanket for him?
+~ b DO | Dog used to rip up everything. Quit. Too old. Got a nice blanket for him?
 ~ a DO | We lost our big chewer in the spring, and there's a little rescue now who's scared of her own shadow. Do you have something soft she could hide in?
 ~ w DO | My boy's gotten so mellow with age, he hasn't torn up a thing in a year. Would you have a cozy donut bed for him?
 ~ e DO | My dog is old now and breaks nothing more. Do you have a soft bed?
@@ -305,9 +305,9 @@ c CS | I bought her a bed, she slept in the box, I bought her a tower, she slept
 f CS | My cat does not accept any change in food or furniture. Do you offer small trial packs?
 b CS | My cat boycotts everything new. What comes in small bags?
 a CS | She didn't eat for two days when they changed the recipe, she won't touch anything unfamiliar. Do the pages say when a recipe's changed?
-w CS | My old girl likes things exactly as they've always been. Would you have a simple bowl, just like any other bowl?
+w CS | My old cat won't touch anything new, she likes things exactly as they've always been. Would you have a simple bowl, just like any other bowl?
 e CS | My cat does not eat what is new. Do you have small packets to try?
-e CS | The cat wants always the same thing. Do you sell the simple food with chicken?
+e CS | My cat takes nothing new, she wants always the same. Do you sell the simple food with chicken?
 > w | The size and what it's made of are on each page, and for food the flavor. If a maker has told us about a change, it's there as well.
 > b | It's on the page. Size, material, and for food the flavor and the pack.
 > x | Compare the page with what you've got at home: ingredients and pack size for food, measurements and pictures for the rest.
@@ -330,16 +330,16 @@ e CS | The cat wants always the same thing. Do you sell the simple food with chi
 * e | I tried it because my cat does not want new things, she takes only what she knows
 # helps_parent
 - KA,CW | Do you have a jar opener for weak hands? My mom's got arthritis, and I do her shopping.
-- UN,KN | Are there cardigans with a zipper or snaps? My mother can't do buttons anymore, it's her arthritis.
+- UN,KN | Are there cardigans with a zipper or snaps? They're for my mother, she can't do buttons anymore, it's her arthritis.
 - PH | I'm looking for a phone with big keys for my mother, her fingers are stiff with arthritis. What do you have?
 p HM | I buy things for my mother, she has arthritis in her hands. Do you have a pill box that's easy to open?
 t CW | peeler w/ fat handle? for mom, arthritis
-c SH | Mom's eighty, stubborn as a mule and won't let anyone tie her shoes, but her arthritis won't let her do it either. Do you sell nice-looking ones without laces?
+c SH | I'm buying shoes for my mom, who's eighty, stubborn as a mule and won't let anyone tie them for her, but her arthritis won't let her do it either. Do you sell nice-looking ones without laces?
 f JW | I purchase clothing and other things for my mother, whose hands are arthritic. Do you offer watches with an expansion band?
-b CW,PN | Mom's hands are shot, arthritis. What can openers do the work for you?
-a PO | My mother dropped a full pan last week, her arthritis is getting worse, and I worry. Is there anything that helps with holding on to things?
-w GD,CR | My mom still loves her roses, but the arthritis has gotten into her fingers. Would you have pruning shears that go easy on the hands?
-e KA | My mother has the arthritis in the hands, I buy for her. Do you have a thing for to open bottles?
+b CW,PN | I'm buying for my mom. Her hands are shot, arthritis. What can openers do the work for you?
+a PO | I buy my mother's kitchen things, and last week she dropped a full pan, her arthritis is getting worse, and I worry. Is there anything that helps her hold on to things?
+w GD,CR | I'm looking for something for my mom, she still loves her roses, but the arthritis has gotten into her fingers. Would you have pruning shears that go easy on the hands?
+e KA | My mother has the arthritis in the hands, I buy for her. Do you have for her a thing to open bottles?
 e UN | For my mother I look for clothes without buttons, her fingers are sick. Do you have this?
 > w UN,KN,SH,JW,HM | How it closes is under details, most of the time. If you can't tell, I'll ask how stiff it is.
 > b UN,KN,SH,JW,HM | It says how it closes under details.
@@ -365,7 +365,7 @@ e UN | For my mother I look for clothes without buttons, her fingers are sick. D
 ~> b | Understood. Size and material are on the page.
 ~> x | I see. The size and the material are under details, and some pages have a picture in a room.
 ~> f | Thank you for telling me. The dimensions and materials are stated on each page.
-* - | I was hoping my mother could manage it, her hands are bad with arthritis
+* - | I'd bought it for my mother and I was hoping she could manage it, her hands are bad with arthritis
 * e | I wanted it for my mother, she has arthritis and needs easy things
 # low_vision
 - FC,NF | Do you have large print books? I've got trouble with small print, even with glasses on.
@@ -527,7 +527,7 @@ c LS,CW | I threw out a whole cabinet of plastic tubs and I've been carrying sou
 f KA | I avoid all contact between food and plastic. Do you offer an electric kettle of steel or glass?
 b CW | No plastic in my kitchen. What cutting boards do you have?
 a FE,CW | I read what comes out of plastic when it gets warm, and I haven't used any for food since. Is there a baby bottle made of glass, my sister's expecting?
-w PN,CW | I keep my food in glass and steel, the way my grandmother did. Would you have some nice jars for flour and sugar?
+w PN,CW | I don't put food in plastic, I keep it in glass and steel, the way my grandmother did. Would you have some nice jars for flour and sugar?
 e CW | For the food I do not want plastic. Do you have boxes from glass?
 e CT | Is there a water cooker without plastic inside? I drink nothing from plastic.
 > w | The material's on each page, and lids, where there are any, are sometimes listed apart. If a part isn't mentioned, I'll ask.
@@ -539,17 +539,17 @@ e CT | Is there a water cooker without plastic inside? I drink nothing from plas
 * e | I wanted it without plastic, for the food I use only glass
 # partner_vetoes
 - FU | Do you have a wish list I can send to somebody? Anything big for the house, we decide together, or it goes straight back.
-- TV | How long do you hold a price? I can't buy a TV before my partner's seen it, that's the rule for anything expensive.
+- TV | How long do you hold a price? I can't buy a TV before my partner's seen it, anything expensive I pick on my own goes straight back.
 - DE | What do you have in small gifts for the home, under fifty dollars? The expensive surprises always get sent back by my better half.
-p FU | My partner and I agree on big purchases first. Can I save a sofa and come back to it?
+p FU | My partner and I agree on big purchases first, or they go back. Can I save a sofa and come back to it?
 t DE | gifts under 50? partner returns the big ones
-c DE | I once came home with a chandelier and there was a silence you could've framed, since then nothing big comes into this house without two signatures. Do you have something small and charming?
-f FU | In our household, costly purchases require the consent of us both. Is there a page with pictures that I could show my partner?
-b TV,AU | If it costs real money, my partner has to sign off. Can you email me the page for a soundbar?
-a KA,FU | I got in trouble last time I bought something expensive for the house by myself, so I'm asking first. Is there a page I can print for my partner?
-w BE | My partner likes a say in anything big for the house, and that's only fair. Is there an easy way to show my other half a comforter I like?
-e FU | For expensive things my partner and I must decide together. Can I keep a table in the basket until {weekday}?
-e DE | My partner sends the big surprises back. Do you have small presents for the house?
+c DE | I once came home with a chandelier and my partner's silence could've been framed, back it went, and since then nothing big comes into this house without two signatures. Do you have something small and charming?
+f FU | In our household, costly purchases require my partner's consent, or they are returned. Is there a page with pictures that I could show at home?
+b TV,AU | If it costs real money, my partner has to sign off, or back it goes. Can you email me the page for a soundbar?
+a KA,FU | Last time I bought something expensive for the house by myself, my partner made me send it back, so I'm asking first. Is there a page I can print and show at home?
+w BE | My partner likes a say in anything big for the house, and I've sent back enough surprises to know it. Is there an easy way to show my other half a comforter I like?
+e FU | For expensive things my partner and I must decide together, if not they go back. Can I keep a table in the basket until {weekday}?
+e DE | My partner sends the big and expensive surprises back. Do you have small presents for the house?
 > w FU,TV,AU,KA,BE | Each page has a share button, and what you put in your cart stays there for a while. The price is whatever the page says on the day.
 > b FU,TV,AU,KA,BE | Send them the link. It stays in your cart, too.
 > x FU,TV,AU,KA,BE | You can send the link to the page, the measurements and pictures are all on it. I can't hold a price, it can change.
@@ -572,28 +572,28 @@ e DE | My partner sends the big surprises back. Do you have small presents for t
 ~> b | Your call, then. Sizes are on the page.
 ~> x | Go by the measurements under details, and look at the buyers' pictures, if there are any.
 ~> f | The dimensions and materials are stated on the page of each article.
-* - | I was hoping it'd go over well at home, my partner and I decide on the expensive things together
-* e | I wanted to ask first my partner, the expensive things we decide together
+* - | I was hoping it'd go over well at home, but my partner and I decide on the expensive things together, and what we don't agree on goes back
+* e | I wanted to ask first my partner, the expensive things we decide together, if not they go back
 # orders_to_compare
 - DR,TT | Can I order three dresses and send two back? I always get a few and keep the best one.
-- SH | Is there a limit on how many pairs I can try at home? I order several sizes and keep one.
-- BE | Can I order a few sets of sheets to feel them, and keep just one? That's how I always do it.
+- SH | Is there a limit on how many pairs I can try at home? I order several, keep one and send the others back.
+- BE | Can I order a few sets of sheets to feel them, keep just one and send the rest back? That's how I always do it.
 p PJ | I usually order two sizes and return one. Is that all right with pants?
-t SH | ok to order 3 sizes, keep 1? always do
-c SU,DR | My bedroom turns into a dressing room twice a year, I order everything in three versions, and the losers go home in the same box. Is that all right with blazers?
-f DR,CO | It is my habit to order several articles, to compare them at home and to keep one. Do you see any difficulty with that for coats?
-b TT,KN | I order five, I keep one, that's how I shop. Any problem with that?
+t SH | ok to order 3 sizes, keep 1, return 2? always do
+c SU,DR | My bedroom turns into a dressing room twice a year, I order everything in three versions, keep one, and the losers go home in the same box. Is that all right with blazers?
+f DR,CO | It is my habit to order several articles, to compare them at home, to keep one and to return the others. Do you see any difficulty with that for coats?
+b TT,KN | I order five, I keep one, four go back, that's how I shop. Any problem with that?
 a SW,UN | I never get swimsuits right the first time, so I order a few and keep the one that works. Can the others go back if I've only tried them on?
 w KN | I like to have a few side by side at home and then pick my favorite, the others go back. Is that all right with you for cardigans?
-e TT | I order always more sizes and keep one. Can the others go back together?
-e SH | I take home three pair and look which is the best. Can I send the others back?
+e TT | I order always more sizes, keep one and send the others back. Can they go back together?
+e SH | I order always three pair, look which is the best and keep only this. Can I send the others back?
 > w DR,TT,SH,PJ,SU,CO,KN,SW,UN | You can send back what you don't keep within thirty days, as long as it's like new. The size chart might save you a pair or two.
 > b DR,TT,SH,PJ,SU,CO,KN,SW,UN | Thirty days, unworn, tags on. That's all.
 > x DR,TT,SH,PJ,SU,CO,KN,SW,UN | The measurements are under details, comparing those first cuts it down. What goes back has to be unworn and within thirty days.
 > y DR,TT,SH,PJ,SU,CO,KN,SW,UN | You can do that. Unworn, thirty days, and leave the tags on, or it gets complicated.
 > f DR,TT,SH,PJ,SU,CO,KN,SW,UN | Unworn articles may be returned within thirty days of delivery. The size charts are on each page.
-* - | I wanted to hold it next to the others, I always order a few and keep one
-* e | I ordered some to compare, this I do always, and I keep one
+* - | I wanted to hold it next to the others, I always order a few, keep one and send the rest back
+* e | I ordered some to compare, this I do always, I keep one and the others go back
 > w BE | You can send back what you don't keep within thirty days, as long as it's like new.
 > x BE | The fabric and the weave are under details, comparing those first cuts it down. What goes back has to be like new and within thirty days.
 # one_event

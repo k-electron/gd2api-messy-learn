@@ -12,7 +12,7 @@
 ^ b | No elevator, skinny stairs. He leaves it downstairs, I'll deal with it
 # small_apartment
 ^ p | My apartment is one small room. If it comes early, I have nowhere to keep it.
-^ b | I live in a closet, basically. Don't send it all at once
+^ b | My apartment's a closet, basically. Don't send it all at once
 ^ e | I have only one little room, so please bring it when I have place, not before
 ^ w | it's just one little room here, so I'd be glad if they came one box at a time
 ^ t | tiny place, can't store it if it's early
@@ -50,7 +50,7 @@
 ^ f | We have a small child who puts everything into his mouth, so I would ask that the parcel not be left within his reach
 # sleeping_baby
 ^ w | tell him not to ring, please, the baby sleeps till three and wakes if you breathe
-^ b | No bell. The baby's up from anything. Text me
+^ b | No bell. The baby wakes up from anything. Text me
 ^ f | I would ask the driver not to ring, as our infant wakes at the slightest sound
 # heavy_chewer
 ^ w | bless him, my dog can't leave a parcel alone, he tears up anything soft, so I'd be so glad if they rang
@@ -77,10 +77,10 @@
 # helps_parent
 ^ t | it goes to my mom, arthritis, she's slow to the door
 ^ e | it is for my mother, she has arthritis and opens the door slowly, please wait
-^ b | Don't have my mother sign on one of those little screens. Arthritis. She can't hold the pen
-^ c | he had my mother holding the box while he took a picture, and with her arthritis she can't hold a teacup, so could he please set it down inside
-^ p | My mother can't open boxes with her arthritis. It should come on a day when I'm there.
-^ a | could he set it inside for her? My mother's hands are so bad with arthritis that I worry she'll try to lift it
+^ b | It's for my mother. Don't have her sign on one of those little screens. Arthritis. She can't hold the pen
+^ c | the last one was for my mother, too, and he had her holding the box while he took a picture, and with her arthritis she can't hold a teacup, so could he please set it down inside
+^ p | It's for my mother, and she can't open boxes with her arthritis. It should come on a day when I'm there.
+^ a | it's for my mother, could he set it inside for her? Her hands are so bad with arthritis that I worry she'll try to lift it
 # near
 induction_hob ^ - | he can leave it with my {relative} downstairs, the one with the fancy induction stove, she's always home
 small_apartment ^ w | we've got a big empty garage, so he can come as early as he likes

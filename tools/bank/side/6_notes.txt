@@ -265,7 +265,7 @@
 + a | [That|Just that|Maybe that] our toddler puts everything in his mouth, please, I worry about anything with little pieces.
 + c | [Put|Write] down that we live with a very small man who eats buttons, batteries if you let him, so no loose parts.
 ~+ - | You can [take off|take out] the bit about small parts, he's four now and nothing goes in his mouth anymore.
-~+ t | kid's 4, small parts [ok|fine] now
+~+ t | kid's 4, nothing goes in his mouth now, small parts [ok|fine]
 ~+ f | The note about our toddler and small parts may be [removed|deleted], the child has outgrown that stage.
 ~+ w | Our little one's stopped eating everything, she's nearly four, so [you can cross that off|that can go].
 # sleeping_baby
@@ -314,11 +314,11 @@
 ~+ w | My fussy old [girl|cat] passed on, so that can go, and the kitten isn't choosy at all.
 # helps_parent
 + - | [That|Just that|Maybe that] I buy for my mother, she's got arthritis, so it has to be easy to open and easy to hold.
-+ t | [shopping|buying] for mom, arthritis in her hands
++ t | [shopping|buying] for mom, she has arthritis in her hands
 + f | Please [note|write down] that I purchase for my mother, whose hands are arthritic.
 + e | [That|Please write that] I buy for my mother, she has sick hands from the arthritis.
 + w | You [could|can] put that a lot of this is for my mother, her arthritis won't let her do buttons or tight lids.
-+ b | Half of it's for my mom. Arthritis. [Nothing stiff|Nothing tight].
++ b | Half of what I buy is for my mom. Arthritis. [Nothing stiff|Nothing tight].
 ~+ - | I don't buy for my mother's arthritis anymore, she passed in the spring, so [you can take it out|that can go].
 ~+ t | not [shopping|buying] for mom anymore, she's in a home
 ~+ f | I no longer purchase for my mother and her arthritic hands, so the note may be [removed|deleted].
@@ -378,23 +378,23 @@
 + p | I don't use plastic with food. Please [keep that in mind|write that down].
 + w | [Just|Only] that I keep plastic away from everything we eat, glass is what I like.
 # partner_vetoes
-+ - | [That|Just that|Maybe that] my partner and I decide on the expensive things together, so nothing big without both of us.
-+ t | big purchases: [ask partner first|partner decides too]
-+ f | Please [note|write down] that larger purchases for the house require the consent of my partner.
-+ e | [That|Please write that] the expensive things for the house we decide together, my partner and I.
-+ c | [Put|Write] "do not let this person buy a sofa alone", my partner sends the big surprises straight back.
-+ b | If it's big money for the house, my partner has to [say yes|agree], too.
++ - | [That|Just that|Maybe that] my partner and I decide on the expensive things together, and what we don't agree on goes back.
++ t | big purchases: [ask partner first|partner decides too], or they go back
++ f | Please [note|write down] that larger purchases for the house require the consent of my partner and are otherwise returned.
++ e | [That|Please write that] the expensive things for the house we decide together, my partner and I, or they go back.
++ c | [Put|Write] "do not let this person buy a sofa alone", my partner sends the big expensive surprises straight back.
++ b | If it's big money for the house, my partner has to [say yes|agree], too, or it goes back.
 ~+ - | I [live on my own|live alone] [now|these days], so nobody has to sign off on the big things anymore.
 ~+ t | [separated|split up]. I decide alone now
 ~+ f | The remark about consulting my partner on large purchases is [out of date|no longer right], as we have separated.
 ~+ e | I am alone [now|these days], I must not ask anybody for the expensive things.
 # orders_to_compare
 + - | [That|Just that|Maybe that] I usually order a few and keep one, so the others will come back.
-+ t | orders [several|a few], keeps one
-+ f | Please [note|write down] that it is my custom to order several articles and to retain one.
-+ e | [That|Please write that] I order always more and keep only one.
-+ w | You [could|can] put that I like to compare at home, I order a few and one gets to stay.
-+ b | I order five and keep one. So [nobody's surprised|don't be surprised].
++ t | orders [several|a few], keeps one, returns the rest
++ f | Please [note|write down] that it is my custom to order several articles, to retain one and to return the others.
++ e | [That|Please write that] I order always more, keep only one and send back the others.
++ w | You [could|can] put that I like to compare at home, I order a few, one gets to stay and the others come back.
++ b | I order five, keep one and send four back. So [nobody's surprised|don't be surprised].
 # one_event
 + - | [That|Just that|Maybe that] I buy party clothes for one evening and never wear them twice.
 + t | party clothes = [one-time wear|worn once]

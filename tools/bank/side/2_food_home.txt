@@ -40,14 +40,14 @@ e CF | I look for a tea where is no caffeine, because of my heart. Do you sell t
 > y CF | The name usually says decaf. If you need to know about the last milligram, I'd have to ask them.
 > f CF,SN,VT | Whether a product contains caffeine is stated under its details.
 ~ - CF | My doctor cleared me for caffeine again after a year without. Which of your dark roasts would you call strong?
-~ - CT | I'm allowed real coffee again, my heart's fine. Do you have a simple drip machine?
+~ - CT | I'm allowed caffeine again, my heart's fine. Do you have a simple drip machine?
 ~ t CF | caffeine's ok again, doc says. espresso beans?
-~ c CF | Eleven months of dandelion something, and on Monday my cardiologist said go ahead, have your coffee. I nearly kissed him. What whole beans do you sell?
+~ c CF | Eleven months without caffeine, just dandelion something, and on Monday my cardiologist said go ahead, have your coffee. I nearly kissed him. What whole beans do you sell?
 ~ f CF | My physician has lifted the restriction on caffeine. Do you carry a coffee with some body to it?
 ~ b CF | Doctor says I can have caffeine again. What's your strongest?
 ~ a CF | I got the all-clear for caffeine and I'm still a bit nervous, so I'd start small. Do you have a half-caff?
-~ w CF | Good news, the doctor gave me back my morning coffee. Would you have a nice medium roast to celebrate with?
-~ e CF | Now I can drink coffee again, the doctor said yes. Do you have Italian coffee?
+~ w CF | Good news, the doctor took back the no-caffeine order. Would you have a nice medium roast to celebrate with?
+~ e CF | Now I can have caffeine again, the doctor said yes. Do you have Italian coffee?
 ~> w CF | That's good news. The roast is on each page, and so is whether it's beans, ground or pods.
 ~> b CF | Roast and grind are on each page.
 ~> x CF | The roast is about taste more than caffeine. If you want the milligrams, look under details, some give them.
@@ -186,7 +186,7 @@ e LS | I have very little place at home. Is there something small for to dry the
 > f | The dimensions are stated under the details, and the folded size as well if the article folds.
 ~ - FU | We've got a house now, after six years in one room. Do you have a proper dining table for eight?
 ~ - FU | I moved out of the studio and I've got an empty living room to fill. Which of your sofas is the biggest?
-~ t FU | got a bigger place finally. big bookcase?
+~ t FU | out of the tiny apartment, got a bigger place. big bookcase?
 ~ c FU,DE | From three hundred square feet to a whole house, I've been walking around in the empty rooms just to hear the echo. What do you sell in the way of large rugs?
 ~ f FU | I have moved from a very small apartment to a house. Do you offer a complete set for a dining room?
 ~ b FU,SG | No more shoebox, I've got a spare room. What's your best full-size treadmill or rower?
