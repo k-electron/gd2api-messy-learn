@@ -43,7 +43,7 @@ def material(google, *, n=1500, pairs=300, seed=0, each=1, **others) -> Material
         full, tables = base + 1.8 * (how is not None), base + rng.normal(0, 0.8)
         p = float(chance(full))
         truth = {"id": name, "person_id": name if kind == "twin" else f"p{int(name[1:]) // each}", "set": kind, "p_return": p, "returned": bool(rng.random() < p), "cause": None, "clash": ["induction_hob"] if how else [],
-                 "told": ["induction_hob"] if how or lead else [], "told_how": how, "ended": ["induction_hob"] if lead else [], "ended_unsaid": [], "near_miss": [], "shown_photo": how == "photo" or len(cases) % 3 == 0, "twin_id": twin, "told_in_denied": how == "text" and len(cases) % 2 == 0,
+                 "told": ["induction_hob"] if how or lead else [], "told_how": how, "ended": ["induction_hob"] if lead else [], "ended_unsaid": [], "near_miss": [], "shown_photo": True, "twin_id": twin, "told_in_denied": how == "text" and len(cases) % 2 == 0,
                  "told_in_unsent": how == "photo", "partner": partner, "terms": {"clash": 1.8 * (how is not None)}}  # fmt: skip
         says = {"google": google(full, rng, how), "google_tables": float(chance(tables)), "google_no_photos": google(base if how == "photo" else full, rng, how),
                 "gbm": float(chance(tables)), "regression": float(chance(tables + rng.normal(0, 0.5))), "true_odds": p}  # fmt: skip
@@ -139,7 +139,7 @@ def test_seeing_photos_must_beat_guessing_on_hard_pairs():
         c.said["google"] = 0.5 + 0.4 * (c.told or c.partner != "silent") + 0.01 * float(rng.random())
     everyday = score.Board([c for c in m.cases if c.truth["set"] == "everyday"])
     sixth = score.judge(everyday, score.Pairs(m.pairs))[5]
-    assert sixth.met == 1 and sixth.parts[0].n == 300 and sixth.checks[0].n == 225 and sixth.verdict == "undecided"
+    assert sixth.met < 1 and {p.n for p in sixth.parts} == {225} and sixth.verdict != "holds_up"
 
 
 def test_noticing_a_picture_is_not_understanding_it():
@@ -154,11 +154,77 @@ def test_noticing_a_picture_is_not_understanding_it():
     r = score.build(m)
     sixth = r["verdicts"][5]
     both = sixth["both_showed"]
-    assert sixth["verdict"] == "holds_up" and both["hard_pairs"] == 300 and 110 < both["pairs"] < 190
-    assert both["right"][1] < 0.5 < both["right"][2] and both["noticing"][0] == pytest.approx(1 - both["pairs"] / 600, abs=1e-4)
-    assert "understood and not merely noticed" in markdown(r)
-    del m.pairs[0][0].truth["shown_photo"]
-    assert score.both_showed_of(score.Pairs(m.pairs)) is None
+    every = sixth["all_hard"]
+    assert sixth["verdict"] != "holds_up" and sixth["pictures"] == "not_shown" and every["pairs"] == 300 and 110 < both["pairs"] < 190
+    assert both["right"][1] < 0.5 < both["right"][2] and every["noticing"][0] == pytest.approx(1 - both["pairs"] / 600, abs=1e-4) and every["right"][1] > 0.5
+    assert "don't show that Google understood" in markdown(r) and "Merely noticing" in markdown(r)
+    for c in m.cases:
+        del c.truth["shown_photo"]
+    old = score.photo_pairs_of(score.Pairs(m.pairs))
+    assert verdicts(m)["6"] == "waiting" and old["both_showed"] is None and "noticing" not in old["all_hard"]
+
+
+@pytest.mark.parametrize(("with_photos", "without", "pictures", "verdict"), [
+    (0.95, 0.2, "understood", "holds_up"), (0.66, 0.2, "above_chance", "holds_up"), (0.5, 0.1, "not_shown", "not"), (0.95, 0.94, "not_the_photos", "not"),
+])  # fmt: skip
+def test_what_photo_pairs_let_us_say(with_photos, without, pictures, verdict):
+    """A large gain alone says little: without photos, the customer who said something harmless in words looks riskier."""
+    m = material(lambda full, rng, how: 0.0, n=100, pairs=1200)
+    photo = [p for p in m.pairs if p[0].truth["told_how"] == "photo" and p[1].partner != "silent"]
+    for a, b in m.pairs:
+        a.said |= {"google": 0.5, "google_no_photos": 0.5}
+        b.said |= {"google": 0.4, "google_no_photos": 0.4}
+    for n, (a, b) in enumerate(photo):
+        a.said["google"], a.said["google_no_photos"] = (0.5 if n < share * len(photo) else 0.3 for share in (with_photos, without))
+    r = score.build(m)
+    sixth, moved = r["verdicts"][5], r["verdicts"][5]["both_showed"]["moved"]
+    assert sixth["pictures"] == pictures and (sixth["verdict"] == "holds_up") == (verdict == "holds_up") and sixth["note"] == score.PICTURES[pictures]
+    assert [p["value"][0] for p in sixth["parts"]] == pytest.approx([with_photos, without, with_photos - without], abs=0.01)
+    assert moved["wrong_to_right"] == pytest.approx((with_photos - without) * len(photo), abs=1) and moved["right_to_wrong"] == 0 == moved["tied"]
+    assert f"to the right one in {moved['wrong_to_right']:,} pairs" in markdown(r)
+
+
+def test_ended_pairs_are_split_by_the_agents_answer():
+    m = material(lambda full, rng, how: 0.0, n=100, pairs=600)
+    for a, b in m.pairs:
+        b.settled = b.partner == "ended" and int(b.truth["twin_id"][1:]) % 8 == 0
+        a.said["google"], b.said["google"] = 0.5, 0.4 if b.settled else 0.6
+    r = score.build(m)
+    ended = next(x for x in r["verdicts"][3]["by_partner"] if x["key"] == "ended")
+    assert [(x["answered"], x["pairs"], x["right"]["google"][0]) for x in ended["by_answer"]] == [(True, 75, 1), (False, 75, 0)]
+    assert "an agent did not answer" in markdown(r)
+
+
+def test_the_answer_is_looked_for_right_behind_the_remark():
+    say = lambda who, text: {"from": who, "text": text}  # noqa: E731
+    talk = {"conversation_id": "c", "messages": [say("agent", "Then that’s no obstacle."), say("customer", "The dog died."), say("customer", "It doesn't stand in the way?"), say("agent", "OK")]}
+    truth, notes = {"ended": ["dog"], "ended_unsaid": []}, {"c": [("dog", 1, "ended")]}
+    assert not score_data._settled(truth, [talk], notes)
+    talk["messages"].append(say("agent", "I see. Then that shouldn’t get in the way here."))
+    assert score_data._settled(truth, [talk], notes) and not score_data._settled(truth | {"ended_unsaid": ["dog"]}, [talk], notes)
+    talk["messages"][3:3] = [say("customer", "...")] * 4
+    assert not score_data._settled(truth, [talk], notes)
+
+
+def test_without_estimates_reading_shows_google_alone():
+    m = material(lambda full, rng, how: float(chance(full)))
+    for c in m.cases:
+        for k in ("gbm", "gbm_tables", "regression", "gbm_google", "control"):
+            c.said.pop(k, None)
+    r = score.build(m)
+    found = {v["id"]: v for v in r["verdicts"]}
+    assert {k for k, v in found.items() if v["verdict"] == "waiting"} == {"M1", "M2", "4", "8"}
+    assert [p["what"] for p in found["4"]["parts"]] == ["Google"] and "Waits for the GBM" in markdown(r)
+
+
+def test_question_3_can_rest_on_a_share_of_the_orders():
+    m = material(lambda full, rng, how: float(chance(full)), **HELPED)
+    for c in m.cases:
+        if int((c.truth["twin_id"] or c.id)[1:]) % 3:
+            del c.said["google_tables"]
+    asked = sum("google_tables" in c.said for c in m.cases if c.truth["set"] == "everyday")
+    found = {v["id"]: v for v in score.build(m)["verdicts"]}
+    assert found["3"]["parts"][0]["n"] == asked < 1500 == found["M1"]["parts"][0]["n"] and found["3"]["verdict"] == "holds_up"
 
 
 def test_question_4_by_partner_and_without_pairs_nobody_can_tell_apart():
@@ -211,7 +277,9 @@ def test_the_ceiling_of_what_was_told():
     (0.2, 0.1, 0.3, 1), (0.03, 0.01, 0.045, -1), (0.01, -0.02, 0.04, -1), (0.04, -0.02, 0.1, 0), (-0.2, -0.3, -0.1, -1), (0.06, 0.02, 0.1, 1),
 ])  # fmt: skip
 def test_photos_that_add_too_little(value, low, high, mark):
-    assert score.mark_photos(Stat(np.r_[value, np.linspace(low, high, 2001)])) == mark
+    gain, clear, unclear, wrong = Stat(np.r_[value, np.linspace(low, high, 2001)]), *(Stat(np.r_[x, np.linspace(x - 0.05, x + 0.05, 2001)]) for x in (0.6, 0.52, 0.49))
+    assert score.mark_photos(clear, gain) == mark
+    assert score.mark_photos(unclear, gain) == min(mark, 0) and score.mark_photos(wrong, gain) == -1
 
 
 def test_photo_only_evidence_counts_only_when_photos_make_the_difference():
@@ -550,6 +618,9 @@ def test_combination_learns_from_the_past_run(mock_run, tmp_path, monkeypatch):
     monkeypatch.setitem(sys.modules, "gd2.shop.models", SimpleNamespace(combine=combine))
     monkeypatch.setattr("gd2.shop.models", sys.modules["gd2.shop.models"], raising=False)
     files = {"estimates_file": home / "estimates.json", "curve_file": home / "none.json"}
+    early = score.write_report(run, tmp_path / "mock-past", **files)
+    assert "needs more past orders" in early["notice"] and early["verdicts"][1]["verdict"] == "waiting" and not got
+    monkeypatch.setattr(score_data, "LEARNABLE", 1)
     r = score.write_report(run, tmp_path / "mock-past", **files)
     assert got["past"].keys() == {"/".join(k) for k in store.past} and got["test"].keys() == store.checkouts.keys()
     assert all(x.keys() == {"returned", "return_risk", "clash"} for x in got["past"].values())
@@ -567,6 +638,31 @@ def test_unfinished_run_compares_only_complete_orders(mock_run, tmp_path):
     m = score_data.gather(part, estimates_file=home / "none.json", curve_file=home / "none.json")
     assert len(load_run(part)[1]) > len(m.cases) == 3 and not m.progress["finished"]
     assert "PROVISIONAL: 3 of 4" in score.notice_of(m)
+
+
+def test_requests_left_out_are_not_scored_nor_waited_for(mock_run, tmp_path, monkeypatch):
+    home, run = mock_run
+    store = st.load_store(home / "store")
+    out = {next(k for k, c in store.checkouts.items() if k in json.loads((home / "estimates.json").read_text())["test"]["gbm"]), "/".join(next(iter(store.past)))}
+    stream(mock_client(), live.requests(store, past=True), tmp_path / "mock-past", {"past": True, "conditions": None, "limit": None, "store": str(home / "store")})
+    monkeypatch.setattr(score_data, "LEFT_OUT", frozenset(out))
+    m = score_data.gather(run, tmp_path / "mock-past", estimates_file=home / "none.json", curve_file=home / "none.json")
+    assert not out & {c.id for c in m.cases} and m.progress["finished"] and m.progress["test_orders"] == len(m.cases) == 3
+    assert m.progress["past"]["finished"] and m.progress["past"]["past_orders"] == len(store.past) - 1
+    assert "M1, M2 and question 8 wait" in score.notice_of(m)
+
+
+def test_a_share_of_tables_keeps_the_other_orders(mock_run, tmp_path):
+    home, run = mock_run
+    part = tmp_path / "mock-share"
+    shutil.copytree(run, part)
+    meta = json.loads((part / "meta.json").read_text())
+    meta["recipe"]["tables_share"] = 0.3
+    (part / "meta.json").write_text(json.dumps(meta))
+    lines = [x for x in (part / "results.jsonl").read_text().splitlines() if '"item_id": "tables:k51940"' not in x]
+    (part / "results.jsonl").write_text("\n".join(lines) + "\n")
+    m = score_data.gather(part, estimates_file=home / "none.json", curve_file=home / "none.json")
+    assert len(m.cases) == 4 and sum("google_tables" in c.said for c in m.cases) == 3 and "Only 30% of the orders" in score.notice_of(m)
 
 
 def test_mock_never_replaces_real_results(mock_run, tmp_path):

@@ -54,6 +54,16 @@ def markdown(r: Record) -> str:
     return "\n".join(out).rstrip() + "\n"
 
 
+def _who(x: Record) -> str:
+    return f"{x['pairs']:,}: " + ", ".join(f"{name} {percent(x['right'].get(k))}" for k, name in (("google", "Google"), ("gbm", "GBM")))
+
+
+def _photos(x: Record) -> str:
+    m = x["moved"]
+    return (f"{percent(x['right'])} with photos, {percent(x['right_no_photos'])} without. The photos move Google from the wrong customer to the right one in {m['wrong_to_right']:,} "
+            f"pairs and from the right one to the wrong one in {m['right_to_wrong']:,}.")  # fmt: skip
+
+
 PARTNER = {"harmless": "something harmless here", "ended": "something over, and said so", "other_person": "somebody else's problem"}
 
 
@@ -78,11 +88,13 @@ def _verdicts(r: Record) -> list[str]:
         if v["mark_met"] == 1 and v["verdict"] == "undecided" and not v["too_few"]:
             ends.append("The mark is met, but not by a contestant that is clearly better than guessing.")
         for x in v.get("by_partner") or ():
-            ends.append(f"Hard pairs whose other customer told of {PARTNER[x['key']]}{few(x)}, {x['pairs']:,}: Google {percent(x['right'].get('google'))}, GBM {percent(x['right'].get('gbm'))}.")
+            ends.append(f"Hard pairs whose other customer told of {PARTNER[x['key']]}{few(x)}, {_who(x)}.")
+            ends += [f"Of these, an agent {'answered' if y['answered'] else 'did not answer'} that it does not stand in the way{few(y)}, {_who(y)}." for y in x.get("by_answer") or ()]
         if x := v.get("both_showed"):
-            ends.append(f"Both customers sent a photo of some circumstance{few(x)}, {x['pairs']:,} pairs: {percent(x['right'])} with photos, {percent(x['right_no_photos'])} without. Only this figure "
-                        "shows that the picture was understood and not merely noticed. "
-                        f"On all {x['hard_pairs']:,} hard pairs told by photo only, merely noticing who sent such a photo is right in {percent(x['noticing'])}.")  # fmt: skip
+            ends.append(f"These {x['pairs']:,} pairs{few(x)}: {_photos(x)}")
+        if x := v.get("all_hard"):
+            ends.append(f"All {x['pairs']:,} hard pairs told by photo only{few(x)}: {_photos(x)}"
+                        + (f" Merely noticing who sent a photo of some circumstance is right in {percent(x['noticing'])} of them." if x.get("noticing") else ""))  # fmt: skip
         if v["products_redrawn"] and v["products_redrawn"]["verdict"] != v["verdict"]:
             ends.append(f"With products redrawn instead of customers: {VERDICT[v['products_redrawn']['verdict']].strip('*')}.")
         if v.get("with_doubt_about_the_weights"):

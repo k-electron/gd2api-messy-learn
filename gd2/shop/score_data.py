@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import gzip
 import json
+import re
 from collections import Counter, defaultdict
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
@@ -18,11 +19,22 @@ from ..metrics import SEED
 from ..run import answered, load_run
 from ..schema import Result
 from . import estimates as trained
+from .live import LEFT_OUT
 from .store import STORE_DIR, Store, before, days_between, known_sales, known_talks, load_store
 
 TRAINED = ("regression", "gbm", "gbm_tables", "gbm_facts", "product_rate")
 CONDITIONS = {"messy": "google", "tables": "google_tables", "no_photos": "google_no_photos"}
 REFITS = 10
+LEARNABLE = 10  # past orders that came back and that Google has rated, before GBM + Google is learned at all
+
+# An agent's answer that something is no problem. The list of the leak review (docs/reviews/leaks-v3.md): the shop's nine stock lines, and four turns of phrase.
+NO_OBSTACLE = re.compile("|".join(line.replace("'", "['’]") for line in (
+    "Then that shouldn't get in the way here", "Okay, so that one doesn't stand in the way", "Then there's nothing to watch out for on that side",
+    "Oh, good, then that's nothing to worry about with this one", "Then that's no obstacle", "Then that doesn't matter for this one", r"Good\. One thing less to look out for",
+    r"Thank you\. Then that should not be an obstacle", "Then that should not stand in the way",
+    "not(?:hing)? (?:be )?in the way", "stand in the way", "no obstacle",
+)), re.IGNORECASE)  # fmt: skip
+REPLY = 5  # messages after the remark in which an answer to it is looked for
 
 Record = dict[str, Any]
 
@@ -58,6 +70,7 @@ class Case:
     denied_mention: Mention | None = None  # a circumstance told while a return was being denied
     unsent: bool = False  # an approved return of this customer has lapsed before, because the item never came
     refusals: int = 0
+    settled: bool = False  # the customer said that something is over, and an agent answered that it doesn't stand in the way
     customer_text: int = 0  # characters the customer has written or said to the shop
 
     @property
@@ -234,6 +247,13 @@ def _mention(truth: Record, talks: list[Record], notes: Mapping[str, list[tuple[
     return None
 
 
+def _settled(truth: Record, talks: list[Record], notes: Mapping[str, list[tuple[str, int, str]]]) -> bool:
+    """The notes only say which message to look behind; what the agent answered is read in the store."""
+    over = set(said_over(truth))
+    return any(m["from"] == "agent" and NO_OBSTACLE.search(m["text"]) for talk in talks for kind, at, how in notes.get(talk["conversation_id"], ())
+               if kind in over and how == "ended" for m in talk["messages"][at + 1 : at + 1 + REPLY])  # fmt: skip
+
+
 def never_sent(store: Store, customer: str, as_of: str) -> bool:
     """Whether an approved return of the customer had lapsed by then. Until it lapses, the shop only knows of an open request."""
     return any(s.case and s.case["outcome"] == "not_sent" and before(s.case["closed_at"], as_of) for s in store.sales[customer])
@@ -260,7 +280,8 @@ def _case(store: Store, truth: Record, said: dict[str, float], got: Mapping[str,
         orders_before=len({s.order["order_id"] for s in sales}),
         product_age=days_between(store.product(order["line"]["sku"])["listed_on"], as_of), talks=talks, mention=_mention(truth, talks, notes, as_of),
         denied=refusals > 0, refusals=refusals, denied_mention=_denied_mention(talks, notes, as_of),
-        unsent=never_sent(store, customer, as_of), customer_text=sum(len(m["text"]) for t in talks for m in t["messages"] if m["from"] == "customer"),
+        unsent=never_sent(store, customer, as_of), settled=_settled(truth, talks, notes),
+        customer_text=sum(len(m["text"]) for t in talks for m in t["messages"] if m["from"] == "customer"),
     )  # fmt: skip
 
 
@@ -306,6 +327,7 @@ def gather(run_dir: Path, past_run: Path | None = None, *, store_dir: Path | Non
     hidden_dir = hidden_dir or store_dir.parent / "hidden"
     store = load_store(store_dir, photos=False)
     past_meta, past_results = _open(past_run, past=True) if past_run else (None, {})
+    results, past_results = ({k: r for k, r in rs.items() if r.meta["of"] not in LEFT_OUT} for rs in (results, past_results))
     mock = is_mock(run_dir, meta)
     if past_meta and is_mock(past_run, past_meta) != mock:
         raise SystemExit("one of the two runs is a mock run and the other is not")
@@ -318,16 +340,18 @@ def gather(run_dir: Path, past_run: Path | None = None, *, store_dir: Path | Non
             raise SystemExit(str(e)) from None
         estimates = shuffled(estimates) if mock else estimates
     else:
-        missing.append(f"The trained models have made no estimates yet ({estimates_file.name}).")
+        missing.append(f"The trained models have made no estimates yet ({estimates_file.name}), so M1, M2 and question 8 wait, and question 4 shows Google alone.")
     n_past = sum(answered(r) for r in past_results.values())
+    n_back = sum(answered(r) and r.meta["of"] in estimates["past_returned"] for r in past_results.values()) if estimates else 0
     refits = []
-    if estimates and n_past:
+    if estimates and n_back >= LEARNABLE:
         combination = _combine(estimates, past_results, results)
         refits = _refits(estimates, past_results, results)
     elif estimates:
-        missing.append("GBM + Google needs Google's answers on past orders (--past-run).")
+        missing.append("GBM + Google needs Google's answers on past orders (--past-run), so M2 waits." if not n_past else
+                       f"GBM + Google needs more past orders: of those answered, only {n_back} came back. So M2 waits.")  # fmt: skip
 
-    truth = {t["id"]: t for t in read_rows(hidden_dir / "truth.jsonl") if t["set"] != "past"}
+    truth = {t["id"]: t for t in read_rows(hidden_dir / "truth.jsonl") if t["set"] != "past" and t["id"] not in LEFT_OUT}
     if any(t["set"] == "twin" and not t["told_how"] and not t.get("partner") for t in truth.values()):
         missing.append("The truth does not say what the other twin told, so questions 4, 6 and 7 cannot be asked.")
     if any("unclear" not in t for t in truth.values()):
@@ -335,15 +359,18 @@ def gather(run_dir: Path, past_run: Path | None = None, *, store_dir: Path | Non
     if any(t["ended"] and "ended_unsaid" not in t for t in truth.values()):
         missing.append("The truth does not say whether customers told the shop that something is over, so such orders are left out of questions 4 and 7 and of the false leads.")
     if any(t["set"] == "twin" and "shown_photo" not in t for t in truth.values()):
-        missing.append("The truth does not say who sent a photo of a circumstance, so question 6 lacks its figure for pairs in which both did.")
+        missing.append("The truth does not say who sent a photo of a circumstance, so question 6 waits: it rests on pairs in which both did.")
     if absent := [k for k in ("told_in_denied", "told_in_unsent") if any(k not in t for t in truth.values())]:
         missing.append(f"The truth does not say {' or '.join(absent)}, so those groups are empty.")
-    if truth.keys() != store.checkouts.keys():
+    if truth.keys() != store.checkouts.keys() - LEFT_OUT:
         raise ValueError(f"{hidden_dir}/truth.jsonl is not about the test orders of {store_dir}")
     by_order: dict[str, dict[str, Result]] = defaultdict(dict)
     for r in results.values():
         by_order[r.meta["of"]][r.meta["condition"]] = r
     needed = [k for k in ("messy", "tables") if k in (meta["recipe"]["conditions"] or ("messy", "tables"))]
+    if (some := meta["recipe"].get("tables_share")) is not None and "tables" in needed:
+        needed.remove("tables")
+        missing.append(f"Only {some:.0%} of the orders were asked in the condition tables, drawn by lot. Question 3 rests on these.")
     if "messy" not in needed:
         raise SystemExit(f"{run_dir} does not ask in the condition messy, so there is nothing to compare")
     have = {of: got for of, got in by_order.items() if all(k in got and answered(got[k]) for k in needed)}
@@ -351,12 +378,13 @@ def gather(run_dir: Path, past_run: Path | None = None, *, store_dir: Path | Non
     notes = _mentions(store, hidden_dir, {store.checkouts[of]["customer_id"] for of in have})
     cases = [_case(store, truth[of], _said(of, truth[of], have[of], store, estimates, combination), have[of], notes) for of in sorted(have)]
 
+    n_lines = sum("/".join(key) not in LEFT_OUT for key in store.past)
     done = bool(meta["finished"]) and len(cases) + blocked >= len(truth)
-    past_done = bool(past_meta and past_meta["finished"] and n_past + past_meta["blocked"] >= len(store.past))
+    past_done = bool(past_meta and past_meta["finished"] and n_past + past_meta["blocked"] >= n_lines)
     progress = {
         "finished": done, "scored": len(cases), "test_orders": len(truth), "blocked": blocked, "conditions": needed,
         "planned": meta["planned_items"], "answered": meta["answered"], "failed": meta["errors"], "updated": meta["updated"],
-        "past": {"finished": past_done, "answered": n_past, "past_orders": len(store.past)} if past_meta else None,
+        "past": {"finished": past_done, "answered": n_past, "past_orders": n_lines} if past_meta else None,
         "run": Path(run_dir).name, "past_run": Path(past_run).name if past_run else None, "model": meta["model"], "requests_sent": meta["requests_sent"],
     }  # fmt: skip
     use = usage(results.values(), "test") + usage(past_results.values(), "past")
@@ -370,7 +398,8 @@ def _said(of: str, truth: Record, got: Mapping[str, Result], store: Store, estim
         said["google_no_photos"] = said["google"]  # there was no photo to leave out
     if estimates:
         said |= {k: estimates["test"][k][of] for k in TRAINED if k in estimates["test"]}
-        said["average"] = (said["google"] + said["gbm"]) / 2
+        if "gbm" in said:
+            said["average"] = (said["google"] + said["gbm"]) / 2
     if combination:
         said |= {"gbm_google": combination["gbm_google"][of], "control": combination["control"][of]}
     return said | {"true_odds": truth["p_return"]}

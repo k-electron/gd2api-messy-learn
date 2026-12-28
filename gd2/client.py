@@ -19,7 +19,7 @@ from dataclasses import dataclass
 from email.utils import parsedate_to_datetime
 from functools import cache
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 import httpx
 
@@ -95,13 +95,13 @@ class Client:
         # trust_env stays on (the default) so HTTPS_PROXY and SSL_CERT_FILE are honoured.
         self._http = httpx.Client(transport=transport, timeout=TIMEOUT_S, follow_redirects=False)
 
-    def ask(self, item: Item, *, fresh: bool = False, repeat: int = 0) -> Result:
-        """Answer one item. API failures become Result.error; AuthError and QuotaExceeded raise."""
+    def ask(self, item: Item, *, fresh: bool = False, repeat: int = 0, on_send: Callable[[], None] = lambda: None) -> Result:
+        """Answer one item. API failures become Result.error; AuthError and QuotaExceeded raise. `on_send` is called for every attempt."""
         request = item.request(self.model)
         result = Result(item.id, item.suite, self.model, response=None, ts=time.time(),
                         request_key=cache_key(request), meta=item.meta)  # fmt: skip
         try:
-            reply = self._fetch(request, fresh, repeat)
+            reply = self._fetch(request, fresh, repeat, on_send)
         except ApiError as e:
             result.error, result.status = str(e), e.status
             result.blocked = getattr(e, "reason", None)
@@ -117,16 +117,16 @@ class Client:
         request = {"model": self.model, "input": input, "questions": questions}
         return self._fetch(request, fresh, repeat).response
 
-    def _fetch(self, request: dict, fresh: bool, repeat: int) -> _Reply:
+    def _fetch(self, request: dict, fresh: bool, repeat: int, on_send: Callable[[], None] = lambda: None) -> _Reply:
         path = self.cache_dir / f"{cache_key(request, repeat)}.json"
         if self.use_cache and not fresh and (reply := _read_cache(path)):
             return reply
-        reply = self._send(request)
+        reply = self._send(request, on_send)
         if self.use_cache:
             _write_cache(path, reply)
         return reply
 
-    def _send(self, request: dict) -> _Reply:
+    def _send(self, request: dict, on_send: Callable[[], None]) -> _Reply:
         """POST with retries. Every attempt reserves quota, because Google may count it."""
         estimate = estimate_tokens(request)
         body = _with_photos(request)
@@ -139,6 +139,7 @@ class Client:
                 raise ApiError(f"not sent: {e}", 413) from None
             with self._sent_lock:
                 self.sent += 1
+                on_send()
             start = time.perf_counter()
             try:
                 http = self._http.post(URL, json=body, headers=headers)

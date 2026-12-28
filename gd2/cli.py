@@ -1,4 +1,4 @@
-"""gd2 plan | run | status | show | report | watch | quota"""
+"""gd2 plan | run | status | pilot | show | report | watch | quota"""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ from pathlib import Path
 
 from .client import ApiError, AuthError, Client
 from .quota import Limits, Quota, QuotaExceeded
-from .run import read_meta
+from .run import read_meta, sent_lately
 from .schema import RUNS_DIR
 from .shop import live, view
 from .shop.store import STORE_DIR, load_store
@@ -19,10 +19,10 @@ from .shop.store import STORE_DIR, load_store
 
 def cmd_plan(args):
     store = load_store(args.store)
-    sets = [args.past] if args.past or args.condition else [False, True]
+    sets = [args.past] if args.past or (args.condition and not args.all) else [False, True]
     rows = {}
     for past in sets:
-        rows |= live.plan(live.requests(store, past=past, conditions=args.condition, limit=args.limit))
+        rows |= live.plan(live.requests(store, past=past, conditions=args.condition, limit=args.limit, tables_share=args.tables_share))
     print(f"{'':<16}{'requests':>9}{'photos':>8}{'tokens':>13}{'mean':>8}{'largest':>9}{'days':>7}")
     total = dict.fromkeys(("requests", "photos", "tokens", "largest", "shortened", "too_big"), 0)
     for name, row in rows.items():
@@ -50,9 +50,20 @@ def cmd_run(args):
         client = mock_client(wait=args.wait)
     else:
         client = Client(Quota(wait=args.wait))
-    out = live.evaluate(client, run_dir=args.run_dir, past=args.past, conditions=args.condition, limit=args.limit, store_dir=args.store)
+        if missing := client.quota.recall(sent_lately(RUNS_DIR)):
+            print(f"{missing:,} of today's requests were not in this machine's ledger and are counted again, from the run folders.")
+    if args.all:
+        if args.past or args.condition or args.run_dir:
+            raise SystemExit("--all is about all orders in all conditions, so it goes without --past, --condition and --run-dir")
+        folders = live.evaluate_all(client, name=args.name, pilot=args.pilot, limit=args.limit, tables_share=args.tables_share, store_dir=args.store)
+    elif args.pilot:
+        raise SystemExit("--pilot goes with --all")
+    else:
+        folders = [live.evaluate(client, run_dir=args.run_dir, past=args.past, conditions=args.condition, limit=args.limit,
+                                 tables_share=args.tables_share, store_dir=args.store, name=args.name)]  # fmt: skip
     print()
-    _status(out)
+    for folder in folders:
+        _status(folder)
 
 
 def cmd_status(args):
@@ -90,6 +101,10 @@ def cmd_show(args):
     print(f"{item.id}  {json.dumps(item.meta)}\nabout {live.expected_tokens(item):,} tokens\n\n{view.readable(item)}")
 
 
+def cmd_pilot(args):
+    importlib.import_module("gd2.pilot").show(args.run_dir)
+
+
 def _scoring(name):
     """`gd2 report` and `gd2 watch` read the hidden truth. Their code is loaded only when they are called, never by a command that asks."""
     return lambda args: getattr(importlib.import_module("gd2.scoring"), name)(args)
@@ -104,6 +119,12 @@ def _positive(text):
     if not text.isdecimal() or int(text) < 1:
         raise argparse.ArgumentTypeError(f"not a positive number: {text!r}")
     return int(text)
+
+
+def _share(text):
+    if not re.fullmatch(r"0?\.\d+|1(\.0+)?", text) or not float(text):
+        raise argparse.ArgumentTypeError(f"not a share between 0 and 1: {text!r}")
+    return float(text)
 
 
 def _seconds(text):
@@ -125,6 +146,8 @@ def main(argv=None):
             s.add_argument("--past", action="store_true", help="the past orders that GBM + Google learns from, instead of the test orders")
             s.add_argument("--condition", action="append", choices=view.CONDITIONS, help="repeatable (default: all)")
             s.add_argument("--limit", type=_positive, help="only the first N orders")
+            s.add_argument("--all", action="store_true", help="test and past orders mixed, each into its own folder")
+            s.add_argument("--tables-share", type=_share, help="ask only this share of the test orders in the condition tables, such as 0.3")
         return s
 
     add("plan", cmd_plan, "what the runs would cost; sends nothing", store=True, choose=True)
@@ -132,6 +155,10 @@ def main(argv=None):
     s.add_argument("--mock", action="store_true", help="offline, made-up answers")
     s.add_argument("--wait", action="store_true", help="at the daily cap, wait for the reset at midnight Pacific and go on")
     s.add_argument("--run-dir", type=Path, help="continue this run")
+    s.add_argument("--name", help="a fixed folder, live-NAME, so that the same command starts the run and continues it")
+    s.add_argument("--pilot", type=Path, help="with --all: a run on past orders whose answers count here too")
+    s = add("pilot", cmd_pilot, "what a pilot run shows: errors, tokens, spread, agreement of the conditions")
+    s.add_argument("--run-dir", type=Path, required=True)
     s = add("status", cmd_status, "how far the runs are")
     s.add_argument("--run-dir", type=Path)
     s = add("show", cmd_show, "print one request", store=True)

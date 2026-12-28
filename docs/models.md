@@ -57,6 +57,8 @@ rank as well as the GBM ranks past orders take their place.
   on 2026-12-28, before any answer of Google, it became 0.002 on average. A simpler formula is not worth it: averaging Google and GBM is better only if both rank equally well.
 - What is left to read is little. Ranking scores on the first dataset, with an earlier `said.py`, past / everyday orders: `gbm_tables` 0.818 / 0.833, `gbm` 0.820 / 0.835, `gbm_tables` with the true effect of every told
   clash 0.822 / 0.840. So a perfect reader could beat `gbm` by 0.002 to 0.004 through told clashes. At an agreement of 0.8 to 0.9, no affordable test shows that.
+- **What has been scored on test orders so far:** the first shop's everyday orders, for the line above. That shop is thrown away. On the final shop no trained model has been compared with the truth on
+  everyday or twin orders. The same question is measured there on past orders (`tools/ceiling.py`), weighted to the everyday share of told clashes.
 
 ## Limits
 

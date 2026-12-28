@@ -207,6 +207,18 @@ class Quota:
         with closing(self._connect()) as db:
             db.execute("INSERT INTO blocks VALUES (?)", (ts,))
 
+    def recall(self, sent: list[tuple[float, int]]) -> int:
+        """Requests (time, tokens) that are known to have been sent. If the ledger was lost with its machine, today's missing ones
+        are booked again. Returns how many."""
+        with closing(self._connect()) as db:
+            db.execute("BEGIN IMMEDIATE")
+            today = day_start(self.clock())
+            known = sorted(one for one in sent if one[0] >= today)
+            missing = max(0, len(known) - _totals(db, today)[0])
+            db.executemany("INSERT INTO requests (ts, tokens) VALUES (?, ?)", known[len(known) - missing :])
+            db.execute("COMMIT")
+            return missing
+
     def usage(self) -> dict:
         with closing(self._connect()) as db:
             now = self.clock()

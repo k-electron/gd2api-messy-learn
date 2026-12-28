@@ -1,15 +1,18 @@
 """Which requests a run sends, in what order, and the command line. Nothing here is sent."""
 
+import json
 import random
 import re
+import time
 from collections import Counter
 
 import pytest
 
 from gd2 import cli
 from gd2 import run as run_module
-from gd2.run import load_run
-from gd2.schema import ROOT
+from gd2.quota import Quota, day_start
+from gd2.run import load_run, sent_lately
+from gd2.schema import ROOT, Result
 from gd2.shop import live, view
 from gd2.shop import store as st
 
@@ -68,9 +71,38 @@ def test_limit_and_conditions(store):
     past = live.requests(store, past=True)
     assert sorted(i.meta["of"] for i in past) == ["o420939/l1", "o420939/l2", "o433378/l1", "o448801/l1"]
     assert {i.meta["set"] for i in past} == {"past"}
-    for bad in ({"conditions": ["full"]}, {"past": True, "conditions": ["tables"]}):
-        with pytest.raises(SystemExit):
-            live.requests(store, **bad)
+    assert Counter(i.meta["condition"] for i in live.requests(store, past=True, conditions=view.CONDITIONS)) == {"messy": 4, "tables": 4}
+    with pytest.raises(SystemExit):
+        live.requests(store, conditions=["full"])
+
+
+def test_what_the_review_took_out_is_never_asked(store, monkeypatch):
+    monkeypatch.setattr(live, "LEFT_OUT", {"k30517", "o433378/l1"})
+    asked = {c["checkout_id"] for past in (False, True) for c, _ in live.requests(store, past=past).asked}
+    assert asked == {*store.checkouts, *("/".join(key) for key in store.past)} - live.LEFT_OUT and len(asked) == 6
+    assert sum(row["requests"] for row in live.plan(live.requests(store)).values()) == len(live.requests(store))
+
+
+def test_a_share_of_tables_is_drawn_by_pairs(crowd):
+    asked = live.requests(crowd, tables_share=0.3).asked
+    drawn, all_ = {c["checkout_id"] for c, k in asked if k == "tables"}, {c["checkout_id"] for c, _ in asked}
+    assert len(all_) == 300 and 60 < len(drawn) < 120
+    assert all((f"k{n}a" in drawn) == (f"k{n}b" in drawn) for n in range(50))
+    assert drawn < {c["checkout_id"] for c, k in live.requests(crowd, tables_share=0.5).asked if k == "tables"}  # it can grow
+
+
+def test_everything_is_mixed(crowd):
+    """Past orders spread over the whole run, the conditions of an order side by side, no condition always first."""
+    parts = [live.requests(crowd), live.Requests(crowd, ((c, "messy") for c in live.past_orders(crowd)))]
+    order = live.mixed(parts)
+    assert sorted(order) == [(p, n) for p in (0, 1) for n in range(len(parts[p]))] and order == live.mixed(parts)
+    asked = [parts[p].asked[n] for p, n in order]
+    names = [c["checkout_id"] for c, _ in asked]
+    assert len([a for a, b in zip(names, [None, *names]) if a != b]) == len(set(names))
+    first = Counter(k for (c, k), before in zip(asked, [None, *names]) if c["checkout_id"] != before and c["checkout_id"] in crowd.checkouts)
+    assert min(first["tables"], first["messy"]) > 70
+    at = [n / len(names) for n, name in enumerate(names) if name not in crowd.checkouts]
+    assert len(at) == len(crowd.past) and min(at) < 0.5  # not all at the end
 
 
 def test_expected_tokens_leave_out_the_margin(store):
@@ -106,7 +138,7 @@ def test_run_continue_and_status(gd2, tmp_path):
     folder, = (tmp_path / "runs").iterdir()
     assert folder.name.startswith("mock-test-") and "MOCK" in out
     meta, first = load_run(folder)
-    assert meta["finished"] and meta["recipe"] == {"past": False, "conditions": None, "limit": 1, "store": str(MINI)}
+    assert meta["finished"] and meta["recipe"] == {"past": False, "conditions": None, "limit": 1, "tables_share": None, "store": str(MINI)}
     gd2("run", "--mock", "--run-dir", folder, "--limit", 4)  # knows its store, and grows
     meta, results = load_run(folder)
     assert meta["answered"] == len(results) == 9 and results.keys() > first.keys()
@@ -122,6 +154,38 @@ def test_past_runs_have_their_own_folder(gd2, tmp_path):
     assert folder.name.startswith("mock-past-") and load_run(folder)[1].keys() == {f"messy:{k}" for k in ("o420939/l1", "o420939/l2", "o433378/l1", "o448801/l1")}
 
 
+def test_everything_in_one_run_after_a_pilot(gd2, tmp_path):
+    runs = tmp_path / "runs"
+    pilot = ("run", "--mock", "--past", "--condition", "messy", "--condition", "tables", "--limit", 2, "--name", "pilot", "--store", MINI)
+    gd2(*pilot)
+    assert "MOCK" in gd2("pilot", "--run-dir", runs / "mock-pilot")
+    assert "Nothing left to ask" in gd2(*pilot)
+    everything = ("run", "--mock", "--all", "--pilot", runs / "mock-pilot", "--store", MINI)
+    gd2(*everything)
+    (test, asked), (past, known) = load_run(runs / "mock-test"), load_run(runs / "mock-past")
+    assert (test["answered"], test["requests_sent"], past["answered"], past["requests_sent"], past["answers_from_cache"]) == (9, 9, 4, 2, 2)
+    assert test["finished"] and past["finished"] and test["recipe"]["past"] is False and past["recipe"]["past"] is True
+    paid = [r for r in load_run(runs / "mock-pilot")[1].values() if r.meta["condition"] == "messy"]
+    assert len(paid) == 2 and all(known[r.item_id].response == r.response and known[r.item_id].cached for r in paid)
+    before = (runs / "mock-test" / "results.jsonl").read_bytes()
+    assert "Nothing left to ask" in gd2(*everything) and (runs / "mock-test" / "results.jsonl").read_bytes() == before
+
+
+def test_the_ledger_is_made_again_from_the_runs(gd2, tmp_path, monkeypatch):
+    now = time.time()
+    folder = tmp_path / "runs" / "live-x"
+    folder.mkdir(parents=True)
+    rows = [Result(f"i{n}", "messy", "m", {"usage": {"total_input_tokens": 100 + n}}, ts=now - n, cached=n == 5) for n in range(6)]
+    (folder / "results.jsonl").write_text("".join(json.dumps(r.__dict__) + "\n" for r in rows))
+    quota = Quota(tmp_path / "q", clock=lambda: now)
+    quota.settle(quota.reserve(7), 7)
+    sent = sent_lately(tmp_path / "runs")
+    assert len(sent) == 5
+    new = quota.recall(sent)
+    assert quota.usage()["day"]["requests"] == max(1, sum(ts >= day_start(now) for ts, _ in sent)) == new + 1
+    assert quota.recall(sent) == 0
+
+
 def test_show(gd2):
     assert "Copper-Core" in gd2("show", "k30517", "--store", MINI)
     assert "[photo attached]" in gd2("show", "k30517", "--condition", "no_photos", "--store", MINI)
@@ -132,7 +196,8 @@ def test_show(gd2):
     (["show", "k0", "--store", MINI], "no test order"),
     (["show", "k51940", "--condition", "no_photos", "--store", MINI], "no photo"),
     (["run", "--mock", "--run-dir", "/nowhere", "--store", MINI], "not a run that can be continued"),
-    (["run", "--mock", "--past", "--condition", "tables", "--store", MINI], "only asked in the condition messy"),
+    (["run", "--mock", "--all", "--past", "--store", MINI], "--all is about all orders"),
+    (["run", "--mock", "--pilot", "x", "--store", MINI], "goes with --all"),
 ])  # fmt: skip
 def test_unclear_commands_are_refused(gd2, args, why):
     with pytest.raises(SystemExit, match=why):

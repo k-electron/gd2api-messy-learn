@@ -39,23 +39,33 @@ Google uses free-tier input to improve its products, so send synthetic data only
 
 ## Use
 
-The shop's records in `data/store/` are not here yet. Until they are, add `--store tests/fixtures/ministore` to `plan`, `show` and `run --mock` to try
-them on a tiny shop with six customers.
+Add `--store tests/fixtures/ministore` to `plan`, `show` and `run --mock` to try them on a tiny shop with six customers.
 
 ```bash
 gd2 plan                   # requests, tokens and days; sends nothing
 gd2 show <checkout_id>     # read one request as Google gets it
 gd2 run --mock --limit 5   # offline, with made-up answers
 gd2 run --limit 5          # the first 5 test orders, for real
-gd2 run --wait             # all test orders; waits for the next day whenever the daily cap is reached
-gd2 run --past --wait      # the past orders from which GBM + Google learns
-gd2 run --run-dir runs/<folder> --wait   # continue a stopped run
 gd2 status                 # how far the runs are
 gd2 quota                  # usage so far on this machine
 ```
 
 Google is asked about each test order in up to three conditions: `tables` (no conversations), `messy` (everything) and `no_photos` (only where there is a photo to
-leave out). `--condition messy` picks one.
+leave out). `--condition messy` picks one. Past orders, from which GBM + Google learns, are asked in `messy` only.
+
+The whole experiment is two commands. Give the same command again to continue after any kind of stop.
+
+```bash
+gd2 run --past --condition messy --condition tables --condition no_photos --limit 300 --name pilot --wait
+gd2 pilot --run-dir runs/live-pilot      # errors, real tokens, spread of the answers, agreement of the conditions
+gd2 run --all --pilot runs/live-pilot --wait     # everything, into runs/live-test and runs/live-past
+tools/waves.sh runs/live-test runs/live-past     # beside it: commits and pushes the answers every hour
+gd2 report --run-dir runs/live-test --past-run runs/live-past
+```
+
+`--wait` waits for the next day whenever the daily cap is reached, and sits out outages. In the full run, test and past orders are mixed and all conditions of
+an order are asked together, so a change at Google during the run hits all of them alike. The pilot uses past orders only. Its `messy` answers count in the full
+run as long as the requests are worded the same.
 
 ## Staying free
 
@@ -69,7 +79,7 @@ The number of orders follows from what the questions need, not from these limits
 and a stopped run continues without asking again for what it has.
 
 Every attempt counts, including failures and retries, in a ledger shared by all processes on this machine (`.gd2/`). Google counts per project, so usage from another
-machine, another app or a new cloud container doesn't show up in it. Without billing, going over should get you a 429 and no bill.
+machine or another app doesn't show up in it. If the ledger is lost with its container, the next run books today's requests again from the saved answers. Without billing, going over should get you a 429 and no bill.
 After a 429 every process waits as long as Google says, then tries one request at a time until there is an answer. If it happens again within half an hour, the
 pace drops by a tenth each time, down to half. After five in a row the run stops, or with `--wait` tries once an hour. No answer is lost.
 

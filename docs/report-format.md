@@ -46,17 +46,27 @@ computation (`gd2/shop/score.py`). No figure in `report.md` is missing here.
 
 ## Verdicts
 
-`{id, question, verdict, mark_met, too_few, provisional, parts, guessing, note, products_redrawn}`, for M1 `ceiling`, for M2 `with_doubt_about_the_weights`, for question 4 `by_partner`, and for question 6 `both_showed`.
+`{id, question, verdict, mark_met, too_few, provisional, parts, guessing, note, products_redrawn}`, for M1 `ceiling`, for M2 `with_doubt_about_the_weights`, for question 4 `by_partner`, and for question 6 `pictures`, `both_showed` and `all_hard`.
+While a question waits, `parts` is empty; only question 4 already shows Google's share when just the GBM is missing.
 
 - `verdict`: `holds_up`, `undecided`, `falls_short`, or `waiting` (cannot be asked yet). `mark_met` is the question's own mark (1, 0, -1), before the check against guessing.
 - `parts`: the numbers it rests on: `what`, `on`, `measure`, `n`, `customers`, `value`. `measure` is `rank`, `right` (share of pairs), `gap`, `lean` or `log_odds`.
 - `guessing`: `{what, on, measure, n, customers, value, better}`. **A mark that is met stays undecided unless every `better` is true.** Fewer than 30 customers or pairs give no verdict either.
 - `ceiling`: {`told` (orders that run into something told), `share`, `adds`}: the most that conversations and photos can add to the ranking score, below.
 - `by_partner`: the hard pairs of question 4 by what the other customer told. Rows {`key`: `harmless`, `ended` (and said so), `other_person`; `pairs`, `few`, `right` {`google`, `gbm`}, `difference`}.
-  It decides nothing; the mark is for all hard pairs.
-- `both_showed`: question 6 on those hard photo-only pairs in which both customers sent a photo of some circumstance (`shown_photo` in `hidden/truth.jsonl`): `pairs`, `few`, `right`, `right_no_photos`,
-  `difference`. **Only this figure shows that the picture was understood and not merely noticed**, so show it beside the main one. `noticing`: on all `hard_pairs` told by photo only, how often it is right
-  to pick the customer who sent such a photo, whatever it shows. Elsewhere guessing gives 50%, but noticing gives this much. Null if the truth lacks the field. It decides nothing.
+  It decides nothing; the mark is for all hard pairs. **Show the harmless pairs next to the total**: simple word lists get 50% there, but more of the other two kinds.
+  The row `ended` has `by_answer`: the same numbers for the pairs in which an agent `answered` the remark with a line such as "that doesn't stand in the way" (true), and for the rest (false). Where one
+  did, getting the pair right may only mean having read the agent's answer. Such a line is looked for in the 5 messages after the remark that it is over (`NO_OBSTACLE` in `score_data.py`).
+- **Question 6** rests on `both_showed`: the hard photo-only pairs in which both customers sent a photo of some circumstance (`shown_photo` in `hidden/truth.jsonl`). Its `parts` are Google's share with
+  photos, without them, and the difference. It holds up if the first is clearly above 50% and the difference clearly above zero. It falls short if the first is not above 50%, or if the difference is sure
+  to be under 5 points. Without `shown_photo` in the truth it waits.
+  - `both_showed` and `all_hard` (all hard photo-only pairs): `pairs`, `few`, `right`, `right_no_photos`, `difference`, and `moved`: in how many pairs the photos move Google, `wrong_to_right`,
+    `right_to_wrong`, `stayed_right`, `stayed_wrong`, `tied` (rated alike with photos or without). **Show both shares, never the difference alone**: without photos only the other customer seems to have
+    said something on the subject, so the share starts below 50%, and a climb back to 50% is a large difference without any understanding.
+  - `all_hard.noticing`: how often it is right to pick the customer who sent a photo of some circumstance, whatever it shows.
+  - `pictures`: what may be said. `understood`: the mark is met, and Google is clearly above 70% with photos. `above_chance`: the mark is met, but not that; two outward signs (a short message with the photo, a
+    talk in the same category as the order) are right in 70% of these pairs. `not_the_photos`: clearly above 50%, but not clearly better than without photos. `not_shown`: not clearly above 50%, or too little
+    gain. Null with fewer than 30 pairs. `note` says it in words.
 - `products_redrawn`: the same questions with products redrawn instead of customers. It decides nothing. It allows for likeness among
   orders of one product, not at the same time for likeness among orders of one customer.
 
@@ -93,6 +103,9 @@ computation (`gd2/shop/score.py`). No figure in `report.md` is missing here.
   `hidden/truth.jsonl`: a circumstance was told in such a conversation, whether or not it bears on the order. The example of this group shows that conversation.
 - **Approved, never sent:** group `unsent` counts customers with a case of outcome `not_sent` whose `closed_at` lies before the order. While the request was still open, the shop could not
   know, so it does not count. `unsent_told` are those among them with `told_in_unsent` in `hidden/truth.jsonl`. `never_unsent` is everybody else, with or without a return.
+- **Left out:** the two requests in `LEFT_OUT` (`gd2/shop/live.py`) are neither scored nor counted anywhere, not in `test_orders` or `past_orders` either. See the last note in [goals.md](goals.md).
+- **A share of `tables`:** if a run asks only some orders in the condition `tables` (`--tables-share`), question 3 rests on these, all else on all orders, `google_tables` is missing from every
+  other table, and the notice says so.
 - **Unclear cases:** where sensible readers would disagree whether something told makes the product a bad buy (`unclear` in `hidden/truth.jsonl`), nobody is judged on finding a clash. Such
   orders are left out of `told`, `kinds`, `false_leads`, `clash`, `found` under `photos`, and `examples`. They stay in every score, difference, group and verdict. No twin is unclear.
 - **False leads and what the shop has not heard:** a false lead is something told that is no problem with the product, or that the customer also said is over (`ended` minus `ended_unsaid` in

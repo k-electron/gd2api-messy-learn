@@ -39,6 +39,7 @@ GROUP_DRAWS = 1000
 CALIBRATED, MISCALIBRATED = 0.05, 0.10
 FOOLED = 0.3
 PHOTOS_MATTER = 0.05  # in question 6
+SIGNS = 0.7  # there too: two outward signs reach 69.8% (docs/reviews/leaks-v3.md), so only more than this shows that pictures were understood
 TOO_SMALL, MATTERS = 0.005, 0.01  # a gain below the first whose interval excludes the second falls short
 Record = dict[str, Any]
 
@@ -134,6 +135,11 @@ def by_photo(pairs: Sequence[tuple[Case, Case]]) -> list[tuple[Case, Case]]:
     return [p for p in pairs if p[0].truth["told_how"] == "photo"]
 
 
+def both_showed(pairs: Sequence[tuple[Case, Case]]) -> list[tuple[Case, Case]]:
+    """Both customers sent a photo of some circumstance, so it doesn't help to notice that a picture shows a home and not a parcel."""
+    return [p for p in pairs if p[0].shown_photo and p[1].shown_photo]
+
+
 def lead_lift(orders: Sequence[Case], lead: Callable[[Case], bool], name: str, draws: int = DRAWS, by: Callable[[Case], str] | None = None) -> Stat | None:
     """How much riskier, in log-odds, false leads are rated than the other orders given, at equal true odds. None of them runs into anything told.
 
@@ -208,34 +214,58 @@ def mark_gain(gain: Stat) -> int:
     return -1 if too_small else gain.side()
 
 
-def mark_photos(gain: Stat) -> int:
-    """Photos that surely add less than 5 points fall short, even when they clearly add something."""
-    return -1 if gain.ci and gain.ci[1] < PHOTOS_MATTER else int(gain.side() > 0)
+def mark_photos(own: Stat, gain: Stat) -> int:
+    """Clearly above 50% with photos, and clearly better than without. Not above 50%, or surely less than 5 points better, falls short."""
+    if own.value <= 0.5 or (gain.ci and gain.ci[1] < PHOTOS_MATTER):
+        return -1
+    return int(own.side(0.5) > 0 and gain.side() > 0)
+
+
+OUTWARD = "two outward signs (a short message with the photo, and a talk in the same category as the order) are right in 70% of these pairs for somebody who knows them"
+PICTURES = {
+    "understood": f"Google understood the pictures: with photos it is clearly above 70%, and {OUTWARD}.",
+    "above_chance": f"With photos Google finds the right customer more often than chance and more often than without them. That does not show that it understood the pictures: {OUTWARD}.",
+    "not_the_photos": "Google is clearly above 50% with photos, but not clearly better than without them. So the photos need not be the reason.",
+    "not_shown": "These pairs don't show that Google understood the pictures.",
+}
+
+
+def pictures_of(own: Stat, gain: Stat, met: int) -> str:
+    """What question 6 allows us to say about the pictures: a key of PICTURES."""
+    if met > 0:
+        return "understood" if own.side(SIGNS) > 0 else "above_chance"
+    return "not_the_photos" if own.side(0.5) > 0 else "not_shown"
 
 
 def judge(everyday: Board, twins: Pairs, by: Callable[[Case], str] | None = None) -> list[Verdict]:
     """The eight questions, in order."""
 
-    def rank(name: str, minus: str | None = None) -> Part:
+    def rank(name: str, minus: str | None = None, on: Board = everyday) -> Part:
         what = NAMES[name] + (f" minus {NAMES[minus]}" if minus else "")
-        return Part(what, "everyday", "rank", len(everyday), customers(everyday.cases), everyday.rank(name, minus))
+        return Part(what, "everyday", "rank", len(on), customers(on.cases), on.rank(name, minus))
 
     def right(pairs: Pairs, on: str, name: str, minus: str | None = None) -> Part:
         what = NAMES[name] + (f" minus {NAMES[minus]}" if minus else "")
         return Part(what, on, "right", len(pairs), len(pairs), pairs.share(name, minus))
 
-    def ranked(key: str, a: str, b: str, mark: Callable[[Stat], int]) -> Verdict:
-        if not {a, b} <= set(everyday.names):
+    asked = [c for c in everyday.cases if "google_tables" in c.said]
+    with_tables = everyday if len(asked) == len(everyday) else Board(asked, by=by)
+
+    def ranked(key: str, a: str, b: str, mark: Callable[[Stat], int], on: Board = everyday) -> Verdict:
+        if not {a, b} <= set(on.names):
             return Verdict(key, None)
-        part = rank(a, b)
+        part = rank(a, b, on)
         note = "The gain is too small to matter." if mark(part.stat) < 0 <= part.stat.side() else ""
-        return Verdict(key, mark(part.stat), [part], [rank(a)], note)
+        return Verdict(key, mark(part.stat), [part], [rank(a, on=on)], note)
 
     def reading() -> Verdict:
         hard = Pairs(hard_pairs(twins.pairs), by=by)
-        if not hard.has("google", "gbm"):
+        if not hard.has("google"):
             return Verdict("4", None)
-        own, more = right(hard, "hard twins", "google"), right(hard, "hard twins", "google", "gbm")
+        own = right(hard, "hard twins", "google")
+        if not hard.has("gbm"):
+            return Verdict("4", None, [own], note="Waits for the GBM.")
+        more = right(hard, "hard twins", "google", "gbm")
         met = -1 if own.stat.side(0.5) <= 0 else int(more.stat.side() > 0)
         return Verdict("4", met, [own, more], [own])
 
@@ -248,17 +278,14 @@ def judge(everyday: Board, twins: Pairs, by: Callable[[Case], str] | None = None
         return Verdict("5", met, [gap, lean], [rank("google")], {1: "Too high at every level.", -1: "Too low at every level."}.get(way, ""))
 
     def photos() -> Verdict:
-        shown = Pairs(by_photo(twins.pairs), by=by)
-        if not shown.has("google", "google_no_photos"):
+        both = Pairs(both_showed(hard_pairs(by_photo(twins.pairs))), by=by)
+        if not both.has("google", "google_no_photos"):
             return Verdict("6", None)
-        on = "twins told by photo only"
-        hard = Pairs(hard_pairs(shown.pairs), by=by)
-        if not len(hard):
-            return Verdict("6", None)
-        own, more = right(hard, f"hard {on}", "google"), right(shown, on, "google", "google_no_photos")
-        met = mark_photos(more.stat)
-        note = "The gain is too small to matter." if met < 0 < more.stat.side() else ""
-        return Verdict("6", met, [more], [own], note)
+        on = "hard twins told by photo only, both sent a photo of some circumstance"
+        own, bare, more = (right(both, on, *names) for names in (("google",), ("google_no_photos",), ("google", "google_no_photos")))
+        met = mark_photos(own.stat, more.stat)
+        note = PICTURES[pictures_of(own.stat, more.stat, met)] if len(both) >= FEW else ""
+        return Verdict("6", met, [own, bare, more], [own], note)
 
     def fooled() -> Verdict:
         misled = lambda c: c.partner in MISLEADING  # noqa: E731
@@ -274,7 +301,7 @@ def judge(everyday: Board, twins: Pairs, by: Callable[[Case], str] | None = None
         return Verdict("7", met, [Part(NAMES["google"], on, "log_odds", n, n, lift)],
                        [Part(NAMES["google"], on, "rank", len(leads), len(leads), board.rank("google"))])  # fmt: skip
 
-    return [ranked("M1", "google", "gbm", Stat.side), ranked("M2", "gbm_google", "control", mark_gain), ranked("3", "google", "google_tables", mark_gain),
+    return [ranked("M1", "google", "gbm", Stat.side), ranked("M2", "gbm_google", "control", mark_gain), ranked("3", "google", "google_tables", mark_gain, with_tables),
             reading(), calibration(), photos(), fooled(),
             ranked("8", "gbm", "gbm_tables", mark_gain)]  # fmt: skip
 
@@ -292,7 +319,7 @@ def verdicts(m: Material, everyday: Board, twins: Pairs) -> list[Record]:
         })  # fmt: skip
     out[0]["ceiling"] = ceiling_of(everyday)
     out[3]["by_partner"] = partners_of(twins)
-    out[5]["both_showed"] = both_showed_of(twins)
+    out[5] |= photo_pairs_of(twins)
     loud = [r for r in rules_of(twins) if r["above_half"]]
     if loud and out[3]["parts"]:
         told = "; ".join(f"{r['title']}: {r['hard'][0]:.1%}" for r in loud)
@@ -322,26 +349,46 @@ def refit_spread(m: Material, everyday: Board) -> float | None:
 
 
 def partners_of(twins: Pairs) -> list[Record]:
-    """Question 4 by what the other customer of the hard pair told. Decides nothing."""
-    out = []
-    for key in PARTNERS:
-        some = Pairs([p for p in hard_pairs(twins.pairs) if p[1].partner == key])
-        if key != "silent":
-            out.append({"key": key, "pairs": len(some), "few": len(some) < FEW, "right": {k: number(some.share(k)) for k in ("google", "gbm") if some.has(k)},
-                        "difference": number(some.share("google", "gbm")) if some.has("google", "gbm") else None})  # fmt: skip
+    """Question 4 by what the other customer of the hard pair told; if that something is over, also by whether an agent answered that it is no obstacle.
+    Decides nothing."""
+
+    def row(some: list[tuple[Case, Case]]) -> Record:
+        two = Pairs(some)
+        return {"pairs": len(two), "few": len(two) < FEW, "right": {k: number(two.share(k)) for k in ("google", "gbm") if two.has(k)},
+                "difference": number(two.share("google", "gbm")) if two.has("google", "gbm") else None}  # fmt: skip
+
+    kinds = {key: [p for p in hard_pairs(twins.pairs) if p[1].partner == key] for key in PARTNERS if key != "silent"}
+    out = [{"key": key} | row(some) for key, some in kinds.items()]
+    next(x for x in out if x["key"] == "ended")["by_answer"] = [{"answered": yes} | row([p for p in kinds["ended"] if p[1].settled == yes]) for yes in (True, False)]
     return out
 
 
-def both_showed_of(twins: Pairs) -> Record | None:
-    """Question 6 on pairs in which the other customer, too, sent a photo of a circumstance. Elsewhere it is enough to notice that a picture
-    shows a home and not a parcel, and `noticing` is how often that alone is right on all hard pairs told by photo only. Decides nothing."""
+def moved(pairs: Pairs) -> Record:
+    """In how many pairs the photos move Google from one side to the other. `tied`: it rated both customers alike, with photos or without."""
+    before, after = pairs.right("google_no_photos"), pairs.right("google")
+    count = lambda x, y: int(((before == x) & (after == y)).sum())  # noqa: E731
+    out = {"wrong_to_right": count(0, 1), "right_to_wrong": count(1, 0), "stayed_right": count(1, 1), "stayed_wrong": count(0, 0)}
+    return out | {"tied": len(pairs) - sum(out.values())}
+
+
+def photo_pairs_of(twins: Pairs) -> Record:
+    """Question 6: the pairs that decide it (`both_showed`), and all hard pairs told by photo only (`all_hard`). Without photos those favour the wrong
+    side, as only the other customer said something relevant in words. `noticing`: how often it is right there to pick who sent a photo of a circumstance."""
+
+    def row(some: Pairs) -> Record | None:
+        if not some.has("google", "google_no_photos"):
+            return None
+        return {"pairs": len(some), "few": len(some) < FEW, "right": number(some.share("google")), "right_no_photos": number(some.share("google_no_photos")),
+                "difference": number(some.share("google", "google_no_photos")), "moved": moved(some)}  # fmt: skip
+
     hard = Pairs(hard_pairs(by_photo(twins.pairs)))
-    if not len(hard) or any(c.shown_photo is None for pair in hard.pairs for c in pair):
-        return None
-    both = Pairs([p for p in hard.pairs if p[0].shown_photo and p[1].shown_photo])
-    notices = np.array([0.5 + 0.5 * (int(a.shown_photo) - int(b.shown_photo)) for a, b in hard.pairs])
-    return {"pairs": len(both), "few": len(both) < FEW, "right": number(both.share("google")), "right_no_photos": number(both.share("google_no_photos")),
-            "difference": number(both.share("google", "google_no_photos")), "noticing": number(share(hard.s, notices)), "hard_pairs": len(hard)}  # fmt: skip
+    both, every, pictures = Pairs(both_showed(hard.pairs)), row(hard), None
+    if every and all(c.shown_photo is not None for pair in hard.pairs for c in pair):
+        every["noticing"] = number(share(hard.s, np.array([0.5 + 0.5 * (int(a.shown_photo) - int(b.shown_photo)) for a, b in hard.pairs])))
+    if len(both) >= FEW and both.has("google", "google_no_photos"):
+        own, gain = both.share("google"), both.share("google", "google_no_photos")
+        pictures = pictures_of(own, gain, mark_photos(own, gain))
+    return {"pictures": pictures, "both_showed": row(both), "all_hard": every}
 
 
 def ceiling_of(board: Board) -> Record:

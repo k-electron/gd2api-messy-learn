@@ -13,7 +13,7 @@ import pytest
 from gd2 import run as run_module
 from gd2.client import Client, cache_key
 from gd2.quota import Limits, Quota
-from gd2.run import WORKERS, load_run, read_answers, stream
+from gd2.run import WORKERS, Part, load_run, read_answers, stream, stream_together
 from gd2.schema import ROOT, Item, Result
 
 NOUL = {"q": {"type": "noul", "instructions": "Is it?"}}
@@ -205,6 +205,42 @@ def test_refuses_to_mix(make, tmp_path):
     stream(make(), ITEMS[:5][::-1], out, {})  # the order does not matter
 
 
+def test_several_folders_in_one_run(make, tmp_path):
+    parts = [Part(ITEMS[:25], tmp_path / "a", {}), Part(ITEMS[25:], tmp_path / "b", {})]
+    order = sorted(((p, n) for p in (0, 1) for n in range(len(parts[p].items))), key=lambda one: one[1])
+    seen = []
+    first = make(lambda n, text: seen.append(text) or (fine() if n <= 20 else refused()))
+    stream_together(first, parts, order, workers=1)
+    assert seen[:4] == ["text 0", "text 25", "text 1", "text 26"]
+    a, b = folder(tmp_path / "a")[0], folder(tmp_path / "b")[0]
+    assert (a["answered"], b["answered"]) == (10, 10) and "AuthError" in a["stopped_early"] and a["requests_sent"] + b["requests_sent"] == first.sent
+    second = make()
+    stream_together(second, parts, order)
+    a, b = folder(tmp_path / "a")[0], folder(tmp_path / "b")[0]
+    assert (a["answered"], b["answered"], second.sent) == (25, 15, 20) and a["finished"] and b["finished"]
+
+
+def test_an_answer_is_reused_only_for_the_same_request(make, tmp_path):
+    stream(make(), ITEMS[:5], tmp_path / "pilot", {})
+    changed = [Item("i0", "messy", "another text", NOUL), *ITEMS[1:]]
+    client = make()
+    stream_together(client, [Part(changed, tmp_path / "run", {}, reuse=tmp_path / "pilot")])
+    meta, results = load_run(tmp_path / "run")
+    assert client.sent == 36 and meta["answered"] == 40 and meta["answers_from_cache"] == 4 and meta["input_tokens"] == 36 * 9
+    assert results["i1"].cached and not results["i0"].cached
+
+
+def test_a_long_run_fills_several_files(make, tmp_path, monkeypatch):
+    monkeypatch.setattr(run_module, "PART_BYTES", 3_000)
+    out = tmp_path / "run"
+    stream(make(after(20, refused)), ITEMS, out, {})
+    stream(make(), ITEMS, out, {})
+    files = sorted(p.name for p in out.glob("results*"))
+    assert files[:2] == ["results-002.jsonl", "results-003.jsonl"] and max(p.stat().st_size for p in out.glob("results*")) < 4_000
+    meta, results = load_run(out)
+    assert results.keys() == {i.id for i in ITEMS} and meta["answered"] == 40
+
+
 def test_a_run_can_grow(make, tmp_path):
     stream(make(), ITEMS[:5], tmp_path / "run", {"limit": 5})
     client = make()
@@ -223,8 +259,8 @@ def test_one_writer_at_a_time(make, tmp_path):
     journal = run_module.Journal(tmp_path / "run", make(), ITEMS, {})
     with pytest.raises(SystemExit, match="another process"):
         run_module.Journal(tmp_path / "run", make(), ITEMS, {})
-    journal.file.close()
-    run_module.Journal(tmp_path / "run", make(), ITEMS, {}).file.close()
+    journal.close()
+    run_module.Journal(tmp_path / "run", make(), ITEMS, {}).close()
 
 
 @pytest.mark.parametrize("tail, kept", [(b'{"item_id": "i7", "sui', 3), ("nä".encode()[:2], 3), (None, 4)])
@@ -259,7 +295,7 @@ from gd2.schema import Item
 items = [Item(f"i{k}", "messy", f"text {k}", {"q": {"type": "noul", "instructions": "Is it?"}}) for k in range(300)]
 client = mock_client()
 ask = client.ask
-client.ask = lambda item: (time.sleep(float(sys.argv[2])), ask(item))[1]
+client.ask = lambda item, **more: (time.sleep(float(sys.argv[2])), ask(item, **more))[1]
 run.stream(client, items, Path(sys.argv[1]), {})
 """
 
