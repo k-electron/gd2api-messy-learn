@@ -366,7 +366,7 @@ def build(store_dir: Path = STORE_DIR, grid: Sequence[Settings] = GRID, ridges: 
 
     began = time.time()
     tell = lambda text: say(f"{time.time() - began:6.0f} s  {text}")  # noqa: E731
-    store = load_store(store_dir)
+    store = load_store(store_dir, photos=False)
     table = tables.build(store)
     frame, (rows, hit), test = table.frame, table.settled(), table.test
     past = np.array([table.row_of["/".join(k)] for k in store.past], dtype=int)
@@ -464,7 +464,7 @@ def what_columns_add(store_dir: Path = STORE_DIR, settings: Sequence[Settings] =
     from . import table as tables
     from .words import Words
 
-    store = load_store(store_dir)
+    store = load_store(store_dir, photos=False)
     table = tables.build(store)
     words, parts = Words(store, table), windows(table)
     truth, asked = np.concatenate([w.truth for w in parts]), np.concatenate([w.asked for w in parts])

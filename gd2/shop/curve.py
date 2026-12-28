@@ -107,7 +107,7 @@ def learn_all(store_dir: Path, cache: Path = CACHE, sizes: Sequence[int] = SIZES
     """(checkout_ids, by size what `learn` gives for each draw). All lines can be drawn in one way only, so that is trained once."""
     folder = Path(cache) / f"{store_hash(store_dir)[:12]}-{code_hash()[:12]}"
     folder.mkdir(parents=True, exist_ok=True)
-    table = build_table(store := load_store(store_dir))
+    table = build_table(store := load_store(store_dir, photos=False))
     whole = len(table.settled()[0])
     jobs = [(size, draw) for size in [*(s for s in sizes if s < whole), whole] for draw in range(1 if size == whole else draws)]
     path = lambda job: folder / f"{job[0]}-{job[1]}.npz"  # noqa: E731

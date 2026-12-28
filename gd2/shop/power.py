@@ -2,13 +2,14 @@
 
     python -m gd2.shop.power        prints the tables and a recommendation, writes data/models/power.json
 
-Two questions:
+Three questions:
 
 1. **Everyday orders.** How many until a true difference of 0.01 in ranking score is found 4 times in 5? The standard error of a difference between
    two contestants is taken from redrawn customers, once for the pairs we have (the GBM against the one that is told the facts, and so on) and once for
    invented rivals that agree with the GBM to a chosen degree and rank exactly 0.01 better. The more two contestants agree, the fewer orders it takes.
 2. **Past orders.** How many until GBM + Google, with weights learned on them, ranks nearly as well as with the best weights there are? Google's answers
    are invented here too, and what happened is drawn anew from the true odds each time.
+3. **Twins.** How large must a share of right pairs be to show, with the pairs there are? No contestant's score is needed: the least certain case is taken.
 
 It reads the truth. It prints and saves only sizes, standard errors and agreement: no order, and no score of a contestant on the test set.
 """
@@ -184,6 +185,19 @@ def weights(past: Orders, facts: Mapping[str, Sequence[float]], sizes: Sequence[
     return out
 
 
+# --- twins ------------------------------------------------------------------------------------------------
+
+
+def twins(truth: Path) -> list[dict[str, Any]]:
+    """By group of pairs: the lead over guessing (50%), and over another contestant, that is found 4 times in 5. Two contestants that are right half the time and err
+    independently differ on half the pairs. Any agreement makes the difference easier to see."""
+    rows = [json.loads(line) for line in Path(truth).read_text(encoding="utf-8").splitlines()]
+    told = [r["told_how"] for r in rows if r["set"] == "twin" and set(r["clash"]) & set(r["told"])]
+    lead = lambda n, spread: round(REACH * spread / n**0.5, 4)  # noqa: E731
+    return [{"pairs": name, "number": n, "over_guessing": lead(n, 0.5), "over_another": lead(n, 0.5**0.5)}
+            for name, n in (("all", len(told)), ("told by photo only", told.count("photo"))) if n]  # fmt: skip
+
+
 # --- the answer -------------------------------------------------------------------------------------------
 
 
@@ -200,7 +214,7 @@ def build(estimates: Mapping[str, Any], truth: Path = models.TRUTH, which: str =
         "effect": EFFECT, "power": POWER, "drawn_from": which, "everyday": wanted, "expected_agreement": EXPECTED, "needed_by_question": by_question,
         "found_when_played_out": {"orders": size, "agreement": EXPECTED["M1"], "share": found_share(pool, size, EXPECTED["M1"], tries)},
         "smallest_difference_found": {str(n): smallest(n) for n in sorted({1_000, 2_000, 3_000, 4_000, 6_000, 8_000, 12_000, size})},
-        "past": stability, "recommendation": {"everyday": size, "past": None if stable is None else max(FLOORS["past"], stable)},
+        "past": stability, "twins": twins(truth), "recommendation": {"everyday": size, "past": None if stable is None else max(FLOORS["past"], stable)},
     }  # fmt: skip
 
 
@@ -215,6 +229,8 @@ def show(made: Mapping[str, Any]) -> str:
     lines += [f"Played out with {p['orders']:,} orders at agreement {p['agreement']}: found in {p['share']:.0%} of the tries.", "",
               f"{'past orders':<14}{'lost, mean':>11}{'19 of 20':>10}{'log-odds move by':>18}{'worse than GBM':>16}"]  # fmt: skip
     lines += [f"{r['past_orders']:<14,}{r['lost_on_average']:>11.4f}{r['lost_19_of_20']:>10.4f}{r['estimates_move']:>18.3f}{r['worse_than_gbm_alone']:>16.0%}" for r in made["past"]]
+    lines += ["", f"{'twins':<22}{'pairs':>7}{'lead over 50%':>15}{'over another':>14}   (found 4 times in 5, in points)"]
+    lines += [f"{r['pairs']:<22}{r['number']:>7,}{100 * r['over_guessing']:>15.1f}{100 * r['over_another']:>14.1f}" for r in made["twins"]]
     want = made["recommendation"]
     past = f"{want['past']:,}" if want["past"] else f"more than {made['past'][-1]['past_orders']:,}"
     return "\n".join([*lines, "", f"Recommendation: {want['everyday']:,} everyday orders and {past} past orders."])

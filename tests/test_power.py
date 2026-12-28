@@ -80,4 +80,15 @@ def test_recommends_and_says_nothing_about_single_orders(tmp_path):
     made = power.build({"test": side(every), "past": side(past)}, truth, tries=5, past_sizes=(300, 1200), redraws=5)
     assert made["recommendation"]["everyday"] >= power.FLOORS["everyday"]
     text = power.show(made) + json.dumps(made)
+    assert made["twins"] == []
     assert "Recommendation" in text and "everyday1" not in text and "past1" not in text and "p_return" not in text
+
+
+def test_leads_that_show_with_so_many_pairs(tmp_path):
+    truth = tmp_path / "truth.jsonl"
+    row = lambda how: {"set": "twin", "clash": ["a"] if how else [], "told": ["a"], "told_how": how}  # noqa: E731
+    truth.write_text("".join(json.dumps(row(how)) + "\n" for how in ["text"] * 300 + ["photo"] * 100 + [None] * 400))
+    every, photo = power.twins(truth)
+    assert (every["number"], photo["number"]) == (400, 100) and photo["over_guessing"] == pytest.approx(2 * every["over_guessing"], abs=2e-4)
+    hits = np.random.default_rng(1).binomial(400, 0.5 + every["over_guessing"], 20_000) / 400
+    assert abs(np.mean(hits - 1.96 * np.sqrt(hits * (1 - hits) / 400) > 0.5) - 0.8) < 0.04

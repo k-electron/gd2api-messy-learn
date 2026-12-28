@@ -61,3 +61,26 @@ denials, where one standard error is about 5 points. Rounds with 6,000 people ha
 
 The plan was 12,000 people. At the rates of round 5 that gives about 2,700 everyday and 5,800 past orders, below the floors of 3,000 and 6,000 in spec.md, so the shop has 16,000.
 This was decided from the counts of orders, before the final shop was built.
+
+## The final shop
+
+Seed 1, 16,000 people, built once with the values of round 5 and reported as it came out. All 22 rates are in band.
+
+| Measured | Band | Final shop | n |
+|---|---|---|---|
+| Completed returns, share of order lines | 13-17% | 13.8 | 273,756 lines |
+| Completed returns, share of sales value | 16-20% | 17.4 | |
+| Attempts, share of order lines | 14.5-19% | 15.3 | |
+| Approved but never sent, share of approved | 4-8% | 5.6 | 39,973 |
+| Returns with a conversation | 35-45% | 38.8 | 37,720 returns |
+| Emails and chats about a return with a photo | 20-30% | 24.3 | 10,424 |
+| Denied, share of attempts | 4-6% | 4.9 | 42,025 |
+| Denied: too late / cannot go back / condition | 28-42 / 23-37 / 28-42% | 35.8 / 31.5 / 32.7 | 2,052 |
+| Clothing / electronics / accessories | 22-28 / 10-14 / 8-12% | 26.3 / 12.5 / 10.6 | |
+| Home / beauty / pets, toys, grocery | 8-12 / 3.5-6.5 / 3-8% | 10.8 / 5.2 / 5.7 | |
+| Does not fit / damaged / not as described | 25-35 / 20-30 / 11-19% | 30.9 / 23.2 / 14.2 | 37,720 |
+| Changed mind / other | 15-25 / 5-15% | 21.2 / 10.4 | |
+| Heaviest 10% of returners | 20-30% | 27.8 | 10,107 people |
+
+Among the twins, 144 of 1,362 clash sides told the shop by a photo alone (11%) and 165 in a denied return (12%). The aim for the second was 15-20%. It was left as it is: more would
+have meant denying more returns, or choosing pairs for it. The pairs are in random order, so any first part of them is a fair sample.

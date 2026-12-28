@@ -94,21 +94,21 @@ def available() -> bool:
     return _node_path() is not None
 
 
-def _spec(s: Scene) -> dict:
+def _spec(s: Scene, draft: bool) -> dict:
     p = dict(s.params)
     return {"photo_id": s.photo_id, "sku": s.sku, "family": p.pop("family"), "hex": p.pop("hex").lower(), "title": p.pop("title", ""),
-            "colour": s.colour, "shows": s.shows, "subject": s.subject, "seed": s.seed, "quality": s.quality, "params": p}
+            "colour": s.colour, "shows": s.shows, "subject": s.subject, "seed": s.seed, "quality": s.quality, "draft": draft, "params": p}
 
 
 def _save(jpeg: bytes, path: Path, quality: float) -> None:
     """Compresses once more, as messengers do, and writes pixels only: no EXIF, no comment, no colour profile."""
     with Image.open(io.BytesIO(jpeg)) as im:
         pixels = Image.frombytes("RGB", im.size, im.convert("RGB").tobytes())
-    q = round(68 + 12 * quality)
+    q = round(48 + 10 * quality)  # half the size of quality 75, and no text or mark is lost
     while True:
         out = io.BytesIO()
-        pixels.save(out, "JPEG", quality=q, optimize=True)
-        if out.tell() <= MAX_BYTES or q <= 40:
+        pixels.save(out, "JPEG", quality=q, optimize=True, progressive=True)
+        if out.tell() <= MAX_BYTES or q <= 30:
             break
         q -= 6
     tmp = path.with_suffix(".tmp")
@@ -116,7 +116,7 @@ def _save(jpeg: bytes, path: Path, quality: float) -> None:
     tmp.replace(path)
 
 
-def _browser(todo: queue.Queue, out_dir: Path, errors: list[str]) -> None:
+def _browser(todo: queue.Queue, out_dir: Path, errors: list[str], draft: bool) -> None:
     """Feeds one headless Chromium until no scene is left."""
     proc = subprocess.Popen(["node", str(HERE / "worker.cjs")], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True,
                             env={**os.environ, "NODE_PATH": _node_path() or ""})
@@ -127,7 +127,7 @@ def _browser(todo: queue.Queue, out_dir: Path, errors: list[str]) -> None:
             except queue.Empty:
                 break
             try:
-                proc.stdin.write(json.dumps(_spec(scene)) + "\n")
+                proc.stdin.write(json.dumps(_spec(scene, draft)) + "\n")
                 proc.stdin.flush()
                 line = proc.stdout.readline()
             except BrokenPipeError:
@@ -148,11 +148,12 @@ def _browser(todo: queue.Queue, out_dir: Path, errors: list[str]) -> None:
             proc.kill()
 
 
-def render(scenes: Iterable[Scene], out_dir: str | Path, workers: int = 3, resume: bool = False) -> list[Path]:
+def render(scenes: Iterable[Scene], out_dir: str | Path, workers: int = 3, resume: bool = False, draft: bool = False) -> list[Path]:
     """Writes `<photo_id>.jpg` for every scene and returns the paths in the order of the scenes.
 
     The same scene gives the same bytes, whatever else is in the list. With `resume`, files that exist are kept, so a long run can be
-    continued; use it only when the scenes have not changed. Raises RuntimeError after the run if any photo failed."""
+    continued; use it only when the scenes have not changed. `draft` is a quick, rough
+    pass to see that everything can be drawn. Raises RuntimeError after the run if any photo failed."""
     scenes, out_dir = list(scenes), Path(out_dir)
     for scene in scenes:
         validate(scene)
@@ -167,7 +168,7 @@ def render(scenes: Iterable[Scene], out_dir: str | Path, workers: int = 3, resum
         if not (resume and path.exists()):
             todo.put(scene)
     errors: list[str] = []
-    crew = [threading.Thread(target=_browser, args=(todo, out_dir, errors)) for _ in range(min(workers, todo.qsize()))]
+    crew = [threading.Thread(target=_browser, args=(todo, out_dir, errors, draft)) for _ in range(min(workers, todo.qsize()))]
     for t in crew:
         t.start()
     for t in crew:

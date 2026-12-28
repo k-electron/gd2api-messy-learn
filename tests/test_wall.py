@@ -198,7 +198,8 @@ def month_after(as_of, n):
     return st.month_name(st.month_number(as_of) + n)
 
 
-def without_future(t, as_of):
+def without_future(t, checkout):
+    as_of = checkout["as_of"]
     known = lambda at: st.before(at, as_of)  # noqa: E731
     out = dict(t)
     out["orders"] = [o for o in t["orders"] if known(o["ordered_at"])]
@@ -216,9 +217,10 @@ def without_future(t, as_of):
     return out
 
 
-def with_other_future(t, as_of):
+def with_other_future(t, checkout):
     """Everything that is still undecided at `as_of` ends differently, and much else happens."""
-    t = without_future(t, as_of)
+    as_of = checkout["as_of"]
+    t = without_future(t, checkout)
     customer_id = t["customers"][0]["customer_id"]
     still_open = {c["conversation_id"] for c in t["conversations"] if not st.before(c["ended_at"], as_of)}
     undecided = {(c["order_id"], c["line_id"]) for c in t["conversations"] if c["conversation_id"] in still_open}
@@ -238,7 +240,7 @@ def with_other_future(t, as_of):
     done = {(r["order_id"], r["line_id"]) for r in returns}
     returns += [{"order_id": o["order_id"], "line_id": x["line_id"], "opened_at": as_of, "returned_at": LATE, "reason": "defective", "via": "form",
                  "outcome": "refunded", "closed_at": None} for o in t["orders"] for x in o["lines"] if (o["order_id"], x["line_id"]) not in done]  # fmt: skip
-    sku = t["products"][0]["sku"]
+    sku = checkout["line"]["sku"]  # on sale by then, and an order that would matter
     line = {"line_id": "f1", "sku": sku, "size": None, "qty": 9, "unit_price": 999.0, "discount_pct": 0}
     t["orders"] = [*t["orders"], {"order_id": MARK, "customer_id": customer_id, "ordered_at": as_of, "gift_option": True, "ship_to": "other", "lines": [line]}]
     t["returns"] = [*returns, {"order_id": MARK, "line_id": "f1", "opened_at": as_of, "returned_at": LATE, "reason": "defective", "via": "chat", "outcome": "refunded", "closed_at": None}]
@@ -261,7 +263,7 @@ def test_the_future_changes_no_request(world, change):
     for c in orders:
         t = tables_of(store, c)
         # The order asked about is handed to `build`, so it need not be in the store.
-        base, changed = make(t | {"checkouts": [], "past": []}, store), make(change(t, c["as_of"]) | {"checkouts": [], "past": []}, store)
+        base, changed = make(t | {"checkouts": [], "past": []}, store), make(change(t, c) | {"checkouts": [], "past": []}, store)
         want = [spoken(view.build(base, c, k)) for k in view.conditions_of(base, c)]
         assert [spoken(view.build(changed, c, k)) for k in view.conditions_of(changed, c)] == want, c["checkout_id"]
         assert not any(MARK in w for w in want)

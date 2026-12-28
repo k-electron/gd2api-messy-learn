@@ -219,10 +219,10 @@ export class Stage {
       out[o] = l + (r - l) * 0.84; out[o + 1] = l + (g - l) * 0.84; out[o + 2] = l + (b - l) * 0.84;
     }
     // Noise first, then the phone's own smoothing and sharpening.
-    const amp = mix(0.045, 0.009, clamp(q * 1.1)) * (this.mood === 'evening' ? 1.4 : 1), N = this.R.sub('noise'), cw = Math.ceil(w / 3), chroma = new Float32Array(cw * Math.ceil(h / 3) * 2);
+    const amp = mix(0.026, 0.005, clamp(q * 1.1)) * (this.mood === 'evening' ? 1.4 : 1), N = this.R.sub('noise'), cw = Math.ceil(w / 3), chroma = new Float32Array(cw * Math.ceil(h / 3) * 2);
     for (let i = 0; i < chroma.length; i++) chroma[i] = (N.r() - 0.5) * amp * 1.9;
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const o = (y * w + x) * 3, l = out[o + 1], a = (N.r() + N.r() - 1) * amp * (1.5 - l), c = (Math.floor(y / 3) * cw + Math.floor(x / 3)) * 2; out[o] += a + chroma[c]; out[o + 1] += a - (chroma[c] + chroma[c + 1]) * 0.3; out[o + 2] += a + chroma[c + 1]; }
-    const sharp = mix(0.25, 0.6, q), data = new Uint8ClampedArray(w * h * 4);
+    const sharp = mix(0.2, 0.45, q), data = new Uint8ClampedArray(w * h * 4);
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
       const o = (y * w + x) * 3, l = x ? o - 3 : o, r = x < w - 1 ? o + 3 : o, u = y ? o - w * 3 : o, d = y < h - 1 ? o + w * 3 : o, i = (y * w + x) * 4;
       for (let c = 0; c < 3; c++) data[i + c] = 255 * (out[o + c] + sharp * (out[o + c] - (out[l + c] + out[r + c] + out[u + c] + out[d + c]) / 4));
