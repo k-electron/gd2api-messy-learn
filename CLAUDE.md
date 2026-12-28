@@ -17,6 +17,7 @@ November 2026, so do not rely on memory).
 6. Keep apart in all prose: what Google claims, what we measured, what we decided as authors of the shop, what is not disclosed.
 7. Pass marks and effect sizes are fixed before the first live request. Later changes are dated and never tuned to Google's results.
 8. Never commit a key. Check for secrets before every push.
+   Commits are authored by the owner: `k-electron <7101641+k-electron@users.noreply.github.com>` (`tools/save.sh` sets it). Never their real address.
 9. **Docs change in the same commit as the code.**
    **Datasets too:** `data/source`, `data/store` (with photos), `data/hidden` and the answers in `runs/live-*` are committed and pushed whenever they change,
    together with the code that made them. `tools/save.sh "message"` checks for secrets and size, commits and pushes. Large tables are gzipped

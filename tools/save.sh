@@ -2,6 +2,9 @@
 # Commit everything and push, unless something in it looks like a secret or is too large: tools/save.sh "message"
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
+# Always the owner's GitHub identity with the no-reply address, whatever this machine is set to
+export GIT_AUTHOR_NAME=k-electron GIT_AUTHOR_EMAIL=7101641+k-electron@users.noreply.github.com
+export GIT_COMMITTER_NAME=$GIT_AUTHOR_NAME GIT_COMMITTER_EMAIL=$GIT_AUTHOR_EMAIL
 git add -A
 if git diff --cached -U0 | rg -a -n '^\+.*(AIza[0-9A-Za-z_-]{35}|AQ\.[0-9A-Za-z_-]{30,}|gh[pousr]_[0-9A-Za-z]{30,}|github_pat_|sk-[0-9A-Za-z_-]{20,}|-----BEGIN [A-Z ]*PRIVATE KEY)' | rg -v -i 'fake|example'; then
   echo "Looks like a secret: nothing committed" >&2; git reset -q; exit 1
