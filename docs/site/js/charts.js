@@ -92,12 +92,12 @@ export const CHARTS = [
       unsent: 'The same ranking score, for customers who once got a return approved and never sent the item, so that it counts as kept. A request that was still open at the time of the order is not among them.' }[s.g] ?? 'The same ranking score, for one kind of order at a time.'} With so many groups, some differences look clear by luck, so none of this gets a verdict.`,
     now(r, s) {
       const line = rowsOf(r, s.g).map((g) => [g, minus(g.differences, 'google', 'gbm', 'rank')]).filter(([, d]) => has(d)).sort((a, b) => b[1][0] - a[1][0]);
-      const say = ([g, d]) => `“${SHORT[g.key] ?? g.title}” (${signed(d[0])}, ${side(d) ? 'clear' : 'not clear'}${g.few ? ', few orders' : ''})`;
+      const say = ([g, d]) => `“${SHORT[g.key] ?? g.title}” (${signed(d[0])}, ${side(d) ? 'clear' : 'not clear'}${g.few ? ', few customers' : ''})`;
       return !line.length ? null : line.length === 1 ? `Google against the GBM: ${say(line[0])}.` : `Compared with the GBM, Google does best in the group ${say(line[0])} and worst in ${say(line.at(-1))}.`;
     },
     option(r, s, c) {
       const rows = rowsOf(r, s.g), values = FOUR.map((k) => rows.map((g) => g.of[k]?.rank ?? []));
-      return dots(c, { rows: rows.map((g) => (SHORT[g.key] ?? g.title) + few(g)), series: FOUR.map((k, i) => ({ key: k, name: NAME[k], values: values[i], more: rows.map((g) => `${num(g.n)} orders`) })), min: Math.max(-1, ends(values.flat(), 0.2, 0)[0]), max: 1, f: two, name: 'Ranking score' });
+      return dots(c, { rows: rows.map((g) => (SHORT[g.key] ?? g.title) + few(g)), series: FOUR.map((k, i) => ({ key: k, name: NAME[k], values: values[i], more: rows.map((g) => `${num(g.n)} orders${g.customers ? ` of ${num(g.customers)} customers` : ''}`) })), min: Math.max(-1, ends(values.flat(), 0.2, 0)[0]), max: 1, f: two, name: 'Ranking score' });
     },
     table: (r) => [['Orders', 'Number', 'Came back', 'True odds', ...FOUR.map((k) => NAME[k])], r.groups.filter((g) => g.n).map((g) => [g.title + few(g), num(g.n), g.came_back == null ? '–' : pc(g.came_back), g.true_odds == null ? '–' : pc(g.true_odds), ...FOUR.map((k) => cell(g.of[k]?.rank, two))])],
   },
@@ -193,7 +193,7 @@ export const CHARTS = [
       const { told, rest } = ordersOf(r, s), st = look(s.w, c), both = s.w === 'gbm_google';
       return { ...words(c), animation: false, height: 420, grid: { left: 54, right: 20, top: 12, bottom: 46 }, xAxis: axis(c, pct, { min: 0, max: 1, name: 'True odds' }), yAxis: axis(c, pct, { min: 0, max: 1, name: `What ${THE[s.w]} says`, nameGap: 40 }),
         tooltip: tip(c, (p) => `True odds ${pc(p.value[0], 1)}<br>${NAME[s.w]} says ${pc(p.value[1], 1)}`),
-        series: [diagonal(c, 1), { type: 'scatter', symbol: both ? 'circle' : st.symbol, symbolSize: 5, itemStyle: { color: both ? c.plain : st.color, opacity: 0.38 }, data: rest }, { type: 'scatter', symbol: 'diamond', symbolSize: 9, z: 4, itemStyle: { color: c.marker, borderColor: c.ink, borderWidth: 1 }, data: told }] };
+        series: [diagonal(c, 1), { type: 'scatter', symbol: both ? 'circle' : st.symbol, symbolSize: rest.length > 5000 ? 3.5 : 5, itemStyle: { color: both ? c.plain : st.color, opacity: rest.length > 5000 ? 0.25 : 0.38 }, data: rest }, { type: 'scatter', symbol: 'diamond', symbolSize: told.length > 500 ? 7 : 9, z: 4, itemStyle: { color: c.marker, borderColor: c.ink, borderWidth: 1 }, data: told }] };
     },
     table: (r) => [['True odds', 'Orders', 'Came back', ...FOUR.map((k) => NAME[k])], r.bands.filter((b) => b.n).map((b) => [`${pc(b.from)} to ${pc(b.to)}`, num(b.n), cell(b.came_back, pct), ...FOUR.map((k) => (b.said[k] == null ? '–' : pc(b.said[k], 1)))])],
   },

@@ -34,6 +34,7 @@ from .phrases import Bank
 from .shopping import History, Shopper, World
 from .store import load_store
 from .talk import converse
+from .types import Person, Scene, ServiceAgent
 from .wants import Shelf
 
 PEOPLE = 17_000

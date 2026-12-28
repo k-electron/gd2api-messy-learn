@@ -43,13 +43,13 @@ Every figure uses only what the shop knew **before** the order's moment. An appr
 
 | Two contestants agree (rank correlation) | Orders needed at 1, 2, 3, 4 per customer |
 |---|---|
-| 0.80 | 10,300, 12,100, 13,900, 15,800 |
-| 0.90 | 5,700, 6,800, 7,900, 9,000 |
+| 0.80 | 10,500, 12,300, 14,100, 16,000 |
+| 0.90 | 5,800, 6,900, 8,000, 9,200 |
 
 - For a true difference of 0.01 in ranking score, found 4 times in 5, with customers redrawn. How far Google will agree with the GBM is not known yet; in gd2api-learn it was 0.91.
-- Several orders of a customer count for less, because a contestant that misjudges a person does so each time. We assume that half of the disagreement is of that kind. If none is, 4 per customer
-  need 12,400 orders at 0.80; if all is, 22,300.
-- Past orders: 8,000. Imperfect weights then cost 0.001 on average, 0.005 in the worst twentieth. The first rule, at most 0.002 in 19 samples of 20, cannot be met even with 16,000, so
+- Several orders of a customer count for less, because a contestant that misjudges a person does so each time. We assume that half of the disagreement is of that
+  kind. If none is, 4 per customer need 12,400 orders at 0.80; if all is, 22,300.
+- Past orders: 8,000. Imperfect weights then cost 0.0016 on average, 0.006 in the worst twentieth. The first rule, at most 0.002 in 19 samples of 20, cannot be met even with 16,000, so
   on 2026-12-28, before any answer of Google, it became 0.002 on average. A simpler formula is not worth it: averaging Google and GBM is better only if both rank equally well.
 - What is left to read is little: with `said.py`, telling the GBM the hidden facts adds 0.001 in ranking score on past orders. No size of the test shows that.
 

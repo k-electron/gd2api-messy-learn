@@ -15,7 +15,7 @@ export const QUESTIONS = [
     text: 'Two customers order the same thing on the same day, and it clashes with something that one of them told the shop. In how many pairs does Google rate the right one riskier? Only the hard pairs count, in which the other customer also said something that sounds relevant and does no harm. Google has to beat the GBM at this too.',
     zones: [['bad', 'guessing or worse', 50], ['good', 'finds the right one', 50]], ticks: [[0, '0%', 'l'], [50, '50% of pairs'], [100, '100%', 'r']] },
   { id: '5', title: 'Do its likelihoods mean what they say?',
-    text: 'If Google says 30%, about 30 of 100 such orders should come back. The gap is how far it is off on average, in percentage points. Customers who order often count for more, as they do in the shop. Above 5 points it also falls short if it is too high at every level, or too low.',
+    text: 'If Google says 30%, about 30 of 100 such orders should come back. The gap is how far it is off on average, in percentage points. Above 5 points it also falls short if it is too high at every level, or too low.',
     zones: [['good', 'close', 33.3], ['open', 'mixed', 33.3], ['bad', 'off', 33.4]], ticks: [[0, '0', 'l'], [33.3, '5 points'], [66.6, '10 points']] },
   { id: '6', title: 'Does it see what only a photo shows?',
     text: 'Pairs in which nobody wrote the fact down and only a picture gives it away. We ask with the photos and without, and count how many more pairs come out right. A gain that is surely under 5 points falls short. On the hard pairs, Google also has to beat guessing with the photos.',

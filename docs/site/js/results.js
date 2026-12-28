@@ -29,6 +29,11 @@ function marksOf(q, v) {
   const mark = (value) => (has(value) ? `<div class="at"><b class="value" style="left:${at(value[0])}%"></b>${value[1] == null ? '' : `<b class="span" style="left:${at(value[1])}%;width:${Math.max(0.6, at(value[2]) - at(value[1]))}%"></b>`}</div>` : '');
   return mark(p.value);
 }
+/** The smallest number of customers or pairs that a question rests on, in words. */
+function few(parts) {
+  const [p] = [...parts].sort((a, b) => (a.customers ?? a.n) - (b.customers ?? b.n)), n = p.customers ?? p.n, what = p.measure === 'right' ? 'pair' : 'customer';
+  return `${num(n)} ${what}${n === 1 ? '' : 's'}`;
+}
 /** What the numbers of a question say, in a sentence. */
 function finding(q, v, r) {
   const [p, more] = v.parts, x = p?.value, of = r.scores.everyday.of;
@@ -45,12 +50,12 @@ function finding(q, v, r) {
     8: () => `${change('With the columns from the conversations, the GBM’s ranking score changes by')}.`,
   }[q.id]();
   const guess = v.mark_met === 1 && v.verdict === 'undecided' && !v.too_few ? ` The mark is met, but it isn’t clear yet that ${q.id === '8' ? 'the GBM' : 'Google'} does better than guessing here.` : '';
-  return say + guess + (v.too_few ? ` That is based on ${num(Math.min(...v.parts.map((y) => y.n)))} only, too few for a verdict.` : '') + (q.id !== 'M1' && v.note ? ` ${v.note}` : '');
+  return say + guess + (v.too_few ? ` That rests on ${few(v.parts)}, too few for a verdict.` : '') + (q.id !== 'M1' && v.note ? ` ${v.note}` : '');
 }
 /** How little reading can add to the main result: as measured on this run's orders, or on the first version of the shop while there are too few. */
 function noted(q, r) {
   const c = r?.verdicts.find((v) => v.id === q.id)?.ceiling;
-  if (!has(c?.adds) || r.scores.everyday.n < 30) return q.note;
+  if (!has(c?.adds) || (r.scores.everyday.customers ?? r.scores.everyday.n) < 30) return q.note;
   const small = c.adds[0] < 0.03;
   return `${small ? 'Reading can’t add much here. ' : ''}${num(c.told)} of these orders (${pc(c.share[0], 1)}) clash with something the customer had told, and knowing them all perfectly would raise the score by ${c.adds[0].toFixed(3)} at most${span(c.adds, (x) => x.toFixed(3))}.${small ? ` ${q.after}` : ''}`;
 }
@@ -75,7 +80,7 @@ function top(r) {
   const title = { holds_up: 'Google sorts the orders better than a model trained on this shop', falls_short: 'Google doesn’t beat a model trained on this shop', undecided: 'Google and the trained GBM are too close to call', waiting: 'The answers are coming in' }[one.verdict];
   $('#title').textContent = r.mock ? 'Made-up answers, to test this page' : soon ? 'The answers are coming in' : r.provisional ? `So far: ${title}` : title;
   const helps = { holds_up: 'Together they do better: the GBM gains when Google’s rating is added.', falls_short: 'Adding Google’s rating doesn’t help the GBM, or too little to matter.', undecided: 'Whether the GBM gains from Google is undecided.', waiting: '' }[two_.verdict];
-  const scores = has(of.google?.rank) && has(of.gbm?.rank) ? `On ${num(r.scores.everyday.n)} everyday orders, Google scores ${two(of.google.rank[0])} and the GBM ${two(of.gbm.rank[0])}. A score of 1 would be the perfect order from safe to risky, and 0 is a guess. ` : '';
+  const scores = has(of.google?.rank) && has(of.gbm?.rank) ? `On ${num(r.scores.everyday.n)} everyday orders${r.scores.everyday.customers ? ` of ${num(r.scores.everyday.customers)} customers` : ''}, Google scores ${two(of.google.rank[0])} and the GBM ${two(of.gbm.rank[0])}. A score of 1 would be the perfect order from safe to risky, and 0 is a guess. ` : '';
   $('#lead').innerHTML = `<p class="lede">${scores}${!scores ? 'There is nothing to compare yet, because the first answers or the ratings of the trained models are still missing.' : soon ? 'That is too little for a verdict.' : helps}</p>${soon ? '' : `<p>We wrote this shop ourselves, so we also decided how much its conversations are worth. <a href="how.html#limits">What that means</a></p>`}`;
   $('#q-title').textContent = 'Eight questions, eight verdicts';
 }
@@ -141,7 +146,7 @@ function kinds(r, meaning) {
   const bar = (v) => (has(v) ? `<span class="fill"><i style="width:${v[0] * 100}%"></i></span>${pc(v[0])}` : '–');
   part('kinds', rows.length ? `<h2>Does Google notice the clash?</h2>
     ${has(all?.found) ? `<p class="now">Asked straight out whether the customer has told the shop of a problem with the item, Google notices ${pc(all.found[0])} of those among the everyday orders and raises a false alarm in ${pc(all.false_alarms?.[0] ?? 0, 1)} of the others.${has(twins?.found) ? ` Among the pairs, it notices ${pc(twins.found[0])}.` : ''}</p>` : ''}
-    <p>This is the third question in each request. ${all?.unclear ? `Left out ${all.unclear === 1 ? 'is one everyday order' : `are ${num(all.unclear)} everyday orders`} where sensible readers would disagree about whether it is a clash. ` : ''}${enough.length > 1 ? `Of the facts with 30 orders or more, “${esc(meaning[enough[0].title] ?? enough[0].title)}” is noticed most often and “${esc(meaning[enough.at(-1).title] ?? enough.at(-1).title)}” least.` : ''}</p>
+    <p>This is the third question in each request. ${all?.unclear ? `Left out ${all.unclear === 1 ? 'is one everyday order' : `are ${num(all.unclear)} everyday orders`} where sensible readers would disagree about whether it is a clash. ` : ''}${enough.length > 1 ? `Of the facts with 30 customers or more, “${esc(meaning[enough[0].title] ?? enough[0].title)}” is noticed most often and “${esc(meaning[enough.at(-1).title] ?? enough.at(-1).title)}” least.` : ''}</p>
     <details><summary>${rows.length === 1 ? 'One kind of fact' : `All ${rows.length} kinds of facts`}</summary><div class="scroll"><table class="kinds"><thead><tr><th>Fact</th><th>Orders</th><th>Noticed</th><th>Right pairs, Google</th><th>Right pairs, GBM</th><th>False alarms</th></tr></thead><tbody>${rows.map((k) => `<tr><th scope="row">${esc(meaning[k.title] ?? k.title)}${k.few ? ' <span class="chip">few</span>' : ''}</th><td>${num(k.n)}</td><td>${bar(k.found)}</td><td>${k.pairs ? bar(k.right.google) : '–'}</td><td>${k.pairs ? bar(k.right.gbm) : '–'}</td><td>${has(k.false_alarms) ? pc(k.false_alarms[0]) : '–'}</td></tr>`).join('')}</tbody></table></div></details>` : '');
 }
 
