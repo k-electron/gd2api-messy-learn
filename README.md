@@ -60,6 +60,7 @@ gd2 run --past --condition messy --condition tables --condition no_photos --limi
 gd2 pilot --run-dir runs/live-pilot      # errors, real tokens, spread of the answers, agreement of the conditions
 gd2 run --all --pilot runs/live-pilot --wait     # everything, into runs/live-test and runs/live-past
 tools/waves.sh runs/live-test runs/live-past     # beside it: commits and pushes the answers every hour
+tools/start_run.sh                              # starts both, and the provisional figures; repeat it after a restart
 gd2 report --run-dir runs/live-test --past-run runs/live-past
 ```
 
