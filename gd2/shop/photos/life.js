@@ -76,12 +76,12 @@ export const LIFE = {
   hem_drag: (spec, R) => { // the wearer looks down: cloth in a heap on the floor, only the toes show
     const st = new Stage(R, { room: 'floor', quality: spec.quality }), tone = skinOf(spec, R), skirt = ['dress', 'coat', 'towel', 'bed_linen'].includes(spec.family), hex = spec.hex, kind = 'fabric';
     for (const s of [1, -1]) {
-      st.add(at(foot(tone, { leg: 12, flip: s }), s * 10, skirt ? 21 : 7, 0, -HALF + s * 0.1)); if (skirt) continue;
+      st.add(at(foot(tone, { leg: skirt ? 6 : 12, flip: s }), s * 10, skirt ? 15 : 7, 0, -HALF + s * 0.1)); if (skirt) continue;
       const pr = [{ cap: [[0, 7, 0], [0, 74, -2]], r: 8.2, r2: 9.6 }]; for (let i = 0; i < 6; i++) pr.push({ ell: [Math.sin(i * 2.1) * 1.4, 2.2 + i * 3.1, Math.cos(i * 1.7) * 1.6 + (i < 2 ? 2 : 0)], s: [11.4 - i * 0.55, 1.75, 12.4 - i * 0.7 + (i < 1 ? 2 : 0)], rot: [Math.sin(i * 2.4) * 0.16, 0, Math.cos(i * 1.9) * 0.18], k: 0.9 });
       st.add(at(group(blob(pr, mat(kind, hex), { res: 100 })), s * 10.4, -4)); st.behind(at(cloth(27, 17, (g) => { g.fillStyle = darker(hex, 0.06); g.beginPath(); g.ellipse(0, 8, 13, 7.6, 0, 0, 7); g.fill(); line(g, [[-12, 11], [0, 16, 12, 11]], darker(hex, 0.4), 0.4, [0.8, 0.5]); }, { thick: 1.1, wrinkle: 1.5, seed: 4 + s }), s * 13, -15, 0.1, s * 0.5));
     }
     if (skirt) { // a flared skirt whose folds pile up on the floor, toes just out in front
-      const geo = new THREE.CylinderGeometry(1, 1, 1, 180, 60, true), q = geo.attributes.position; for (let i = 0; i < q.count; i++) { const t = q.getY(i) + 0.5, a = Math.atan2(q.getZ(i), q.getX(i)), low = (1 - t) ** 1.7, r = 14 + 17 * low + (0.6 + 2.6 * (1 - t)) * Math.sin(a * 11 + 0.6 * Math.sin(a * 3)) + 5 * Math.max(0, 0.1 - t) * 10 * (0.7 + 0.3 * Math.sin(a * 5)); q.setXYZ(i, Math.cos(a) * r, t * 80 + Math.max(0, 0.12 - t) * 18 * Math.abs(Math.sin(a * 4 + 1)), Math.sin(a) * r * 0.82 - 6); } geo.computeVertexNormals();
+      const geo = new THREE.CylinderGeometry(1, 1, 1, 180, 60, true), q = geo.attributes.position; for (let i = 0; i < q.count; i++) { const t = q.getY(i) + 0.5, a = Math.atan2(q.getZ(i), q.getX(i)), low = (1 - t) ** 1.7, r = 14 + 17 * low + (0.6 + 2.6 * (1 - t)) * Math.sin(a * 11 + 0.6 * Math.sin(a * 3)) + 5 * Math.max(0, 0.1 - t) * 10 * (0.7 + 0.3 * Math.sin(a * 5)); q.setXYZ(i, Math.cos(a) * r, t * 80 + Math.max(0, 0.12 - t) * 18 * Math.abs(Math.sin(a * 4 + 1)), Math.sin(a) * r * 0.82 - 6); } geo.computeVertexNormals(); const uv = geo.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 50, uv.getY(i) * 26);
       st.add(mesh(geo, mat(kind, hex, { side: THREE.DoubleSide })), at(cloth(92, 66, (g) => { g.fillStyle = hex; g.beginPath(); for (let a = 0; a <= 6.3; a += 0.12) g.lineTo(Math.cos(a) * (42 + 3 * Math.sin(a * 5)), 33 + Math.sin(a) * (29 + 2 * Math.sin(a * 7))); g.fill(); g.strokeStyle = darker(hex, 0.35); g.lineWidth = 0.6; g.stroke(); }, { thick: 1.4, wrinkle: 2.6, folds: 8, seed: 9 }), 0, -8)); }
     return st.aim({ az: R.u(-30, 30), el: R.u(30, 46), target: V(0, skirt ? 20 : 13, 2), size: skirt ? 92 : 52, fill: 1, roll: R.n() * 4, portrait: R.chance(0.6) });
   },
@@ -100,7 +100,7 @@ export const LIFE = {
   },
   red_wrist: (spec, R) => { // a red band exactly where the band or bracelet sat
     const st = new Stage(R, { room: R.pick(['table', 'bed']), quality: spec.quality }), tone = skinOf(spec, R), h = hand(tone, { side: 1, curl: 0.15, arm: 22 }), p = build(spec.family === 'jewelry' && !/\w/.test(spec.title) ? { ...spec, title: 'bracelet' } : spec, R), e = size(p), k = 13 / Math.max(e.x, e.z); p.scale.setScalar(clamp(k, 0.4, 1.4));
-    st.add(at(group(h), 2, 3, 2.9, -HALF + 0.08), e.y * clamp(k, 0.4, 1.4) > 8 ? at(group(put(group(p), [0, e.z * 0.2 + 0.2, e.y * 0.18], [-HALF, 0, 0])), -3, 16, 0, 0.2) : at(p, -1, 15.5, 0, HALF + 0.3)); const m = h.userData.body; m.updateWorldMatrix(true, true); const q = V(0, 2.6, -2.6).applyMatrix4(m.matrixWorld), s = lum(tone) < 0.42 ? 1.7 : 1.35;
+    st.add(at(group(h), 2, 3, 2.9, -HALF + 0.08), e.y * clamp(k, 0.4, 1.4) > 8 && p.scale.setScalar(1) ? at(put(group(put(group(p), null, [-HALF, 0, 0])), null, null, 10 / e.y), 0, 22, 0.6, 0.2) : at(p, -1, 15.5, 0, HALF + 0.3)); const m = h.userData.body; m.updateWorldMatrix(true, true); const q = V(0, 2.6, -2.6).applyMatrix4(m.matrixWorld), s = lum(tone) < 0.42 ? 1.7 : 1.35;
     st.behind(mark(m, q.toArray(), [0, 1, 0], 9, 9, redness(R, true, s), { roll: HALF, depth: 7 }));
     return st.aim({ az: R.u(-12, 12), el: R.u(54, 66), target: V(-1, 2, 7), size: 27, fill: 1.1, roll: R.n() * 4 });
   },

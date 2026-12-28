@@ -177,11 +177,18 @@ export function strands(p, h, R, hex, wire) {
 /** The thinnest long tube of the product, for frayed cables. */
 function wireOf(p) { let best = null; for (const m of meshes(p)) { const q = m.geometry.parameters; if (m.geometry.type === 'TubeGeometry' && q.path.getLength() > 14 * q.radius * 2) { const s = q.path.getLength() / q.radius; if (!best || s > best.s) best = { s, m, path: q.path, r: q.radius }; } } return best; }
 
+/** The middle of a crib's front rail; the general search would pick the mattress behind the bars. */
+function topRail(p, e) {
+  const mid = e.getCenter(V()); let h = null;
+  for (let y = e.max.y - 1; y > mid.y && !h; y -= 1.5) { rayer.set(V(mid.x, y, e.max.z + 30), V(0, 0, -1)); h = rayer.intersectObjects(meshes(p), false).find((q) => q.point.z > mid.z + 5); }
+  return h && { point: h.point, normal: V(0, 0.35, 1).normalize(), object: h.object, reach: 8 };
+}
+
 export function applyDefect(st, p, kind, R) {
   const spec = st.spec, soft = SOFT.has(spec.family), big = Math.max(...size(p).toArray());
-  const mark = (el, k, ratio = 1, o = {}) => { const h = spot(st, p, R, { size: k * 1.1, ...o }); if (!h) throw new Error(`no visible place for ${kind} on ${spec.family}`); const w = h.reach * 2.1; st.behind(stick(p, h, w, w * ratio, typeof el === 'function' ? el(h) : el, o)); if (!st.lastMark) { st.lastMark = h.point.clone(); st.markSize = h.reach; } return h; };
+  const mark = (el, k, ratio = 1, o = {}) => { const h = o.at ?? spot(st, p, R, { size: k * 1.1, ...o }); if (!h) throw new Error(`no visible place for ${kind} on ${spec.family}`); const w = h.reach * 2.1; st.behind(stick(p, h, w, w * ratio, typeof el === 'function' ? el(h) : el, o)); if (!st.lastMark) { st.lastMark = h.point.clone(); st.markSize = h.reach; } return h; };
   switch (kind) {
-    case 'crack': { const e = new THREE.Box3().setFromObject(p, true), rail = spec.family === 'crib' ? V((e.min.x + e.max.x) / 2, e.max.y - 3, e.max.z) : null, glassy = ['screen', 'gadget', 'aquarium', 'watch'].includes(spec.family), h = mark((q) => drawCrack(R, glassy ? '#101010' : under(q, spec), glassy), rail ? 0.24 : 0.62, 1, { roll: R.u(-0.8, 0.8), kind: 'matte', want: rail }); if (!glassy && !rail) for (let i = 0; i < 3; i++) { const r = h.reach * R.u(0.07, 0.17), s = blob([{ box: [0, 0, 0], s: [r, r * 0.3, r * 0.8], r: r * 0.08, rot: [0, R.u(0, 3), R.u(-0.2, 0.2)] }], mat('ceramic', under(h, spec)), { res: 14 }), b = new THREE.Box3().setFromObject(p, true); st.add(put(s, [h.point.x + R.u(-0.8, 0.8) * h.reach, r * 0.35, b.max.z + h.reach * R.u(0.15, 0.6)])); } break; }
+    case 'crack': { const e = new THREE.Box3().setFromObject(p, true), rail = spec.family === 'crib' ? topRail(p, e) : null, glassy = ['screen', 'gadget', 'aquarium', 'watch'].includes(spec.family), h = mark((q) => drawCrack(R, glassy ? '#101010' : under(q, spec), glassy), 0.62, 1, { roll: R.u(-0.8, 0.8), kind: 'matte', at: rail }); if (!glassy && !rail) for (let i = 0; i < 3; i++) { const r = h.reach * R.u(0.07, 0.17), s = blob([{ box: [0, 0, 0], s: [r, r * 0.3, r * 0.8], r: r * 0.08, rot: [0, R.u(0, 3), R.u(-0.2, 0.2)] }], mat('ceramic', under(h, spec)), { res: 14 }), b = new THREE.Box3().setFromObject(p, true); st.add(put(s, [h.point.x + R.u(-0.8, 0.8) * h.reach, r * 0.35, b.max.z + h.reach * R.u(0.15, 0.6)])); } break; }
     case 'scratch': mark((q) => drawScratch(R, under(q, spec)), 0.62, 1, { roll: R.u(-0.7, 0.7) }); break;
     case 'stain': mark((q) => drawStain(R, under(q, spec)), 0.6, 1, { roll: R.u(0, 6), kind: soft ? 'fabric' : 'gloss' }); break;
     case 'tear': { const h = mark((q) => drawTear(R, under(q, spec), soft), 0.6, 0.5, { roll: R.u(-0.6, 0.6) }); if (soft) st.behind(strands(p, { ...h, reach: h.reach * 0.6 }, R, spec.hex)); break; }

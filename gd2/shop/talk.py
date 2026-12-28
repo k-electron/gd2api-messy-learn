@@ -1414,7 +1414,7 @@ class _Conversation:
         if self.turn_photos and self.rng.random() < .3:
             topics.insert(0, "subject/photo")
         line = self._pick("greet", topics + ([] if topic == "advice" else ["subject"]), ("whole",), lambda l: not SUBJECT_ODD.search(l.text)
-                          and not (self.late < 27 and re.search(r"too late|window", l.text)), thin=9)
+                          and not (self.late < 27 and re.search(r"too late|window", l.text)) and not (self.ask_order and "order_id" in l.slots), thin=9)
         if line is None:
             self._fail("subject", topics)
         return self.customer.say(line)

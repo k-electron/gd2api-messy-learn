@@ -302,6 +302,12 @@ def test_no_false_hopes():
                 assert m.who == "customer" or "explain_policy" in act or not [h for h in HOPES if h in m.text.lower()], m.text
 
 
+def test_nobody_asks_for_a_number_that_is_on_the_page():
+    for brief, talk in denied():
+        asked = next((i for i, m in enumerate(talk.messages) if "ask_order" in m.act.split("+")), 0)
+        assert not any(brief.order["order_id"] in m.text for m in talk.messages[:asked]) or brief.channel != "email", brief.conversation_id
+
+
 def test_the_rule_that_is_named_fits_the_reason():
     rules, named = spoken(lambda x: x.who == "agent" and x.act in ("explain_policy", "refuse") and x.topic.startswith("policy/")), Counter()
     for brief, talk in denied():
