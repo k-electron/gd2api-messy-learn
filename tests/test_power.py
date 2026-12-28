@@ -10,6 +10,16 @@ pytest.importorskip("scipy")
 from gd2.shop import models, power
 
 
+@pytest.fixture(scope="module", autouse=True)
+def one_thread():
+    """Matrix libraries with many threads are many times slower while other tests run."""
+    import scipy.linalg, sklearn.decomposition  # noqa: E401, F401
+    from threadpoolctl import threadpool_limits
+
+    with threadpool_limits(1):
+        yield
+
+
 def pool(n=1500, seed=1, name="everyday"):
     r = np.random.default_rng(seed)
     true = r.normal(-2, 1.2, n)
@@ -67,7 +77,7 @@ def test_recommends_and_says_nothing_about_single_orders(tmp_path):
     truth = tmp_path / "truth.jsonl"
     truth.write_text("".join(json.dumps(r) + "\n" for r in rows))
     side = lambda p: {name: dict(zip(p.keys, v.tolist())) for name, v in p.p.items()}  # noqa: E731
-    made = power.build({"test": side(every), "past": side(past)}, truth, tries=5)
+    made = power.build({"test": side(every), "past": side(past)}, truth, tries=5, past_sizes=(300, 1200), redraws=5)
     assert made["recommendation"]["everyday"] >= power.FLOORS["everyday"]
     text = power.show(made) + json.dumps(made)
     assert "Recommendation" in text and "everyday1" not in text and "past1" not in text and "p_return" not in text

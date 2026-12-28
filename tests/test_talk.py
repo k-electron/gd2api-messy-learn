@@ -141,11 +141,13 @@ def small_bank():
         line(a, "explain_policy", "any", "You have thirty days."), line(a, "offer_refund", "any", "Shall I refund it?"), line(a, "offer_exchange", "any", "Shall I send another?"),
         line(a, "offer_refund", "after_decline", "A refund, then?"), line(a, "offer_exchange", "after_decline", "Another one, then?"),
         line(a, "refuse", "any", "I can't take it back."), line(a, "refuse", "again", "It's still no."), line(a, "refuse", "above", "My lead says no too."),
-        line(a, "escalate", "any", "I'll ask my lead."), line(a, "confirm", "outcome/refund", "The refund is on its way."), line(a, "confirm", "outcome/exchange", "The new one is on its way."),
-        line(a, "confirm", "outcome/label", "The label is in your email."), line(a, "confirm", "outcome/escalated", "My lead will write to you."), line(a, "confirm", "found", "Got the order."),
+        line(a, "escalate", "any", "I'll ask my lead."), line(a, "confirm", "outcome/refund", "The refund comes when it is here."), line(a, "confirm", "outcome/exchange", "The new one goes out when yours is here."),
+        line(a, "confirm", "outcome/label", "The label is in your email."), line(a, "confirm", "outcome/send_by", "You have thirty days to send it."),
+        line(a, "confirm", "outcome/send_by_bulky", "They come within thirty days."), line(c, "ask_policy", "approved", "How long do I have to send it?"), line(a, "explain_policy", "to/ask_policy/send_by", "Thirty days."),
+        line(a, "confirm", "outcome/escalated", "My lead will write to you."), line(a, "confirm", "found", "Got the order."),
         line(a, "confirm", "else", "Anything else?"),
         line(a, "offer_credit", "any", "Shall I give you store credit?"), line(a, "offer_credit", "after_decline", "Store credit, then?"),
-        line(a, "confirm", "outcome/credit", "The credit is in your account."), line(a, "advise", "regret", "Sleep on it next time."), line(a, "close", "any", "Take care."),
+        line(a, "confirm", "outcome/credit", "The credit is added when it is here."), line(a, "advise", "regret", "Sleep on it next time."), line(a, "close", "any", "Take care."),
     ]
     return lines
 
@@ -163,7 +165,7 @@ def test_a_small_bank_is_enough_for_a_conversation():
     for i in range(200):
         rng = random.Random(i)
         talk = converse(small_brief(rng, i), Bank(small_bank()), rng)
-        assert talk.outcome in ("refunded", "replaced") and talk.states[-1] == "closed"
+        assert talk.outcome == "approved" and settlement(talk) in ("refunded", "replaced", "store_credit") and talk.states[-1] == "closed"
         texts.update(m.text for m in talk.messages)
     assert len(texts) > 20
 
@@ -254,13 +256,47 @@ def test_conversations_make_sense():
         if brief.denial:
             assert talk.outcome in ("refused", "escalated") and settlement(talk) in ("refused", None)
             assert "refuse" in acts and not {"offer_refund", "offer_exchange"} & set(acts) and not {"approved", "refunded", "replaced"} & set(talk.states)
-        if "refuse" in acts and talk.outcome == "refunded":
+        elif brief.topic not in ("advice", "delivery", "refund_dispute"):
+            assert talk.outcome == "approved" and "approved" in talk.states and "refunded" not in talk.states and settlement(talk) in ("refunded", "replaced", "store_credit")
+        if "refuse" in acts and talk.outcome in ("approved", "refunded"):
             assert "escalate" in acts[acts.index("refuse"):]
-        if talk.outcome in ("refunded", "replaced") and brief.topic != "refund_dispute" and brief.channel != "email":
+        if talk.outcome == "approved" and brief.channel != "email":
             assert "accept" in acts and acts.index("accept") < len(acts) - 1 - acts[::-1].index("confirm")
         for before, after in zip(talk.messages, talk.messages[1:], strict=False):
             if before.who == "agent" and "ask_order" in before.act.split("+")[-1:]:
                 assert after.who == "customer" and "answer" in after.act, (brief.conversation_id, before.text, after.text)
+
+
+# --- approved, and perhaps never sent ---------------------------------------------------------------------------------------
+
+TOO_EARLY = re.compile(  # it comes once the item is back, and nobody in the conversation can know whether it will be
+    r"went through(?! it| this)|in the works|ships? (today|tomorrow|now|first)|(shipped|sent|goes) out (today|tomorrow|already)|available now|have it today|been (ordered|shipped|credited|refunded)"
+    r"|(refund|credit|money|replacement|exchange|new one)('s| is| has been) (on (its|the) way|on your account|in\b(?!, and| order)|on there|out|done|sent|issued|added|processed|submitted|completed|ordered|booked\.$)"
+    r"|(issued|processed|sent|released) (your|the) (refund|money|credit|replacement)|refunded you|swapped\.|i've (refunded|credited|shipped|(added|sent) (you )?(the|your|a) (credit|refund|money|new|replacement))|hang on to the old"
+    r"|before (you send|the old one)|(got|have|see) (my|the) (money|refund|credit)|thank(s| you) for the (refund|money|credit|new one)|(decided|going) to keep it"
+    r"|(credit|refund|money|replacement).* (right away|at once)|not there in a week", re.IGNORECASE)
+AFTER_ALL = re.compile(r"return went through|exchange is in\. new one ships the day", re.IGNORECASE)
+
+
+def test_an_approval_holds_whether_or_not_the_item_is_sent():
+    seen, approved, styles = Counter(), [(b, t) for b, t in many()[0] if t.outcome == "approved"], set()
+    for brief, talk in approved:
+        for m in talk.messages:
+            if m.who == "agent" or "thank" in m.act or "goodbye" in m.act:
+                assert not TOO_EARLY.search(AFTER_ALL.sub("", m.text)), (brief.conversation_id, m.act, m.text)
+            seen["deadline"] += m.who == "agent" and bool(re.search(r"(30|thirty) days?\b.*(send|mail|label|drop|today|approval)|(send|ship|label|drop|mail|pickup|approval).*(30|thirty)", m.text))
+            if m.who == "agent" and re.search(r"label.*(30|thirty)", m.text):
+                styles.add(brief.agent.style)
+        seen[settlement(talk)] += 1
+    assert .15 < seen["deadline"] / len(approved) < .6 and len(styles) == 6, seen
+    assert all(seen[form] > 20 for form in ("refunded", "replaced", "store_credit")), seen
+
+
+def test_no_line_of_an_approval_comes_too_early():
+    for line in Bank.load().lines:
+        if line.who == "agent" and (line.act.startswith("offer_") and line.topic not in ("refund_dispute", "delivery") and not line.topic.startswith("denied")
+                                    or line.topic in ("outcome/refund", "outcome/exchange", "outcome/credit", "outcome/label", "outcome/send_by", "policy/refund_time", "policy/bulky")):
+            assert not TOO_EARLY.search(AFTER_ALL.sub("", line.text)), (line.act, line.topic, line.text)
 
 
 # --- denied returns ------------------------------------------------------------------------------------------------------

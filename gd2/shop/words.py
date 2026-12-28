@@ -8,8 +8,9 @@ For an order, the text is everything that was said in the customer's conversatio
   listing fact, so that a word can count against one kind of product and nowhere else;
 - a pairing of text and listing: a penalised logistic regression on all products of the two reduced forms.
 
-The last two learn from outcomes. A row that is learned from gets its value from a copy that did not see that customer. Nothing here was written
-for particular words, and no settings were chosen on conversations whose making the author knows.
+The last two learn from outcomes. A row that is learned from gets its value from a copy that did not see that customer. No word or topic is
+named in this file. But its author knew the hidden list of circumstances when choosing these parts, and also wrote the patterns in listing.py behind the
+"listing facts". docs/models.md says so too.
 
 The facts that said.py finds by rule are added as they are.
 """

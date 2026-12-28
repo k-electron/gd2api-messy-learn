@@ -35,7 +35,7 @@ def test_code_lists_are_those_of_the_contract():
 
 
 def test_fixture_loads_with_everything_in_order(store):
-    assert {len(store.products), len(store.customers), len(store.conversations)} == {10, 6, 9}
+    assert (len(store.products), len(store.customers), len(store.conversations)) == (10, 6, 10)
     assert {c["channel"] for c in store.conversations.values()} == set(st.CHANNELS)
     assert {c["topic_code"] for c in store.conversations.values()} == set(st.TOPIC_CODES)
     moments = [o["ordered_at"] for o in store.orders.values()]

@@ -76,7 +76,7 @@ def test_no_photos_is_asked_only_with_a_photo_in_view(store):
 def test_every_conversation_is_a_tagged_block(store):
     text = section(request_of(store, "k30517"), "Earlier conversations")
     assert re.findall(r"^<conversation (\w+)>$", text, re.M) == re.findall(r"^</conversation (\w+)>$", text, re.M) == ["v720415", "v735082"]
-    assert "2025-02-24, email, topic return, order o355871/l1, Stainless Steel Skillet, 12 in [HOME-COOK-TERR-3102], outcome refunded" in text
+    assert "2025-02-24, email, topic return, order o355871/l1, Stainless Steel Skillet, 12 in [HOME-COOK-TERR-3102], outcome approved" in text
 
 
 def test_nothing_a_customer_types_can_leave_its_quote(store):

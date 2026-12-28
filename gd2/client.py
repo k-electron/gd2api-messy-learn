@@ -130,7 +130,7 @@ class Client:
         """POST with retries. Every attempt reserves quota, because Google may count it."""
         estimate = estimate_tokens(request)
         body = _with_photos(request)
-        transient = rate_limited = 0
+        transient = 0
         while True:
             headers = {"x-goog-api-key": _api_key()}
             try:
@@ -167,12 +167,10 @@ class Client:
             _raise_if_blocked(http.status_code, error)
             failure = ApiError(_describe(http.status_code, error), http.status_code)
             if http.status_code == 429:
-                self._back_off(http, error, rate_limited)
-                if rate_limited >= MAX_RATE_LIMIT_RETRIES:
+                if self._back_off(http, error) > MAX_RATE_LIMIT_RETRIES:
                     if not self.quota.wait:  # every other item would fail the same way, so end the run
-                        raise QuotaExceeded(f"Still rate limited after {rate_limited} retries: {failure}")
+                        raise QuotaExceeded(f"Still rate limited after {MAX_RATE_LIMIT_RETRIES} retries: {failure}")
                     self.quota.block_until(self.quota.clock() + LONG_BACK_OFF_S)
-                rate_limited += 1
             elif http.status_code >= 500 and transient < MAX_TRANSIENT_RETRIES:
                 self.quota.sleep(2.0**transient)
                 transient += 1
@@ -185,19 +183,20 @@ class Client:
             enough = max(self._ratios) if len(self._ratios) >= 30 else 1.0
         return math.ceil(estimate * min(1.0, enough))
 
-    def _back_off(self, http: httpx.Response, error: dict, attempt: int) -> None:
-        """Record a 429 in the shared ledger; the next reserve() of any process waits it out."""
+    def _back_off(self, http: httpx.Response, error: dict) -> int:
+        """Record a 429 in the shared ledger; the next reserve() of any process waits it out. Returns how many there were in a row."""
         now = self.quota.clock()
         if _is_daily_limit(error):
             self.quota.block_until(next_reset(now) + RESET_MARGIN_S)
             if self.quota.wait:
-                return
+                return 0
             raise QuotaExceeded(f"Google says the daily limit is reached: {_describe(429, error)}")
-        self.quota.refused()
+        in_a_row = self.quota.refused()
         delay = _retry_delay(http, error, now)
         if delay is None:
-            delay = min(60.0, 15.0 * 2**attempt)
+            delay = min(60.0, 15.0 * 2 ** (in_a_row - 1))
         self.quota.block_until(now + max(delay, 1.0))
+        return in_a_row
 
 
 def estimate_tokens(request: dict) -> int:

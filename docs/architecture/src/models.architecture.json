@@ -11,7 +11,7 @@
     },
     "viewBox": [
       320,
-      432
+      400
     ]
   },
   "components": [
@@ -67,7 +67,7 @@
       "sublabel": "adds them up",
       "pos": [
         12,
-        206
+        222
       ],
       "size": [
         92,
@@ -82,7 +82,7 @@
       "sublabel": "to compare",
       "pos": [
         112,
-        206
+        222
       ],
       "size": [
         92,
@@ -97,7 +97,7 @@
       "sublabel": "many trees",
       "pos": [
         216,
-        206
+        222
       ],
       "size": [
         92,
@@ -112,7 +112,7 @@
       "sublabel": "not trained here",
       "pos": [
         12,
-        316
+        332
       ],
       "size": [
         118,
@@ -127,7 +127,7 @@
       "sublabel": "how far to trust each",
       "pos": [
         156,
-        316
+        332
       ],
       "size": [
         152,
@@ -167,7 +167,9 @@
     {
       "id": "nums-gbm",
       "from": "nums",
-      "to": "gbm"
+      "to": "gbm",
+      "fromSide": "bottom",
+      "toSide": "top"
     },
     {
       "id": "words-gbm",

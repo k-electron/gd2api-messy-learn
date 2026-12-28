@@ -156,10 +156,10 @@ CASE_ROWS = {
     "opened": {"info_asked": .58, "photo_asked": .08, "approved": .24, "refused": .06, "escalated": .02, "closed": .02},
     "info_asked": {"info_asked": .34, "photo_asked": .13, "approved": .42, "refused": .07, "escalated": .02, "closed": .02},
     "photo_asked": {"info_asked": .16, "photo_asked": .01, "approved": .72, "refused": .07, "escalated": .02, "closed": .02},
-    "approved": {"refunded": .70, "replaced": .25, "closed": .05},
+    "approved": {"closed": .9, "refunded": .1},  # a refund is made only for a dispute: there the item is back already
     "refused": {"refused": .40, "escalated": .25, "closed": .35},
     "escalated": {"approved": .30, "refused": .45, "closed": .25},
-    "replaced": {"closed": 1.0}, "refunded": {"closed": 1.0},
+    "refunded": {"closed": 1.0},
 }
 CASE = Chain("case", tuple(CASE_ROWS) + ("closed",), CASE_ROWS, absorbing=("closed",), adjust=_only, extra=("allowed",),
              by={"channel": {"email": {ANY: {"info_asked": -.55}}, "chat": {ANY: {"info_asked": 1.3}}, "phone": {ANY: {"info_asked": 2.0}}},
@@ -197,6 +197,8 @@ PROMISES = re.compile(  # said before the agent has looked, these would promise 
     r"|make (it|this) right|done right|less thing on your list|wasn't so bad|have kept that either|see to it|percent on us|(need|have) a reason|justify it|have to prove"
     r"|giving a reason|not give a reason|for any reason|no quiz|no trick|get your money|we're good|you're fine|entitled|take it back|we take it|happy to|changes things"
     r"|actually do something|off you\b", re.IGNORECASE)
+OUTCOME = {"refunded": "outcome/refund", "replaced": "outcome/exchange", "store_credit": "outcome/credit"}
+DONE = re.compile(r"^done|not there in a week|taken care of|sorted|all done|all set", re.IGNORECASE)  # agents' habits: nothing is done before the item is back
 NOT_THEIR_FAULT = re.compile(  # out of place when the customer has broken it
     r"something you caused|everything right|doing anything wrong|caught (it )?before|already broken|one that works|came like that|left the building|supposed to work|deserved better"
     r"|what you paid for|duds|good faith|should(n't| not) (have )?happen", re.IGNORECASE)
@@ -234,12 +236,12 @@ _SECOND = re.compile(r"\b(also|other thing|left out|forgot|said before|didn't sa
 
 
 def settlement(talk: Talk) -> str | None:
-    """How a request ended: refunded, replaced, store_credit or refused. None: nothing was settled, or there was nothing to settle."""
-    if talk.outcome != "refunded":
-        return talk.outcome if talk.outcome in ("replaced", "refused") else None
-    acts = [act for m in talk.messages for act in m.act.split("+")]
-    offers = [act for act in acts if act.startswith("offer_")]
-    return "store_credit" if offers and offers[-1] == "offer_credit" else "refunded"
+    """What was agreed: refunded, replaced or store_credit, or it was refused. None: nothing was settled, or there was nothing to settle.
+    After an approval it holds for the day the item arrives, if it ever does: the conversation does not know."""
+    if talk.outcome != "approved":
+        return talk.outcome if talk.outcome in ("refunded", "refused") else None
+    offers = [act for m in talk.messages for act in m.act.split("+") if act.startswith("offer_")]
+    return {"offer_exchange": "replaced", "offer_credit": "store_credit"}.get(offers[-1] if offers else "", "refunded")
 
 
 def converse(brief: Brief, bank: Bank, rng: Random, tally: Mapping[str, Tally] | None = None) -> Talk:
@@ -277,7 +279,7 @@ class _Conversation:
         self.spoken = 0
         self.first_problem: Line | None = None
         self.stage = "talk"  # talk, offered, settled, refused
-        self.outcome = self.offer = self.just = ""
+        self.outcome = self.form = self.offer = self.just = ""
         self.offers, self.agrees, self.pending = 0, None, None
         self.heard: list[str] = []  # the acts of the customer's last turn
         self.last: list[str] = []  # and of the agent's
@@ -795,18 +797,22 @@ class _Conversation:
             gates["approved" if b.refundable else "refused"] = 1.0 if b.refundable else 6.0
         return gates
 
-    def _settle(self, outcome: str) -> None:
+    def _settle(self, form: str) -> None:
+        """A yes. Whether the item is sent is decided elsewhere, so nobody may speak as if it, or the money, were on its way."""
         rng, q = self.rng, self.queue
-        self._case({outcome: 1.0}) if self.case != "opened" else None
-        self.outcome, self.stage = outcome, "settled"
-        credit = self.offer == "offer_credit"
-        q.append(("confirm", {"topics": ["outcome/credit" if credit else "outcome/exchange" if outcome == "replaced" else "outcome/refund"]}))
+        if self.case != "approved":
+            self._case({"approved": 1.0})
+        self.outcome, self.stage, self.form = "approved", "settled", "store_credit" if self.offer == "offer_credit" else form
+        credit = self.form == "store_credit"
+        q.append(("confirm", {"topics": [OUTCOME[self.form]]}))
         more: list[tuple[str, dict[str, Any]]] = []
         if self.bulky:
             more.append(("confirm", {"topics": ["policy/bulky", "outcome/label"]}))
         elif rng.random() < .6 and not credit:
             more.append(("confirm", {"topics": ["outcome/label"]}))
-        if self.left["tip"] and outcome == "refunded" and self.topic not in ("defect", "exchange", "gift"):
+        if rng.random() < .35:
+            more.append(("confirm", {"topics": ["outcome/send_by_bulky" if self.bulky else "outcome/send_by"]}))
+        if self.left["tip"] and self.form == "refunded" and self.topic not in ("defect", "exchange", "gift"):
             more.append(("advise", {"topics": [f"{self.topic}/{self.sub}", self.topic], "may": True}))
         if self.email:
             q += [*more, ("close", {})]
@@ -950,8 +956,7 @@ class _Conversation:
             elif topic in ("advice", "delivery"):
                 topics = [topic, "any"]
             else:
-                topics = ["outcome/credit" if self.outcome == "refunded" and self.offer == "offer_credit" else "outcome/exchange" if self.outcome == "replaced"
-                          else "outcome/refund" if self.outcome == "refunded" and topic != "refund_dispute" else "any", "any"]
+                topics = ([OUTCOME[self.form]] if self.form else []) + ["any"]
             thin = 40 if self.outcome != "refused" else 3
             unhappy = self.outcome in ("refused", "escalated") or self.mood in ("annoyed", "angry")
             thanked = self.phone and self.greeted["agent"]
@@ -961,6 +966,8 @@ class _Conversation:
             where = lambda l: not SMALL_TALK.search(l.text)
         elif act == "confirm" and topics == ["outcome/refund"] and topic != "refund_dispute":
             thin = 1
+        if act == "confirm" and topics and topics[0].startswith("outcome/send_by"):
+            self.asked.add("send_by")
         habit = self._habit(act, topics)
         if habit:
             line = None
@@ -998,7 +1005,7 @@ class _Conversation:
                 continue
             if act == "refuse" and not h.get("topics") and "wear" in text or plants(text) or "{" in text:
                 continue
-            if (self.denial or self.ask_order) and not self._sober(text):
+            if (self.denial or self.ask_order) and not self._sober(text) or self.topic in RETURNS and DONE.search(text):
                 continue
             if "long one" in text and self.spoken < 90:
                 continue
@@ -1153,9 +1160,10 @@ class _Conversation:
             self._photo()
         elif act == "ask_policy":
             said_no = self.outcome in ("refused", "escalated")
-            line = self._pick(act, ["denied"] if self.denial and said_no and rng.random() < .85 else [topic, "any"], where=lambda l: l.asks and not set(l.asks) & self.asked and (self.ask_order or "gift_number" not in l.asks) and not (self.outcome and set(l.asks) & {"window", "try", "opened", "how"})
+            deadline = self.form and not self.bulky and "send_by" not in self.asked and rng.random() < .3
+            line = self._pick(act, ["denied"] if self.denial and said_no and rng.random() < .85 else ["approved"] if deadline else [topic, "any"], where=lambda l: l.asks and not set(l.asks) & self.asked and (self.ask_order or "gift_number" not in l.asks) and not (self.outcome and set(l.asks) & {"window", "try", "opened", "how"})
                               and not (self.denial and (set(l.asks) & MISLEADING or "window" in l.asks and self.denial != "window"))
-                              and (self.outcome in ("", "refunded") or "refund_time" not in l.asks) and (said_no and set(l.asks) <= {"fine_print", "warranty", "appeal"} or not said_no and "fine_print" not in l.asks) and (topic in RETURNS or l.topic == topic))
+                              and (self.outcome in ("", "refunded") or self.form == "refunded" or "refund_time" not in l.asks) and (said_no and set(l.asks) <= {"fine_print", "warranty", "appeal"} or not said_no and "fine_print" not in l.asks) and (topic in RETURNS or l.topic == topic))
             if line:
                 self.policy = line.asks
                 self.asked |= set(line.asks)
@@ -1444,7 +1452,7 @@ class _Conversation:
                 self.states.append(outcome)
             if outcome != "escalated":
                 self.states.append("closed")
-        base = {"refunded": .72, "replaced": .74, "closed": .66, "escalated": .34, "refused": .22}[outcome]
+        base = {"approved": .73, "refunded": .72, "closed": .66, "escalated": .34, "refused": .22}[outcome]
         base += {"calm": .05, "confused": -.05, "annoyed": -.16, "angry": -.3, "relieved": .16}[self.mood]
         if self.denial:  # a kind no hurts less
             base += .07 + .2 * self.settled_credit + .06 * self.count.get("advise", 0) + {"warm": .08, "scripted": -.04, "brisk": -.04}.get(self.b.agent.style, 0)

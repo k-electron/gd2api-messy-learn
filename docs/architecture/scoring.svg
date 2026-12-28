@@ -1322,12 +1322,12 @@ opened. The complete license is preserved in
           <text x="148" y="564" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="154">facts shown, not said</text>
         </g>
 
-        <g id="node-q7" data-node-id="q7" data-node-label="Fooled by old news?" tabindex="0" role="button" aria-label="Focus Fooled by old news?, or by others’ problems, Architecture component" aria-pressed="false" data-node-kind="backend" data-node-sublabel="or by others’ problems" data-node-context="Architecture component" data-node-card="">
-          <title>Fooled by old news? · or by others’ problems · Architecture component</title>
+        <g id="node-q7" data-node-id="q7" data-node-label="Fooled by old news?" tabindex="0" role="button" aria-label="Focus Fooled by old news?, or problems of others, Architecture component" aria-pressed="false" data-node-kind="backend" data-node-sublabel="or problems of others" data-node-context="Architecture component" data-node-card="">
+          <title>Fooled by old news? · or problems of others · Architecture component</title>
           <rect x="136" y="590" width="172" height="52" rx="8" class="c-mask"/>
           <rect x="136" y="590" width="172" height="52" rx="8" class="c-backend" data-animate="node" style="--step: 10; --flow-node-name: archify-relay-node-10;" stroke-width="1.5"/>
           <text data-node-label="" x="148" y="611.5" class="t-primary" font-size="13.2" font-weight="600" text-anchor="start" data-card-width="154">Fooled by old news?</text>
-          <text x="148" y="628" class="t-muted" font-size="9" text-anchor="start" data-card-width="154">or by others’ problems</text>
+          <text x="148" y="628" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="154">or problems of others</text>
         </g>
 
         <g id="node-q8" data-node-id="q8" data-node-label="Do columns help?" tabindex="0" role="button" aria-label="Focus Do columns help?, the GBM with and without, Architecture component" aria-pressed="false" data-node-kind="backend" data-node-sublabel="the GBM with and without" data-node-context="Architecture component" data-node-card="">

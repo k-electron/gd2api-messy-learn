@@ -28,10 +28,12 @@ PACIFIC = ZoneInfo("America/Los_Angeles")  # Google resets the daily count at mi
 # no 60 seconds at Google, however aligned, hold more than our cap.
 WINDOW_S = 60.5
 # Of several waiting requests, the largest that fits goes first, so that little room stays empty. Nobody is overtaken for longer than this.
-PATIENCE_S = 60.0
+PATIENCE_S = 300.0
 # One 429 is waited out. Each further one within this time also lowers the pace by a tenth, down to a half.
 SLOW_FOR_S = 1800.0
 SAME_429_S = 10.0  # several requests in flight are refused together: that counts once
+# After a 429 only one request at a time is tried, this long after the one before, until there is an answer again.
+PROBE_EVERY_S = SAME_429_S + 1
 # Estimates are often settled downwards while we wait, so look again at least this often.
 MAX_NAP_S = 5.0
 LONG_NAP_S = 60.0  # when waiting for the next day
@@ -128,6 +130,7 @@ class Quota:
             db.execute("CREATE INDEX IF NOT EXISTS requests_ts ON requests (ts)")
             db.execute("CREATE TABLE IF NOT EXISTS blocks (until REAL NOT NULL)")
             db.execute("CREATE TABLE IF NOT EXISTS refusals (ts REAL NOT NULL)")
+            db.execute("CREATE TABLE IF NOT EXISTS last_answer (id INTEGER PRIMARY KEY CHECK (id = 1), ts REAL NOT NULL)")
 
     def reserve(self, est_tokens: int) -> int:
         """Record one request, first sleeping until it fits. Call it before every send."""
@@ -184,16 +187,20 @@ class Quota:
         with closing(self._connect()) as db:
             db.execute("UPDATE requests SET ts = MAX(ts, ?), tokens = COALESCE(?, tokens) WHERE id = ?",
                        (self.clock(), actual_tokens, request_id))  # fmt: skip
+            if actual_tokens is not None:
+                db.execute("REPLACE INTO last_answer VALUES (1, ?)", (self.clock(),))
         self._wake_all()  # there may be more room now
 
-    def refused(self) -> None:
-        """Google said that we were too fast."""
+    def refused(self) -> int:
+        """Google said that we were too fast. Returns how many times in a row, by all processes together."""
         with closing(self._connect()) as db:
             now = self.clock()
             db.execute("BEGIN IMMEDIATE")
             if not db.execute("SELECT 1 FROM refusals WHERE ts > ?", (now - SAME_429_S,)).fetchone():
                 db.execute("INSERT INTO refusals VALUES (?)", (now,))
+            in_a_row = _refusals_in_a_row(db)
             db.execute("COMMIT")
+            return max(1, in_a_row)
 
     def block_until(self, ts: float) -> None:
         """Make every process using this ledger wait until `ts`. Never shortens a block."""
@@ -246,7 +253,9 @@ class Quota:
                 return wait
 
             window = db.execute("SELECT ts, tokens FROM requests WHERE ts > ? ORDER BY ts", (now - WINDOW_S,)).fetchall()
-            pace = _pace(db, now)
+            pace, probing = _pace(db, now), _refusals_in_a_row(db) > 0
+            if probing and window and (wait := window[-1][0] + PROBE_EVERY_S - now) > 0:
+                return wait
             waiting = [one for one in self._queue if one.request_id is None]
             if now - waiting[0].since >= PATIENCE_S:
                 waiting = waiting[:1]
@@ -259,6 +268,8 @@ class Quota:
                     cur = db.execute("INSERT INTO requests (ts, tokens) VALUES (?, ?)", (now, one.tokens))
                     fits.append((one, cur.lastrowid))
                     window.append((now, one.tokens))
+                    if probing:
+                        break
             if fits:
                 db.execute("DELETE FROM requests WHERE ts < ?", (now - 7 * 86400,))
                 db.execute("COMMIT")
@@ -291,6 +302,10 @@ def _pace(db: sqlite3.Connection, now: float) -> float:
     """1, or less after repeated 429s. A request too big for a lowered cap still goes when nothing else is in the window."""
     refusals = db.execute("SELECT COUNT(*) FROM refusals WHERE ts > ?", (now - SLOW_FOR_S,)).fetchone()[0]
     return max(0.5, 1 - 0.1 * max(0, refusals - 1))
+
+
+def _refusals_in_a_row(db: sqlite3.Connection) -> int:
+    return db.execute("SELECT COUNT(*) FROM refusals WHERE ts > (SELECT COALESCE(MAX(ts), 0) FROM last_answer)").fetchone()[0]
 
 
 def _blocked_until(db: sqlite3.Connection) -> float:

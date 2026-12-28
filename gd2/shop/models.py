@@ -330,6 +330,8 @@ def one_thread_each(function: Callable[..., Any]) -> Callable[..., Any]:
 
     @wraps(function)
     def inside(*args: Any, **more: Any) -> Any:
+        # The limit reaches only libraries that are loaded by then.
+        import lightgbm, scipy.linalg, sklearn.decomposition, sklearn.feature_extraction.text  # noqa: E401, F401
         from threadpoolctl import threadpool_limits
 
         with threadpool_limits(1):

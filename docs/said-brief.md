@@ -9,12 +9,12 @@ gets some 550 columns: prices, sizes, track records, reason codes, contact count
 with returns). What is missing is what a careful colleague would note in the customer's file after reading the conversations.
 
 Read conversations, find out **what customers tell the shop that bears on whether a later product will suit them**, and write rules (regular expressions, word lists, small
-grammars, plain Python) that turn it into columns. Which facts there are is for you to find out. Think about when it was said, whether it still holds, who it is
-about, and how it relates to what the listing of the new order says. Do what a competent team would do in a week without a language model.
+grammars, plain Python) that turn it into columns. Which facts there are, and what
+makes one count or not, is for you to find out from the conversations and listings. Do what a competent team would do in a week without a language model.
 
 ## Clean room
 
-Your rules must come from the store alone. So **open only these**: this page, `gd2/shop/store.py`, `gd2/shop/table.py`, `gd2/shop/listing.py`, `gd2/shop/said.py`, and `data/store/` through
+Your rules must come from the store alone. So **open only these**: this page, `gd2/shop/store.py`, `gd2/shop/table.py`, `gd2/shop/said.py`, and `data/store/` through
 the helpers below. Do not open, search or list anything else in the repository: no other page in `docs/`, no other code, no other test, no other folder in `data/`, no
 git history, no other project on this machine. If you have read any of it already, say so before you start, and stop.
 
@@ -49,8 +49,7 @@ class Said:
 - **Only messages sent before `table.at[i]` count** (strictly), also within a conversation that was still going on. Compare with `happened_at(message["at"]) < table.at[i]`.
 - **No outcomes.** Do not use `table.returned_at`, `store.returns`, a conversation's `outcome`, or anything learned from them. The GBM learns what a fact is worth. You say what was said.
 - The same input gives the same output. All rows of the full store (some 250,000) in under 5 minutes. No new dependencies: standard library, numpy, pandas.
-- At most about 150 columns. A few that sum up go further than many rare ones: a fact that 1 customer in 500 mentions gives the GBM little to learn from, but
-  "something they told us speaks against this item" can pool all of them.
+- At most about 150 columns. A column that is filled for 1 customer in 500 gives the GBM little to learn from, so pool rare ones where that makes sense.
 
 ## Does it help?
 

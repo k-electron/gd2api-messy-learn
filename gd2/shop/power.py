@@ -187,12 +187,12 @@ def weights(past: Orders, facts: Mapping[str, Sequence[float]], sizes: Sequence[
 # --- the answer -------------------------------------------------------------------------------------------
 
 
-def build(estimates: Mapping[str, Any], truth: Path = models.TRUTH, which: str = "everyday", tries: int = 200) -> dict[str, Any]:
+def build(estimates: Mapping[str, Any], truth: Path = models.TRUTH, which: str = "everyday", tries: int = 200, past_sizes: Sequence[int] = PAST, redraws: int = 60) -> dict[str, Any]:
     pool, past = orders(estimates, truth, which), orders(estimates, truth, "past")
     wanted = everyday(pool)
     by_question = {q: at_agreement(wanted["rivals"], a) for q, a in EXPECTED.items()}
     size = max(FLOORS["everyday"], int(np.ceil(max(by_question.values()) / 500) * 500))
-    stability = weights(past, facts_told(truth))
+    stability = weights(past, facts_told(truth), past_sizes, redraws)
     stable = next((r["past_orders"] for i, r in enumerate(stability) if all(s["lost_19_of_20"] <= REGRET for s in stability[i:])), None)
     m1 = next(r for r in wanted["rivals"] if r["agreement"] == EXPECTED["M1"])
     smallest = lambda n: round(REACH * m1["standard_error"] * (wanted["orders"] / n) ** 0.5, 4)  # noqa: E731

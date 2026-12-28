@@ -25,10 +25,10 @@ does not fit 24.3% (25-35), changed mind 25.1% (15-25).
 - Categories set from research.md. After it: goods that cannot go back 37.7%, electronics 14.8%, home 12.2%.
 
 **Round 2**, seed 103, 4,000 people. Out: none, but returns by line (13.4%) and attempts (14.0%) at the lower edge.
-- Undecided people order a second size to compare more often. Opened goods 36% to 32%; slightly more used or damaged things are sent in. Electronics, home and clothes a little lower.
+- Undecided people order a second size to compare more often. Opened goods 36% to 32%. A few more ask late, or send in used or damaged things. Electronics, home and clothes a little lower.
 
 **Round 3**, seed 104, 4,000 people. Out: none. Denied 5.6%, near the upper edge.
-- People buy more clothes and a little less food and pet supplies here: clothes are the largest part of what general stores sell online, and rose from 21% to 26% of the lines.
+- People buy more clothes and a little less food and pet supplies here: clothes are the largest part of what general stores sell online, and rose from 22% to 26% of the lines.
 
 **Round 4**, seed 105, 5,000 people. Out: accessories 12.2% (8-12).
 - People are a little readier to send things back (`return_habit`, middle -1.00 to -0.84 on the logistic scale; the spread between people is unchanged).

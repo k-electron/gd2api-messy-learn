@@ -9,6 +9,7 @@ import pytest
 
 from gd2.quota import (
     PACIFIC,
+    PROBE_EVERY_S,
     PUBLISHED_RPD,
     PUBLISHED_RPM,
     PUBLISHED_TPM,
@@ -253,6 +254,23 @@ def test_a_big_request_is_not_overtaken_for_ever(tmp_path):
     for t in threads:
         t.join()
     assert order.index("big") < 100
+
+
+def test_after_a_429_one_at_a_time_until_an_answer(quota, clock):
+    quota.settle(quota.reserve(10), 10)
+    assert quota.refused() == 1
+    quota.reserve(10)
+    before = clock.slept
+    quota.reserve(10)
+    assert clock.slept - before == pytest.approx(PROBE_EVERY_S)
+    assert quota.refused() == 2
+    clock.now += 60
+    quota.settle(quota.reserve(10), 10)
+    before = clock.slept
+    quota.reserve(10), quota.reserve(10)
+    assert clock.slept == before
+    clock.now += 60
+    assert quota.refused() == 1
 
 
 def test_the_largest_that_fits_goes_first(tmp_path):

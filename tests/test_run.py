@@ -13,7 +13,7 @@ import pytest
 from gd2 import run as run_module
 from gd2.client import Client, cache_key
 from gd2.quota import Limits, Quota
-from gd2.run import load_run, read_answers, stream
+from gd2.run import WORKERS, load_run, read_answers, stream
 from gd2.schema import ROOT, Item, Result
 
 NOUL = {"q": {"type": "noul", "instructions": "Is it?"}}
@@ -77,7 +77,7 @@ def test_interrupt_or_crash_stops_sending_and_saves(make, tmp_path, error):
     with pytest.raises(type(error)):
         stream(client, ITEMS, tmp_path / "run", {})
     meta, results = folder(tmp_path / "run")
-    assert client.sent < 25  # the four workers may have started a few more
+    assert client.sent <= 10 + 2 * WORKERS  # those already on their way
     assert len(results) == meta["answered"] == 10
     assert type(error).__name__ in meta["stopped_early"]
 
@@ -86,8 +86,17 @@ def test_persistent_429_ends_the_run(make, tmp_path):
     client = make(lambda n, text: httpx.Response(429, json={"error": {"message": "slow down"}}))
     stream(client, ITEMS, tmp_path / "run", {})
     meta, results = folder(tmp_path / "run")
-    assert client.sent <= 4 * 2 * 5  # 5 attempts per item; each of 4 workers may start one more item
+    assert client.sent <= WORKERS + 5  # those already on their way, then one at a time
     assert "QuotaExceeded" in meta["stopped_early"] and results == []
+
+
+def test_scattered_429s_lose_no_answer(make, tmp_path):
+    slow_down = httpx.Response(429, json={"error": {"message": "slow down", "details": [{"@type": "x/google.rpc.RetryInfo", "retryDelay": "7s"}]}})
+    client = make(lambda n, text: slow_down if n % 9 == 0 else fine())
+    stream(client, ITEMS, tmp_path / "run", {})
+    meta, results = folder(tmp_path / "run")
+    assert sorted(r.item_id for r in results) == sorted(i.id for i in ITEMS) and all(r.response for r in results)
+    assert meta["stopped_early"] is None and client.quota.usage()["pace"] < 1
 
 
 def test_continues_in_the_same_folder_and_adds_up(make, tmp_path):

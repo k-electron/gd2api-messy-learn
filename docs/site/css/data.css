@@ -124,3 +124,4 @@ select { background: var(--card); border: 2px solid var(--ink); border-radius: 9
 .matrix td { min-width: 3.5rem; text-align: center; border-radius: 5px; line-height: 1.2; font-variant-numeric: tabular-nums; }
 .matrix td small { display: block; font-size: .76rem; opacity: .8; line-height: 1.2; }
 #chain-list table { margin-top: 1.6rem; max-width: 46rem; } #chain-list td:nth-child(n+2) { font-variant-numeric: tabular-nums; }
+.orders td:nth-child(2) { min-width: 13.5rem; } .orders td .chip { border-radius: .7rem; }
