@@ -201,9 +201,12 @@ ASKS = {  # what an agent may ask, by topic. Condition and "refund or another on
     "spare": "which", "exchange": "instead colour usual", "delivery": "", "refund_dispute": "amount dropoff pending", "advice": ""}
 ASKS = {topic: frozenset(names.split()) | {"told"} for topic, names in ASKS.items()}
 MANAGER = re.compile(r"supervisor|manager|somebody who can", re.IGNORECASE)
-ROUTES = {"matter": 70, "side": 15, "note": 15}  # how a fact comes up, and small talk with it, where there is a choice
+ROUTES = {"matter": 72, "side": 13, "note": 15}  # how a fact comes up, where there is a choice
+SMALL_TALK_ROUTES = {"matter": 13, "side": 46, "note": 41}  # what that comes to for facts, so that the way it is told says nothing
 MATTERS = {"misfit_small", "misfit_large", "exchange", "clash", "regret", "gift", "advice", "not_as_described", "delivery"}  # where a fact about the person can bear on the item
 ASKED = ("side", "note")
+EITHER_OR = re.compile(r"\bor\b[^.?!]*\?\s*$", re.IGNORECASE)
+YES_NO = re.compile(r"^(no|nope|yes|yeah|yep)\b", re.IGNORECASE)
 MISLEADING = {"opened", "try", "judged_used", "how", "box", "can_swap", "swap_first", "swap_stock", "label", "pickup", "shipping", "method", "refund_time", "two_boxes",
               "papers", "gift_quiet", "broken_ship"}  # the shop's usual answer to these takes it for granted that the return will work
 PROMISES = re.compile(  # said before the agent has looked, these would promise a return
@@ -327,7 +330,9 @@ class _Conversation:
         self.admits = self.mercy = self.manager = self.goodwill = self.settled_credit = False
         self._gap: timedelta | None = None
         self.noted = False  # has the agent asked what to put in the notes?
+        self.asked_last: list[tuple[str, str]] = []  # the agent's last message, act by act
         self.chats = False  # is the answer to come small talk?
+        self.elsewhere_goods: frozenset[str] = frozenset()
         self.elsewhere = ""  # the topic of an answer about something else
         self.quoted: set[str] = set()  # what the agent has read out from the page
         self.paused = self.bargains = False  # did they have to wait; did they ask for the difference in price?
@@ -585,7 +590,7 @@ class _Conversation:
 
     def _hand_over(self) -> bool:
         """End the message and give the floor to the other. True: the conversation is over."""
-        acts = self._acts()
+        acts, said = self._acts(), self.turn
         self._flush()
         if self.speaker == "customer":
             self.heard = acts
@@ -593,6 +598,7 @@ class _Conversation:
             self.speaker = "agent"
         else:
             self.last = acts
+            self.asked_last = said
             self.answered_once = self.answered_once or self.problem
             if self.waiting and self.email:  # the next mail is the agent's too
                 self._gap = timedelta(hours=self.rng.uniform(4, 30))
@@ -670,7 +676,8 @@ class _Conversation:
     def _place(self, kind: str | None, how: str) -> dict[str, Any]:
         """The way in which something is told that did not cause the return, drawn alike for facts and for small talk."""
         can = self._routes(kind, how)
-        weights = [w * can[route] for route, w in ROUTES.items()]
+        can["note"] &= not self.denial  # nobody asks what else to write down after a no
+        weights = [w * can[route] for route, w in (ROUTES if kind else SMALL_TALK_ROUTES).items()]
         route = self.rng.choices(list(ROUTES), weights)[0] if any(weights) else ""
         place = self.rng.choices(("open", "asked"), (55, 45))[0] if route == "matter" else route or self.rng.choice(("open", "late"))
         return {"kind": kind, "how": how, "main": False, "place": place, "side": can["side"]}
@@ -789,7 +796,8 @@ class _Conversation:
             if self.stage == "talk" and rng.random() < b.agent.listening * (.2 if off else .4):
                 q.append(("empathise", {"topics": ["heard/aside" if off else "heard"], "may": True}))
         if self.elsewhere:
-            q.append(("advise", {"topics": [self.elsewhere]}))
+            goods = self.elsewhere_goods
+            q.append(("advise", {"topics": [self.elsewhere], "where": lambda l: not l.goods or not goods or bool(l.goods & goods)}))
             self.elsewhere = ""
         if self.policy:
             q.append(("explain_policy", {}))
@@ -1209,6 +1217,8 @@ class _Conversation:
             unhappy = self.outcome in ("refused", "escalated") or self.mood in ("annoyed", "angry")
             thanked = self.phone and self.greeted["agent"]
             where = lambda l: not (thanked and "for calling Hollis" in l.text) and not (unhappy and CHEERFUL.search(l.text)) and not (self.checked and "?" in l.text) and not LATER.search(l.text) and not (topic == "delivery" and self.path in ("damaged_box", "address_after") and "porch" in l.text)
+        elif act == "advise" and with_.get("where"):
+            where, thin = with_["where"], 1
         elif act == "hold" and not topics:
             topics = [topic, "any"]
             where = lambda l: not SMALL_TALK.search(l.text)
@@ -1318,7 +1328,7 @@ class _Conversation:
         if ask == "amount" and self.first_problem and "{price}" in self.first_problem.text:
             return False  # they have said it
         if ask == "reason":
-            return self.topic == "clash" or not self.explained and not self.count.get("give_detail") and not (self.first_problem and "/" in self.first_problem.topic)
+            return self.topic == "clash" or not self.explained and not (self.topic == "regret" and self.first_problem and words(self.first_problem.text) > 5) and not self.count.get("give_detail") and not (self.first_problem and "/" in self.first_problem.topic)
         fault = self.first_problem.defect if self.first_problem else None
         if ask == "part" and (fault in UNBROKEN or self.first_problem is None or words(self.first_problem.text) > 6 or fault is None and not HARM.search(self.first_problem.text)) or ask in ("every_time", "tried") and fault not in (None, "dead", "leak", "loose_part"):
             return False
@@ -1603,6 +1613,7 @@ class _Conversation:
     def _answer(self, due: tuple[str, Any] | None) -> Line | None:
         kind, asks = due or ("question", ("reason",))
         whole = ("whole",)
+        chooses = bool(EITHER_OR.search(next((text for _, text in reversed(self.asked_last)), "")))  # "used, or like new?" is not answered with yes or no
         if kind == "order":
             self.receipt = ("hold", "found")
             return self._pick("answer", ["to/ask_order"], whole)
@@ -1627,7 +1638,7 @@ class _Conversation:
             self.first_problem = line or self.first_problem
             return line or self._pick("answer", ["to/ask_detail/wrong"], whole)
         if ask == "denial":
-            return self._pick("answer", [f"denied/{self.why}"], whole)
+            return self._pick("answer", [f"denied/{self.why}"], whole, lambda l: not (chooses and YES_NO.search(l.text)), 1) or self._pick("answer", [f"denied/{self.why}"], whole)
         group = "misfit" if self.topic.startswith("misfit") else self.topic
         topics = [f"to/ask_detail/kind/{group}", "to/ask_detail/kind"] if ask == "kind" else [f"to/ask_detail/{ask}"]
         if ask == "reason":
@@ -1635,7 +1646,7 @@ class _Conversation:
                 self.asked.add("suits")
                 return self._pick("answer", ["to/ask_detail/suits"], whole, lambda l: not EITHER.search(l.text), 1)
             topics = ["to/ask_detail"]
-        return self._pick("answer", topics, whole, thin=1) or self._pick("answer", ["to/ask_detail"], whole)
+        return self._pick("answer", topics, whole, lambda l: not (chooses and YES_NO.search(l.text)), 1) or self._pick("answer", topics, whole, thin=1) or self._pick("answer", ["to/ask_detail"], whole)
 
     def _photo(self) -> None:
         if self.photo_sent or not self.b.photo:
@@ -1662,7 +1673,7 @@ class _Conversation:
         if side:
             self.elsewhere = f"side/{kind or 'red_herring'}" + ("/ended" if how == "ended" else "")
         if kind is None:
-            suits = (lambda l: l.link == aside["place"]) if side or note else (lambda l: l.link not in ASKED and l.placed) if aside["place"] == "asked" else (lambda l: l.link not in ASKED and (self.spoken < 380 or l.detail < 3))
+            suits = (lambda l: l.link == aside["place"]) if side or note else lambda l: l.link not in ASKED and l.placed
             line = self._pick(act, ["red_herring"], ("core", "whole"), suits)
             if line is None and answering:
                 self.due, self.elsewhere = answering, ""
@@ -1699,6 +1710,7 @@ class _Conversation:
                 self.news = (kind, not aside["main"])
                 self.agent.told.add(kind)
                 self.customer.told.add(kind)
+        self.elsewhere_goods = line.goods
         text = s.say(line)
         self._heard(line)
         stray = not side and not note and not line.placed and (kind is None or line.link == "aside")

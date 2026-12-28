@@ -4,7 +4,8 @@ side.jsonl: at the end of a talk the customer asks about another product, and th
 answers.jsonl: facts and near misses for the product at hand. They take their goods from the kind's own lines in circumstances_*.jsonl.
 
 A line is `voice goods | text`. Before it: `>` agent, `~` the fact has ended, `~>` agent on that, `*` an answer to the agent, `=` about the product at hand but no advice,
-`^` about any parcel, `%` about a parcel with such goods; these three go to answers.jsonl. Goods are the codes below."""
+`^` about any parcel, `%` about a parcel with such goods; these go to answers.jsonl. `+` what the shop should put in its notes, `~+` the same once it has ended. Goods are the codes below; an agent's line has
+them only if it does not fit every question of its kind, and every question must have two answers that fit."""
 
 import json
 import re
@@ -63,6 +64,11 @@ def main() -> None:
             words = head.split()
             if topic == "agents":
                 side.append(record("agent", "advise", "side/red_herring", words[0], text))
+            elif topic in ("near", "plain") and "+" in words:
+                more = {"near": words[0]} if topic == "near" else {}
+                side.append(record("customer", "give_detail", "red_herring", words[-1], text, link="note", **more))
+            elif words[0] in ("+", "~+"):
+                side.append(record("customer", "give_circumstance", topic + "/ended" * (words[0] == "~+"), words[1], text, link="note"))
             elif topic in ("near", "plain", "plain matter"):
                 more = {"near": words.pop(0)} if topic == "near" else {}
                 if topic == "plain matter" or words[0] in TALKS:
@@ -72,7 +78,8 @@ def main() -> None:
                 else:
                     side.append(record("customer", "give_detail", "red_herring", words[0], text, link="side", goods=[GOODS[g] for g in words[1].split(",")], **more))
             elif words[0] in (">", "~>"):
-                side.append(record("agent", "advise", f"side/{topic}" + "/ended" * (words[0] == "~>"), words[1], text))
+                about = {"goods": [GOODS[g] for g in words[2].split(",")]} if words[2:] else {}
+                side.append(record("agent", "advise", f"side/{topic}" + "/ended" * (words[0] == "~>"), words[1], text, **about))
             elif words[0] in TALKS:
                 about = {} if words[0] == "^" else goods_of[topic]
                 answers.append(record("customer", "give_circumstance", topic, words[1], text, link="matter", **about, **TALKS[words[0]]) | {"part": "core"})
@@ -80,6 +87,9 @@ def main() -> None:
                 ended = words[0] == "~"
                 voice, goods = words[ended:]
                 side.append(record("customer", "give_circumstance", topic + "/ended" * ended, voice, text, link="side", goods=[GOODS[g] for g in goods.split(",")]))
+    for q in (r for r in side if r.get("link") == "side" and r["act"] == "give_circumstance"):
+        fit = [r for r in side if r["topic"] == f"side/{q['topic']}" and ("goods" not in r or set(r["goods"]) & set(q["goods"]))]
+        assert len(fit) >= 2, q["text"]
     texts = [r["text"] for r in side + answers if r["who"] == "customer"]
     assert len(texts) == len(set(texts)), "a sentence twice"
     for name, rows in (("side", side), ("answers", answers)):

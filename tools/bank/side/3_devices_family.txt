@@ -26,8 +26,8 @@ e PC | The Wi-Fi does not come until my room, it is only 2.4. Do you have someth
 ~ w PH,DE | We changed our internet company and now I can see my sister's face when she calls. Would you have one of those digital photo frames?
 ~ e TV | Now I have a new internet, very fast, before it was weak. Do you have something for films on the TV?
 ~> w | That's a nice change. What it connects to and what speed it wants are on the page.
-~> b | Connection's under details. So is the resolution.
-~> x | The band and the resolution are under details. 4K wants a steady connection more than a fast one.
+~> b TV,GA,SM | Connection's under details. So is the resolution.
+~> x TV,GA,SM | The band and the resolution are under details. 4K wants a steady connection more than a fast one.
 ~> f | The required connection is stated under the details.
 * - | I was hoping it'd get by on our Wi-Fi, it's weak and only 2.4 GHz
 * e | I wanted one that works with bad internet, my Wi-Fi is very weak
@@ -60,7 +60,7 @@ e WE | I have an iPhone. Which watch can speak with it?
 ~ e PH | Before I had iPhone, now I have Android. Which charger do I need?
 ~> w | The page says which phones and which plug it's for, right under details.
 ~> b | Under details: which phones, which plug.
-~> x | The plug and the compatible phones are both under details. For a case, you'd want the exact model.
+~> x PH,AU | The plug and the compatible phones are both under details. For a case, you'd want the exact model.
 ~> f | The compatible devices and the type of plug are stated under the details.
 * - | I was hoping it'd go with an iPhone, that's all we have here
 * e | I wanted it for iPhone, we have no other telephone
@@ -93,7 +93,7 @@ e WE | My phone is an Android. Is there a band for sport that works with it?
 ~ e PH | Now I have iPhone and not more Android. Do you have a glass for the screen?
 ~> w | You'll find which phones it's for on the page, under details.
 ~> b | Which phone, which plug, all under details.
-~> x | For a case or a screen protector go by the exact model. It's under details.
+~> x PH | For a case or a screen protector go by the exact model. It's under details.
 ~> f | The compatible models are stated under the details of each article.
 * - | I was hoping it'd work with my Android, we don't have anything else
 * e | I wanted it for my Android telephone
@@ -124,12 +124,14 @@ e AU | The TV is an old one without HDMI ARC. Which speaker can I connect?
 ~ a AU | The new TV's got ports my old one never had, and I don't know what half of them do. Is there a soundbar that goes in with one cable?
 ~ w TV,FU | We said goodbye to our old TV and bought a big modern one. Would you have a stand for it?
 ~ e AU | Now I have a new television, with internet. Which speaker is good for it?
-~> w | Enjoy the new one. The connections and the sizes are on each page.
-~> b | Connections and sizes are under details.
-~> x | If it's marked ARC or eARC on the TV, look for the same word under details. Mounts go by the size and the hole pattern.
+~> w AU,TV,GA | Enjoy the new one. The connections and the sizes are on each page.
+~> b AU,TV,GA | Connections and sizes are under details.
+~> x AU,TV,GA | If it's marked ARC or eARC on the TV, look for the same word under details. Mounts go by the size and the hole pattern.
 ~> f | The connections and the supported sizes are stated under the details.
 * - | I was hoping it'd plug into my TV, it's an old one without HDMI ARC
 * e | I wanted something for my old television, it has no smart functions
+~> w TV,FU | Enjoy the new one. The page says what size and weight it holds.
+~> b FU | Width and weight limit are under details.
 # no_apps
 - SM | Do you have a thermostat with plain buttons? I don't use apps, and I'm not starting for the heating.
 - KA | Is there a slow cooker you just switch on? I won't have anything in my kitchen that wants an app or an account.
@@ -163,11 +165,11 @@ a HS,LS | Our toddler puts anything in his mouth, and I lie awake thinking about
 w TO,NU | Our sweet boy's at that age where the whole world goes in his mouth. Would you have a soft book he can gnaw on?
 e TO | Our small child puts all in the mouth. Do you have toys that are safe for this?
 e TO | The baby is one year and eats every small thing. Which toy has no little parts?
-> w | The age and any warning about small parts are on each toy's page. That's the first thing I'd look at, too.
-> b | Age and small parts, on the page.
-> x | Go by the age on the page and the small-parts warning. The material is under details, if you want to know what he's chewing.
-> y | It gives an age on every toy. What a toddler does with the rest of the house, no page can tell you.
-> f | The recommended age and any warnings are stated on the page of each toy.
+> w TO,GP,BC,NU | The age and any warning about small parts are on each toy's page. That's the first thing I'd look at, too.
+> b TO,GP,BC,NU,FE | Age and small parts, on the page.
+> x TO,GP,BC,NU,FE | Go by the age on the page and the small-parts warning. The material is under details, if you want to know what he's chewing.
+> y TO,GP,BC,NU | It gives an age on every toy. What a toddler does with the rest of the house, no page can tell you.
+> f TO,GP,BC,NU | The recommended age and any warnings are stated on the page of each toy.
 ~ - GB,TO | Our son turned four, and nothing goes in his mouth anymore but food. Do you have building sets with the small bricks?
 ~ - GP | She's past the stage of putting everything in her mouth, she's three and a half now. Which board games do you have for that age?
 ~ t GB | kid's 4, doesn't eat toys anymore. marble run?
@@ -183,6 +185,9 @@ e TO | The baby is one year and eats every small thing. Which toy has no little 
 ~> f | The recommended age and the number of pieces are stated on each page.
 * - | I needed something without small parts, we've got a toddler who puts everything in his mouth
 * e | I looked for something safe, our small child eats all what he finds
+> w DE,FU,HS,LS,PA,FE | What it's made of and how many pieces it comes in are on each page. If you're worried about one, tell me which and I'll ask.
+> b DE,FU,HS,LS,PA | Material and pieces are under details.
+> x DE,FU,HS,LS,PA,FE | Look under details at how it's fastened and whether anything on it is loose. If the page doesn't say, I can ask the maker.
 # sleeping_baby
 - VA | Do you have a vacuum that won't wake a baby? Ours is up at every little sound.
 - DE,NU | Is there a white noise machine in your shop? The baby wakes if somebody drops a sock.
@@ -196,11 +201,11 @@ a NU | We haven't slept in months, she wakes from every sound, and I'd try anyth
 w NU,TO | Our little one's such a light sleeper, a page turning is enough. Would you have a mobile without music?
 e VA | Our baby wakes up from every noise. Which cleaning machine is quiet?
 e DE | The baby sleeps very light. Do you have a clock without tick-tack?
-> w | Some pages give the noise in decibels, that's the best thing to go by. If it isn't there, I can ask.
-> b | Check for dB under details.
-> x | Decibels are under details for some of them. A quiet room at night is about 30, so you've got something to compare with.
-> y | If there's a number for the noise, it's under details. "Whisper quiet" is just somebody's opinion.
-> f | The sound level, where it has been measured, is stated under the details.
+> w VA,KA,CT,HA,SM | Some pages give the noise in decibels, that's the best thing to go by. If it isn't there, I can ask.
+> b VA,KA,CT,HA | Check for dB under details.
+> x VA,KA,CT,HA | Decibels are under details for some of them. A quiet room at night is about 30, so you've got something to compare with.
+> y VA,KA,CT,HA | If there's a number for the noise, it's under details. "Whisper quiet" is just somebody's opinion.
+> f VA,KA,CT,HA | The sound level, where it has been measured, is stated under the details.
 ~ - VA | Our baby sleeps through everything now, he's one and a half. Do you have a proper strong vacuum?
 ~ - KA | She used to wake at every sound, and now a parade wouldn't do it. Which blender's good for smoothies?
 ~ t AU | baby sleeps like a rock now. loud speaker?
@@ -210,12 +215,17 @@ e DE | The baby sleeps very light. Do you have a clock without tick-tack?
 ~ a VA | She sleeps through noise now, she's fourteen months, and I'm still whispering. Is a normal vacuum all right to have with a carpet, which one would you look at?
 ~ w TO | Our boy's a good sleeper now, nothing wakes him anymore. Would you have a little xylophone for his mornings?
 ~ e VA | Now the baby is bigger and sleeps good, also with noise. Do you have a strong vacuum cleaner?
-~> w | Oh, you've earned it. Power and size are on each page.
-~> b | Power's under details.
-~> x | Watts and, for some, the decibels are under details.
-~> f | The power and other data are stated under the details.
+~> w VA,KA,AU,TL | Oh, you've earned it. Power and size are on each page.
+~> b VA,KA,AU,TL | Power's under details.
+~> x VA,KA,AU,TL | Watts and, for some, the decibels are under details.
+~> f VA,KA,AU,TL | The power and other data are stated under the details.
 * - | I was hoping it'd be quiet, our baby wakes from every sound
 * e | I wanted a quiet one, our baby wakes up from all noises
+> w DE,NU,FU,TL,TO | How it works is described on each page. If it doesn't say whether it makes a sound, I'll ask.
+> b DE,NU,FU,TL,TO,SM | It's under details, if the maker says anything about sound.
+> y DE,NU,FU,TL,TO,SM | Nobody writes "creaks" on a page. The buyers' notes underneath are more honest about that.
+~> w TO,MU | Oh, you've earned it. The recommended age is on each page.
+~> b TO,MU | Age and what's in the set are on the page.
 # heavy_chewer
 - DO | Do you have a dog bed that can't be shredded? Mine's destroyed four.
 - DO | What's the toughest toy you sell? My dog takes anything soft apart in ten minutes.
@@ -230,10 +240,10 @@ w DO | My dog's an angel until you give him something stuffed, then it's confett
 e DO | My dog breaks all his toys and also the bed. Do you have something very strong?
 e DO | Everything soft my dog makes kaputt. Is there a toy from hard rubber?
 > w | The material and the size are on each page. Some makers say what kind of chewer it's meant for, too.
-> b | Material's under details. So is the dog's weight it's made for.
-> x | Under details, look at the material, the filling and the weight range. The buyers' notes are useful for this one, people do report back.
+> b | Material's under details. For toys, so is the dog's weight they're made for.
+> x | Under details, look at the material first, and the weight range if there is one. The buyers' notes are useful for this one, people do report back.
 > y | They all say "tough". What it's made of is under details, and I'd go by that.
-> f | The material and the intended size of dog are stated under the details.
+> f | The material is stated under the details of each article, and as a rule the size of dog for which it is intended.
 ~ - DO | My old dog's passed on, the one who shredded everything, and the new puppy's gentle as anything. Do you have soft toys?
 ~ - DO | He's got hardly any teeth left, so the days of torn-up beds are over. Which of your dog beds is the softest?
 ~ t DO | dog's old now, stopped chewing stuff up. memory foam bed?
@@ -243,10 +253,10 @@ e DO | Everything soft my dog makes kaputt. Is there a toy from hard rubber?
 ~ a DO | We lost our big chewer in the spring, and there's a little rescue now who's scared of her own shadow. Do you have something soft she could hide in?
 ~ w DO | My boy's gotten so mellow with age, he hasn't torn up a thing in a year. Would you have a cozy donut bed for him?
 ~ e DO | My dog is old now and breaks nothing more. Do you have a soft bed?
-~> w | The filling, the cover and the size are on each page.
-~> b | Filling and size, under details.
-~> x | Look at the filling and whether the cover comes off for the wash. Both are under details.
-~> f | The filling, the cover and the size are stated under the details.
+~> w | The material and the size are on each page, and for beds the filling.
+~> b | Material and size, under details.
+~> x | Look at the material and at how it's washed. Both are under details, and for beds so is the filling.
+~> f | The material and the size are stated under the details.
 * - | I needed something that survives my dog, he rips up anything soft
 * e | I wanted a strong one, my dog breaks everything with the teeth
 # big_dog
@@ -262,11 +272,11 @@ a DO | I'm always afraid of getting the size wrong, he's a hundred and thirty po
 w DO | He's a great big bear of a dog, a hundred and fifty pounds of love. Would you have a stair or a ramp he can use for the car?
 e DO | My dog is very big, 60 kilo. Do you have a bed for this size?
 e DO | I need a leash for a very heavy dog. Which one is strong enough?
-> w | The size chart's on the page, with the weight or the chest in inches. Measure him standing up, if he lets you.
-> b | Weight and chest are in the size chart, on the page.
-> x | Go by the chest and the neck, not by the letter. The chart's on the page, and food and medicine give a weight range.
-> y | There's a chart on each page. An "extra large" from one brand is a "large" from the next, so use the inches.
-> f | The sizes are stated on each page with the corresponding weight or girth.
+> w | The sizes are on each page, with the weight or the inches they're meant for. Measure him standing up, if he lets you.
+> b | Weight and measurements are on each page. Compare with his.
+> x | Go by the numbers, not by the letter. For things he wears that's chest and neck, for the rest it's the weight or the measurements, all on the page.
+> y | An "extra large" from one brand is a "large" from the next, so use the numbers on the page. If there's no weight limit given, I can ask.
+> f | The sizes are stated on each page, with the corresponding weight or measurements where the maker gives them.
 ~ - DO | Our big dog died in the fall, and now there's a ten-pound terrier. Do you have a small bed?
 ~ - DO | I don't have the giant anymore, he passed away, and the new one's tiny. What do you have in size extra small?
 ~ t DO | big dog's gone, have a little one now. small harness?
@@ -276,10 +286,10 @@ e DO | I need a leash for a very heavy dog. Which one is strong enough?
 ~ a DO | We lost our Great Dane, and I've never had a little dog before, I'm scared I'll step on her. Do you have a bell or a light for a collar?
 ~ w DO | Our gentle giant's gone, and there's a little scrap of a thing in his place now. Would you have toys for a small mouth?
 ~ e DO | My big dog is dead, now I have a small one. Do you have a small bed?
-~> w | I'm sorry about your old friend. The sizes are on each page, with the weight they're meant for.
-~> b | Sorry to hear it. Sizes and weights are on the page.
-~> x | I'm sorry. For the little one, go by the chart on the page, neck and chest in inches.
-~> f | My condolences. The sizes and weights are stated on each page.
+~> w | I'm sorry about your old friend. The sizes are on each page, mostly with the weight they're meant for.
+~> b | Sorry to hear it. Sizes are on the page.
+~> x | I'm sorry. For the little one, go by the numbers on the page, by weight or in inches.
+~> f | My condolences. The sizes are stated on each page, as a rule with the weight for which they are intended.
 * - | I was hoping it'd be big enough, my dog's a hundred and thirty pounds
 * e | I wanted it for a very big dog, he has 60 kilo
 # picky_cat
@@ -295,11 +305,11 @@ a CS | She didn't eat for two days when they changed the recipe, she won't touch
 w CS | My old girl likes things exactly as they've always been. Would you have a simple bowl, just like any other bowl?
 e CS | My cat does not eat what is new. Do you have small packets to try?
 e CS | The cat wants always the same thing. Do you sell the simple food with chicken?
-> w | The flavor and the pack size are on each page. If a maker has told us about a new recipe, it's there as well.
-> b | Flavor and pack size, on the page.
-> x | Pack sizes are under details, and so are the ingredients. Compare those with the bag you've got at home.
-> y | The flavors are all listed. What a cat thinks of them, I can't tell you.
-> f | The flavor, the ingredients and the pack size are stated on each page.
+> w | The size and what it's made of are on each page, and for food the flavor. If a maker has told us about a change, it's there as well.
+> b | It's on the page. Size, material, and for food the flavor and the pack.
+> x | Compare the page with what you've got at home: ingredients and pack size for food, measurements and pictures for the rest.
+> y | The page tells you what it is and how big. What a cat thinks of it, I can't tell you.
+> f | The particulars are stated on each page: the size and the material or, for food, the flavor, the ingredients and the pack size.
 ~ - CS | My picky old cat died last winter, and the new one eats anything that holds still. Do you have variety packs?
 ~ - CS | I've got a young cat now, my fussy one's gone, and this one loves every new toy. What's fun?
 ~ t CS | fussy cat passed. new kitten eats all. kitten food?
@@ -309,10 +319,10 @@ e CS | The cat wants always the same thing. Do you sell the simple food with chi
 ~ a CS | We lost our choosy old girl, and the new cat isn't afraid of anything, which scares me. Is there a tunnel or something he can't get stuck in?
 ~ w CS | My fussy darling's passed on, and I've got a cheerful little tomcat now. Would you have a nice tower for him?
 ~ e CS | The old cat, which wanted nothing new, is dead. The young one eats all. Do you have mixed food?
-~> w | I'm sorry about the old one. Ages, flavors and sizes are all on the pages.
-~> b | Sorry about your cat. Age and flavor are on the page.
-~> x | Sorry to hear that. For a young one, the page gives the age it's made for.
-~> f | My condolences. The recommended age and the size are stated on each page.
+~> w | I'm sorry about the old one. The sizes are on the pages, and for food the ages and flavors.
+~> b | Sorry about your cat. It's all on the page, age and flavor too, if it's food.
+~> x | Sorry to hear that. For a young one, look at the age on food and at the size and the loose parts on everything else.
+~> f | My condolences. The size and, for food, the recommended age are stated on each page.
 * - | I was hoping she'd take to it, my cat refuses anything new
 * e | I tried it because my cat does not want new things, she takes only what she knows
 # helps_parent
@@ -328,11 +338,11 @@ a HM,PO | My mother dropped a full pan last week, her arthritis is getting worse
 w GD,CR | My mom still loves her roses, but the arthritis has gotten into her fingers. Would you have pruning shears that go easy on the hands?
 e KA | My mother has the arthritis in the hands, I buy for her. Do you have a thing for to open bottles?
 e UN | For my mother I look for clothes without buttons, her fingers are sick. Do you have this?
-> w | How it closes and what the handle's like are under details, most of the time. If you can't tell, I'll ask how stiff it is.
-> b | Closure and handle are under details.
-> x | Look at the closure: snaps, zipper, magnet, hook and loop. For tools, see whether the handle's described and what it weighs.
-> y | They'll tell you it's "easy". The details say what kind of closure or grip it's got, and that's worth more.
-> f | The type of closure and of handle is stated under the details of each article.
+> w KA,CW,UN,KN,SH,JW,HM,PO,PN | How it closes and what the handle's like are under details, most of the time. If you can't tell, I'll ask how stiff it is.
+> b KA,CW,UN,KN,SH,JW,HM,PO,PN | Closure and handle are under details.
+> x KA,CW,UN,KN,SH,JW,HM,GD,CR | Look at the closure: snaps, zipper, magnet, hook and loop. For tools, see whether the handle's described and what it weighs.
+> y KA,CW,UN,KN,SH,JW,HM,GD,CR,PO | They'll tell you it's "easy". The details say what kind of closure or grip it's got, and that's worth more.
+> f KA,CW,UN,KN,SH,JW,HM,GD,CR,PO | The type of closure and of handle is stated under the details of each article.
 ~ - CR,NF | I used to shop for my mother, her arthritis was bad. She passed in the spring, so it's just me now. Do you have something for sorting old photos?
 ~ - DE | My mom's in a home now, and they look after her hands and her buttons, so I don't buy those things anymore. Do you have a small lamp for her room?
 ~ t DE | mom died, no more shopping for her arthritis. photo frame?
@@ -348,6 +358,9 @@ e UN | For my mother I look for clothes without buttons, her fingers are sick. D
 ~> f | Thank you for telling me. The dimensions and materials are stated on each page.
 * - | I was hoping my mother could manage it, her hands are bad with arthritis
 * e | I wanted it for my mother, she has arthritis and needs easy things
+> w PH | The page shows the keys and says how it's worked. If you can't tell how big they are, I'll ask.
+> b PH | Look at the pictures for the keys. Size is under details.
+> y GD,CR | They'll all tell you it's comfortable. The weight and the kind of grip are under details, and that's worth more.
 # low_vision
 - FC,NF | Do you have large print books? I've got trouble with small print, even with glasses on.
 - PH | Is there a phone with big numbers? My eyesight's poor, and I can't read the little ones.
@@ -362,7 +375,7 @@ w FC,GP | My eyes aren't what they were, and I do love a crossword. Would you ha
 e FC | My eyes are not good, small letters I can not read. Do you have books with big letters?
 e TV,PH | Is there a remote control with big buttons? I see very bad.
 > w | Large print is marked in the title or under details. For gadgets, the page gives the size of the display.
-> b | Large print's in the title. Display size is under details.
+> b FC,NF,GP,OF | Large print's in the title. Display size is under details.
 > x | For books look for "large print" and the type size. For displays, the size in inches is under details, and the height of the digits, if we have it.
 > y | If it's large print, they put it in the title. How big the buttons are is harder, I might have to ask.
 > f | Large print editions are marked as such. The size of a display is stated under the details.
@@ -375,12 +388,13 @@ e TV,PH | Is there a remote control with big buttons? I see very bad.
 ~ a CR | The operation went well and I can thread a needle again, I didn't believe it at first. Is there a small embroidery kit you'd start with?
 ~ w CR,FC | I've had my eyes done and I can see the birds in the yard again. Would you have a nice cross-stitch with fine detail?
 ~ e FC | After the operation my eyes are good, I can read again the small letters. Which novels do you have?
-~> w | That's lovely to hear. Have a look at the page, it gives the number of pages or pieces.
+~> w FC,GP,CR,NF | That's lovely to hear. Have a look at the page, it gives the number of pages or pieces.
 ~> b | Good to hear. The details are on each page.
-~> x | Glad it worked. Piece count, thread count or page count are under details.
+~> x FC,GP,CR,NF | Glad it worked. Piece count, thread count or page count are under details.
 ~> f | I am pleased to hear it. The particulars are stated on each page.
 * - | I was hoping I'd be able to read it, my eyes are bad and small print's hopeless
 * e | I wanted big letters, my eyes see not good
+> b PH,DE,JW,KA,CT,HM,TV | Display or dial size is under details, where they give it. The pictures help, too.
 # back_injury
 - VA | Do you have a vacuum that weighs next to nothing? I hurt my back, and I can't lift or bend.
 - GD | Is there a way to weed standing up? My back's out, and bending's impossible. What tools do you have?
@@ -394,10 +408,10 @@ a HM | I'm scared of making my back worse, the doctor said no lifting and no ben
 w GD,LA | My poor back's given out on me and I can't lift a thing. Would you have a light little watering can?
 e LS | I have hurt my back, I can not lift. Do you have a cart with wheels?
 e VA | With my back I can not bend down. Do you have a broom with a long handle?
-> w | The weight's on each page, and the height for furniture. If there are wheels, it says that, too.
-> b | Weight's under details.
-> x | Check the weight, and for the big packs the weight per bag. The handle length or the height is under details as well.
-> y | The weight is there on most pages. Add a little for the box.
+> w VA,GD,PG,DO,FU,LS,BE,CS,LA | The weight's on each page, and the height for furniture. If there are wheels, it says that, too.
+> b VA,GD,PG,DO,FU,LS,BE,CS,LA | Weight's under details.
+> x VA,GD,PG,DO,FU,LS,BE,CS,LA | Check the weight, and for the big packs the weight per bag. The handle length or the height is under details as well.
+> y VA,GD,PG,DO,FU,LS,BE,CS,LA | The weight is there on most pages. Add a little for the box.
 > f | The weight and the dimensions are stated under the details of each article.
 ~ - SG | My back's healed, the doctor says I can lift again. Do you have dumbbells to start with?
 ~ - GD | I couldn't bend for months, but my back's fine now and the garden's a jungle. Which spades do you have?
@@ -414,6 +428,8 @@ e VA | With my back I can not bend down. Do you have a broom with a long handle?
 ~> f | I am glad to hear it. The weight of each article is stated on its page.
 * - | I needed something I don't have to lift or bend for, my back's injured
 * e | I wanted a light one, I have hurt my back and can not lift
+> w HM,SH | The length or the size is on each page, and what it's made of.
+> b HM,SH | Size and length are under details.
 # wrist_injury
 - KA | Do you have a can opener that works with one hand? My wrist's in a splint.
 - SH | I need shoes without laces for a few weeks, I've only got one good hand with this splint. What do you have?
@@ -427,8 +443,8 @@ a HM | I'm worried about getting the splint wet, my wrist's broken in two places
 w CR,GP | My hand's in a splint, and I'm bored to tears without my knitting. Would you have a puzzle or a game one hand can manage?
 e KA | I have the hand in a splint, I can use only one. Do you have a thing to open glasses?
 e SH | With one hand I can not close the shoes, the other is broken. Do you have some without laces?
-> w | The page says how it closes or how it's worked, a button, a lever, two handles. If you're not sure about one, ask me.
-> b | Handle and closure are under details.
+> w KA,CW,SH,UN,PO,HA,OF,PH | The page says how it closes or how it's worked, a button, a lever, two handles. If you're not sure about one, ask me.
+> b KA,CW,SH,UN,PO,HA,OF,PH | Handle and closure are under details.
 > x | Look for "one-handed" under details, and at the weight. The pictures often show how it's held.
 > y | Not every page thinks about people with one hand. I can ask the ones that don't say.
 > f | The manner of operation is stated under the details, where the maker describes it.
@@ -441,9 +457,9 @@ e SH | With one hand I can not close the shoes, the other is broken. Do you have
 ~ a SG,HM | My wrist's out of the splint, and it feels so weak. Do you have something for building the grip back up?
 ~ w CR,BK | I've got my hand back, the splint came off last week, and I'm baking for everybody. Would you have a good piping set?
 ~ e CR | The hand is good again, without splint. Do you have wool for knitting?
-~> w | Welcome back to two hands. Size and weight are on each page.
+~> w | Welcome back to two hands. The size and the details are on each page.
 ~> b | Good. Details are on the page.
-~> x | Glad it's off. The weight and the grip size are under details, start light.
+~> x SG,GO,TL | Glad it's off. The weight and the grip size are under details, start light.
 ~> f | I am glad to hear it. The particulars are stated on the page of each article.
 * - | I was hoping I could work it with one hand, the other one's in a splint
 * e | I wanted a thing for one hand, the other is in the splint
@@ -553,13 +569,15 @@ a SW,UN | I never get swimsuits right the first time, so I order a few and keep 
 w KN | I like to have a few side by side at home and then pick my favorite, the others go back. Would you have cardigans in several shades of blue?
 e TT | I order always more sizes and keep one. Can the others go back together?
 e SH | I take home three pair and look which is the best. Do you have black shoes?
-> w | You can send back what you don't keep within thirty days, as long as it's like new. The size chart might save you a pair or two.
-> b | Thirty days, unworn, tags on. That's all.
-> x | The measurements are under details, comparing those first cuts it down. What goes back has to be unworn and within thirty days.
-> y | You can do that. Unworn, thirty days, and leave the tags on, or it gets complicated.
-> f | Unworn articles may be returned within thirty days of delivery. The size charts are on each page.
+> w DR,TT,SH,PJ,SU,CO,KN,SW,UN | You can send back what you don't keep within thirty days, as long as it's like new. The size chart might save you a pair or two.
+> b DR,TT,SH,PJ,SU,CO,KN,SW,UN | Thirty days, unworn, tags on. That's all.
+> x DR,TT,SH,PJ,SU,CO,KN,SW,UN | The measurements are under details, comparing those first cuts it down. What goes back has to be unworn and within thirty days.
+> y DR,TT,SH,PJ,SU,CO,KN,SW,UN | You can do that. Unworn, thirty days, and leave the tags on, or it gets complicated.
+> f DR,TT,SH,PJ,SU,CO,KN,SW,UN | Unworn articles may be returned within thirty days of delivery. The size charts are on each page.
 * - | I wanted to hold it next to the others, I always order a few and keep one
 * e | I ordered some to compare, this I do always, and I keep one
+> w BE | You can send back what you don't keep within thirty days, as long as it's like new.
+> x BE | The fabric and the weave are under details, comparing those first cuts it down. What goes back has to be like new and within thirty days.
 # one_event
 - SU,DR | Do you rent out tuxedos? I've got one wedding in June, and after that it'd hang in a closet for good.
 - DR | I need something long for one evening and I'll never wear it again. What do you have that isn't too expensive?

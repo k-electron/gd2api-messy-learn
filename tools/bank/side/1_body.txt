@@ -124,11 +124,11 @@ a CA | I dropped my last camera because I couldn't close my hand around it, my h
 w CR,OF | My hands are awfully small, people call them teacup hands. Do you have a little pair of scissors that would suit them?
 e PH | My hands are very small and the big telephones I can not hold. Do you have a small one?
 e GD,TL | Do you sell gloves for small hands? In size M my fingers are not until the end.
-> w | The measurements are on each page, so you can hold a ruler to something you already use. Gloves have their sizes listed.
+> w | The measurements are on each page, so you can hold a ruler to something you already use.
 > b | Sizes and measurements are on the page. Compare with one you've got.
 > x | Look under details for the width or the grip, and at the weight. A picture with a hand in it helps, if there is one.
 > y | Most pages give the size of the thing, not many say how it sits in your hand. I can ask about one.
-> f | The dimensions are stated under the details, and gloves are listed by size.
+> f GD,TL | The dimensions are stated under the details, and gloves are listed by size.
 * - | I hoped I could get my hand around it, mine are small and most things are built for bigger ones
 * e | I wanted a small one, my hands are little and I can not hold the big things
 # big_head
@@ -144,13 +144,15 @@ a AU,GA | I get a headache from headsets because my head's so big, and I hate se
 w GO,CP | We're a big-headed family, me worst of all. Do you have a nice cap with a deep crown?
 e KN | My head is very big, the hats do not go down over the ears. Do you have a big size?
 e CY | I need a helmet for a very big head, 64 centimeters. Is there one?
-> w | Hats and helmets have a range in inches or centimeters on their pages. Put a tape around your head just above the eyebrows and compare.
-> b | The range is on each page, in cm or inches. Measure first.
+> w GO,SW,CY,KN,CO,CP,TS | Hats and helmets have a range in inches or centimeters on their pages. Put a tape around your head just above the eyebrows and compare.
+> b GO,SW,CY,KN,CO,CP,TS | The range is on each page, in cm or inches. Measure first.
 > x | Compare your measurement with the range under details. For headphones the page rarely gives one, so I'd have to ask.
 > y | If they give a head size, it's under details. If they just say one size, I'd want to ask before I told you anything.
-> f | The head circumference, where known, is stated on the page of each hat and helmet.
+> f GO,SW,CY,KN,CO,CP,TS | The head circumference, where known, is stated on the page of each hat and helmet.
 * - | I was hoping it'd go on at all, my head's 25 inches around
 * e | I wanted one that is big enough, my head is very big
+> x AU,GA | How far the band goes is under details, if the maker gives it. If there's only a weight, I'd have to ask.
+> b AU,GA | Look under details for an adjustable band. No number there, ask me.
 # fragrance_sensitive
 - HS | Do you sell a laundry detergent with no scent at all? I get a headache from the perfumed ones.
 - SK | Which of your face creams are fragrance free? Scent sets off my asthma.
@@ -206,7 +208,7 @@ e JW | From the cheap metal my skin gets red. Do you have earrings from titanium
 e WE,JW | I have allergy to nickel, the watch burns me on the arm. Is there one with a plastic back?
 > w | The metal is on each page under material. If it only says a color, like gold tone, let me know which one and I'll ask what's underneath.
 > b | Material's on the page. Send me the name if it's not clear.
-> x | Look at the base metal and at the posts or the case back, those are the parts that touch you. The page lists them where the maker does.
+> x JW,WE | Look at the base metal and at the posts or the case back, those are the parts that touch you. The page lists them where the maker does.
 > y | It says the metal on the page, more or less. "Alloy" doesn't tell you a lot, I know. I can ask.
 > f | The metal is stated under the details. Where the listing gives only a finish, we can request the composition.
 * - | I hoped it'd be a decent metal, I'm allergic to nickel and I break out from the cheap stuff
@@ -225,7 +227,7 @@ w SH,YO | I'm allergic to latex, so I'm a bit of a detective about rubber. Do yo
 e HS | I have allergy to latex. Do you have other gloves for the kitchen?
 e SW | Is there a swimming cap from silicone? Latex I can not have on the skin.
 > w | The material's on the page of each one. If it says rubber and nothing more, send me the name and I'll find out which kind.
-> b | Check the material line. Nitrile, vinyl and silicone are named there.
+> b HS,HM,SW,GD,TL,MK,HA,YO,SG | Check the material line. Nitrile, vinyl and silicone are named there.
 > x | Under details you'll see latex, nitrile, vinyl or silicone. Watch for "natural rubber" too, that's the same source.
 > y | It should be under material. If they were lazy and wrote "rubber", I'd have to ask them.
 > f | The material of each article is stated on its page. We can request a confirmation from the maker if you require one.
@@ -244,11 +246,11 @@ a BE,UN | I haven't slept through in weeks, I wake up boiling and then I'm up. I
 w BE | I'm a little furnace once the lights go out, always was. Would you have some nice cotton sheets that don't hold the heat?
 e BE | In the night I am always too hot. Do you have a thin blanket?
 e UN | I sweat a lot when I sleep. Is there a nightshirt that is light?
-> w | The material and the weave are on each page, and for comforters the fill. The buyers' notes underneath sometimes mention how warm it is.
-> b | Material and weight are on the page.
-> x | Look for the fabric and the weave: linen and percale are named as such, and so are flannel and fleece. Fill weight tells you about a comforter.
-> y | It says what it's made of, and sometimes how warm. "Cooling" is their word, so I'd read what's behind it.
-> f | You will find the material, the weave and the filling under the details of each article.
+> w BE,UN | The material and the weave are on each page, and for comforters the fill. The buyers' notes underneath sometimes mention how warm it is.
+> b BE,UN | Material and weight are on the page.
+> x BE,UN | Look for the fabric and the weave: linen and percale are named as such, and so are flannel and fleece. Fill weight tells you about a comforter.
+> y BE,UN | It says what it's made of, and sometimes how warm. "Cooling" is their word, so I'd read what's behind it.
+> f BE,UN | You will find the material, the weave and the filling under the details of each article.
 ~ - BE | I used to sleep hot, but that passed, and now I'm the one with cold feet. Do you have flannel sheets?
 ~ - BE | The night sweats are over, thank goodness, so I can have a real comforter again. Which one's your warmest?
 ~ t BE | don't overheat at night anymore. got a down comforter?
@@ -259,11 +261,14 @@ e UN | I sweat a lot when I sleep. Is there a nightshirt that is light?
 ~ w UN | My hot nights are behind me, and I'm back to being a cold little thing. Do you have a cozy long nightgown?
 ~ e BE | Before I was hot in the night, now not more. Do you have a warm blanket?
 ~> w | Oh, that must be a relief. How warm it is usually shows from the material and the weight, both are on the page.
-~> b | Weight and filling are on each page.
-~> x | For a comforter compare the fill weight, for sheets the weave. Both are under details.
-~> f | The filling and the weight are stated under the details of each article.
+~> b BE | Weight and filling are on each page.
+~> x BE | For a comforter compare the fill weight, for sheets the weave. Both are under details.
+~> f BE | The filling and the weight are stated under the details of each article.
 * - | I was after something that breathes, I overheat every night
 * e | I wanted something cool, in the night I am always sweating
+> w DE,KA | The size and the speeds are on each page, and some give the noise in decibels, which matters in a bedroom.
+> b DE,KA | Speeds and size are under details.
+~> x UN | The fabric and its weight are under details. Flannel and fleece are named as such.
 # noise_sensitive
 - VA | Do any of your vacuums say how loud they are? Loud machines actually hurt my ears.
 - KA | I can't be in the room with a loud blender, noise goes right through me. Which one's the quietest?

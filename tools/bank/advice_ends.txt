@@ -509,7 +509,7 @@ s|This is a warm material.
 f|It is a warm material.
 [no stretch]
 So there's no give in it.
-If you're between sizes, take the bigger one.
+If you could go either way on the size, take the bigger one.
 b|No give.
 s|It does not stretch.
 f|It will not give.
@@ -554,7 +554,7 @@ s|This is a warm material.
 f|It is a warm material.
 [no stretch]
 So there's no give in it.
-If you're between sizes, take the bigger one.
+If you could go either way on the size, take the bigger one.
 b|No give.
 s|It does not stretch.
 f|It will not give.
@@ -808,17 +808,17 @@ f|You may compare that with your own model.
 [loose|relaxed|roomy|oversized|easy|boxy|chunky|wide|layering]
 So there's room. If you want it closer, go a size down.
 So you've got space in there, and your usual size should do.
-If you're between two sizes, take the smaller one.
+If you could go either way on the size, take the smaller one.
 b|Roomy. Usual size.
-s|If you are between two sizes, we suggest the smaller one.
-f|Between two sizes, I would take the smaller.
+s|If two sizes could fit, we suggest the smaller one.
+f|If two sizes could fit, I would take the smaller.
 [no (stretch|give)|slim|close|fitted|snug|narrow|race|tight|skinny]
-So if you're between two sizes, take the bigger one.
+So if you could go either way on the size, take the bigger one.
 So it sits close. If you don't like that, go a size up.
 So there's not much room under it.
-b|Between sizes, go up.
-s|If you are between two sizes, we suggest the larger one.
-f|Between two sizes, I would take the larger.
+b|In doubt, go up.
+s|If two sizes could fit, we suggest the larger one.
+f|If two sizes could fit, I would take the larger.
 [.]
 So take the size you always take.
 So nothing special there, go by the size chart.
@@ -834,10 +834,10 @@ b|At the waist, yes.
 s|It therefore stretches at the waist.
 f|It gives at the waist, then.
 [no (stretch|give)|100% cotton|linen|fitted at|tailored]
-So if you're between two sizes, take the bigger one.
-b|Between sizes, go up.
-s|If you are between two sizes, we suggest the larger one.
-f|Between two sizes, I would take the larger.
+So if you could go either way on the size, take the bigger one.
+b|In doubt, go up.
+s|If two sizes could fit, we suggest the larger one.
+f|If two sizes could fit, I would take the larger.
 [.]
 So you can sit down in it without thinking about it.
 So it gives a little when you move.
@@ -1918,6 +1918,12 @@ b|Not many pictures.
 s|Photos are not mentioned.
 f|Photos are not mentioned.
 % gp/pieces
+[puzzles|grids|questions|words|pages]
+So that'll keep you busy for a while.
+b|That lasts a while.
+s|That should be enough for some time.
+f|That should last you some time.
+[.]
 So count them when you open it, before the dog does.
 So you'll want a big table for that.
 b|Count them when it comes.

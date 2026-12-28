@@ -225,3 +225,4 @@ cat/up|turn over
 book/type|large format
 nurs/age|heights|toddler rail
 fish/often|rinse
+home/setup|no android

@@ -384,6 +384,7 @@ class Line:
     unless: re.Pattern[str] | None
     link: str | None  # circumstance lines: reason (for the return), matter (for this product), side (for a question about another one), note (for the account)
     placed: bool  # says itself which products it belongs to
+    goods: frozenset[str]  # subcategories that a question about something else, or the answer, is about
     pair: str | None
     path: str | None
     answers: str | None
@@ -578,7 +579,7 @@ def _line(number: int, raw: dict[str, Any], basic: frozenset[str] = frozenset())
                 raw.get("defect"), raw.get("fault"), asks, opening(text), bool(raw.get("starts")), bool(_AWKWARD.search(text)), bool(_NUMBER.search(text)),
                 _serves(raw, text, basic), frozenset(tag[1:] for tag in item if tag[0] == "!"), _wants(raw.get("needs")), _wants(raw.get("forbids")),
                 _names(raw.get("subs")), frozenset([raw["on"]] if isinstance(raw["on"], str) else raw["on"]) if raw.get("on") else None, listing, unless,
-                link, bool(raw.get("item") or raw.get("fits") or raw.get("subs") or raw.get("on") or raw.get("listing")), raw.get("pair"), raw.get("path"), raw.get("answers"), raw.get("shows"),
+                link, bool(raw.get("item") or raw.get("fits") or raw.get("subs") or raw.get("on") or raw.get("listing")), frozenset(raw.get("goods") or ()), raw.get("pair"), raw.get("path"), raw.get("answers"), raw.get("shows"),
                 m[1].lower() if who == "customer" and raw["topic"].startswith(("gift", "to/ask_detail")) and (m := _KIN.search(text)) else None)
 
 
@@ -668,7 +669,7 @@ def spoken_name(product: dict[str, Any]) -> str:
         return "book"
     if product.get("subcategory") == "Games & Puzzles" and re.search(r"\bGame\b", title):
         return "game"
-    name = re.split(r",| with | - |:|\(| for ", title)[0]
+    name = re.split(r",| with | - |:|\(| for | in (?=Four|Three|Two)", title)[0]
     name = _WHOSE.sub("", _WHOSE.sub("", name.strip()))
     words = name.split()
     while words and re.search(r"\d", words[0]):  # "12 V Compact Drill"

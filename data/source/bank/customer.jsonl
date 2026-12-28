@@ -877,7 +877,7 @@
 {"who": "customer", "act": "ask_policy", "topic": "late", "part": "whole", "detail": 2, "voices": ["blunt"], "channels": null, "moods": ["annoyed"], "text": "What's your delivery promise worth if you miss it?"}
 {"who": "customer", "act": "ask_policy", "topic": "late", "part": "whole", "detail": 2, "voices": ["formal"], "channels": ["email", "chat"], "moods": null, "text": "Is there any compensation when the stated delivery date isn't met?"}
 {"who": "customer", "act": "ask_policy", "topic": "defect", "part": "whole", "detail": 2, "voices": ["plain"], "channels": ["email", "chat"], "moods": null, "text": "Is there a warranty on it?"}
-{"who": "customer", "act": "ask_policy", "topic": "defect", "part": "whole", "detail": 2, "voices": ["plain"], "channels": null, "moods": null, "text": "Who pays to ship back something that came broken?"}
+{"who": "customer", "act": "ask_policy", "topic": "defect", "part": "whole", "detail": 2, "voices": ["plain"], "channels": null, "moods": null, "text": "Who pays to ship back something that came broken?", "needs": {"noticed": "first"}}
 {"who": "customer", "act": "ask_policy", "topic": "defect", "part": "whole", "detail": 2, "voices": ["second_language"], "channels": ["email", "chat"], "moods": null, "text": "The product has guarantee?"}
 {"who": "customer", "act": "ask_policy", "topic": "defect", "part": "whole", "detail": 2, "voices": ["formal"], "channels": ["email", "chat"], "moods": null, "text": "Does the manufacturer's warranty apply, or do I deal with you?"}
 {"who": "customer", "act": "ask_policy", "topic": "exchange", "part": "whole", "detail": 2, "voices": ["plain"], "channels": ["email", "chat"], "moods": null, "text": "Can I exchange it instead of returning it?"}
