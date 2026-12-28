@@ -11,8 +11,8 @@ const VERDICT = { holds_up: ['good', '✓ holds up'], falls_short: ['bad', '✕ 
 const chip = (v) => `<span class="chip ${VERDICT[v.verdict][0]}">${v.verdict === 'waiting' && v.parts.length ? '… waiting for the GBM' : VERDICT[v.verdict][1]}</span>`;
 
 // --- the eight questions -------------------------------------------------------------------------------------------------------------------
-const scale = ({ zones, ticks }, marks = '') => `<div class="scale" aria-hidden="true">
-  ${marks}<div class="zones">${zones.map(([kind, label, width]) => `<i class="${kind}" style="width:${width}%">${label}</i>`).join('')}</div>
+const scale = ({ zones, ticks }, marks = '', lines = []) => `<div class="scale" aria-hidden="true">
+  ${lines.length ? `<div class="ticks lines">${lines.map((x, i) => `<b style="left:${x * 100}%"></b><span class="${i ? 'l' : 'r'}" style="left:${x * 100}%">${pc(x)}</span>`).join('')}</div>` : ''}${marks}<div class="zones">${zones.map(([kind, label, width]) => `<i class="${kind}" style="width:${width}%">${label}</i>`).join('')}</div>
   <div class="ticks">${ticks.map(([at, label, side = '']) => `<span class="${side}" style="left:${at}%">${label}</span>`).join('')}</div></div>`;
 
 const three = (x) => x.toFixed(3).replace(/^-(?=0\.000$)/, '').replace('-', '−');
@@ -77,14 +77,17 @@ function partners(v) {
   return out;
 }
 const PICTURES = {
-  understood: 'That is clearly above 70%, which is as far as one gets here by two outward signs: a short message with the photo, and an earlier conversation about the same category. So Google understood the pictures.',
-  above_chance: 'That is better than chance and better than without the photos. But two outward signs, a short message with the photo and an earlier conversation about the same category, are right in 70% of these pairs. So it doesn’t show that Google understood the pictures.',
+  understood: 'That is clearly above the 70% that one can reach here by outward signs. So Google understood the pictures.',
+  above_chance: 'That is better than chance and better than without the photos, but not clearly above the 70% that one can reach here by outward signs. So it doesn’t show that Google understood the pictures.',
   not_the_photos: 'With the photos, Google is clearly above half, but not clearly better than without them. So the photos need not be the reason.',
   not_shown: 'These pairs don’t show that Google understood the pictures.',
 };
+const lines = (v) => ['signs', 'learned'].map((k) => (v.yardsticks ?? []).find((y) => y.key === k)?.share).filter((x) => x != null);
 function pictures(v) {
-  const b = v.both_showed, a = v.all_hard, m = b?.moved, out = [];
+  const b = v.both_showed, a = v.all_hard, m = b?.moved, fit = v.matching_photos, [signs, learned] = lines(v), out = [];
   if (PICTURES[v.pictures]) out.push(PICTURES[v.pictures]);
+  if (learned) out.push(`The two dashed lines are for comparison and don’t count for the verdict. Somebody who knew of two outward signs, a short message with the photo and an earlier conversation about the same category, would be right in ${pc(signs)} of these pairs without understanding a picture. Somebody who had learned from the hidden answers how to weigh these signs and simple picture statistics, such as color and brightness, would get ${pc(learned)}. Google never sees those answers.`);
+  if (fit?.left_out && !fit.few && has(fit.right)) out.push(`In ${num(fit.left_out)} of the pairs, a customer’s words describe another view than the photo shows, which is our mistake. On the ${num(fit.pairs)} pairs without it, Google gets ${pc(fit.right[0])} right with the photos${span(fit.right, pc)}${has(fit.right_no_photos) ? ` and ${pc(fit.right_no_photos[0])} without${span(fit.right_no_photos, pc)}` : ''}. The verdict still rests on all ${num(b.pairs)}.`);
   if (m && !b.few) out.push(`The photos moved Google from the wrong customer to the right one in ${num(m.wrong_to_right)} ${m.wrong_to_right === 1 ? 'pair' : 'pairs'}, and the other way in ${num(m.right_to_wrong)}. Without them, only the other customer seems to have said something on the subject, which can pull the share below half.`);
   if (a?.pairs && !a.few && has(a.right) && has(a.right_no_photos)) out.push(`Counting also the hard pairs in which only one customer had sent such a photo, there are ${num(a.pairs)}, and Google gets ${pc(a.right[0])} with the photos and ${pc(a.right_no_photos[0])} without.${has(a.noticing) ? ` Just picking whoever had sent one would be right in ${pc(a.noticing[0])} of these.` : ''}`);
   return out;
@@ -101,7 +104,7 @@ function questions(r) {
   $('#qs').innerHTML = QUESTIONS.map((q, i) => {
     const v = r?.verdicts.find((x) => x.id === q.id), measured = v?.parts.length, more = measured ? beside(q, v, r) : [];
     return `<article class="card q ${v ? v.verdict : ''}" id="q${i + 1}"><div class="no"><span>Question ${i + 1}${q.main ? ', main result' : ''}</span>${v ? `<span>${r.mock ? '<span class="chip warn">MOCK</span> ' : ''}${chip(v)}</span>` : ''}</div>
-      <h3>${q.title}</h3>${measured ? `<p class="now">${finding(q, v, r)}</p>` : ''}${more.map((x) => `<p>${x}</p>`).join('')}<p>${q.text}</p>${q.note ? `<p class="small">${noted(q, r)}</p>` : ''}${scale(q, measured ? marksOf(q, v) : '')}${measured && q.id === '6' ? '<p class="small key"><i class="dot"></i> with the photos <i class="dot hollow"></i> without</p>' : ''}</article>`;
+      <h3>${q.title}</h3>${measured ? `<p class="now">${finding(q, v, r)}</p>` : ''}${more.map((x) => `<p>${x}</p>`).join('')}<p>${q.text}</p>${q.note ? `<p class="small">${noted(q, r)}</p>` : ''}${scale(q, measured ? marksOf(q, v) : '', measured && q.id === '6' ? lines(v) : [])}${measured && q.id === '6' ? '<p class="small key"><i class="dot"></i> with the photos <i class="dot hollow"></i> without</p>' : ''}</article>`;
   }).join('');
 }
 
@@ -217,6 +220,12 @@ function use(r) {
   part('use', `<h2>What it took</h2><details><summary>Requests, tokens and time</summary><div class="scroll"><table><thead><tr>${keys.map((k) => `<th>${cap(k.replaceAll('_', ' '))}</th>`).join('')}</tr></thead><tbody>${r.use.map((u) => `<tr>${keys.map((k) => `<td>${esc(show(u[k]))}</td>`).join('')}</tr>`).join('')}</tbody></table></div></details>`);
 }
 
+/** The run has started, but there is no report to show yet. */
+function started() {
+  $('#lead').innerHTML = `<p class="lede"><span class="chip open">… No figures yet</span></p>
+    <p>Four contestants rate the same new orders of an invented shop by how likely they are to be returned. The run has started, and Google’s answers come in over several days. The first figures will appear here by themselves, marked as provisional until the last answer is in.</p>`;
+}
+
 // --- all of it, and again while the run goes on -------------------------------------------------------------------------------------------
 const get = (url) => fetch(url, { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 let meaning;
@@ -227,7 +236,7 @@ async function refresh() {
     report = r;
     top(r); questions(r); charts(r); kinds(r, meaning); examples(r, meaning); use(r);
     $('#coming').hidden = true;
-  }
+  } else if (!report && ['running', 'done'].includes((await get('status.json'))?.step)) started();
   return !r || r.provisional;
 }
 questions(null);

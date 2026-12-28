@@ -8,11 +8,11 @@ through [requirements.md](requirements.md).
 | `../index.html`, the idea | `home.js`, `counts.js` | `status.json`, `data/counts.json` |
 | `how.html`, how it works | `how.js`, `chain.js`, `counts.js` | `d/*.html` (diagrams), `data/dialogue.json`, `data/request.json`, `data/counts.json` |
 | `data.html`, meet the shop | `data.js` | the rest of `data/` |
-| `results.html` | `results.js`, `charts.js`, `questions.js` | `results.json`, `data/kinds.json` |
+| `results.html` | `results.js`, `charts.js`, `questions.js` | `results.json`, `status.json`, `data/kinds.json` |
 
 ## Keeping it up to date
 
-- **status.json** holds `{"step": …}`, one of `goals`, `building`, `checking`, `running`, `done`. The start page marks that step.
+- **status.json** holds `{"step": …}`, one of `goals`, `building`, `checking`, `running`, `done`. The start page marks that step, and at `running` or `done` a results page without results says that the run has started.
 - **results.json** is written by `gd2 watch --to docs/site` ([format](../report-format.md)). While it is missing, the results page shows the questions only. While it is provisional, an
   open page reads it again every five minutes. A mock report must not be committed here.
 - **data/** is written by `python tools/build_site_data.py`, after each build of the shop. `--sample` builds a trial shop of other people and marks it as a trial on the page,

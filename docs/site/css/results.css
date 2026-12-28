@@ -20,6 +20,9 @@
 .ticks span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
 .ticks span.l { transform: none; }
 .ticks span.r { transform: translateX(-100%); }
+.ticks.lines { height: 1.35rem; margin: 0; }
+.ticks.lines span { padding: 0 .3rem; }
+.ticks.lines b { position: absolute; top: .15rem; height: 3.45rem; border-left: 2px dashed var(--soft); transform: translateX(-50%); z-index: 1; }
 
 /* once there are results */
 .banner { margin-top: 1.2rem; padding: .8rem 1.1rem .9rem; border-radius: .9rem; background: var(--warn-bg); line-height: 1.5; font-size: .97rem; }
