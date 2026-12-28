@@ -57,7 +57,7 @@ shave/fits|slim plastic|double-edge
 shave/oil|bowl and stand
 diaper/night|wetness
 diaper/tub|hangs to dry
-aid/hold|weighs|^weight:
+aid/hold|, 11 lb|weighs|^weight:
 aid/size|four tip|adds 5
 aid/easy|push-button lids
 aid/fold|weighs|legs click|carbon|aluminum
@@ -111,7 +111,7 @@ house/use|unwrap|1,000 loads
 toy/build|microscope|3 ft tall|folds flat|results
 toy/clean|six washable|water-based paint
 toy/box|not included
-toy/power|with the free app|^runs
+toy/power|^remote control|with the free app|^runs
 feed/clean|comes off with one hand|zips off
 feed/age|slow-flow
 feed/size|flanges|puree

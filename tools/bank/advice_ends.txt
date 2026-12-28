@@ -612,12 +612,12 @@ So <that's|those are> breakable.
 b|Don't drop <it|them>.
 s|Please handle <it|them> with care.
 f|<It|They> should be handled with care.
-[^(?!.*plated).*(solid|platinum|sterling|14K|titanium|surgical)]
+[^(?!.*(?<!rhodium-)(?<!not )plated).*(solid|platinum|sterling|14K|titanium|surgical)]
 So that's the real thing, not a coating.
 b|The real thing.
 s|It is therefore not a coating.
 f|It is therefore no mere coating.
-[(?<!not )(?<!not gold-)\b(gold-|silver-)?plated|alloy|\btone\b]
+[(?<!not )(?<!not gold-)(?<!rhodium-)\b(gold-|silver-)?plated|alloy|\btone\b]
 So it's a coating, not solid all the way through.
 So the color can wear off in time.
 b|It's a coating.
@@ -711,7 +711,6 @@ If it's not on that list, it's not in the box.
 So that's what you get, and nothing else.
 Anything else you'd have to get yourself.
 So check if you've got the rest at home.
-Don't go by the photo, there's always more in it.
 w|So have a look if you've got the rest at home already.
 b|That's it. Nothing else.
 b|If it's not listed, it's not in there.
@@ -1681,7 +1680,7 @@ So it's got a cord, and it runs as long as you do.
 b|Corded.
 s|It therefore runs without a time limit.
 f|There is no time limit, then.
-[on low]
+[on low|\d ?min]
 So less than that if you turn it up.
 b|Less on high.
 s|It runs for a shorter time on a higher setting.
@@ -2811,11 +2810,11 @@ b|Right there on it.
 s|A computer is not needed.
 f|No computer is needed.
 % car/shows
-[no \bapp\b.*|^usb.*]
-So plug it into the computer and copy them over.
-b|Plug it in.
-s|Please connect it to your computer.
-f|I would connect it to your computer.
+[no \bapp\b|own screen]
+So you read it right there, no computer.
+b|Right there on it.
+s|A computer is not needed.
+f|No computer is needed.
 [\bapp\b|wi-fi]
 So get the app on your phone first, and do it at home.
 b|Get the app.

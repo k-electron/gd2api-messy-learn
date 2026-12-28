@@ -1432,7 +1432,7 @@ class _Conversation:
                 line = self._pick(act, ["reply"], ("whole",))
             else:
                 known = bool(self.b.order.get("order_id"))
-                line = self._pick(act, ["any"], ("whole",), lambda l: not GREET_ODD.search(l.text) and (topic in RETURNS or "too late" not in l.text) and (known or not re.search(r"order|purchase|bought", l.text)) and (topic in RETURNS or "return" not in l.text.lower()))
+                line = self._pick(act, ["any"], ("whole",), lambda l: not GREET_ODD.search(l.text) and not (topic == "advice" and "dreading" in l.text) and (topic in RETURNS or "too late" not in l.text) and (known or not re.search(r"order|purchase|bought", l.text)) and (topic in RETURNS or "return" not in l.text.lower()))
                 if line and "order_id" in line.slots:
                     self.ask_order = False
             self.greeted["customer"] = True
