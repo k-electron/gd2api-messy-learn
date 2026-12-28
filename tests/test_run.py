@@ -96,7 +96,7 @@ def test_scattered_429s_lose_no_answer(make, tmp_path):
     stream(client, ITEMS, tmp_path / "run", {})
     meta, results = folder(tmp_path / "run")
     assert sorted(r.item_id for r in results) == sorted(i.id for i in ITEMS) and all(r.response for r in results)
-    assert meta["stopped_early"] is None and client.quota.usage()["pace"] < 1
+    assert meta["stopped_early"] is None and client.sent > len(ITEMS)
 
 
 def test_continues_in_the_same_folder_and_adds_up(make, tmp_path):

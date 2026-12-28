@@ -153,7 +153,12 @@ class Client:
                 continue
             latency_ms = (time.perf_counter() - start) * 1000
             tokens = _tokens_used(http)
-            self.quota.settle(reservation, tokens)
+            in_a_row = 0
+            try:
+                if http.status_code == 429:  # first, because settling wakes the requests that wait
+                    in_a_row = self._back_off(http, _error_body(http))
+            finally:
+                self.quota.settle(reservation, tokens)
 
             if http.status_code == 200:
                 response = _parse_success(http)
@@ -168,7 +173,7 @@ class Client:
             _raise_if_blocked(http.status_code, error)
             failure = ApiError(_describe(http.status_code, error), http.status_code)
             if http.status_code == 429:
-                if self._back_off(http, error) > MAX_RATE_LIMIT_RETRIES:
+                if in_a_row > MAX_RATE_LIMIT_RETRIES:
                     if not self.quota.wait:  # every other item would fail the same way, so end the run
                         raise QuotaExceeded(f"Still rate limited after {MAX_RATE_LIMIT_RETRIES} retries: {failure}")
                     self.quota.block_until(self.quota.clock() + LONG_BACK_OFF_S)

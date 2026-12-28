@@ -3,6 +3,7 @@
 # Without paths it takes everything. Name the paths while others are still editing.
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
+exec 9>.git/save.lock; flock 9  # one at a time: the live run saves its waves with this script too
 # Always the owner's GitHub identity with the no-reply address, whatever this machine is set to
 export GIT_AUTHOR_NAME=k-electron GIT_AUTHOR_EMAIL=7101641+k-electron@users.noreply.github.com
 export GIT_COMMITTER_NAME=$GIT_AUTHOR_NAME GIT_COMMITTER_EMAIL=$GIT_AUTHOR_EMAIL
