@@ -1,6 +1,9 @@
 from __future__ import annotations
 
 import hashlib
+import json
+import shutil
+import subprocess
 from dataclasses import replace
 
 import pytest
@@ -42,6 +45,26 @@ def test_bad_scenes_are_refused(over):
         photos.validate(scene(**over))
 
 
+def ask_title_rules(calls: list[str]):
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("no node here")
+    code = (photos.HERE / "title.js").read_text() + f"\nconsole.log(JSON.stringify([{', '.join(calls)}]))"
+    done = subprocess.run([node, "--input-type=module", "-"], input=code, capture_output=True, text=True, check=True, timeout=60)
+    return json.loads(done.stdout)
+
+
+def test_numbers_in_a_picture_come_from_the_listing():
+    asked = {
+        "quantity('Weighted Blanket, 15 lb')": "15 LB", "quantity('Adjustable Dumbbells, 5-52 lb, Pair')": "5-52 LB", "quantity('Body Wash, 3 x 22 oz')": "3 X 22 OZ",
+        "quantity('Velvet Sofa')": "", "setCount('Bath Towel Set, 6 Pieces')": 6, "setCount('Beam Wiper Blades, Pair')": 2, "setCount('Velvet Sofa')": None,
+        "listedInches('Smartphone, 6.5 in, 128 GB')": 6.5, "listedInches('Area Rug, 5 x 7 ft')": 60, "listedInches('Paddle Board, 10 ft 6 in')": None,
+        "listedInches('Cargo Shorts, 10 in Inseam')": None, "listedInches('TV Stand for up to 65 in')": None,
+        "boxed('decor', 'Removable Peel-and-Stick Wallpaper, 33 sq ft')": True, "boxed('pan', 'Cast Iron Skillet, 12 in')": False,
+    }  # fmt: skip
+    assert dict(zip(asked, ask_title_rules(list(asked)))) == asked
+
+
 def test_two_photos_cannot_share_a_name(tmp_path):
     with pytest.raises(ValueError, match="unique"):
         photos.render([scene(), scene()], tmp_path)
@@ -66,5 +89,5 @@ def test_files_hold_pixels_only(pictures):
     for path in pictures[0]:
         with Image.open(path) as im:
             assert im.format == "JPEG" and sorted(im.size) == [768, 1024]
-            assert not im.getexif() and set(im.info) <= {"jfif", "jfif_version", "jfif_unit", "jfif_density"}
+            assert not im.getexif() and set(im.info) <= {"jfif", "jfif_version", "jfif_unit", "jfif_density", "progressive", "progression"}
         assert path.stat().st_size <= photos.MAX_BYTES and b"\xff\xfe" not in path.read_bytes()[:200]

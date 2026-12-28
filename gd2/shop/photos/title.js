@@ -1,6 +1,6 @@
 // What the listing title says about amount, set and size, so that no print in a picture contradicts it.
 const UNIT = '(?:fl oz|oz|lb|gal|qt|cu ft|count|pieces?|servings?|tablets|softgels|sticks|sheets|varieties|colors|cans|bags|boxes|double rolls|rolls|jars|pairs|pack|doses|shades|vials|items|quarters|skeins|questions|cards|tubes|bottles|pods)';
-const OF = new RegExp(`(\\d[\\d,.]*(?: x \\d[\\d,.]*)?)[ -]${UNIT}\\b`, 'i');
+const OF = new RegExp(`(\\d[\\d,.]*(?:-\\d+| x \\d[\\d,.]*)?)[ -]${UNIT}\\b`, 'i');
 const SET = /(?:set of (\d+)|(\d+)[ -](?:pack|pieces?|pairs?|rolls|jars|tubes|bottles|bags|boxes|cans|skeins|pots|paddles)\b|(\d+) x [\d.]+ (?:oz|lb))/i;
 
 /** "15 LB", "108 COUNT", or nothing when the title names no amount. */
@@ -12,8 +12,8 @@ export function setCount(title) {
 }
 /** The length in inches that the title promises, or null. Heel, inseam and foam thickness are not the length of the thing. */
 export function listedInches(title) {
-  const m = /(?<![\d/.-])(\d+(?:\.\d+)?)(?: x \d+(?:\.\d+)?)? (in|ft)\b(?! (?:inseam|heel|foam|suede|pots|phones|lens))/i.exec(title);
-  if (!m || /up to|for .*in phones/i.test(title)) return null; const n = Number(m[1]) * (m[2].toLowerCase() === 'ft' ? 12 : 1); return n >= 5 && n <= 120 ? Math.round(n) : null;
+  const m = /(?<![\d/.-])(\d+(?:\.\d+)?)(?: x \d+(?:\.\d+)?)? (in|ft)\b(?! (?:\d+ in|inseam|heel|foam|suede|pots|phones|lens))/i.exec(title);
+  if (!m || /up to|for .*in phones/i.test(title)) return null; const n = Number(m[1]) * (m[2].toLowerCase() === 'ft' ? 12 : 1); return n >= 5 && n <= 120 ? n : null;
 }
 /** The pieces of a suit, costume or pajama set as [family, title], or null. */
 export function outfit(family, title) {
