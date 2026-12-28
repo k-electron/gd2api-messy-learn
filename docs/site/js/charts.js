@@ -124,8 +124,8 @@ export const CHARTS = [
   {
     id: 'photos', title: 'What do the photos add?',
     show: (r) => photoRows(r).length > 0,
-    how: () => 'Google rates the same pairs twice, with the photos (filled mark) and without them (hollow mark). Where the fact stands only in a photo, it can do no better than guess without.',
-    now(r) { const g = photoRows(r).find((x) => /photo only/.test(x.title)); return g && has(g.difference) ? `Where only a photo shows the fact, Google gets ${pc(g.right[0])} of ${num(g.pairs)} pairs right with the photos and ${pc(g.right_no_photos[0])} without. ${side(g.difference) > 0 ? 'So the photos help it.' : side(g.difference) < 0 ? 'The photos clearly hurt here.' : 'That difference is not clear.'}` : null; },
+    how: () => 'Google rates the same pairs twice, with the photos (filled mark) and without them (hollow mark). Where the fact stands only in a photo, it can fall below half without, because then only the other customer seems to have said something on the subject. The first row decides question 6. In it, both customers had sent a photo of their home or their life.',
+    now(r) { const g = r.verdicts.find((x) => x.id === '6')?.both_showed; return g?.pairs && has(g.right) && has(g.right_no_photos) ? `Where both customers had sent a photo and only it shows the fact, Google gets ${pc(g.right[0])} of ${num(g.pairs)} pairs right with the photos and ${pc(g.right_no_photos[0])} without.${g.few ? ' These are few pairs.' : ''}` : null; },
     option(r, s, c) { const rows = photoRows(r); return dots(c, { rows: rows.map((g) => cap(g.title) + few({ few: g.few_pairs ?? g.few })), series: [{ key: 'google', name: 'Google with the photos', values: rows.map((g) => g.right), more: rows.map((g) => `${num(g.pairs)} pairs`) }, { key: 'google', hollow: true, name: 'Google without the photos', values: rows.map((g) => g.right_no_photos) }], min: 0, max: 1, f: pct, name: 'Pairs that Google gets right', ref: [[0.5, 'guessing']], high: 56 }); },
     table: (r) => [['Told', 'Pairs', 'Right with photos', 'Right without', 'Difference'], photoRows(r).map((g) => [cap(g.title), num(g.pairs), cell(g.right, pct), cell(g.right_no_photos, pct), cell(g.difference, points)])],
   },
@@ -200,5 +200,5 @@ export const CHARTS = [
 ];
 function rowsOf(r, g) { return GROUPS[g].map((k) => r.groups.find((x) => x.key === k)).filter((x) => x?.n && FOUR.some((k) => has(x.of[k]?.rank))); }
 function pairsOf(r, h) { return h === 'all' ? r.twins : h === 'hard' ? r.twins.hard : r.twins.partners.find((g) => g.key === h); }
-function photoRows(r) { return (r.photos?.told ?? []).filter((g) => g.pairs && has(g.right) && has(g.right_no_photos)); }
+function photoRows(r) { const v = r.verdicts.find((x) => x.id === '6') ?? {}; return [['Hard pairs, both sent one', v.both_showed], ['Hard pairs, told by photo only', v.all_hard], ...(r.photos?.told ?? []).map((g) => [`All pairs, ${g.title}`, g])].filter(([, g]) => g).map(([title, g]) => ({ ...g, title })).filter((g) => g.pairs && has(g.right) && has(g.right_no_photos)); }
 function ordersOf(r, s) { const at = (k) => r.orders.columns.indexOf(k), [x, y, how, clash, pair] = [at('true_odds'), at(s.w), at('told_how'), at('clash'), at('pair')], told = [], rest = []; for (const o of r.orders.rows) if (o[y] != null && (o[pair] != null) === (s.p === 'twins')) (o[how] && o[clash] ? told : rest).push([o[x] / 1000, o[y] / 1000]); return { told, rest }; }

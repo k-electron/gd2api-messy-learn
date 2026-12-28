@@ -8,7 +8,7 @@ const MINUTES = 5;
 const $ = (s, root = document) => root.querySelector(s), $$ = (s, root = document) => [...root.querySelectorAll(s)];
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const VERDICT = { holds_up: ['good', '✓ holds up'], falls_short: ['bad', '✕ falls short'], undecided: ['open', '– undecided'], waiting: ['open', '… not measured yet'] };
-const chip = (v) => `<span class="chip ${VERDICT[v][0]}">${VERDICT[v][1]}</span>`;
+const chip = (v) => `<span class="chip ${VERDICT[v.verdict][0]}">${v.verdict === 'waiting' && v.parts.length ? '… waiting for the GBM' : VERDICT[v.verdict][1]}</span>`;
 
 // --- the eight questions -------------------------------------------------------------------------------------------------------------------
 const scale = ({ zones, ticks }, marks = '') => `<div class="scale" aria-hidden="true">
@@ -24,10 +24,10 @@ const SCALE = {
 };
 function marksOf(q, v) {
   const [p] = v.parts, all = v.parts.flatMap((x) => x.value.filter((y) => y != null).map(Math.abs));
-  const place = { 4: SCALE.share, 5: SCALE.gap, 7: (x) => (x / 0.6) * 100, 6: SCALE.around(0, 1) }[q.id] ?? SCALE.around(0, Math.max(...all) * 1.15 || 1);
+  const place = { 4: SCALE.share, 5: SCALE.gap, 6: SCALE.share, 7: (x) => (x / 0.6) * 100 }[q.id] ?? SCALE.around(0, Math.max(...all) * 1.15 || 1);
   const at = (x) => Math.min(99, Math.max(1, place(x)));
-  const mark = (value) => (has(value) ? `<div class="at"><b class="value" style="left:${at(value[0])}%"></b>${value[1] == null ? '' : `<b class="span" style="left:${at(value[1])}%;width:${Math.max(0.6, at(value[2]) - at(value[1]))}%"></b>`}</div>` : '');
-  return mark(p.value);
+  const mark = (value, kind = '') => (has(value) ? `<div class="at ${kind}"><b class="value" style="left:${at(value[0])}%"></b>${value[1] == null ? '' : `<b class="span" style="left:${at(value[1])}%;width:${Math.max(0.6, at(value[2]) - at(value[1]))}%"></b>`}</div>` : '');
+  return q.id === '6' ? mark(p.value) + mark(v.parts[1]?.value, 'hollow') : mark(p.value);
 }
 /** The smallest number of customers or pairs that a question rests on, in words. */
 function few(parts) {
@@ -42,32 +42,42 @@ function finding(q, v, r) {
   const say = {
     M1: () => `Google scores ${two(of.google.rank[0])} and the GBM ${two(of.gbm.rank[0])}. ${change('The difference is')}.`,
     M2: () => `${change('With Google, the ranking score changes by')}.${v.with_doubt_about_the_weights ? ' The weights of the formula rest on past orders and add a little doubt of their own.' : ''}`,
-    3: () => `${change('With conversations and photos, Google’s ranking score changes by')}.`,
-    4: () => `Google gets ${pc(x[0])} of ${num(p.n)} hard pairs right${span(x, pc)}.${has(more?.value) ? ` Against the GBM, that is ${pairText(more.value[0])}${span(more.value, pairText)}.` : ''}`,
+    3: () => `${change('With conversations and photos, Google’s ranking score changes by')}.${p.n < r.scores.everyday.n ? ` This was asked for ${num(p.n)} of the ${num(r.scores.everyday.n)} everyday orders.` : ''}`,
+    4: () => `Google gets ${pc(x[0])} of ${num(p.n)} hard pairs right${span(x, pc)}.${has(more?.value) ? ` Against the GBM, that is ${pairText(more.value[0])}${span(more.value, pairText)}.` : ' The GBM has no ratings yet, so there is no verdict.'}`,
     5: () => `Google is off by ${points(x[0])}${span(x, points)}.${side(more?.value) ? ` It rates orders too ${more.value[0] > 0 ? 'risky' : 'safe'} by ${points(Math.abs(more.value[0]))}.` : ''}`,
-    6: () => `With the photos, the share of right pairs changes by ${pairText(x[0])}${span(x, pairText)}. Pairs of this kind: ${num(p.n)}.`,
+    6: () => `Of ${num(p.n)} ${p.n === 1 ? 'pair' : 'pairs'}, Google gets ${pc(x[0])} right with the photos${span(x, pc)}${has(more?.value) ? ` and ${pc(more.value[0])} without${span(more.value, pc)}` : ''}.`,
     7: () => `Google rates such an order ${x[0] >= 0 ? 'riskier' : 'safer'} by ${two(Math.abs(x[0]))} (interval ${x[1] == null ? 'not known yet' : `${two(x[1])} to ${two(x[2])}`}).`,
     8: () => `${change('With the columns from the conversations, the GBM’s ranking score changes by')}.`,
   }[q.id]();
   const guess = v.mark_met === 1 && v.verdict === 'undecided' && !v.too_few ? ` The mark is met, but it isn’t clear yet that ${q.id === '8' ? 'the GBM' : 'Google'} does better than guessing here.` : '';
-  return say + guess + (v.too_few ? ` That rests on ${few(v.parts)}, too few for a verdict.` : '') + (q.id !== 'M1' && v.note ? ` ${v.note}` : '');
+  return say + guess + (v.too_few || (v.verdict === 'waiting' && p.n < 30) ? ` That rests on ${few(v.parts)}, too few for a verdict.` : '') + (!['M1', '4', '6'].includes(q.id) && v.note ? ` ${v.note}` : '');
 }
 /** What stands beside the main figure of questions 4 and 6 and decides nothing. */
-const TOLD = { harmless: 'something that this product is fine with', ended: 'something that is over', other_person: 'somebody else’s problem' };
-function beside(q, v) {
-  if (q.id === '4') {
-    const rows = (v.by_partner ?? []).filter((x) => !x.few && has(x.right.google));
-    if (rows.length < 2) return '';
-    const parts = rows.map((x, i) => `${pc(x.right.google[0])} of ${num(x.pairs)} ${i ? 'where it was' : 'pairs right where the other customer told of'} ${TOLD[x.key]}`);
-    return `Google gets ${parts.slice(0, -1).join(', ')}, and ${parts.at(-1)}.`;
+const both = (x) => `${pc(x.right.google[0])}${has(x.right.gbm) ? `, and the GBM ${pc(x.right.gbm[0])}` : ''}`;
+function partners(v) {
+  const row = (k) => (v.by_partner ?? []).find((x) => x.key === k && !x.few && has(x.right.google)), [fine, over, other] = ['harmless', 'ended', 'other_person'].map(row), out = [];
+  if (fine) out.push(`In ${num(fine.pairs)} of these pairs, the other customer spoke of something that this product is fine with. There, looking for certain words gets no further than half. Google gets ${both(fine)}.`);
+  if (other) out.push(`Where it was somebody else’s problem (${num(other.pairs)} pairs), Google gets ${both(other)}.`);
+  if (over) {
+    const [yes, no] = [true, false].map((a) => (over.by_answer ?? []).find((x) => x.answered === a && !x.few && has(x.right.google)));
+    out.push(`Where the problem was over (${num(over.pairs)} pairs), Google gets ${both(over)}.${yes && no ? ` In ${num(yes.pairs)} of them an agent had already answered that it’s no obstacle, and Google gets ${pc(yes.right.google[0])} of those, against ${pc(no.right.google[0])} of the others.` : ''}`);
   }
-  const b = q.id === '6' ? v.both_showed : null;
-  if (!b) return '';
-  const notice = has(b.noticing) && b.hard_pairs >= 30 ? ` Across all ${num(b.hard_pairs)} hard pairs of this kind, just picking the customer who had sent such a photo, whatever it shows, would be right in ${pc(b.noticing[0])}.` : '';
-  if (!b.pairs || !has(b.right) || !has(b.right_no_photos)) return `In no hard pair had both customers sent a photo of their home or their life, so this can’t tell understanding a photo from noticing one.${notice}`;
-  const seen = side(b.right, 0.5) > 0 && side(b.difference) > 0;
-  return `In ${num(b.pairs)} hard ${b.pairs === 1 ? 'pair' : 'pairs'}, both customers had sent a photo of their home or their life, so noticing one doesn’t help. There Google is right in ${pc(b.right[0])}${span(b.right, pc)} with the photos and ${pc(b.right_no_photos[0])} without. ${b.few ? 'That is too few to tell.' : seen ? 'So it understands what the photos show, and doesn’t only notice them.' : 'That doesn’t show that it understands what the photos show.'}${notice}`;
+  return out;
 }
+const PICTURES = {
+  understood: 'That is clearly above 70%, which is as far as one gets here by two outward signs: a short message with the photo, and an earlier conversation about the same category. So Google understood the pictures.',
+  above_chance: 'That is better than chance and better than without the photos. But two outward signs, a short message with the photo and an earlier conversation about the same category, are right in 70% of these pairs. So it doesn’t show that Google understood the pictures.',
+  not_the_photos: 'With the photos, Google is clearly above half, but not clearly better than without them. So the photos need not be the reason.',
+  not_shown: 'These pairs don’t show that Google understood the pictures.',
+};
+function pictures(v) {
+  const b = v.both_showed, a = v.all_hard, m = b?.moved, out = [];
+  if (PICTURES[v.pictures]) out.push(PICTURES[v.pictures]);
+  if (m && !b.few) out.push(`The photos moved Google from the wrong customer to the right one in ${num(m.wrong_to_right)} ${m.wrong_to_right === 1 ? 'pair' : 'pairs'}, and the other way in ${num(m.right_to_wrong)}. Without them, only the other customer seems to have said something on the subject, which can pull the share below half.`);
+  if (a?.pairs && !a.few && has(a.right) && has(a.right_no_photos)) out.push(`Counting also the hard pairs in which only one customer had sent such a photo, there are ${num(a.pairs)}, and Google gets ${pc(a.right[0])} with the photos and ${pc(a.right_no_photos[0])} without.${has(a.noticing) ? ` Just picking whoever had sent one would be right in ${pc(a.noticing[0])} of these.` : ''}`);
+  return out;
+}
+const beside = (q, v) => (q.id === '4' ? partners(v) : q.id === '6' ? pictures(v) : []);
 /** How little reading can add to the main result: as measured on this run's orders, or on the first version of the shop while there are too few. */
 function noted(q, r) {
   const c = r?.verdicts.find((v) => v.id === q.id)?.ceiling;
@@ -77,9 +87,9 @@ function noted(q, r) {
 }
 function questions(r) {
   $('#qs').innerHTML = QUESTIONS.map((q, i) => {
-    const v = r?.verdicts.find((x) => x.id === q.id), measured = v && v.verdict !== 'waiting' && v.parts.length, more = measured ? beside(q, v) : '';
-    return `<article class="card q ${v ? v.verdict : ''}" id="q${i + 1}"><div class="no"><span>Question ${i + 1}${q.main ? ', main result' : ''}</span>${v ? `<span>${r.mock ? '<span class="chip warn">MOCK</span> ' : ''}${chip(v.verdict)}</span>` : ''}</div>
-      <h3>${q.title}</h3>${measured ? `<p class="now">${finding(q, v, r)}</p>` : ''}${more ? `<p>${more}</p>` : ''}<p>${q.text}</p>${q.note ? `<p class="small">${noted(q, r)}</p>` : ''}${scale(q, measured ? marksOf(q, v) : '')}</article>`;
+    const v = r?.verdicts.find((x) => x.id === q.id), measured = v?.parts.length, more = measured ? beside(q, v) : [];
+    return `<article class="card q ${v ? v.verdict : ''}" id="q${i + 1}"><div class="no"><span>Question ${i + 1}${q.main ? ', main result' : ''}</span>${v ? `<span>${r.mock ? '<span class="chip warn">MOCK</span> ' : ''}${chip(v)}</span>` : ''}</div>
+      <h3>${q.title}</h3>${measured ? `<p class="now">${finding(q, v, r)}</p>` : ''}${more.map((x) => `<p>${x}</p>`).join('')}<p>${q.text}</p>${q.note ? `<p class="small">${noted(q, r)}</p>` : ''}${scale(q, measured ? marksOf(q, v) : '')}${measured && q.id === '6' ? '<p class="small key"><i class="dot"></i> with the photos <i class="dot hollow"></i> without</p>' : ''}</article>`;
   }).join('');
 }
 

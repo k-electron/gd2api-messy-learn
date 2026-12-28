@@ -340,7 +340,9 @@ def test_sizes() -> dict[str, int]:
     path = ROOT / "data/hidden/truth.jsonl"
     if not path.exists():
         return {}
-    truth = rows(path.parent, "truth")
+    from gd2.shop.live import LEFT_OUT
+
+    truth = [t for t in rows(path.parent, "truth") if t["id"] not in LEFT_OUT]  # neither sent nor scored
     everyday, twins = ([t for t in truth if t["set"] == kind] for kind in ("everyday", "twin"))
     return {"everyday": len(everyday), "everyday_customers": len({t["person_id"] for t in everyday}), "pairs": len(twins) // 2, "asked": len(everyday) + len(twins),
             "hard_pairs": len({t["twin_id"] for t in twins if t["partner"] != "silent"}), "past": sum(t["set"] == "past" for t in truth)}  # fmt: skip
