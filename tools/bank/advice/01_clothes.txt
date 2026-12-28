@@ -543,8 +543,8 @@ fit: pack|pairs|set
 ? f|How many pieces does the pack of the {item} contain?
 ? c|Is {price} for one or for the whole pack of the {item}?
 ? e|The price of the {item} is for one or for all together?
-= ^(?P<x>.*(?P<n>\d+)[- ](pack|pairs?)\b.*)
-> That's for the whole pack. The title says "{x}".
+= ^(?P<x>.*\b(?P<n>\d+)[- ](pack|pairs?)\b.*)
+> That's for the whole pack. The page says "{x}".
 > All of them together, it's a {n}-pack.
 > b|Whole pack, {n} in it.
 > s|The price is for the complete pack of {n}.

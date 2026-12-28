@@ -142,7 +142,14 @@ There are also conversations without a return: advice, delivery, exchange, and *
   It also fits the photo sent with it (`drawn` in `phrases.py`, `TELLS_OF` in `talk.py`): `size_off` is always drawn too small and `wrong_item` as another thing altogether, so nobody who sends such a picture speaks of a bigger item or of
   another shade, and a product without fitting words never gets such a photo.
 - **A complaint is answered, also in a no.** Somebody who sends back something faulty, wrongly described, late or now cheaper, and is refused for another reason, hears what becomes of that complaint (maker's warranty, the page is
-  reported, no price matching, the clock starts at delivery).
+  reported, no price matching, the clock starts at delivery). Whoever writes about a lower price also hears in a yes that no difference is paid.
+  What clashes with a customer **is stated on the page by construction**, and an item that runs small or large does not count as wrongly described (our decision). So in a denied return for another reason than a fault or a
+  wrong listing, nobody holds the page or the size chart against us (`OUR_PAGE` in `talk.py`): a claim that is true has the topic `not_as_described`, which is never refused for wear.
+- **A wrong item is not a broken one.** Once another item came (by the picture or the words), nobody calls it broken, faulty or damaged (`FAULTY`), and the agent says that it is not what was ordered and that it goes down as a wrong item.
+  That is only in the words: the table has no such reason code. A complaint that began as something broken does not turn into a wrong item.
+- **Who had it.** The giver of a present that is refused as worn or used did not wear it: "it's been used once or twice, but not by me".
+- **A supervisor takes a while.** On the phone and in a chat, the answer from above comes at least a minute after the agent has asked for it.
+- **A listing is quoted in its own words**: an attribute by its value, never by its field name (`pack_size`), and not twice in one talk if another question can be asked.
 - **What the customer asks.** Nothing that the agent has just said (`SAID` in `talk.py`): no question about the label after "you'll get a label". A wish for the driver gets an answer, whatever it is worth.
 - **What the agent asks.** Nothing that is known already. A photo is asked for by mail or chat only, for faults and wrong listings from $75 up; a customer who has a photo sends it unasked. If a parcel is not there though the
   tracking says so, the neighbors are always asked about first.
@@ -322,9 +329,9 @@ that may be said twice, and at last without what the customer would have told, s
 - `policy/<rule>`: naming or applying one rule. `denied/...`: denied returns, with `denied/<reason>` for the question about the deciding fact,
   its answers and the objections, and `again plead manager repeat advice` for what follows the no;
 - `case/<topic>` (with `case/pending` for a refund that nobody can settle yet), `outcome/<result>` (with `send_by` and `send_by_bulky` for the 30 days to send it), `approved`, `subject/<topic>` (email subjects);
-- `check/<rule>` (the date is fine, the condition is fine), `condition` (the agent asks for it), `chosen` (after refund or exchange was picked), `side/shop` (the agent's
+- `check/<rule>` (the date is fine, the condition is fine; `sent` for a wrong item), `condition` (the agent asks for it), `chosen` (after refund or exchange was picked), `side/shop` (the agent's
   answer to a question about another product), `verdict/<clash|safe|unclear|open|clear|rule>` (a need held against the page, with `/again` if the entry was quoted before; `open` names what the page leaves out, `open/rest` is for needs without such words), `check/date/wrote`
-  (asked in time, though day 30 has passed), `denied/claim/<topic>` (what becomes of the complaint after a no; `ours` if we packed the wrong thing, `damage` if the customer broke it), `passed_on` (a wish for the driver is seen to), `bridge` (the words that lead in to a remark about oneself), `shown/<defect>` (the photo of a fault), `notes` (the agent asks what to write down) and `noted` (it is written down), `wish` and `new_size` (the agent asks whether it is to be sent back, and for which size), and small moments such as `found back reply above again else`.
+  (asked in time, though day 30 has passed), `denied/claim/<topic>` (what becomes of the complaint after a no; `ours` if we packed the wrong thing, `damage` if the customer broke it), `passed_on` (a wish for the driver is seen to), `bridge` (the words that lead in to a remark about oneself), `shown/<defect>` (the photo of a fault), `defect/sent` (the agent's words for a wrong item), `denied/gift` (the present was used by somebody else), `notes` (the agent asks what to write down) and `noted` (it is written down), `wish` and `new_size` (the agent asks whether it is to be sent back, and for which size), and small moments such as `found back reply above again else`.
 
 Keys that only some lines have:
 

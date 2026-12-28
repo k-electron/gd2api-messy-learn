@@ -407,6 +407,9 @@ def _known(facts: Mapping[str, str], wants: Sequence[tuple[str, frozenset[str]]]
     return all(facts.get(fact) in values for fact, values in wants)
 
 
+FIELD = re.compile(r"^[a-z]+(_[a-z]+)*: ")  # an attribute is quoted by its value: customers do not see field names
+
+
 @dataclass
 class Setting:
     """What a line must fit. One per person and conversation; the engine keeps it up to date. For a customer `facts` is how things are, for
@@ -472,7 +475,7 @@ class Setting:
             return None
         for entry in self.listing:
             if found := line.listing.search(entry):
-                return {k: v for k, v in {"detail": entry, **found.groupdict()}.items() if v}
+                return {k: FIELD.sub("", v) for k, v in {"detail": entry, **found.groupdict()}.items() if v}
         return None
 
     def weight(self, line: Line) -> tuple[float, bool]:

@@ -5,7 +5,7 @@ from collections import Counter, defaultdict
 from datetime import datetime, timedelta
 
 import pytest
-from test_talk import make_brief, person, setup
+from test_talk import make_brief, many, person, setup
 
 from gd2.shop import talk as talk_module
 from gd2.shop.goods import clashes, load_circumstances, safe_for, unclear_for
@@ -196,3 +196,91 @@ def test_words_about_a_fault_agree_with_the_photo_of_it(monkeypatch):
         assert subject == "colour_off" or not re.search(r"not the color", words), words
         shown[subject] += 1
     assert shown["size_off"] and shown["wrong_item"] and shown.total() > 60, shown
+
+
+def test_no_reply_quotes_a_field_name():
+    """Over all products and all lines that read from their page: an attribute is quoted by its value."""
+    lines, products = [l for l in setup()[0].lines if l.listing and l.who == "agent" and '"{' in l.text], [p.store for p in setup()[1]]
+    seen = 0
+    for store in products:
+        attributes, title = store.get("attributes") or {}, store["title"].lower()
+        listing = (*(store.get("details") or ()), *(f"{k}: {', '.join(map(str, v)) if isinstance(v, list) else v}" for k, v in attributes.items()), store["title"])
+        reader = talk_module.Setting("plain", "chat", "calm", 2, {}, set(), 5, frozenset(), listing=listing)
+        for line in lines:
+            if line.subs and store["subcategory"] not in line.subs or line.fits and not any(word in title for word in line.fits):
+                continue
+            for value in (reader.match(line) or {}).values():
+                seen += 1
+                assert not re.search(r"\w_\w", value) and not any(value.startswith(f"{key}:") for key in attributes), (line.text, value)
+    assert seen > 10_000
+
+
+WRONG_ITEM = re.compile(r"\b(broken|broke|damaged?|defect\w*|faulty|repair\w*|stopped working)\b", re.I)
+
+
+def test_a_wrong_item_is_not_called_broken_by_anybody():
+    rng, seen, broken = random.Random(8), Counter(), []
+    people = [person(rng, i) for i in range(40)]
+    bank = setup()[0]
+    for i in range(1000):
+        brief = make_brief(rng, i, people, topic="defect")
+        if brief.denial or brief.photo and brief.photo.subject != "wrong_item":
+            continue
+        conversation = talk_module._Conversation(brief, bank, rng, {})
+        talk = conversation.run()
+        if not conversation.mixed_up:
+            continue
+        seen["talks"] += 1
+        seen["confirmed"] += any(m.who == "agent" and re.search(r"wrong (item|one|thing)|you (didn't )?order", own(m), re.I) for m in talk.messages)
+        broken += [m.text for m in talk.messages if WRONG_ITEM.search(own(m))]
+    assert seen["talks"] > 40 and seen["confirmed"] == seen["talks"] and not broken, (seen, broken[:3])
+
+
+def test_nobody_is_refused_over_a_claim_about_the_page():
+    """What clashes stands on the page, so a customer who says otherwise would be wrong, and a no that passes over it would be, too."""
+    rng, claim = random.Random(9), re.compile(r"looked like cotton|than the dimensions given|\b(the|your) (page|listing|description|size chart|chart)\b", re.I)
+    people = [person(rng, i) for i in range(40)]
+    for i in range(500):
+        brief = make_brief(rng, i, people, topic=rng.choice(("clash", "misfit_small", "misfit_large", "regret")), deny=True)
+        for m in converse(brief, setup()[0], rng).messages:
+            if m.who == "customer" and re.search("state_problem|give_", m.act) and not re.search("ask_policy|push_back", m.act):
+                assert not claim.search(own(m)), m.text
+
+
+def test_who_writes_about_a_lower_price_hears_whether_it_is_paid():
+    rng = random.Random(10)
+    people = [person(rng, i) for i in range(30)]
+    for i in range(120):
+        talk = converse(make_brief(rng, i, people, topic="price"), setup()[0], rng)
+        ours = " ".join(own(m) for m in talk.messages if m.who == "agent")
+        assert talk.outcome != "approved" or re.search(r"difference|match|adjust", ours), ours
+
+
+def test_a_present_was_not_worn_by_the_giver():
+    rng, used = random.Random(11), 0
+    people = [person(rng, i) for i in range(30)]
+    for i in range(120):
+        for m in converse(make_brief(rng, i, people, topic="gift", deny=rng.choice(("worn", "hygiene"))), setup()[0], rng).messages:
+            if m.who == "customer":
+                used += "by me" in own(m) or "from me" in own(m)
+                assert not re.search(r"\bI('ve| have)? ?(only )?(wore|worn|used|had it on|tried)\b", own(m)), m.text
+    assert used > 20
+
+
+def test_a_supervisor_is_not_back_in_a_few_seconds():
+    rng, waits = random.Random(12), []
+    people = [person(rng, i) for i in range(30)]
+    for i in range(500):
+        talk = converse(make_brief(rng, i, people, topic=rng.choice(("clash", "regret", "misfit_small")), channel=rng.choice(("chat", "phone")), deny=True), setup()[0], rng)
+        asked = next((n for n, m in enumerate(talk.messages) if "escalate" in m.act), None)
+        if asked is not None and (after := next((m for m in talk.messages[asked + 1:] if m.who == "agent" and re.search("refuse|confirm", m.act)), None)):
+            waits.append((after.at - talk.messages[asked].at).total_seconds())
+    assert len(waits) > 15 and min(waits) >= 60, sorted(waits)[:5]
+
+
+def test_that_is_past_the_date_only_answers_who_spoke_of_one():
+    for brief, talk in many()[0]:
+        if brief.topic == "delivery":
+            for before, m in zip(talk.messages, talk.messages[1:]):
+                if m.who == "agent" and "past the date, you're right" in m.text:
+                    assert talk_module.DATED.search(" ".join(x.text for x in talk.messages[:talk.messages.index(m)] if x.who == "customer")), before.text
