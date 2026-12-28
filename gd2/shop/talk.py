@@ -227,7 +227,7 @@ UNBROKEN = {"size_off", "wrong_item", "colour_off", "missing_part", "dead", "lea
 QUICK = {"Books & Hobbies", "Grocery & Household", "Beauty & Health"}  # things nobody sets up somewhere or replaces an old one with
 TROUBLE = {"defect", "not_as_described", "late", "delivery", "refund_dispute", "misfit_small", "misfit_large"}  # somebody or something let them down
 PAIRED = {"advice", "delivery"}  # whose lines come in small exchanges, see "Tags, version 2" in docs/spec.md
-KNOWN = {"used": "used", "sealed": "used", "when": "noticed", "instead": "swap", "want": "want", "cheaper_where": "cheaper", "gift_role": "gift", "box": "outside", "neighbors": "asked_around"}
+KNOWN = {"differs": "off", "wrong": "off", "used": "used", "sealed": "used", "when": "noticed", "instead": "swap", "want": "want", "cheaper_where": "cheaper", "gift_role": "gift", "box": "outside", "neighbors": "asked_around"}
 NOTHING = re.compile(r"^\[?(no|nope|nothing|not a thing)\b(?!.*(calls|emails|receipt|slip|ads\b|advertis|address|morning|stairs))|^leave it", re.IGNORECASE)  # to "anything for your notes?"
 CONDITION = {"used", "worn", "like_new", "state", "sealed", "tags"}  # one question in other words
 TELLING = {"reason", "wrong", "where", "kind", "hoped", "suits", "used", "use", "now", "who", "before"}  # questions that invite a circumstance
@@ -1184,7 +1184,7 @@ class _Conversation:
             where = lambda l: (invites or not INVITES.search(l.text)) and (self.problem or not l.slots & {"item", "order_id"}) and (not self.ask_order or not l.slots & {"item", "order_id", "order_date"}) and (topic in RETURNS or not LISTING.search(l.text)) \
                 and not (topic == "advice" and self.problem and re.search(r"\border\b(?! it)|did to you", l.text) and "before you order" not in l.text)
         elif act == "greet":
-            where = lambda l: not (with_.get("again") and re.search(r"back|reply|answer|[Tt]hanks", l.text))
+            where = lambda l: not (with_.get("again") and re.search(r"back|reply|answer|[Tt]hanks", l.text)) and ("answer" in self.heard or not re.search(r"\bhelps|\banswer(?!s)", l.text))
         elif act == "ask_detail":
             topics = [f"{topic}/{sub}", topic, "any"] if topic != "exchange" else ["exchange"]
             fits = lambda l: l.asks and not set(l.asks) & self.asked and not any(KNOWN.get(a, a) in self.known for a in l.asks) and all(self._answerable(a) for a in l.asks)

@@ -49,7 +49,7 @@
 {"who": "agent", "act": "greet", "topic": "any", "part": "core", "detail": 2, "voices": ["weary"], "channels": ["chat"], "moods": null, "text": "Hello {name}, I'm here now. What's the problem"}
 {"who": "agent", "act": "greet", "topic": "any", "part": "core", "detail": 2, "voices": ["weary"], "channels": ["email"], "moods": null, "text": "Hi {name}, sorry this took a couple of days. The inbox is what it is."}
 {"who": "agent", "act": "greet", "topic": "any", "part": "core", "detail": 2, "voices": ["weary"], "channels": ["email"], "moods": null, "text": "Hello {name}, {agent} here, picking this one up."}
-{"who": "agent", "act": "greet", "topic": "any", "part": "core", "detail": 2, "voices": ["weary"], "channels": ["email"], "moods": null, "text": "Hi {name}. I'm the next person in line for this, so here I am."}
+{"who": "agent", "act": "greet", "topic": "any", "part": "core", "detail": 2, "voices": ["weary"], "channels": ["email"], "moods": null, "text": "Hi {name}. [I'm the next person in line for this, so here I am|{agent} here, and I've read it all|You've got {agent} today|This one landed on my desk, I'm {agent}]."}
 {"who": "agent", "act": "greet", "topic": "any", "part": "core", "detail": 2, "voices": ["formal"], "channels": ["phone"], "moods": null, "text": "Hollis & Finch customer service, {agent} speaking. How may I help you?"}
 {"who": "agent", "act": "greet", "topic": "any", "part": "core", "detail": 2, "voices": ["formal"], "channels": ["phone"], "moods": null, "text": "Good day. My name is {agent}. With whom am I speaking, please?"}
 {"who": "agent", "act": "greet", "topic": "any", "part": "core", "detail": 2, "voices": ["formal"], "channels": ["phone"], "moods": null, "text": "You are through to {agent} at Hollis & Finch. What may I do for you?"}
@@ -259,7 +259,7 @@
 {"who": "agent", "act": "ask_detail", "topic": "refund_dispute", "part": "core", "detail": 2, "voices": null, "channels": null, "moods": null, "text": "Are you looking at pending charges or posted ones?", "needs": {"refund": "late"}}
 {"who": "agent", "act": "ask_detail", "topic": "exchange", "part": "core", "detail": 2, "voices": null, "channels": null, "moods": null, "text": "What would you like in its place?"}
 {"who": "agent", "act": "ask_detail", "topic": "exchange", "part": "core", "detail": 2, "voices": null, "channels": null, "moods": null, "text": "Same thing in another size, or something different?"}
-{"who": "agent", "act": "ask_detail", "topic": "exchange", "part": "core", "detail": 2, "voices": null, "channels": null, "moods": null, "text": "Do you want to stay with the same color?"}
+{"who": "agent", "act": "ask_detail", "topic": "exchange", "part": "core", "detail": 2, "voices": null, "channels": null, "moods": null, "text": "Do you want to stay with the same color?", "asks": "colour"}
 {"who": "agent", "act": "ask_detail", "topic": "any", "part": "lead", "detail": 2, "voices": null, "channels": null, "moods": null, "text": "One question first."}
 {"who": "agent", "act": "ask_detail", "topic": "any", "part": "lead", "detail": 2, "voices": null, "channels": null, "moods": null, "text": "Just so I get this right:"}
 {"who": "agent", "act": "ask_detail", "topic": "any", "part": "lead", "detail": 2, "voices": null, "channels": null, "moods": null, "text": "Okay, so."}
@@ -719,7 +719,7 @@
 {"who": "agent", "act": "offer_exchange", "topic": "defect", "part": "core", "detail": 2, "voices": ["warm", "expert"], "channels": null, "moods": null, "text": "I can send you a new one. Bad ones happen, the next should be fine."}
 {"who": "agent", "act": "offer_exchange", "topic": "defect", "part": "core", "detail": 2, "voices": ["warm", "expert"], "channels": null, "moods": null, "text": "We'll replace it. I'd hate for one lemon to put you off, they're good otherwise."}
 {"who": "agent", "act": "offer_exchange", "topic": "defect", "part": "core", "detail": 2, "voices": ["warm", "expert"], "channels": null, "moods": null, "text": "I'd try one more. If the second one does it too, it's the model, and then we refund it."}
-{"who": "agent", "act": "offer_exchange", "topic": "defect", "part": "core", "detail": 2, "voices": ["brisk", "weary"], "channels": null, "moods": null, "text": "Want a new one or are you over it?"}
+{"who": "agent", "act": "offer_exchange", "topic": "defect", "part": "core", "detail": 2, "voices": ["brisk", "weary"], "channels": null, "moods": null, "text": "[Want a new one|Do you want to try another one]?"}
 {"who": "agent", "act": "offer_exchange", "topic": "defect", "part": "core", "detail": 2, "voices": ["brisk", "weary"], "channels": null, "moods": null, "text": "I can send a replacement for the broken one."}
 {"who": "agent", "act": "offer_exchange", "topic": "defect", "part": "core", "detail": 2, "voices": ["brisk", "weary"], "channels": null, "moods": null, "text": "New one, same model, no cost to you. Yes?"}
 {"who": "agent", "act": "offer_exchange", "topic": "defect", "part": "core", "detail": 2, "voices": ["formal", "scripted"], "channels": null, "moods": null, "text": "We would like to replace the defective item free of charge."}

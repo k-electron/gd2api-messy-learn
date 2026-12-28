@@ -51,7 +51,8 @@ Every figure uses only what the shop knew **before** the order's moment. An appr
   kind. If none is, 4 per customer need 12,400 orders at 0.80; if all is, 22,300.
 - Past orders: 8,000. Imperfect weights then cost 0.0016 on average, 0.006 in the worst twentieth. The first rule, at most 0.002 in 19 samples of 20, cannot be met even with 16,000, so
   on 2026-12-28, before any answer of Google, it became 0.002 on average. A simpler formula is not worth it: averaging Google and GBM is better only if both rank equally well.
-- What is left to read is little: with `said.py`, telling the GBM the hidden facts adds 0.001 in ranking score on past orders. No size of the test shows that.
+- What is left to read is little. Ranking scores on dataset v1, past / everyday orders: `gbm_tables` 0.818 / 0.833, `gbm` 0.820 / 0.835, `gbm_tables` with the true effect of every told
+  clash 0.822 / 0.840. So a perfect reader could beat `gbm` by 0.002 to 0.004 through told clashes. At an agreement of 0.8 to 0.9, no affordable test shows that.
 
 ## Limits
 

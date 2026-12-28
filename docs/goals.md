@@ -118,3 +118,13 @@ in 5, if two contestants agree at 0.80. The first dataset had 3,612. No test ord
 - **No verdict on fewer than 30 customers** or pairs. Before, it said orders; this is stricter.
 - 1,500 pairs of twins, and about 8,250 past orders to learn how far to trust Google.
 - This makes the live run about 5 to 6 days long instead of 2 to 3. The final counts are added here once the shop is built and before the first test order is sent.
+
+**2026-12-28, what M1 can and cannot show, measured again with the final kind of GBM.** On the first dataset, before any test order was sent:
+
+- Knowing every clash that a customer had told, perfectly, would put a contestant only about **0.004** in ranking score above `gbm` on everyday orders, and about 0.007 above the GBM on tables alone. The 0.013 given above
+  came from the reviewer's own, weaker table model.
+- The reason: the rules in `said.py` already flag 99% of the told clashes on everyday orders. But only 27% of their alarms are real clashes. What is left for a better reader is telling true alarms from false ones.
+  The rules were written from this same dataset, so 99% is flattering.
+- A difference of 0.004 is too small for this test to find. **So if Google clearly wins M1, it is mostly because it reads the tables better, not the conversations.** Whether it can read is question 4, on the hard pairs.
+
+We leave the marks and the shop's share of told clashes as they are. The figure is measured again on the final shop.
