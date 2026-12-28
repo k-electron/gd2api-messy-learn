@@ -1,0 +1,96 @@
+"""What a reader would call a break in a conversation, looked for in the finished text. It knows the brief, not how the text was made."""
+
+import re
+from datetime import datetime
+
+I = re.IGNORECASE
+UNUSED = re.compile(r"\b(never|not|n't|hasn't been|haven't) (even )?(used?|worn|wore|opened)\b(?! to)|\bunused\b|\bunworn\b|still (sealed|closed)|never used|stayed in the box$", I)
+USED = re.compile(r"\b(I|we|he|she)('ve| have)? (used|wore|washed|worn|cooked|slept|rode) (it|them|this|these)\b(?! to)|\bafter (two|three|a few|a couple of|\d+) (uses|washes|wears)|\bused (once|twice)\b|pan's full", I)
+FIRST = re.compile(r"right out of the box|on arrival|came (like that|broken|damaged|cracked)|the day it came|hadn't even|\bthe first (night|time|day|use|wash|wear)", I)
+LATER = re.compile(r"worked fine (at first|for)|after (about )?(a|one|two|three|\d+) (week|month)s?\b|\bstopped (working )?after", I)
+REFUND = {"late": re.compile(r"hasn't turned up|haven't seen the refund|no refund\b|nothing (back so far|yet)|got stuck in the queue|wasn't triggered|not (yet )?been registered|isn't checked in|hasn't been (checked|scanned) in|have not received the refund", I),
+          "short": re.compile(r"less than the|a little short|deduct|off a refund|for shipping|cut the amount|\bexpress shipping|amount's right|back,? and (it should be|I paid)", I),
+          "credit": re.compile(r"store credit|taken the credit off|credit was all|credit be (changed|converted)", I)}
+APPROVED = re.compile(r"(return|exchange|refund)('s| is| has been) (now )?(approved|arranged|authorized|in\b)|I('ve| have) approved|^approved", I)
+NO = re.compile(r"\b(can't|cannot|can not|unable to|not able to|won't) (approve|take (it|them|this|that) back|accept|refund (it|this|that)|return it)|has closed, and|not eligible|isn't returnable|aren't returnable|not returnable", I)
+RIGHT = re.compile(r"^(yes|yeah|yep|mm-hm)\b.*(that's (right|it|the one)|correct)", I)
+CASE_ARGUMENT = re.compile(r"make a fair case|follow your point|see your point|appreciate your point", I)
+
+
+def acts_of(talk):
+    return [(m.who, act, i) for i, m in enumerate(talk.messages) for act in m.act.split("+")]
+
+
+def own(message):
+    """Without the mail it quotes."""
+    return re.split(r"\n\n\w+ wrote on", message.text)[0]
+
+
+def breaks(brief, talk):
+    """Names of what is wrong, with the place."""
+    found = []
+    acts = acts_of(talk)
+    theirs = [(i, own(m)) for i, m in enumerate(talk.messages) if m.who == "customer"]
+    ours = [(i, own(m)) for i, m in enumerate(talk.messages) if m.who == "agent"]
+    said = " \n ".join(t for _, t in theirs)
+    returns = brief.topic not in ("advice", "delivery", "refund_dispute")
+
+    # one story
+    if returns and UNUSED.search(said) and USED.search(said) and brief.topic != "gift":
+        found.append(("used and unused", UNUSED.search(said)[0], USED.search(said)[0]))
+    if brief.topic in ("defect", "not_as_described") and FIRST.search(said) and LATER.search(said):
+        found.append(("first and later", FIRST.search(said)[0], LATER.search(said)[0]))
+    if brief.topic == "refund_dispute":
+        text = said + " \n " + " \n ".join(t for _, t in ours)
+        kinds = [k for k, pattern in REFUND.items() if pattern.search(text)]
+        if len(kinds) > 1:
+            found.append(("two kinds of refund trouble", *kinds))
+
+    # one verdict, on what is known, and nothing asked after it
+    verdict = next((i for who, act, i in acts if who == "agent" and act == "refuse"), None)
+    refusals, pushes = sum(act == "refuse" for _, act, _ in acts), sum(act == "push_back" for _, act, _ in acts)
+    if refusals > 1 + pushes + sum(act == "escalate" for who, act, _ in acts if who == "agent"):
+        found.append(("refused again unasked",))
+    if verdict is not None and talk.outcome == "refused":
+        late = [act for who, act, i in acts if who == "agent" and i > verdict and act in ("ask_detail", "ask_photo", "ask_order")]
+        found += [("asked after the verdict", act) for act in late]
+        promised = [t for i, t in ours if APPROVED.search(t)]
+        found += [("approved and refused", t) for t in promised]
+    if talk.outcome == "approved":
+        found += [("refused and approved", NO.search(t)[0]) for i, t in ours if NO.search(t) and "difference" not in t]
+        if brief.product["category"] == "Grocery & Household" and brief.topic not in ("defect", "not_as_described") and re.search(r"it's (been )?opened|I opened it|had a taste", said):
+            found.append(("opened food taken back",))
+        if any(re.search(r"if (it|they|you).{0,25}(isn't|aren't|haven't|hasn't).{0,12}(used|worn)|as long as (it|they)", t) and APPROVED.search(t) for _, t in ours):
+            found.append(("approved on a condition",))
+
+    # what is asked is answered
+    closing = next((i for who, act, i in acts if who == "agent" and act == "close"), len(talk.messages))
+    questions = [(n, i) for n, (who, act, i) in enumerate(acts) if who == "customer" and act == "ask_policy"]
+    for n, i in questions:
+        if not any(who == "agent" and act in ("explain_policy", "advise", "refuse", "escalate") for who, act, _ in acts[n + 1:]):
+            found.append(("question left open", talk.messages[i].text[-120:]))
+    if brief.topic == "price" and re.search(r"\bthe difference\b(?!, I know)", said.split(" \n ")[0]) and not any("difference" in t or "adjustment" in t or "match prices" in t for _, t in ours):
+        found.append(("difference never answered",))
+    for who, act, i in acts:
+        if who == "customer" and act == "goodbye" and i < closing and talk.messages[i + 1:]:
+            found.append(("goodbye too early",))
+
+    # a reply fits what was said just before
+    for (i, text), before in ((x, own(talk.messages[x[0] - 1])) for x in theirs if x[0] and talk.messages[x[0] - 1].who == "agent"):
+        if RIGHT.search(text) and "?" not in before:
+            found.append(("yes to no question", before[-80:], text[:60]))
+        if RIGHT.search(text) and re.search(r"(let me|I'll just) .*look", before, I):
+            found.append(("yes to a look", before[-80:], text[:60]))
+    for who, act, i in acts:
+        if who == "agent" and CASE_ARGUMENT.search(talk.messages[i].text) and not any(a == "push_back" for w, a, j in acts if j < i):
+            found.append(("fair case without a case", talk.messages[i].text[:80]))
+            break
+
+    # days
+    if brief.order.get("ordered_at"):
+        began = datetime.fromisoformat(str(brief.order["ordered_at"])).date()
+        for i, text in ours:
+            for m in re.finditer(r"(?:with you|used|delivered) (\d+) days", text, I):
+                if int(m[1]) > (talk.messages[i].at.date() - began).days:
+                    found.append(("more days than there were", m[0]))
+    return found

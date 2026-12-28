@@ -32,7 +32,7 @@ class BankError(LookupError):
 
 _FACTS = [(re.compile(topic), fact, value, re.compile(text, re.IGNORECASE)) for topic, fact, value, text in (
     (r".", "used", "no", r"never (used|opened)|\bunused|\bunopened|not used|haven't (touched|used)|hasn't been (opened|used)|\bsealed\b|(not|never|haven't|hasn't) opened|did not use it"
-                         r"|tags are still on|haven't even broken the seal|put it right back|still closed|never cooked in it|as good as new|only opened the box|still in the box"),
+                         r"|tags are still on|haven't even broken the seal|put it right back|still closed|never cooked in it|as good as new|only opened the box|still in the box|stayed in the box$"),
     (r".", "used", "yes", r"used once|\bused it\b|I've used|lasted|stopped working after|ordinary use|stopped day|couple of times|wore (it|them)"),
     (r".", "opened", "no", r"hasn't been opened|\bunopened|never (been )?opened|still (sealed|closed)|the seal\b.*\b(on|intact)|haven't even (opened|broken)|didn't even open"),
     (r".", "opened", "yes", r"only opened|got it out\b|put it right back|took it out|tried (it|them) on|opened (it|the box|the package|them)\b"),
@@ -60,6 +60,7 @@ _FACTS = [(re.compile(topic), fact, value, re.compile(text, re.IGNORECASE)) for 
                                        r"|not here|truck|attempted|seen more|never moves|crawling|whole week around|turn up"),
     (r"^exchange", "swap", "size", r"\{size_other\}|other size|\{size\}"),
     (r"^exchange", "swap", "colour", r"other color|different color"),
+    (r"^misfit", "want", "swap", r"\{size_other\}"),
     (r"^exchange", "swap", "other", r"one that works|the right one"),
     (r"^advice$", "about", "sale", r"go on sale"),
     (r"^advice$", "about", "same", r"you sold last year"),

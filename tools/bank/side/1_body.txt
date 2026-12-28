@@ -1,0 +1,286 @@
+# wide_feet
+- SH | Do you carry house slippers in a wide? My feet are a 4E and regular ones don't go on.
+- RU | My feet are wide enough that my toes hang over the edge of most running shoes. Which of yours come in extra wide?
+- WK,SH | Are there work boots on your site that come in a wide? I've got wide feet, and a regular width has me limping by lunch.
+p SH | I've got wide feet. Do any of your sandals come in a wider width?
+t SH | any shoes in EE? wide feet
+c SH,SU | My daughter's getting married in the spring and I've got feet like two loaves of bread, so before I end up in the parking lot in socks, do you sell dress shoes in a real wide?
+f SH | Might I ask whether you offer formal shoes in a wide fitting? My feet are considerably broader than the standard width allows.
+b CP,SH | I can't get my feet into a regular width, they're too wide. Got any hiking boots that aren't made for elves?
+a SH | I always worry about ordering shoes, because my feet are so wide that nearly everything pinches. Is there a way to see only the wide ones?
+w SH | My feet have always been good and wide, just like my mother's. Would you know if you have a nice pair of flats for a foot like that?
+e SH | Do you have shoes for a wide foot? The normal ones press me on the two sides, I can not wear them.
+e RU | I have very wide feet. The sport shoes, are they also in the wide size?
+> w | The width is on each shoe's page, right by the size, so you can see it before you order. If one doesn't list it, write to us and we'll ask.
+> b | Width's listed with the sizes on each page. Look there first.
+> x | Look for the width next to the size on the page: medium, wide, or a letter like EE. The buyers' notes underneath sometimes say how it runs, too.
+> y | It's on the page of each pair, where the sizes are. Some list a width and some don't, I wish they all did.
+> f | The available widths are stated beside the sizes on the page of each shoe. Should one be missing, we will gladly inquire.
+* - | I was hoping for something with room across the front, my feet are wide and regular shoes squeeze them
+* e | I want a shoe where my foot has place, because my feet are very wide
+# narrow_feet
+- SH | Do you have any flats in a narrow? My feet are skinny and I walk right out of a regular width.
+- RU | Which of your running shoes come in a narrow width? My feet are thin, and my heels lift out of anything standard.
+- CP,SH | I'm after hiking boots that hold a narrow foot. Mine slides around in a normal boot, so is there a pair with a slimmer fit?
+p SH,SU | My feet are narrow and dress shoes always gap at the sides. Do you sell any in a B or an A?
+t SH | shoes in narrow? mine all fall off
+c SH | I've got feet like a pair of rulers, long and skinny, and my family thinks it's hilarious when I step out of a shoe on the stairs. Do you have loafers that come in narrow?
+f SH | I have rather narrow feet, and shoes of ordinary width do not stay on. Are any of your models available in a narrow fitting?
+b SH | Regular shoes flop on me, my feet are narrow. Do you have narrow or not?
+a SH | I turned my ankle once because my shoe slid off, my feet are so narrow. Is there any pair of yours that's made for that?
+w SH | I've got the narrowest little feet, my grandmother had them too. Do you carry a pretty pump in a narrow width?
+e SH | My foot is thin and goes out of the shoe in the back. Do you sell shoes for narrow feet?
+e RU,SH | Is there a sneaker in narrow? In the normal width my foot is swimming.
+> w | The width is given with the sizes on each page. If a pair only says medium, that's all they make it in, as far as we know.
+> b | Check the size list on each page, the width's in there.
+> x | The page gives the width with the size, N or a letter such as A or B if there is one. The closure is under details: laces, strap or none.
+> y | Not every page says it, but where there's a width, it's with the sizes. I can ask about one if you tell me which.
+> f | You will find the width beside the sizes on the page of every pair for which it is known to us.
+* - | I was hoping it would hold my heel, I've got narrow feet and most shoes let go of them
+* e | I want that the shoe stays on, my feet are narrow and they go always out
+# tall
+- TT | Do you have T-shirts in tall sizes? I'm 6'5" and a regular one turns into a crop top when I reach for something.
+- PJ | I need a 36 inseam, I'm all leg. Which of your jeans go that long?
+- UN | Are there bathrobes that reach below the knee on a tall person? I'm 6'4", and regular ones stop at the thigh.
+p CO | I'm very tall and coat sleeves always end above my wrists. Do you sell any coats in a tall?
+t PJ,WK | pants in 36 long? I'm 6'5"
+c UN,BE | My pajamas look like I borrowed them from a ten-year-old, I'm 6'3" and it's all shin from the knee down. Do they come in a tall?
+f SU,TT | I am six feet four inches tall, and shirt sleeves of regular length do not reach my wrists. Do you offer dress shirts in tall sizes?
+b KN | Everything's too short, I'm 6'6". Any sweaters in tall?
+a DR | I'm six feet tall and I'm always scared a dress will come out shorter than it looks on the model. Do you say anywhere how long they are?
+w KN | I'm a tall one, six foot one, and my poor wrists are always cold. Do you have a nice cardigan with long sleeves, made for tall women?
+e PJ | I am almost two meters tall, the pants are always too short for me. Do you have a longer length?
+e CO | My arms are very long because I am tall, 1.95. Is there a jacket in long size?
+> w | If something comes in a tall, it's in the size list on the page. The length or the inseam is under details, so you can hold it against one that fits you.
+> b | Look at the size list. Tall's in there if they make it.
+> x | Go by the numbers under details: inseam for pants, body length or sleeve for tops, where the maker gives them. Tall sizes are listed separately.
+> y | It's on the page if it exists, under the sizes. Some makers don't give the length, and then I have to ask them.
+> f | Tall sizes, where they are made, appear in the list of sizes. The measurements are stated under the details.
+* - | I was hoping it'd be long enough, I'm 6'4" and most things stop short on me
+* e | I look for something long, I am very tall and the normal length ends too early
+# petite
+- PJ | Do you have pants in petite? I'm five feet tall, and a regular length pools on the floor.
+- DR | I'm 4'11" and a midi dress goes to my ankles. Do any of yours come in a petite cut?
+- CO | Which of your winter coats come in petite? I'm barely five foot, and in a regular one my hands disappear.
+p PJ | I'm short, five foot even. Do your jeans come with a 27 inseam?
+t DR,TT | petite sizes? I'm 4'11"
+c UN | I tripped over my own pajamas on the way to the coffee, that's what five feet tall gets you. Do you sell a set in petite?
+f SU | As I am only four feet ten inches tall, regular jackets are too long for me in the body and the sleeve. Do you carry petite blazers?
+b PJ | I'm five feet tall. I'm done paying a tailor. What do you have in petite?
+a DR | I've got a wedding coming up and I'm so short that long dresses drag, and I'm scared of tripping. Is there a formal dress in petite length?
+w KN,TT | I'm just a little thing, four foot eleven, and sweaters fit me like a dress. Would you have a cardigan in petite?
+e PJ | I am small, one meter fifty. Do you have trousers for short women?
+e DR | The dresses are always too long for me, I am very short. Is there a petite size?
+> w | Where there's a petite, it's in the list of sizes on the page, and the length or inseam is under details. Hold it against something you like the length of.
+> b | Petite's in the size list, if they make it. Length's under details.
+> x | Compare the inseam or the body length under details with one that fits you. If the page leaves it out, I can ask the maker.
+> y | The size list has it, when there is one. The length is on most pages, not all of them, sorry.
+> f | Petite sizes are listed with the other sizes on the page, and the lengths are given under the details.
+* - | I wanted something that ends where I do, I'm five feet tall and regular lengths drag on me
+* e | I hoped it is not too long, I am a very short person and normal clothes are too long for me
+# between_sizes
+- PJ | I'm two sizes bigger on the bottom than on top. Do you have pants with a stretch waist?
+- SU | Can your suits be bought as separates? I take a medium jacket and a large pant, I'm never one size.
+- SW | Do you sell swimsuits where I can pick the top and the bottom apart? My hips and my chest are two different sizes.
+p DR | I'm between a 10 and a 12 in everything. Which of your dresses have some stretch in them?
+t PJ | stretch jeans? I'm between sizes
+c DR | My top half's a small and my bottom half has other plans, so a dress either hangs or it won't zip. Do you have a wrap dress?
+f TT,SU | My measurements fall between two sizes, larger at the hip than at the shoulder. Do you offer blouses in a more forgiving cut?
+b UN | I'm a medium up top and an extra large below. Can I buy pajamas with two different sizes in the set?
+a PJ,DR | I never know which size to click, I'm always in between, and one half of me doesn't fit whichever I pick. Is there anything of yours that gives a little?
+w TT,KN | I'm a pear, always have been, small on top and generous below. Would you have a tunic that's cut loose over the hips?
+e PJ | On top I am small, on the bottom I am large. Do you have pants with elastic?
+e DR | I have always two sizes, one for up and one for down. Is there a dress that stretches?
+> w | The material line on each page says if there's stretch in it, and the size chart gives chest, waist and hip. That should tell you more than the letter does.
+> b | Material line on the page. Elastane or spandex means it gives.
+> x | Compare your hip and chest with the size chart, and look for a few percent elastane under material. The cut is usually under details.
+> y | The charts are on the pages, for what they're worth. Look for the word stretch or relaxed in the details.
+> f | The composition and the size chart are on each page. I suggest that you compare both measurements before ordering.
+~ - PJ | I've lost thirty pounds and I'm the same size top and bottom now, first time in my life. Do you have plain straight-leg jeans, no stretch?
+~ - SU | I used to need two sizes to make one suit, but the weight's gone and I'm an even medium. Do you sell a suit that comes as a set?
+~ t DR | I'm one size all over now, lost the weight. any fitted dresses?
+~ c PJ,TT | My doctor put me on a walking plan, and now my hips and my shoulders finally agree on a number. I'd love something tailored, what do you have?
+~ f DR,SU | Having lost some weight, I no longer fall between two sizes. Do you offer a sheath dress in a close cut?
+~ b PJ | I'm not between sizes anymore, I'm a flat large. Any pants that aren't stretchy?
+~ a TT | I put on a little weight and it evened me out, I'm one size now, though I still don't trust it. Is there a fitted shirt you'd start with?
+~ w DR | I'm all one size these days, I lost the weight on my hips. Do you have something pretty with a waist in it?
+~ e PJ | Before I had two sizes, now I am thin and it is one size. Do you have normal jeans?
+~> w | Good for you. The size chart's on each page, so take fresh measurements before you pick.
+~> b | Measure again, then use the chart on the page.
+~> x | Go by the size chart with new measurements, the old order history won't help you there. Cut and material are under details.
+~> f | The size chart and the cut are stated on each page. New measurements would be advisable.
+* - | I was looking for something with give in it, I'm one size up top and two bigger below
+* e | I want something that stretches, my body is between two sizes
+# small_hands
+- TL,GD | Do your work gloves come in an extra small? My hands are tiny, and a medium spins around on me.
+- GA | I've got small hands, and a full-size controller makes my thumbs ache. Do you carry a compact one?
+- MU | Is there a guitar with a thinner neck on your site? My fingers are short and I can't reach around a regular one.
+p PC | My hands are small and I can't hold a big mouse. Do you have a smaller one?
+t PH | any phones under 6 in? small hands
+c CW,KA | I've got the hands of a ten-year-old, I hold a coffee mug with both, so the big chef's knives feel like swords to me. Do you sell a shorter one?
+f GD | My hands are unusually small. Do you stock pruning shears with a narrower grip?
+b TL | Every drill is made for a guy with paws. I've got little hands. What's your slimmest?
+a CA | I dropped my last camera because I couldn't close my hand around it, my hands are that small. Which of yours is the most compact?
+w CR,OF | My hands are awfully small, my husband calls them teacup hands. Do you have a little pair of scissors that would suit them?
+e PH | My hands are very small and the big telephones I can not hold. Do you have a small one?
+e GD,TL | Do you sell gloves for small hands? In size M my fingers are not until the end.
+> w | The measurements are on each page, so you can hold a ruler to something you already use. Gloves have their sizes listed.
+> b | Sizes and measurements are on the page. Compare with one you've got.
+> x | Look under details for the width or the grip, and at the weight. A picture with a hand in it helps, if there is one.
+> y | Most pages give the size of the thing, not many say how it sits in your hand. I can ask about one.
+> f | The dimensions are stated under the details, and gloves are listed by size.
+* - | I hoped I could get my hand around it, mine are small and most things are built for bigger ones
+* e | I wanted a small one, my hands are little and I can not hold the big things
+# big_head
+- GO,SW | Do you have sun hats bigger than a one-size? My head's 25 inches around, and nothing goes on.
+- CY | Which of your bike helmets fits a 64 cm head? Mine's huge, and most of them stop at 61.
+- AU | My head's too big for most headphones, the band's all the way out and it still pinches. Do any of yours open wider?
+p KN,CO | I've got a very big head. Do you sell a winter hat in XXL?
+t GO | caps in size 8? big head
+c CP,GO | I've got a head like a pumpkin, at my graduation they had to pin the cap to my hair. Do you sell a wide-brim hat that would go on a thing like that?
+f CO | My head measures sixty-four centimeters, which most hats do not accommodate. Do you offer a fedora in a larger size?
+b CY,TS | One size fits all is a lie, my head's enormous. Any helmets that go past 24 inches?
+a AU,GA | I get a headache from headsets because my head's so big, and I hate sending things back. Is there one that adjusts really far?
+w GO,CP | We're a big-headed family, me worst of all. Do you have a nice cap with a deep crown?
+e KN | My head is very big, the hats do not go down over the ears. Do you have a big size?
+e CY | I need a helmet for a very big head, 64 centimeters. Is there one?
+> w | Hats and helmets have a range in inches or centimeters on their pages. Put a tape around your head just above the eyebrows and compare.
+> b | The range is on each page, in cm or inches. Measure first.
+> x | Compare your measurement with the range under details. For headphones the page rarely gives one, so I'd have to ask.
+> y | If they give a head size, it's under details. If they just say one size, I'd want to ask before I told you anything.
+> f | The head circumference, where known, is stated on the page of each hat and helmet.
+* - | I was hoping it'd go on at all, my head's 25 inches around
+* e | I wanted one that is big enough, my head is very big
+# fragrance_sensitive
+- HS | Do you sell a laundry detergent with no scent at all? I get a headache from the perfumed ones.
+- SK | Which of your face creams are fragrance free? Scent sets off my asthma.
+- HA | I'm looking for a shampoo that doesn't smell of anything, perfume gives me migraines. Is there one?
+p PO,SK | I'm sensitive to scent. Do you have a plain unscented body wash?
+t HS | dish soap, no scent? I get migraines
+c DE,PA | My sister wants candles on the table for her birthday and I'm the one who ends up in the bathroom with a migraine from the vanilla. Do you have any without scent?
+f HS | Perfumed products give me severe headaches. Could you tell me which of your cleaning products are free of fragrance?
+b DI,HS | Why does everything stink of flowers? It makes me wheeze. Do you have wipes without perfume?
+a SK,PO | Even a little fragrance and my chest gets tight, so I'm careful. How can I see if a lotion's got any in it?
+w PG,DO | Perfume and I don't get along, it goes straight to my head. Would you have a dog shampoo that's unscented?
+e HS | From perfume I have pain in the head. Do you have a washing powder without smell?
+e SK | Is there a cream without perfume? I can not breathe good when it smells.
+> w | Look for the scent on the product's page, under details. If it says unscented or fragrance free, that's the maker's word for it.
+> b | Scent's under details on the page. If it's not there, ask me.
+> x | Check two places: the scent line and the ingredients. Fragrance or parfum in the ingredients means it has some, even in small amounts.
+> y | It's under details most of the time. Where they left it out, somebody has to ask them, and that's usually me.
+> f | The scent is stated on the page of each product, together with the ingredients where we have them.
+* - | I was hoping it wouldn't smell of anything, scent gives me a headache
+* e | I wanted one without perfume, from the smell I get sick
+# wool_itch
+- KN | Do you have a warm sweater that's all cotton? Wool makes me itch like crazy, even the soft kind.
+- UN,RU | Which of your winter socks have no wool in them? My ankles come up in bumps from it.
+- BE | I'm looking for a heavy blanket with no wool, I scratch myself raw under it. Is there one in cotton?
+p CO | Wool makes me itch. Do you sell a winter coat with a lining, so it doesn't touch my neck?
+t KN | cardigans without wool? it itches
+c CP,UN | We're going up to the snow in February, and I'm the one person who can't wear those lovely merino layers, I'd be scratching the whole way up the chair lift. What base layers do you have that aren't wool?
+f SU,PJ | My skin does not tolerate wool of any grade. Do you carry dress trousers in another material?
+b KN,CO | Don't show me merino, I itch from that too. Any hats without wool?
+a KN | My arms get red from even a bit of wool in the mix. How do I find out for sure what a sweater's made of?
+w CR | I love to knit, but wool gives me an awful rash. Do you have a good cotton yarn?
+e KN | The wool is itching me very much. Do you have a pullover only from cotton?
+e BE | Is there a warm blanket that is not from wool? My skin gets red from it.
+> w | The material is on each page, usually with the percentages, so you can see what's in the mix.
+> b | Material line, under details. It gives the percentages.
+> x | Read the material line to the end, a blend lists every fiber. Merino, cashmere, mohair and alpaca are named there as well.
+> y | It's all in the material line on the page. If one just says "blend", tell me which and I'll ask what's in it.
+> f | The composition of each article is stated under its details.
+* - | I was hoping for something warm that isn't wool, wool makes me itch
+* e | I wanted from cotton, the wool is scratching me
+# nickel_allergy
+- JW | Do you have earrings without nickel? Cheap metal gives me a rash in about an hour.
+- JW,WE | Which of your watches have a titanium back? My wrist blisters under ordinary metal.
+- PJ,BG | I'm looking for a belt with a buckle that won't give me a rash, I'm allergic to nickel. Do you list what they're made of?
+p JW | I'm allergic to nickel. Is any of your silver jewelry nickel free?
+t JW | hoops, no nickel? I get a rash
+c JW,PA | I wore a borrowed necklace to a christening once and had a red ring around my neck in every picture, it's nickel that does it. Do you sell a chain in something purer?
+f JW | I have an allergy to nickel. Could you tell me which of your bracelets are made of gold or surgical steel?
+b JW | Cheap metal eats my skin. Do you have real titanium, or just the color?
+a JW | My ears got infected twice from bad earrings, I can't have nickel anywhere near them. Is there a pair you can be sure about?
+w JW | My skin's fussy, nickel turns it red and sore. Would you have some little studs that are kind to a person like me?
+e JW | From the cheap metal my skin gets red. Do you have earrings from titanium?
+e WE,JW | I have allergy to nickel, the watch burns me on the arm. Is there one with a plastic back?
+> w | The metal is on each page under material. If it only says a color, like gold tone, let me know which one and I'll ask what's underneath.
+> b | Material's on the page. Send me the name if it's not clear.
+> x | Look at the base metal and at the posts or the case back, those are the parts that touch you. The page lists them where the maker does.
+> y | It says the metal on the page, more or less. "Alloy" doesn't tell you a lot, I know. I can ask.
+> f | The metal is stated under the details. Where the listing gives only a finish, we can request the composition.
+* - | I hoped it'd be a decent metal, I'm allergic to nickel and I break out from the cheap stuff
+* e | I wanted good metal, because I have allergy to nickel
+# latex_allergy
+- HS,HM | Do you sell cleaning gloves that aren't latex? I'm allergic and my hands swell up.
+- YO,SG | Are there exercise bands without latex? I get hives from the rubber ones.
+- SW | I need a swim cap that isn't latex, I'm allergic to it. Do you have silicone?
+p HM | I'm allergic to latex. Are your bandages latex free?
+t HS | any latex-free gloves? I'm allergic
+c PA | It's my nephew's birthday, and one balloon in the room and I look like I've been stung by bees, it's the latex. Do you have foil ones?
+f HM | I have a latex allergy. Would you kindly tell me which of your disposable gloves are nitrile?
+b GD,TL | Latex gives me welts. Which of your garden gloves don't have it?
+a MK,HA | My throat got tight once from a latex sponge, so I check everything now. Are your makeup sponges latex free?
+w SH,YO | I'm allergic to latex, so I'm a bit of a detective about rubber. Do you have a yoga mat that's made of something else?
+e HS | I have allergy to latex. Do you have other gloves for the kitchen?
+e SW | Is there a swimming cap from silicone? Latex I can not have on the skin.
+> w | The material's on the page of each one. If it says rubber and nothing more, send me the name and I'll find out which kind.
+> b | Check the material line. Nitrile, vinyl and silicone are named there.
+> x | Under details you'll see latex, nitrile, vinyl or silicone. Watch for "natural rubber" too, that's the same source.
+> y | It should be under material. If they were lazy and wrote "rubber", I'd have to ask them.
+> f | The material of each article is stated on its page. We can request a confirmation from the maker if you require one.
+* - | I was hoping for one without latex, I'm allergic to it
+* e | I wanted other material, from latex I get red points on the skin
+# sleeps_hot
+- BE | Do you have linen sheets? I overheat every night, and what I've got is like sleeping in a plastic bag.
+- BE | Which of your pillows stay cool? I wake up with my hair soaked, I run hot when I sleep.
+- UN | I need pajamas that breathe, I wake up drenched in anything thick. Do you sell a light pair?
+p BE | I sleep hot. Is there a thin summer comforter?
+t DE,KA | quiet fan for a bedroom? I sleep hot
+c BE | My half of the bed is the Sahara and my wife's half is Alaska, I kick the covers off by midnight. Do you sell two single comforters in different weights?
+f BE | I become very warm at night. Do you offer bedding in percale rather than flannel?
+b BE | I sweat through everything at night. What's your coolest mattress topper?
+a BE,UN | I haven't slept through in weeks, I wake up boiling and then I'm up. Is there anything you carry for people who sleep hot?
+w BE | I'm a little furnace once the lights go out, always was. Would you have some nice cotton sheets that don't hold the heat?
+e BE | In the night I am always too hot. Do you have a thin blanket?
+e UN | I sweat a lot when I sleep. Is there a nightshirt that is light?
+> w | The material and the weave are on each page, and for comforters the fill. The buyers' notes underneath sometimes mention how warm it is.
+> b | Material and weight are on the page.
+> x | Look for the fabric and the weave: linen and percale are named as such, and so are flannel and fleece. Fill weight tells you about a comforter.
+> y | It says what it's made of, and sometimes how warm. "Cooling" is their word, so I'd read what's behind it.
+> f | You will find the material, the weave and the filling under the details of each article.
+~ - BE | I used to sleep hot, but that passed, and now I'm the one with cold feet. Do you have flannel sheets?
+~ - BE | The night sweats are over, thank goodness, so I can have a real comforter again. Which one's your warmest?
+~ t BE | don't overheat at night anymore. got a down comforter?
+~ c UN,BE | For two years I slept with the window open in January, and then one day it just stopped, and now I steal the blankets. Do you sell some thick pajamas?
+~ f BE | I no longer become overheated at night, as I did for some years. Do you carry a heavier winter blanket?
+~ b BE | I don't run hot at night anymore. What have you got in fleece?
+~ a BE | I'm not waking up soaked anymore, and I'm almost afraid to say it out loud. Would a wool blanket be a good start, do you have one?
+~ w UN | My hot nights are behind me, and I'm back to being a cold little thing. Do you have a cozy long nightgown?
+~ e BE | Before I was hot in the night, now not more. Do you have a warm blanket?
+~> w | Oh, that must be a relief. How warm it is usually shows from the material and the weight, both are on the page.
+~> b | Weight and filling are on each page.
+~> x | For a comforter compare the fill weight, for sheets the weave. Both are under details.
+~> f | The filling and the weight are stated under the details of each article.
+* - | I was after something that breathes, I overheat every night
+* e | I wanted something cool, in the night I am always sweating
+# noise_sensitive
+- VA | Do any of your vacuums say how loud they are? Loud machines actually hurt my ears.
+- KA | I can't be in the room with a loud blender, noise goes right through me. Which one's the quietest?
+- HA | Is there a hair dryer that doesn't roar? I'm very sensitive to noise and I end up air drying in December.
+p KA,CT | Noise is hard on me. Do you have a quiet coffee grinder?
+t AU | good earplugs or headphones? noise hurts
+c LA,GD | My neighbor starts his mower and I'm under the kitchen table like the cat, I just can't take loud engines. Do you sell a push mower without a motor?
+f KA | I am unusually sensitive to noise. Do you state the sound level of your kitchen appliances?
+b VA | I can't stand loud motors. Quietest vacuum you've got?
+a KA,DE | Sudden loud noise makes me shake, it really does. Is there a fan that hardly makes a sound?
+w PC,OF | My ears are awfully tender, I have to leave the room when things get loud. Would you have a keyboard that doesn't clack?
+e VA | I can not support loud machines. Is there a vacuum cleaner that is silent?
+e KA | The noise hurts me in the ears. Which mixer is quiet?
+> w | Some pages give the noise in decibels, under details. Where it's missing, I can ask the maker for the number.
+> b | Look for dB under details. Lower's quieter.
+> x | The number to compare is the decibels under details. Ten more sounds about twice as loud, so small differences count.
+> y | They like to write "quiet" and leave the number out. If there's a dB figure, it's under details.
+> f | The sound level is stated in decibels under the details, where the maker provides it.
+* - | I was hoping it'd be quiet, loud machines are more than I can take
+* e | I wanted a silent one, the noise hurts me

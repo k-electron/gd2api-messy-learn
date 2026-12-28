@@ -201,9 +201,6 @@
 {"who": "agent", "act": "explain_policy", "topic": "to/ask_policy/fine_print", "part": "whole", "detail": 2, "voices": ["warm", "weary"], "channels": null, "moods": null, "text": "It's on the returns page, and I'll admit it's not in the biggest letters."}
 {"who": "agent", "act": "explain_policy", "topic": "to/ask_policy/fine_print", "part": "whole", "detail": 1, "voices": ["brisk", "expert"], "channels": null, "moods": null, "text": "Returns page, third section."}
 {"who": "agent", "act": "explain_policy", "topic": "to/ask_policy/fine_print", "part": "whole", "detail": 2, "voices": ["scripted", "formal"], "channels": null, "moods": null, "text": "The terms are published on our website under \"Returns.\""}
-{"who": "agent", "act": "explain_policy", "topic": "to/ask_policy/price", "part": "whole", "detail": 2, "voices": null, "channels": null, "moods": null, "text": "If our own price dropped within two weeks, I can look at the difference. Other stores we don't match."}
-{"who": "agent", "act": "explain_policy", "topic": "to/ask_policy/price", "part": "whole", "detail": 2, "voices": ["brisk", "expert"], "channels": null, "moods": null, "text": "Our own price, yes, within fourteen days. Other stores, no."}
-{"who": "agent", "act": "explain_policy", "topic": "to/ask_policy/price", "part": "whole", "detail": 2, "voices": ["scripted", "formal"], "channels": null, "moods": null, "text": "A reduction in our own price may be claimed within fourteen days of purchase."}
 {"who": "agent", "act": "explain_policy", "topic": "to/ask_policy/rebuy", "part": "whole", "detail": 2, "voices": null, "channels": null, "moods": null, "text": "You wouldn't be in any trouble, people do that. It's just more work for you."}
 {"who": "agent", "act": "explain_policy", "topic": "to/ask_policy/rebuy", "part": "whole", "detail": 2, "voices": ["scripted", "formal"], "channels": null, "moods": null, "text": "That is permitted. You would simply be placing a new order."}
 {"who": "agent", "act": "explain_policy", "topic": "to/ask_policy/late", "part": "whole", "detail": 2, "voices": null, "channels": null, "moods": null, "text": "If we missed the date you paid for, the shipping cost comes back to you."}
@@ -447,8 +444,6 @@
 {"who": "customer", "act": "answer", "topic": "to/ask_detail/snug", "part": "whole", "detail": 2, "voices": ["second_language"], "channels": null, "moods": null, "text": "I can put it, but it is too tight"}
 {"who": "customer", "act": "answer", "topic": "to/ask_detail/how_big", "part": "whole", "detail": 1, "voices": null, "channels": null, "moods": null, "text": "one size, I'd say"}
 {"who": "customer", "act": "answer", "topic": "to/ask_detail/how_big", "part": "whole", "detail": 1, "voices": ["terse"], "channels": null, "moods": null, "text": "one size"}
-{"who": "customer", "act": "answer", "topic": "to/ask_detail/how_big", "part": "whole", "detail": 1, "voices": ["terse"], "channels": null, "moods": null, "text": "two"}
-{"who": "customer", "act": "answer", "topic": "to/ask_detail/how_big", "part": "whole", "detail": 2, "voices": ["plain"], "channels": null, "moods": null, "text": "at least one, maybe two"}
 {"who": "customer", "act": "answer", "topic": "to/ask_detail/how_big", "part": "whole", "detail": 2, "voices": ["plain"], "channels": null, "moods": null, "text": "I think the next one down would do it"}
 {"who": "customer", "act": "answer", "topic": "to/ask_detail/how_big", "part": "whole", "detail": 1, "voices": ["blunt"], "channels": null, "moods": null, "text": "a whole size, easy"}
 {"who": "customer", "act": "answer", "topic": "to/ask_detail/how_big", "part": "whole", "detail": 2, "voices": ["chatty"], "channels": null, "moods": null, "text": "one size, or one small roommate"}

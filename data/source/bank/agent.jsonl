@@ -133,7 +133,6 @@
 {"who": "agent", "act": "empathise", "topic": "any", "part": "core", "detail": 2, "voices": null, "channels": null, "moods": ["angry"], "text": "I won't tell you to calm down. Give me two minutes to look at this properly."}
 {"who": "agent", "act": "empathise", "topic": "any", "part": "core", "detail": 2, "voices": null, "channels": null, "moods": ["annoyed"], "text": "I know, it shouldn't take this many steps."}
 {"who": "agent", "act": "empathise", "topic": "any", "part": "core", "detail": 2, "voices": null, "channels": null, "moods": ["annoyed"], "text": "That's fair, and I'm not going to make excuses for it."}
-{"who": "agent", "act": "empathise", "topic": "any", "part": "core", "detail": 2, "voices": null, "channels": null, "moods": ["confused"], "text": "It's a confusing one, honestly. Let's take it in pieces."}
 {"who": "agent", "act": "empathise", "topic": "any", "part": "core", "detail": 2, "voices": null, "channels": null, "moods": ["confused"], "text": "You're not missing anything obvious. I had to look at it twice myself."}
 {"who": "agent", "act": "empathise", "topic": "misfit_small", "part": "core", "detail": 2, "voices": null, "channels": null, "moods": null, "text": "Nothing like not being able to get the thing on. Sorry."}
 {"who": "agent", "act": "empathise", "topic": "misfit_small", "part": "core", "detail": 2, "voices": null, "channels": null, "moods": null, "text": "Sorry it came up tight. It isn't you, the sizes are all over the place."}
@@ -148,7 +147,7 @@
 {"who": "agent", "act": "empathise", "topic": "not_as_described", "part": "core", "detail": 2, "voices": null, "channels": null, "moods": null, "text": "Sorry. If the page said one thing and the box said another, that's our problem."}
 {"who": "agent", "act": "empathise", "topic": "regret", "part": "core", "detail": 2, "voices": null, "channels": null, "moods": null, "text": "Happens to everybody. No need to explain yourself."}
 {"who": "agent", "act": "empathise", "topic": "regret", "part": "core", "detail": 2, "voices": null, "channels": null, "moods": null, "text": "No harm done, that's what the return window's for."}
-{"who": "agent", "act": "empathise", "topic": "regret", "part": "core", "detail": 2, "voices": null, "channels": null, "moods": null, "text": "I've got one of those in my own closet, so no judgment here."}
+{"who": "agent", "act": "empathise", "topic": "regret", "part": "core", "detail": 2, "voices": null, "channels": null, "moods": null, "text": "I've got one of those in my own closet, so no judgment here.", "item": ["clothing"]}
 {"who": "agent", "act": "empathise", "topic": "price", "part": "core", "detail": 2, "voices": null, "channels": null, "moods": null, "text": "Oh, I hate when that happens. Buy it Monday, it's on sale Thursday."}
 {"who": "agent", "act": "empathise", "topic": "price", "part": "core", "detail": 2, "voices": null, "channels": null, "moods": null, "text": "I get it, nobody likes finding out they overpaid."}
 {"who": "agent", "act": "empathise", "topic": "late", "part": "core", "detail": 2, "voices": null, "channels": null, "moods": null, "text": "And it missed the day you needed it. I'm sorry."}
@@ -218,7 +217,6 @@
 {"who": "agent", "act": "ask_detail", "topic": "misfit_large", "part": "core", "detail": 2, "voices": ["expert", "warm"], "channels": null, "moods": null, "text": "Is it big all over, or just in one spot?"}
 {"who": "agent", "act": "ask_detail", "topic": "misfit_large", "part": "core", "detail": 2, "voices": ["expert", "warm"], "channels": null, "moods": null, "text": "How much room is left over, a finger or a whole hand?"}
 {"who": "agent", "act": "ask_detail", "topic": "misfit_large", "part": "core", "detail": 2, "voices": ["expert", "warm"], "channels": null, "moods": null, "text": "What do you usually wear? I want to see how far off this one runs."}
-{"who": "agent", "act": "ask_detail", "topic": "misfit_large", "part": "core", "detail": 2, "voices": ["brisk", "weary", "formal", "scripted"], "channels": null, "moods": null, "text": "How much too big, one size or two?"}
 {"who": "agent", "act": "ask_detail", "topic": "misfit_large", "part": "core", "detail": 2, "voices": ["brisk", "weary", "formal", "scripted"], "channels": null, "moods": null, "text": "You ordered size {size}. Would the next one down do it, in your opinion?"}
 {"who": "agent", "act": "ask_detail", "topic": "misfit_large", "part": "core", "detail": 2, "voices": ["brisk", "weary", "formal", "scripted"], "channels": null, "moods": null, "text": "[Is it the length or the width that is too large|Is it too long, or too wide|Too long, too wide, or both]?"}
 {"who": "agent", "act": "ask_detail", "topic": "defect", "part": "core", "detail": 2, "voices": ["expert", "warm"], "channels": null, "moods": null, "text": "Does it do it every time, or only sometimes?"}
@@ -290,7 +288,6 @@
 {"who": "agent", "act": "ask_detail", "topic": "misfit_large/Shoes", "part": "core", "detail": 2, "voices": null, "channels": null, "moods": null, "text": "Does your heel lift when you walk?"}
 {"who": "agent", "act": "ask_detail", "topic": "misfit_large/Shoes", "part": "core", "detail": 2, "voices": null, "channels": null, "moods": null, "text": "Too long, or just loose across the top?"}
 {"who": "agent", "act": "ask_detail", "topic": "misfit_small/Kids' Shoes", "part": "core", "detail": 2, "voices": null, "channels": null, "moods": null, "text": "Are they for school or for growing into?"}
-{"who": "agent", "act": "ask_detail", "topic": "misfit_large/Kids' Shoes", "part": "core", "detail": 2, "voices": null, "channels": null, "moods": null, "text": "How far off is it, half a size or a full one?"}
 {"who": "agent", "act": "ask_detail", "topic": "misfit_small/Pants & Jeans", "part": "core", "detail": 2, "voices": null, "channels": null, "moods": null, "text": "Is it the waist, the thigh, or the length?"}
 {"who": "agent", "act": "ask_detail", "topic": "misfit_large/Pants & Jeans", "part": "core", "detail": 2, "voices": null, "channels": null, "moods": null, "text": "Too big in the waist, or just too long in the leg?"}
 {"who": "agent", "act": "ask_detail", "topic": "misfit_small/Kids' Clothing", "part": "core", "detail": 2, "voices": null, "channels": null, "moods": null, "text": "How tall is the child? Height tells me more than age does."}
@@ -571,8 +568,6 @@
 {"who": "agent", "act": "explain_policy", "topic": "misfit_small", "part": "core", "detail": 2, "voices": null, "channels": null, "moods": null, "text": "Fit returns are free, same thirty days as everything else."}
 {"who": "agent", "act": "explain_policy", "topic": "not_as_described", "part": "core", "detail": 2, "voices": null, "channels": null, "moods": null, "text": "If it doesn't match the listing, that's treated like a defect, so it comes back at our cost."}
 {"who": "agent", "act": "explain_policy", "topic": "regret", "part": "core", "detail": 2, "voices": null, "channels": null, "moods": null, "text": "You're allowed to change your mind. It just has to be unused."}
-{"who": "agent", "act": "explain_policy", "topic": "price", "part": "core", "detail": 2, "voices": null, "channels": null, "moods": null, "text": "We don't match other stores. If our own price dropped, I can look at that."}
-{"who": "agent", "act": "explain_policy", "topic": "price", "part": "core", "detail": 2, "voices": null, "channels": null, "moods": null, "text": "The price is what it was on the day you ordered, but there's some room if it dropped right after."}
 {"who": "agent", "act": "explain_policy", "topic": "late", "part": "core", "detail": 2, "voices": null, "channels": null, "moods": null, "text": "The thirty days start when it gets there, so a late box doesn't eat into your time."}
 {"who": "agent", "act": "explain_policy", "topic": "gift", "part": "core", "detail": 2, "voices": null, "channels": null, "moods": null, "text": "If you got it as a gift, the money can't come to you, because it goes back to the card that paid. Credit can, though."}
 {"who": "agent", "act": "explain_policy", "topic": "gift", "part": "core", "detail": 2, "voices": null, "channels": null, "moods": null, "text": "The person who bought it won't get an email from us if we do it as store credit."}
@@ -968,7 +963,6 @@
 {"who": "agent", "act": "refuse", "topic": "policy/opened_food", "part": "core", "detail": 2, "voices": ["scripted", "formal"], "channels": null, "moods": null, "text": "I am sorry, but we cannot accept food once the packaging has been opened."}
 {"who": "agent", "act": "refuse", "topic": "policy/bulky", "part": "core", "detail": 2, "voices": null, "channels": null, "moods": null, "text": "The driver can't take it if it's been assembled and used, so I can't book the pickup. I'm sorry."}
 {"who": "agent", "act": "refuse", "topic": "price", "part": "core", "detail": 2, "voices": null, "channels": null, "moods": null, "text": "I can't match another store's price. I'm sorry."}
-{"who": "agent", "act": "refuse", "topic": "price", "part": "core", "detail": 2, "voices": null, "channels": null, "moods": null, "text": "It went on sale too long after you bought it for me to give you the difference."}
 {"who": "agent", "act": "refuse", "topic": "refund_dispute", "part": "core", "detail": 2, "voices": null, "channels": null, "moods": null, "text": "The refund went out in full on our side, so I can't send it a second time.", "needs": {"refund": "late"}}
 {"who": "agent", "act": "refuse", "topic": "refund_dispute", "part": "core", "detail": 2, "voices": null, "channels": null, "moods": null, "text": "We don't have the box back yet, and I can't release the money without it.", "needs": {"refund": "late"}}
 {"who": "agent", "act": "refuse", "topic": "exchange", "part": "core", "detail": 2, "voices": null, "channels": null, "moods": null, "text": "I can't exchange it in this condition. I'm sorry."}
@@ -1041,7 +1035,6 @@
 {"who": "agent", "act": "hold", "topic": "any", "part": "core", "detail": 2, "voices": ["formal"], "channels": ["email"], "moods": null, "text": "I am looking into the matter and will write to you again by tomorrow."}
 {"who": "agent", "act": "hold", "topic": "any", "part": "core", "detail": 2, "voices": ["formal"], "channels": ["email"], "moods": null, "text": "Allow me a day to make inquiries. I will reply to you personally."}
 {"who": "agent", "act": "hold", "topic": "any", "part": "core", "detail": 1, "voices": null, "channels": ["phone"], "moods": null, "text": "Sorry, still here, just reading."}
-{"who": "agent", "act": "hold", "topic": "defect", "part": "core", "detail": 2, "voices": null, "channels": null, "moods": null, "text": "Let me see if anyone else has written in about the same thing."}
 {"who": "agent", "act": "hold", "topic": "defect", "part": "core", "detail": 2, "voices": null, "channels": null, "moods": null, "text": "I'm looking up what we know about that one. Give me a minute."}
 {"who": "agent", "act": "hold", "topic": "misfit_small", "part": "core", "detail": 2, "voices": null, "channels": null, "moods": null, "text": "Let me check what sizes are left. One second."}
 {"who": "agent", "act": "hold", "topic": "misfit_large", "part": "core", "detail": 2, "voices": null, "channels": null, "moods": null, "text": "Hang on, I want to see how the smaller one measures."}
@@ -1052,7 +1045,7 @@
 {"who": "agent", "act": "hold", "topic": "refund_dispute", "part": "core", "detail": 2, "voices": null, "channels": null, "moods": null, "text": "Let me get the payment record up. It's a different system, naturally."}
 {"who": "agent", "act": "hold", "topic": "refund_dispute", "part": "core", "detail": 2, "voices": null, "channels": null, "moods": null, "text": "I'm checking when the box was scanned in. One minute.", "needs": {"refund": "late"}}
 {"who": "agent", "act": "hold", "topic": "exchange", "part": "core", "detail": 2, "voices": null, "channels": null, "moods": null, "text": "Let me make sure we have one before I promise it to you."}
-{"who": "agent", "act": "hold", "topic": "any", "part": "lead", "detail": 2, "voices": null, "channels": ["phone", "chat"], "moods": null, "text": "Okay, um."}
+{"who": "agent", "act": "hold", "topic": "any", "part": "lead", "detail": 2, "voices": null, "channels": ["phone"], "moods": null, "text": "Okay, um."}
 {"who": "agent", "act": "hold", "topic": "any", "part": "lead", "detail": 2, "voices": null, "channels": ["phone", "chat"], "moods": null, "text": "Sure thing."}
 {"who": "agent", "act": "hold", "topic": "any", "part": "tail", "detail": 2, "voices": null, "channels": ["phone", "chat"], "moods": null, "text": "Won't be long."}
 {"who": "agent", "act": "hold", "topic": "any", "part": "tail", "detail": 2, "voices": null, "channels": ["phone", "chat"], "moods": null, "text": "Still with me?"}
@@ -1136,7 +1129,6 @@
 {"who": "agent", "act": "escalate", "topic": "defect/Smart Home", "part": "core", "detail": 2, "voices": null, "channels": null, "moods": null, "text": "If it's scorched, I'm not going to troubleshoot it with you. Safety team, right away."}
 {"who": "agent", "act": "escalate", "topic": "defect/Grills & Outdoor Cooking", "part": "core", "detail": 2, "voices": null, "channels": null, "moods": null, "text": "If you smelled gas, I'm sending this to safety. Keep the tank shut and don't light it again."}
 {"who": "agent", "act": "escalate", "topic": "late", "part": "core", "detail": 2, "voices": null, "channels": null, "moods": null, "text": "Shipping has to answer for that one. I'm passing it to their supervisor."}
-{"who": "agent", "act": "escalate", "topic": "price", "part": "core", "detail": 2, "voices": null, "channels": null, "moods": null, "text": "I can't change a price from here. My lead can, so I'm asking her."}
 {"who": "agent", "act": "escalate", "topic": "gift", "part": "core", "detail": 2, "voices": null, "channels": null, "moods": null, "text": "Without the gift receipt I need a supervisor to look up the order. Give me a moment."}
 {"who": "agent", "act": "escalate", "topic": "misfit_small", "part": "core", "detail": 2, "voices": null, "channels": null, "moods": null, "text": "You're the third person to say so about that size chart. I'm sending it to the clothing team."}
 {"who": "agent", "act": "escalate", "topic": "misfit_large", "part": "core", "detail": 2, "voices": null, "channels": null, "moods": null, "text": "If the label says one thing and the cut says another, the clothing team needs to know. I'm passing it on."}

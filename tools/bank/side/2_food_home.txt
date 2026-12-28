@@ -1,0 +1,324 @@
+# gluten_free
+- PN | Do you have a gluten-free flour? I've got celiac, so regular flour's out for me.
+- SN | Which of your crackers are certified gluten free? I get sick for days from a crumb of wheat.
+- KA,BK | I need a toaster that only ever sees my bread, I have celiac. Do you have a small one?
+p SN | I can't have gluten. Are any of your granola bars safe for that?
+t PN | gluten free pasta? celiac
+c PA,SN | It's my turn to bring dessert to the office and I've got celiac, so I'd like to be able to eat my own contribution for once. Do you sell a gluten-free cake mix?
+f PN | I suffer from celiac disease and must avoid gluten entirely. Could you tell me which of your sauces are free of wheat?
+b SN,PN | Wheat makes me ill. What have you got that isn't rice cakes?
+a VT | I found out the hard way that there was wheat in a vitamin, I've got celiac. Do yours say if they contain gluten?
+w PN | I've been gluten free since my diagnosis, and I miss a good pancake. Would you have a mix I could eat?
+e PN | I can not eat gluten, I get sick from it. Do you have bread mix without?
+e SN | Do you have cookies without wheat? The doctor has forbidden me the gluten.
+> w | The ingredients are on each page, and if it's certified, the page says so. Anything that isn't clear, I'll ask about.
+> b | Ingredients are on the page. So is the certified mark, if it has one.
+> x | Look for "certified gluten free" under details, and read the ingredients for wheat, barley, rye and malt. The two aren't the same claim.
+> y | It's in the ingredients. If the page doesn't say "certified", I can't tell you more than that until I ask.
+> f | The ingredients and any certification are stated on the page of each product.
+* - | I was looking for something I can eat, I've got celiac and can't have any gluten
+* e | I wanted something without gluten, I can not eat it
+# no_caffeine
+- CF | Do you carry a decaf that still tastes like coffee? My doctor took me off caffeine.
+- CF | Which of your teas have no caffeine at all? I'm not allowed any, on account of my heart.
+- CT | I'm off caffeine for good, doctor's orders, so it's herbal tea from here on. Do you have a nice little teapot?
+p SN,CF | I can't have caffeine. Is there a hot chocolate without it?
+t CF | decaf pods? no caffeine allowed
+c CF | My cardiologist looked at my chart, looked at my mug, and that was the end of an era, no caffeine whatsoever. Do you sell a decaf in whole beans, so I can at least grind something?
+f CF | I have been advised by my physician to avoid caffeine altogether. Do you offer herbal infusions?
+b CF,VT | No caffeine, my heart can't take it. What do you have that isn't chamomile?
+a VT | Even a little caffeine and my heart starts racing, so my doctor said none. Do your protein powders say if there's any in them?
+w CF | The doctor says no more caffeine for me, and I do miss my morning cup. Would you have a decaf you'd call decent?
+e CF | The doctor said no caffeine for me. Do you have a coffee without?
+e CF | I look for a tea where is no caffeine, because of my heart. Do you sell this?
+> w | Decaf is marked in the name or under details. For tea, the page lists what's in it.
+> b | It's on the page, decaf or not.
+> x | Decaf still has a trace in it, and the page may give the milligrams. For blends, read the list of teas and herbs.
+> y | The name usually says decaf. If you need to know about the last milligram, I'd have to ask them.
+> f | Whether a product contains caffeine is stated under its details.
+~ - CF | My doctor cleared me for caffeine again after a year without. Which of your dark roasts would you call strong?
+~ - CT | I'm allowed real coffee again, my heart's fine. Do you have a simple drip machine?
+~ t CF | caffeine's ok again, doc says. espresso beans?
+~ c CF | Eleven months of dandelion something, and on Monday my cardiologist said go ahead, have your coffee. I nearly kissed him. What whole beans do you sell?
+~ f CF | My physician has lifted the restriction on caffeine. Do you carry a good black tea?
+~ b CF | Doctor says I can have caffeine again. What's your strongest?
+~ a CF | I got the all-clear for caffeine and I'm still a bit nervous, so I'd start small. Do you have a half-caff?
+~ w CF | Good news, the doctor gave me back my morning coffee. Would you have a nice medium roast to celebrate with?
+~ e CF | Now I can drink coffee again, the doctor said yes. Do you have Italian coffee?
+~> w | That's good news. The roast is on each page, and so is whether it's beans, ground or pods.
+~> b | Roast and grind are on each page.
+~> x | The roast is about taste more than caffeine. If you want the milligrams, look under details, some give them.
+~> f | The roast and the form are stated on the page of each coffee.
+* - | I was hoping it'd be fine for me, my doctor says no caffeine
+* e | I wanted one without caffeine, because the doctor has forbidden it
+# low_sugar
+- SN | Do you have sugar-free candy? My husband's diabetic, and he keeps finding mine.
+- SN,PN | Which of your cereals have the least sugar? I'm diabetic and I count every gram.
+- CF | Is there a hot cocoa without sugar? We've got diabetes in the house.
+p SN | I'm diabetic. Do you sell protein bars that are low in sugar?
+t PN | sugar free syrup? diabetic here
+c PA,SN | Every birthday there's a cake the size of a car and I get to admire it, I'm a diabetic. Do you have anything sweet I could bring that won't send my sensor off?
+f PN | As I have diabetes, I must limit sugar strictly. Do you offer jams without added sugar?
+b SN | I've got diabetes and I'm tired of celery. What do you sell with no sugar that tastes like something?
+a VT | My sugar's been all over the place, I'm diabetic, and I worry about what's hidden in things. Do your gummies say how much sugar they have?
+w BK,PN | My grandson was just diagnosed with diabetes, and I still want to bake for him. Would you have a sweetener that works in the oven?
+e SN | I have diabetes. Do you have chocolate without sugar?
+e PN | In our house is one with the sugar sickness. Which sauce has not sugar?
+> w | The page has the nutrition facts, with the sugar per serving. Do look at the serving size, it's sometimes tiny.
+> b | Sugar per serving's on the page.
+> x | Compare total sugars and added sugars, and check the serving size. Sugar alcohols are listed separately, if there are any.
+> y | It's in the nutrition facts. What they call a serving is another story, so check that, too.
+> f | The sugar content per serving is stated on the page of each product.
+* - | I was looking for something without much sugar, we've got diabetes in the house
+* e | I wanted less sugar in it, I have diabetes
+# vegan
+- SH,BG | Do you have boots that aren't leather? I'm vegan.
+- SN | Which of your snack bars don't have honey or milk in them? I don't eat anything from animals.
+- BE | I'm looking for a comforter without down, I don't buy animal products. What are yours filled with?
+p VT | I'm vegan. Is there a vitamin D that doesn't come from animals?
+t SK,MK | vegan mascara? no animal stuff for me
+c PJ,BG | I've been vegan since college, and the last holdout is my dad's old leather belt, which I wear with a guilty face. Do you sell one in canvas or cork?
+f SH,SU | I avoid all animal products as a matter of principle. Do you offer dress shoes made without leather?
+b CO,KN | I'm vegan. Do you have a winter coat nobody died for?
+a SN,VT | I once found out after a whole bag that there was gelatin in it, and I felt awful, I'm vegan. How do you label that?
+w MK,SK | I don't use anything that comes from an animal, it's just how I like to live. Would you have a lip balm without beeswax?
+e SN | I do not eat anything from animals, I am vegan. Do you have a chocolate for me?
+e SH | Do you have shoes without leather? I live vegan.
+> w | The material or the ingredients are on each page. If the maker calls it vegan, you'll see that under details.
+> b | Ingredients or material, on the page. That's the place to look.
+> x | Read the material line for leather, suede, wool, silk and down, and the ingredients for gelatin, whey, honey and beeswax. Those are always named.
+> y | Some say vegan right on the page. The rest you have to read, and if it's not clear, I can ask.
+> f | The composition or the ingredients are stated on the page of each article.
+* - | I was hoping it'd be free of animal stuff, I'm vegan
+* e | I wanted it without something from animals, because I am vegan
+# induction_hob
+- CW | Which of your frying pans work on induction? We've got an induction cooktop, and half of what I own just sits there cold.
+- CT | Do you have a stovetop kettle for induction? My cooktop only sees pans a magnet sticks to.
+- CT | I'd love a moka pot, but my stove's induction. Is there one in steel?
+p CW | I have an induction stove. Do you sell a set of pots for that?
+t CW | saucepan for induction?
+c CW,PA | We got the fancy glass stove, and my grandmother's old pans don't make so much as a beep on it, it's induction. Do you have a Dutch oven that does?
+f CW | My cooktop is an induction model. Could you tell me how suitable pans are marked in your shop?
+b CW | I've got induction. Does "all stovetops" mean mine or not?
+a CW | I bought the wrong pan twice now, our stove's induction and it won't heat them. What do I look for on the page?
+w CW,BK | We've got one of those induction cooktops, and I'm still learning what it likes. Would you have a griddle that works on it?
+e CW | I have induction in the kitchen. Do you have a pan for this?
+e CT | My stove is induction, the old kettle does not become hot. Which one is good for it?
+> w | If the maker says it's good for induction, that's under details. If it only lists gas and electric, I'd want to ask first.
+> b | Under details it lists the stovetops. Look for induction.
+> x | The details name the stovetops, and the base. A magnet should stick to the bottom, that's the test at home.
+> y | It says "induction" on the page or it doesn't. If it doesn't, I can find out.
+> f | The suitable stovetops are stated under the details of each pan.
+~ - CW | We moved, and the new kitchen has gas, not induction. Do you sell copper pans?
+~ - CW | I don't have the induction stove anymore, I'm back on a plain electric one. Can you tell me if you've got light aluminum pans?
+~ t CW | on gas now, no more induction. carbon steel wok?
+~ c CT,CW | The induction cooktop stayed with the old apartment, and I can't say I miss the beeping. Now I've got real flames. Do you have one of those little aluminum coffee pots?
+~ f CW | Since our move we cook on gas and no longer on induction. Do you stock earthenware for the stovetop?
+~ b CW | New place, gas stove, done with induction. What have you got in cast aluminum?
+~ a CW | I had induction for years and now it's gas, and I don't want to buy wrong again. Do your pages say if a pan's all right on a flame?
+~ w CT | We've moved, and I've got an ordinary stove again after the induction one. Would you have a glass teapot that can go on it?
+~ e CW | In the new house I have gas and not more induction. Do you have cheap light pans?
+~> w | The page lists the stovetops for each pan, gas and electric included.
+~> b | Stovetops are under details. Gas is listed.
+~> x | You've got more choice now. The details list the stovetops, and the oven temperature, if you use that.
+~> f | The suitable stovetops are stated on the page of each pan.
+* - | I was hoping it'd heat up on my stove, we've got induction
+* e | I wanted one for my induction stove
+# narrow_stairs
+- FU | Do you have a sofa that comes in pieces? We're on the fourth floor, the stairs are narrow and there's no elevator.
+- BE | Do your mattresses come rolled up? Nothing stiff gets around the corner on our stairs.
+- FU,LS | I need a dresser I can carry up in parts, it's a tight stairwell and no elevator. Do any of yours come flat?
+p FU | My stairs are very narrow. Do you list how big the box is for a wardrobe?
+t FU | bed frame in small boxes? narrow stairs, no elevator
+c FU | The movers sawed my last bookcase in half, I'm not joking, that's our staircase. Do you sell shelves that go together without a big back panel?
+f FU | The staircase in my building is narrow, and there is no elevator. Do you state the dimensions of the packages?
+b FU,GA | Third-floor walk-up, skinny stairs. How big's the box your desks come in?
+a TV | We had a TV stuck on the landing for an hour once, the stairs are so tight. How wide is the box on a 55 inch?
+w FU,DE | Our old house has the sweetest little staircase, and nothing wider than a chair goes up it. Would you have an armchair that comes apart?
+e FU | The stairs at my house are very narrow and there is no lift. Do you have a table that comes in parts?
+e BE,FU | By my door goes nothing big. Do you have a mattress in a roll?
+> w | The size is on each page, and often how many boxes it comes in. If the box size isn't there, I can ask the warehouse.
+> b | Dimensions are on the page. Box size, I'd have to ask.
+> x | Look for the number of boxes and whether it's assembled, both under details. Then measure the tightest turn, not the door.
+> y | The page gives the size of the thing itself. The box is another matter, and I can find that out for you.
+> f | The dimensions, and as a rule the number of packages, are stated under the details.
+~ - FU | We've moved to a place on the ground floor, so no more narrow stairs. Do you have a big one-piece sofa?
+~ - FU | There's an elevator in the new building, a huge one, so I'm finally free of that staircase. Which of your wardrobes come assembled?
+~ t FU | no stairs anymore, ground floor. solid wood tables?
+~ c FU,BE | Six years of carrying everything up that corkscrew of a staircase, and now I live in a ranch house with a double door. I want something enormous. What's your largest dining table?
+~ f FU | We have moved, and access is no longer a difficulty as it was with the narrow stairs. Do you deliver fully assembled furniture?
+~ b FU | I'm out of the walk-up. Wide door, no stairs. What do you have that comes in one piece?
+~ a FU | The new house has a normal front door and no stairs, and I still measure everything twice. Is there a hutch that comes in one piece?
+~ w FU | No more skinny stairs for us, we've got a porch and a nice wide door. Would you have a rocking chair that's already put together?
+~ e FU | Now I live on the ground floor, before the stairs were narrow. Do you have a big couch?
+~> w | Congratulations on the new place. The size and whether it comes assembled are on each page.
+~> b | Size and assembly are under details.
+~> x | Under details you'll see "fully assembled" or the number of boxes. Measure the door anyway.
+~> f | Whether an article is delivered assembled is stated under its details.
+* - | I was hoping I could get it up here, our stairs are narrow and there's no elevator
+* e | I wanted something that goes by my narrow stairs
+# small_apartment
+- FU | Do you have a table that folds flat against the wall? I live in one room, and I need the floor back at night.
+- LS | I'm in a tiny studio. What do you sell for storage under the bed?
+- SG,YO | Is there exercise equipment that goes in a closet? My apartment's one small room.
+p FU | My apartment's very small. Do you have a narrow desk?
+t FU | folding chairs? tiny place
+c PA,DE | I live in a shoebox, if I open the oven I have to close the bathroom, and I still want a Christmas tree. Do you sell a skinny one?
+f FU | I live in an apartment of some three hundred square feet. Do you offer a sofa for very small rooms?
+b LS,FU | There's no room in my place for anything. Got shelves that go up instead of out?
+a CS,DO | My place is so small that I'm worried about where the cat's things would go. Is there a litter box that fits in a corner?
+w BE,FU | I've got one dear little room, and my sister comes to stay in June. Would you have a guest bed that folds up small?
+e FU | My flat is only one small room. Do you have a bed with drawers?
+e LS | I have very little place at home. Is there something small for to dry the clothes?
+> w | The measurements are on each page, and folded as well if it folds. Tape it out on the floor first, that helps me every time.
+> b | Dimensions on the page. Folded size too, mostly.
+> x | Compare width and depth under details, and the folded size if it folds. Leave room for the door to swing.
+> y | The size is there. The pictures make everything look small, so go by the numbers.
+> f | The dimensions, open and folded, are stated under the details.
+~ - FU | We've got a house now, after six years in one room. Do you have a proper dining table for eight?
+~ - FU | I moved out of the studio and I've got an empty living room to fill. Which of your sofas is the biggest?
+~ t FU | got a bigger place finally. big bookcase?
+~ c FU,DE | From three hundred square feet to a whole house, I've been walking around in the empty rooms just to hear the echo. What do you sell in the way of large rugs?
+~ f FU | I have moved from a very small apartment to a house. Do you offer a complete set for a dining room?
+~ b FU,SG | No more shoebox, I've got a spare room. What's your best full-size treadmill or rower?
+~ a FU | After the tiny apartment I've got space now, and I don't know how big things should be. Do your pages show a sofa in a room?
+~ w FU,BE | We've left our one little room and I have a real bedroom now. Would you have a king-size bed frame?
+~ e FU | Now I have a big flat, before it was only one room. Do you have a large table?
+~> w | How nice, enjoy the space. All the measurements are on the pages.
+~> b | Sizes are on each page.
+~> x | Go by width and depth under details, and leave about three feet to walk around it.
+~> f | The dimensions of each article are stated under its details.
+* - | I needed something small, my whole apartment is one room
+* e | I looked for a small one, my flat has only one little room
+# tiny_counter
+- KA | How wide is your smallest microwave? I've got about two feet of counter, and that's the whole kitchen.
+- CT | Do you have a coffee maker that's slim? There's hardly any counter in my kitchen.
+- CW,LS | I've got no counter to speak of. Do you sell a cutting board that goes over the sink?
+p KA | My counter is tiny. Is there a small toaster oven?
+t KA | narrow blender? no counter space
+c KA | My kitchen has one bit of counter, about the size of a pizza box, and the kettle and the toaster fight over it as it is. Do you have a hand mixer instead of the big standing kind?
+f LS,KA | There is very little counter space in my kitchen. Do you offer a dish rack that takes up less than a foot?
+b CW,KA | I've got eighteen inches of counter. What knife block doesn't hog it?
+a KA | Things have fallen off my counter because there's so little of it, so I'm careful. How do I tell how deep a rice cooker is?
+w CT,KA | It's a dear old kitchen without any counter in it. Would you have a little kettle with a small base?
+e KA | On my counter is almost no place. Do you have a small machine for bread?
+e CT | My kitchen has a very small counter. Which coffee machine is the thinnest?
+> w | The width and depth are on each page. Measure under the cabinets, too, some of these are tall.
+> b | Width, depth, height, all on the page.
+> x | Width matters, but check the depth and the height with the lid open as well. They're under details, if the maker gives them.
+> y | The numbers are on the page. They don't always count the handle, so give it an inch.
+> f | The dimensions are stated under the details of each appliance.
+~ - KA | We redid the kitchen, and I've got twelve feet of counter where there used to be two. Do you have a big stand mixer?
+~ - KA | I've moved, and the new kitchen has counter for days. Which of your air fryers is the largest?
+~ t KA | real counter now. big toaster oven?
+~ c KA,CT | I used to chop onions on the ironing board, that's how little counter I had, and now there's an island. I could cry. What do you have in full-size espresso machines?
+~ f KA | Since the renovation, counter space is no longer a concern for me. Do you offer a large food processor?
+~ b KA | New kitchen, plenty of counter. What's your best big blender?
+~ a KA | I finally have a long counter, and I don't want to clutter it right away. Is there one appliance that does a lot?
+~ w BK,KA | I've got a lovely long counter in the new place, after years of none at all. Would you have a big board for rolling out dough?
+~ e KA | In the new kitchen I have a lot of place on the counter. Do you have a big mixer?
+~> w | That sounds wonderful. Size and capacity are on each page.
+~> b | Capacity and size, on the page.
+~> x | Compare capacity and watts under details, and check that it clears your cabinets.
+~> f | The capacity and the dimensions are stated on each page.
+* - | I was hoping it'd be slim, I've got next to no counter
+* e | I wanted a thin one, on my counter is no place
+# no_drilling
+- DE,LS | How do people hang a mirror without screws? I rent, and my lease says no holes in the walls. Do you sell anything for that?
+- SM | Do you have a doorbell camera that sticks on? I'm not allowed to drill, it's a rental.
+- LS,BE | Is there a shower shelf that holds without drilling? My landlord doesn't allow holes.
+p FU,LS | I can't drill into the walls here. Do you have shelves that stand on the floor?
+t DE | curtain rod without screws? renting
+c DE | My landlord counts the nail holes, I swear he's got a list, so I'm the only person my age with bare walls. Do you sell hooks that come off clean?
+f NU,DO | My lease does not permit any drilling. Do you offer a gate for the stairs that is held by pressure?
+b TV | I rent. No holes. What have you got for a TV that isn't a wall mount?
+a DE,OF | I'd lose my deposit over one screw, the lease is really strict. Do your adhesive hooks say how much they hold?
+w DE | We're renting, and the owner's asked us not to put holes in his walls. Would you have a coat rack that stands by itself?
+e DE | In my apartment I may not make holes. Do you have something to glue for the pictures?
+e LS | The owner forbids to drill. Is there a shelf without screws?
+> w | The page says how it goes up: screws, adhesive, tension or freestanding. If it needs a drill, that's under details.
+> b | Under details it says how it mounts.
+> x | Look for the mounting under details, and the weight it holds. Adhesive also wants a smooth wall, paint can come off with it.
+> y | It's supposed to say on the page what you need to put it up. If it's vague, I can ask.
+> f | The manner of mounting is stated under the details of each article.
+~ - TV | We bought a house, so I can finally put holes in the wall. Do you have a mount for a 55 inch TV?
+~ - DE,FU | I own the place now, no landlord, no lease, drill as much as I like. Which of your floating shelves hold real books?
+~ t TL | own my walls now. drill and anchors?
+~ c DE,TL | Nine years of sticky hooks, and last month we closed on our own house, so the first thing I want to do is hang something heavy. Do you sell a big mirror?
+~ f DE | As we now own our home, drilling is no longer prohibited. Do you offer a wall-mounted coat rack?
+~ b TL | No more landlord. I want to put screws in things. Got a decent beginner's drill?
+~ a TL,DE | It's our own house now and I'm allowed to drill, I'm just scared of hitting a pipe. Do you sell something that finds the studs?
+~ w DE | We've bought our little house, and the walls are ours to ruin. Would you have a nice set of shelves to screw in?
+~ e DE | Now the house is mine and I can make holes. Do you have a lamp for the wall?
+~> w | Congratulations! The page says what comes with it and which kind of wall it's meant for.
+~> b | Hardware and weight limit are under details.
+~> x | Check the weight it holds and whether anchors are included, that's under details. Studs are safest for anything heavy.
+~> f | The hardware supplied and the permitted load are stated under the details.
+* - | I was hoping it'd stand or stick, my lease says no holes in the walls
+* e | I wanted it without screws, I may not make holes here
+# no_outdoor_space
+- GD | Do you have something for growing herbs indoors? I've got no yard and no balcony.
+- GR,KA | Is there a grill you can use inside? I'm in an apartment, and there's nowhere outside that's mine.
+- CS,DO | My dog has no yard, just the sidewalk, we don't have any outdoor space. Do you sell toys for playing indoors?
+p GD | I don't have a garden or a balcony. Which plants do well on a windowsill?
+t GD | grow light? no yard here
+c GD,DE | The closest thing I've got to a yard is a fire escape I'm not supposed to stand on, but I'd still like a tomato. Do you sell anything small enough for a kitchen window?
+f LS | I have neither a garden nor a balcony. Do you offer a rack for drying laundry indoors?
+b CP,CY | No yard, no porch, no shed. Where's a person supposed to keep a bike? You sell anything for that?
+a TO,GB | The kids are climbing the walls because we've got no yard at all. Do you have something for running around inside?
+w GD,BD | I miss having a garden, there's not even a balcony here. Would you have a pretty pot for one brave little fern?
+e GD | I have not a garden and not a balcony. Do you have plants for the inside?
+e GR | We live without any place outside. Is there an electric grill for the kitchen?
+> w | The page says whether it's for indoors or outdoors, and how much light a plant needs. That's under details.
+> b | Indoor or outdoor, it's on the page.
+> x | Under details you'll find where it can be used, the light it needs and the size. For anything that heats, follow what it says there.
+> y | It says indoor, outdoor or both. If it doesn't, I can check for you.
+> f | The intended place of use is stated under the details of each article.
+~ - LA,GD | We moved, and there's a backyard! Do you have lawn mowers for a small one?
+~ - GR | I've got a patio now, after years with not so much as a balcony. What charcoal grills do you sell?
+~ t GD | have a yard now. raised beds?
+~ c LA,GD | I spent ten years in an apartment without so much as a ledge, and now I own a quarter acre of weeds. Do you sell something that gets rid of dandelions?
+~ f LA | Our new home has a garden, which the previous apartment did not. Do you offer outdoor furniture in teak?
+~ b GR | New house, real yard. What's your biggest grill?
+~ a GD | There's a garden at the new place and I've never had one, I don't want to kill it. Do you have seeds that are hard to get wrong?
+~ w LA,GD | We've got a little yard at last, just big enough for two chairs and a tree. Would you have a bench for it?
+~ e GD | Now I have a garden, before I had nothing outside. Do you sell tools for it?
+~> w | Oh, enjoy it. The page says how large a yard or bed it's meant for.
+~> b | Sizes and what it's for, on the page.
+~> x | For plants the page has the light and the zone, for tools the size. Start with those.
+~> f | The details state for which area each article is intended.
+* - | I was hoping it'd work indoors, I've got no yard and no balcony
+* e | I wanted something for inside, I have no place outside
+# old_wiring
+- KA | Which of your toaster ovens use the least power? Our wiring's old and the breaker trips.
+- HA | Do you have a hair dryer under 1,200 watts? Anything stronger and the lights go out, the house is on ancient wiring.
+- TL,OF | I've got two outlets in the whole room and the breaker's touchy. Do you sell a power strip with surge protection?
+p KA | The electricity in my house is old and it trips a lot. Do you have a kettle with low watts?
+t DE | space heater that won't trip an old breaker?
+c KA,CT | If I make toast and coffee at the same time, my whole kitchen goes dark, the house was wired when Truman was president. Do you have a coffee pot that goes on the stove?
+f KA | The wiring in my home is old and does not support strong appliances. Do you state the wattage on your pages?
+b VA | My breaker blows if I look at it. Any vacuum that runs on a battery?
+a HA,DE | I'm honestly scared of a fire, the wiring here's so old, and the breaker trips every week. Is there a heated blanket that doesn't use much?
+w KA | Our house is a hundred years old and so is the wiring, one big appliance and we're in candlelight. Would you have a small slow cooker?
+e KA | The electric in my house is old, the fuse goes always out. Which oven needs little power?
+e VA | I have only few outlets and old cables. Is there a vacuum with battery?
+> w | The watts are on each page, under details. Compare that with what you're running now without trouble.
+> b | Watts, under details.
+> x | Watts are what trip a breaker, and the page gives them. For anything with a motor, the start takes more than the number says.
+> y | The wattage is on the page. What your breaker thinks of it, an electrician has to tell you.
+> f | The wattage of each appliance is stated under its details.
+~ - KA | We had the house rewired, so I'm done tiptoeing around the breaker. Do you have a strong countertop oven?
+~ - HA | I've moved, and the new place has proper wiring, nothing trips. Which hair dryer has the most power?
+~ t KA | rewired the house. 1500 W blender?
+~ c KA,CT | The electrician took out wires wrapped in cloth, in cloth, and now I can run the kettle and the toaster like a king. What do you have in fast kettles?
+~ f KA | The wiring in our home has been renewed, so strong appliances are no longer a problem. Do you offer a deep fryer?
+~ b DE,KA | New panel, new wires, no more dark kitchen. What's your strongest space heater?
+~ a KA | The wiring's all new, and I still flinch when I plug something in. Is there a microwave you'd call ordinary, about 1,000 watts?
+~ w KA | We've got new wiring at last, no more evenings by candlelight. Would you have a nice waffle iron?
+~ e KA | In the new house the electric is good, the fuse stays in. Do you have a strong mixer?
+~> w | That must feel good. The watts are still on every page, if you're curious.
+~> b | Watts are under details.
+~> x | Two big ones on the same circuit can still be too much. The wattage is on each page.
+~> f | The wattage is stated on each page.
+* - | I needed something that doesn't pull much, our wiring's old and the breaker trips
+* e | I wanted one with little watts, the electric in my house is old
