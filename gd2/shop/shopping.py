@@ -302,6 +302,7 @@ AGAIN = 0.35  # times this for what the shop was told before
 PHOTO = {"defect": 0.52, "not_as_described": 0.34, "shown": 0.85, "asked": 0.60, "beside": 0.25, "misfit_small": 0.05, "misfit_large": 0.05, "else": 0.03}  # in email and chat.
 # "shown": where a circumstance that a camera can show is the matter; "asked": where it bears on what they ask about; "beside": on what goes back
 A_WIDTH = re.compile(r"\b(2\d|3\d|[Tt]hirty)[ -]inch")
+OURS = {"wrong_item", "missing_part", "size_off", "colour_off"}  # faults that no customer can have caused
 PHOTO_ROLE = {"repeats": 0.35, "only": 0.35, "off": 0.30}  # off: looks fine, contradicts, or shows nothing useful
 
 # --- shopping habits ------------------------------------------------------------------------------------------------------------------------
@@ -1055,7 +1056,7 @@ class Shopper:
         product, number = self.shelf.products[i], opaque("V", self.id, len(self.h.talks))
         clash = () if order is None else line.clash
         paid = product.price if order is None else line.price
-        photo, role = self._photo(rng, number, at.date(), channel, order, cause, i, size, paid, clash)
+        photo, role = self._photo(rng, number, at.date(), channel, order, cause, i, size, paid, clash, denial)
         tells = self._tells(stream(number, "tells"), at.date(), topic, cause, i, size, clash, photo, role, mention, denial is not None)
         facts = {"order_id": None, "line_id": None, "ordered_at": None, "size": size, "qty": 1, "unit_price": product.price}
         about: dict[str, Any] = {"before": self._before()}
@@ -1126,7 +1127,7 @@ class Shopper:
         return ONE_WORSE[mood] if topic != "advice" and rng.random() < WORSE.get(self.state, 0.0) else mood
 
     def _photo(self, rng: Random, number: str, day: date, channel: str, order: Order | None, cause: str, i: int, size: str | None, price: float,
-               clash: tuple[str, ...]) -> tuple[Scene | None, str]:  # fmt: skip
+               clash: tuple[str, ...], denial: str | None = None) -> tuple[Scene | None, str]:  # fmt: skip
         """(scene, role). Role "repeats": words and picture say the same. "only": the picture alone does. "off": it shows nothing of the kind."""
         s = self.shelf
         if channel == "phone":
@@ -1149,6 +1150,8 @@ class Shopper:
         faults = self.world.defects(dict(s.products[i].store), cause) if cause in ("defect", "not_as_described") else []
         if dents(s.products[i]):  # photos/defects.js would draw a dent for it
             faults = [x for x in faults if x != "crack"]
+        if denial == "customer_damage":
+            faults = [x for x in faults if x not in OURS]
         if role != "off" and not subjects and not faults:
             role = "off"
         if role == "off":

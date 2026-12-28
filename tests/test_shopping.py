@@ -243,3 +243,15 @@ def test_a_missing_part_decides_only_where_nothing_is_wrong_with_the_thing():
 
 def test_news_is_told_far_more_often_than_what_the_shop_never_heard_of():
     assert shopping.TELL["over"][0] > shopping.TELL["ended"][0] + shopping.TELL["ended"][1] and shopping.TELL["over_passing"] < shopping.TELL["over"][0]
+
+
+def test_a_photo_never_shows_our_mistake_where_the_customer_broke_it(monkeypatch):
+    world, seen = fake_world(), Counter()
+    monkeypatch.setattr(world, "defects", lambda product, cause: ["bent", "colour_off", "missing_part", "size_off", "wrong_item"])
+    shopper = shopping.Shopper(fake_people(1, world.shelf.kinds)[0], world)
+    for denial in ("customer_damage", None):
+        for n in range(200):
+            scene, _ = shopper._photo(Random(n), f"V{n}", date(2025, 5, 5), "email", None, "defect", 0, None, 20.0, (), denial)
+            if scene and scene.shows == "defect":
+                seen[denial, scene.subject in shopping.OURS] += 1
+    assert seen["customer_damage", False] and not seen["customer_damage", True] and seen[None, True]
