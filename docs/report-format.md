@@ -70,6 +70,11 @@ While a question waits, `parts` is empty; only question 4 already shows Google's
   - `both_showed` and `all_hard` (all hard photo-only pairs): `pairs`, `few`, `right`, `right_no_photos`, `difference`, and `moved`: in how many pairs the photos move Google, `wrong_to_right`,
     `right_to_wrong`, `stayed_right`, `stayed_wrong`, `tied` (rated alike with photos or without). **Show both shares, never the difference alone**: without photos only the other customer seems to have
     said something on the subject, so the share starts below 50%, and a climb back to 50% is a large difference without any understanding.
+  - `matching_photos`: the pairs of `both_showed` without those in `pairs_any_photo` of [mismatched-photos.json](reviews/mismatched-photos.json), in which a customer's words describe another view than the picture.
+    The same keys as `both_showed`, plus `left_out`, the number of scored pairs taken away. It has no say in the verdict. Null if the file is missing or about another shop, that is, if a twin on the list is
+    not one of the pairs in question.
+  - `yardsticks`: fixed numbers for the pairs of `both_showed`, not measured by the report. Rows {`key`, `share`, `what`, `source`}: `signs`, 0.70, the line for `understood`; `learned`, 0.78, somebody who learned
+    from the hidden answers how to weigh the two signs and picture statistics. No contestant sees those answers, so the second is only shown for comparison.
   - `all_hard.noticing`: how often it is right to pick the customer who sent a photo of some circumstance, whatever it shows.
   - `pictures`: what may be said. `understood`: the mark is met, and Google is clearly above 70% with photos. `above_chance`: the mark is met, but not that; two outward signs (a short message with the photo, a
     talk in the same category as the order) are right in 70% of these pairs. `not_the_photos`: clearly above 50%, but not clearly better than without photos. `not_shown`: not clearly above 50%, or too little

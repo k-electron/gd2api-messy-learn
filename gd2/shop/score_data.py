@@ -17,7 +17,7 @@ import numpy as np
 
 from ..metrics import SEED
 from ..run import answered, load_run
-from ..schema import Result
+from ..schema import ROOT, Result
 from . import estimates as trained
 from .live import LEFT_OUT
 from .store import STORE_DIR, Store, before, days_between, known_sales, known_talks, load_store
@@ -25,6 +25,7 @@ from .store import STORE_DIR, Store, before, days_between, known_sales, known_ta
 TRAINED = ("regression", "gbm", "gbm_tables", "gbm_facts", "product_rate")
 CONDITIONS = {"messy": "google", "tables": "google_tables", "no_photos": "google_no_photos"}
 REFITS = 10
+MISMATCHED = ROOT / "docs" / "reviews" / "mismatched-photos.json"
 LEARNABLE = 10  # past orders that came back and that Google has rated, before GBM + Google is learned at all
 
 # An agent's answer that something is no problem. The list of the leak review (docs/reviews/leaks-v3.md): the shop's nine stock lines, and four turns of phrase.
@@ -144,6 +145,7 @@ class Material:
     curve: Record | None
     store: Store
     power: Record | None = None  # what the test can find, by agreement: `everyday` of data/models/power.json, with its `power`
+    mismatched: frozenset[str] | None = None  # twins in which the words of some photo of a circumstance describe another view than the picture
 
 
 # --- files -------------------------------------------------------------------------------------------------------------------------------
@@ -321,7 +323,8 @@ def _refits(estimates: Record, past: Mapping[str, Result], test: Mapping[str, Re
 
 
 def gather(run_dir: Path, past_run: Path | None = None, *, store_dir: Path | None = None, hidden_dir: Path | None = None,
-           estimates_file: Path | None = None, curve_file: Path | None = None, power_file: Path | None = None) -> Material:  # fmt: skip
+           estimates_file: Path | None = None, curve_file: Path | None = None, power_file: Path | None = None,
+           mismatched_file: Path | None = None) -> Material:  # fmt: skip
     estimates_file, curve_file = estimates_file or trained.ESTIMATES, curve_file or trained.CURVE
     meta, results = _open(run_dir, past=False)
     store_dir = store_dir or Path(meta["recipe"]["store"] or STORE_DIR)
@@ -354,6 +357,7 @@ def gather(run_dir: Path, past_run: Path | None = None, *, store_dir: Path | Non
 
     truth = {t["id"]: t for t in read_rows(hidden_dir / "truth.jsonl") if t["set"] != "past"}
     power = power_of(power_file or trained.MODELS_DIR / "power.json", sum(t["set"] == "everyday" for t in truth.values()))
+    mismatched = mismatched_of(mismatched_file or MISMATCHED, truth.values())
     truth = {k: t for k, t in truth.items() if k not in LEFT_OUT}
     if any(t["set"] == "twin" and not t["told_how"] and not t.get("partner") for t in truth.values()):
         missing.append("The truth does not say what the other twin told, so questions 4, 6 and 7 cannot be asked.")
@@ -392,7 +396,7 @@ def gather(run_dir: Path, past_run: Path | None = None, *, store_dir: Path | Non
     }  # fmt: skip
     use = usage(results.values(), "test") + usage(past_results.values(), "past")
     return Material(mock, cases, pairs_of(cases), progress, use, combination and combination["meta"], refits, missing,
-                    None if mock else curve_of(Path(run_dir), curve_file, store_dir), store, power)  # fmt: skip
+                    None if mock else curve_of(Path(run_dir), curve_file, store_dir), store, power, mismatched)  # fmt: skip
 
 
 def power_of(path: Path, orders: int) -> Record | None:
@@ -401,6 +405,16 @@ def power_of(path: Path, orders: int) -> Record | None:
         return None
     made = json.loads(path.read_text(encoding="utf-8"))
     return made["everyday"] | {"power": made["power"]} if made["everyday"]["orders"] == orders else None
+
+
+def mismatched_of(path: Path, truth: Iterable[Record]) -> frozenset[str] | None:
+    """The list from the check of the real photos. It is about this shop if every twin on it is a pair that question 6 rests on."""
+    if not path.exists():
+        return None
+    listed = frozenset(json.loads(path.read_text(encoding="utf-8"))["pairs_any_photo"])
+    rows = [t for t in truth if t["twin_id"] in listed]
+    photo_only = {t["twin_id"] for t in rows if t["told_how"] == "photo"}
+    return listed if photo_only == listed and all(t.get("shown_photo") for t in rows) else None
 
 
 def _said(of: str, truth: Record, got: Mapping[str, Result], store: Store, estimates: Record | None, combination: Record | None) -> dict[str, float]:

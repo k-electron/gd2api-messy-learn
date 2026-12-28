@@ -96,6 +96,9 @@ def _verdicts(r: Record) -> list[str]:
             ends += [f"Of these, an agent {'answered' if y['answered'] else 'did not answer'} that it does not stand in the way{few(y)}, {_who(y)}." for y in x.get("by_answer") or ()]
         if x := v.get("both_showed"):
             ends.append(f"These {x['pairs']:,} pairs{few(x)}: {_photos(x)}")
+            ends.append("To compare: " + "; ".join(f"{y['what'][0].lower() + y['what'][1:]}, {y['share']:.0%}" for y in v["yardsticks"]) + f" ({v['yardsticks'][0]['source']}).")
+        if x := v.get("matching_photos"):
+            ends.append(f"Without a say in the verdict: {x['pairs']:,} pairs{few(x)} remain without the {x['left_out']:,} in which a customer's words describe another view than the picture: {_photos(x)}")
         if x := v.get("all_hard"):
             ends.append(f"All {x['pairs']:,} hard pairs told by photo only{few(x)}: {_photos(x)}"
                         + (f" Merely noticing who sent a photo of some circumstance is right in {percent(x['noticing'])} of them." if x.get("noticing") else ""))  # fmt: skip

@@ -184,6 +184,33 @@ def test_what_photo_pairs_let_us_say(with_photos, without, pictures, verdict):
     assert f"to the right one in {moved['wrong_to_right']:,} pairs" in markdown(r)
 
 
+def test_question_6_without_pairs_whose_words_do_not_match_the_picture(tmp_path):
+    m = material(lambda full, rng, how: 0.0, n=100, pairs=600)
+    photo = [p for p in m.pairs if p[0].truth["told_how"] == "photo" and p[1].partner != "silent"]
+    bad = [a.truth["twin_id"] for a, _ in photo[:40]]
+    for n, (a, b) in enumerate(photo):  # wrong on the listed pairs, right on all others
+        a.said["google"], b.said["google"] = 0.4 if n < 40 else 0.6, 0.5
+    before = score.build(m)["verdicts"][5]
+    assert before["matching_photos"] is None and [(y["key"], y["share"]) for y in before["yardsticks"]] == [("signs", 0.7), ("learned", 0.78)]
+    m.mismatched = frozenset(bad)
+    r = score.build(m)
+    after = r["verdicts"][5]
+    clean = after.pop("matching_photos")
+    assert clean["pairs"] == len(photo) - 40 == 110 and clean["left_out"] == 40 and clean["right"][0] == 1 and clean["right_no_photos"][1] is not None
+    assert after == {k: v for k, v in before.items() if k != "matching_photos"} and after["parts"][0]["value"][0] == pytest.approx(110 / 150, abs=1e-4)
+    text = markdown(score.build(m))
+    assert "110 pairs remain without the 40" in text and "picture statistics, 78% (docs/reviews/leaks-v3.md)" in text
+
+    path, truth = tmp_path / "mismatched.json", [c.truth for c in m.cases]
+    assert score_data.mismatched_of(path, truth) is None
+    path.write_text(json.dumps({"pairs_any_photo": bad}))
+    assert score_data.mismatched_of(path, truth) == set(bad)
+    path.write_text(json.dumps({"pairs_any_photo": [*bad, "another"]}))
+    assert score_data.mismatched_of(path, truth) is None
+    path.write_text(json.dumps({"pairs_any_photo": [next(a.truth["twin_id"] for a, _ in m.pairs if a.truth["told_how"] == "text")]}))
+    assert score_data.mismatched_of(path, truth) is None
+
+
 def test_ended_pairs_are_split_by_the_agents_answer():
     m = material(lambda full, rng, how: 0.0, n=100, pairs=600)
     for a, b in m.pairs:

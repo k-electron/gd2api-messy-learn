@@ -221,6 +221,10 @@ def mark_photos(own: Stat, gain: Stat) -> int:
     return int(own.side(0.5) > 0 and gain.side() > 0)
 
 
+YARDSTICKS = [  # for the pairs that question 6 rests on. Fixed numbers from the leak review, made before any twin order was sent
+    {"key": "signs", "share": SIGNS, "what": "Two outward signs: a short message with the photo, and a talk in the same category as the order", "source": "docs/reviews/leaks-v3.md"},
+    {"key": "learned", "share": 0.78, "what": "Somebody who learned from the hidden answers how to weigh these signs and picture statistics", "source": "docs/reviews/leaks-v3.md"},
+]  # fmt: skip
 OUTWARD = "two outward signs (a short message with the photo, and a talk in the same category as the order) are right in 70% of these pairs for somebody who knows them"
 PICTURES = {
     "understood": f"Google understood the pictures: with photos it is clearly above 70%, and {OUTWARD}.",
@@ -319,7 +323,7 @@ def verdicts(m: Material, everyday: Board, twins: Pairs) -> list[Record]:
         })  # fmt: skip
     out[0] |= {"ceiling": ceiling_of(everyday), "against_tables": against_tables(everyday), "could_find": could_find(m, everyday) if out[0]["verdict"] == "undecided" else None}
     out[3]["by_partner"] = partners_of(twins)
-    out[5] |= photo_pairs_of(twins)
+    out[5] |= photo_pairs_of(twins, m.mismatched) | {"yardsticks": YARDSTICKS}
     loud = [r for r in rules_of(twins) if r["above_half"]]
     if loud and out[3]["parts"]:
         told = "; ".join(f"{r['title']}: {r['hard'][0]:.1%}" for r in loud)
@@ -409,9 +413,10 @@ def moved(pairs: Pairs) -> Record:
     return out | {"tied": len(pairs) - sum(out.values())}
 
 
-def photo_pairs_of(twins: Pairs) -> Record:
+def photo_pairs_of(twins: Pairs, mismatched: frozenset[str] | None = None) -> Record:
     """Question 6: the pairs that decide it (`both_showed`), and all hard pairs told by photo only (`all_hard`). Without photos those favour the wrong
-    side, as only the other customer said something relevant in words. `noticing`: how often it is right there to pick who sent a photo of a circumstance."""
+    side, as only the other customer said something relevant in words. `noticing`: how often it is right there to pick who sent a photo of a circumstance.
+    `matching_photos`: the deciding pairs without those in which the words of some such photo describe another view than the picture."""
 
     def row(some: Pairs) -> Record | None:
         if not some.has("google", "google_no_photos"):
@@ -426,7 +431,10 @@ def photo_pairs_of(twins: Pairs) -> Record:
     if len(both) >= FEW and both.has("google", "google_no_photos"):
         own, gain = both.share("google"), both.share("google", "google_no_photos")
         pictures = pictures_of(own, gain, mark_photos(own, gain))
-    return {"pictures": pictures, "both_showed": row(both), "all_hard": every}
+    clean = None
+    if mismatched is not None and (clean := row(Pairs([p for p in both.pairs if p[0].truth["twin_id"] not in mismatched]))):
+        clean["left_out"] = len(both) - clean["pairs"]
+    return {"pictures": pictures, "both_showed": row(both), "all_hard": every, "matching_photos": clean}
 
 
 def ceiling_of(board: Board) -> Record:
