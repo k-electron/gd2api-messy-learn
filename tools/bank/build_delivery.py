@@ -1,5 +1,5 @@
 import json,re,sys,glob,collections
-from build_advice import variants,CV,AV,det
+from build_advice import variants,CV,AV,det,rares
 ACT={'T':('customer','tell'),'Q':('customer','ask'),'R':('customer','reply'),'K':('customer','react'),'S':('agent','sorry'),'B':('agent','ask_back'),'E':('agent','seen'),'D':('agent','do')}
 MOOD={'calm':['calm','confused'],'up':['annoyed','angry']}
 out=[];paths=None
@@ -32,6 +32,7 @@ for f in sorted(glob.glob(str(__import__('pathlib').Path(__file__).parent / 'del
                     else: raise SystemExit((f,n,l))
                 out.append(d)
 s={json.dumps(d,sort_keys=True) for d in out};assert len(s)==len(out)
+rares(out,lambda d:(d['path'],d['act'],d.get('asks'),d.get('answers'),*sorted({**d.get('sets',{}),**d.get('needs',{})}.items()-{('door','none')})))
 open(sys.argv[1],'w').write(''.join(json.dumps(d,ensure_ascii=False)+'\n' for d in out))
 c=collections.Counter((d['path'],d['act']) for d in out)
 print(len(out));

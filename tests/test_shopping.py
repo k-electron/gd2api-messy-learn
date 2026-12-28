@@ -210,3 +210,22 @@ def test_metal_pans_do_not_crack_in_photos():
     assert dents(product("Aluminum Skillet Set, 3 Pieces", "pan"))
     assert not dents(product("Enameled Steel Saucepan, 2.5 qt", "pot"))
     assert not dents(product("Stainless Steel Shelf", "shelf"))
+
+
+def test_people_ask_about_products_that_their_facts_concern():
+    world, briefs = fake_world(), []
+    spy = shopping.World(world.shelf, world.agents, lambda b: (briefs.append(b), world.converse(b))[1], world.defects, world.can_end)
+    for p in fake_people(150, world.shelf.kinds, seed=4):
+        Shopper(p, spy).live()
+    s, asked = world.shelf, [b for b in briefs if b.topic == "advice"]
+    about = lambda b, kind: bool(s.subject_of[kind][s.index[b.product["sku"]]])  # noqa: E731
+    own = [b for b in asked if b.tells and b.tells[0][1] != "photo"]
+    assert len(own) > 20 and sum(about(b, b.tells[0][0]) for b in own) > 0.8 * len(own)
+    others = [b for b in asked if b.remark]
+    assert others and all(about(b, b.remark) and b.remark not in {c.kind for c in b.person.circumstances} for b in others)
+    assert all(b.remark is None for b in briefs if b.topic != "advice")
+
+
+def test_ids_are_long_enough_for_a_whole_shop():
+    assert len({shopping.opaque("O", n) for n in range(200_000)}) == 200_000
+    assert len(shopping.opaque("O", 1)) == 11

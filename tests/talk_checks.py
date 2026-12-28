@@ -6,7 +6,7 @@ from datetime import datetime
 from gd2.shop.phrases import product_tags
 
 I = re.IGNORECASE
-UNUSED = re.compile(r"(\bnever|\bnot|(?<!wo)(?<!ca)(?<!do)n't)( been| even)? ((?<!will not )use (it|them|this|these)|used|worn|wore|opened)\b(?! to)|\bunused\b|\bunworn\b|still (sealed|closed)|stayed in the box$", I)
+UNUSED = re.compile(r"(\bnever|\bnot|(?<!wo)(?<!ca)(?<!do)n't)( been| even)? ((?<!will not )use (it|them|this|these)|used|worn|wore|opened)\b(?! to| at all)|\bunused\b|\bunworn\b|still (sealed|closed)|stayed in the box$", I)
 USED = re.compile(r"\b(I|we|he|she)('ve| have)? (used|wore|washed|worn|cooked|slept|rode) (it|them|this|these)\b(?! to)|\bafter (two|three|a few|a couple of|\d+) (uses|washes|wears)|\bused (once|twice)\b|pan's full", I)
 FIRST = re.compile(r"right out of the box|on arrival|came (like that|broken|damaged|cracked)|the day it came|hadn't even|\bthe first (night|time|day|use|wash|wear)", I)
 LATER = re.compile(r"worked fine (at first|for)|after (about )?(a|one|two|three|\d+) (week|month)s?\b|\bstopped (working )?after", I)
@@ -18,9 +18,14 @@ NO = re.compile(r"\b(can't|cannot|can not|unable to|not able to|won't) (approve|
 RIGHT = re.compile(r"^(yes|yeah|yep|mm-hm)\b.{0,12}(that's (right|it|the one)|correct)", I)
 CASE_ARGUMENT = re.compile(r"make a fair case|follow your point|see your point|appreciate your point", I)
 
+WISH = re.compile(r"return|refund|send|back|exchange|swap|replac|money|label|another|new one|size|get rid|instead|\bneed\b", I)
+CHANGED_MIND = {"regret", "gift", "spare", "price"}
+NO_USE = re.compile(r"(cannot|can't|can not) (use|wear|afford) (it|them|this)|a product I cannot use", I)
+OFF = {"color": re.compile(r"wrong color|color is (other|off|wrong)|color on the page|not the color", I), "size": re.compile(r"measurements? (are|is) off|smaller than (it|they) look|so much smaller", I),
+       "quality": re.compile(r"cheap|flims|the quality", I), "dirt": re.compile(r"stain|smudge|makeup", I), "break": re.compile(r"came apart|bad seam|cracked|snapped", I)}
+
 SEALED = re.compile(r"never opened|not opened|unopened|hasn't been opened|haven't opened|still (sealed|in the box, closed)", I)
 SECOND_PARCEL = re.compile(r"both (come|show up)|if I get two|which box\?|with the first box|charged for two|pay shipping t(wice|wo times)|the first one (arrives|shows)", I)
-BITTER = re.compile(r"expected better|last (thing|order)|not shopping|won't be back|letdown|appeal|complain", I)
 
 
 def acts_of(talk):
@@ -69,6 +74,22 @@ def breaks(brief, talk):
         if any(re.search(r"if (it|they|you).{0,25}(isn't|aren't|haven't|hasn't).{0,12}(used|worn)|as long as (it|they)('s| is|'re| are)? ?(not|un)", t) and APPROVED.search(t) for _, t in ours):
             found.append(("approved on a condition",))
 
+        if brief.denial == "window" and not any(re.search(r"\d+ days|January|February|March|April|May|June|July|August|September|October|November|December", talk.messages[i].text) for who, act, i in acts if act == "refuse"):
+            found.append(("too late without a date",))
+    if brief.denial and any(act in ("offer_credit", "offer_refund", "offer_exchange") for _, act, _ in acts):
+        found.append(("an offer after a no",))
+    if brief.topic in CHANGED_MIND and (m := NO_USE.search(said)):
+        found.append(("changed their mind, cannot use it", m[0]))
+    if brief.topic in ("defect", "not_as_described") and not brief.denial and len(off := [k for k, pattern in OFF.items() if pattern.search(said)]) > 1:
+        found.append(("two complaints", *off))
+    if returns and talk.outcome == "approved":
+        yes = next((i for who, act, i in acts if who == "agent" and (act.startswith("offer_") or APPROVED.search(talk.messages[i].text))), len(talk.messages))
+        if not any(WISH.search(t) for i, t in theirs if i < yes) and not any(re.search(r"(send|sent) it back|return it|a return|refund|money back", t, I) for i, t in ours if i < yes) and not any(act == "offer_exchange" or re.search(r"\bexchange\b|\bswap", talk.messages[i].text, I) for who, act, i in acts if who == "agent"):  # a swap is asked for by its size
+            found.append(("approved unasked",))
+        price = brief.order.get("unit_price") or brief.product["price"]
+        if brief.topic in ("defect", "not_as_described") and brief.channel != "phone" and price >= 75 and not any(act in ("ask_photo", "send_photo") for _, act, _ in acts):
+            found.append(("no photo asked for", price))
+
     # what is asked is answered
     closing = next((i for who, act, i in acts if who == "agent" and act == "close"), len(talk.messages))
     questions = [(n, i) for n, (who, act, i) in enumerate(acts) if who == "customer" and act == "ask_policy"]
@@ -98,9 +119,6 @@ def breaks(brief, talk):
         found.append(("does not fit, never opened", SEALED.search(said)[0]))
     if brief.topic == "delivery" and SECOND_PARCEL.search(theirs[0][1]):
         found.append(("asks about news still to come", SECOND_PARCEL.search(theirs[0][1])[0]))
-    taken = next((i for who, act, i in acts if brief.denial and who == "customer" and act == "accept"), None)
-    if taken is not None and (late := next((t for i, t in theirs if i > taken and BITTER.search(t)), None)):
-        found.append(("bitter after a credit accepted", late[:80]))
 
     for i, text in theirs[:-1]:
         after = own(talk.messages[i + 1]) if i + 1 < len(talk.messages) and talk.messages[i + 1].who == "agent" else ""

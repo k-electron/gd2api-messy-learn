@@ -168,6 +168,7 @@ class Look:
     size: np.ndarray  # per customer: logs of orders, conversations, letters written, days since the last order, lines bought, each divided by its usual spread
     bought: np.ndarray  # lines by subcategory, up to 3
     asked: np.ndarray  # whether they talked about something in the subcategory, or sent something back
+    near: np.ndarray  # by subcategory: whether they talked about something in its category
 
 
 class _Crowd:
@@ -186,6 +187,8 @@ class _Crowd:
             for k in x.touchy:
                 self.fine[n] &= ~unclear[k]
         safe = {k: np.array([k in s.verdict(i, _any_size(s, i))[1] for i in range(len(s.products))]) for k in s.kinds}
+        category = {int(s.sub[i]): p.category for i, p in enumerate(s.products)}
+        self.kin = np.array([[float(category.get(a) == category.get(b)) for b in range(len(s.subs))] for a in range(len(s.subs))])  # same category
         self.offers = {what: np.zeros_like(self.fine) for what in ("harmless", "ended", "other_person", "subject")}  # roughly: `partner_of` decides
         for n, x in enumerate(sides):
             for k, hows in x.told.items():
@@ -215,9 +218,13 @@ class _Crowd:
             grid[name] = np.zeros((n, len(self.shelf.subs)))
             then = rows[rows[:, 1] < now]
             np.add.at(grid[name], (then[:, 0].astype(int), then[:, 2].astype(int)), 1)
+        near = np.zeros_like(grid["asked"])
+        said = self.talks[self.talks[:, 1] < now]
+        np.add.at(near, (said[:, 0].astype(int), said[:, 2].astype(int)), 1)
+        near = np.minimum(1, near @ self.kin)
         size = np.stack([np.log1p(by(self.orders)) / 0.8, np.log1p(by(self.talks)) / 0.5, np.log1p(by(self.talks, 4)) / 0.9, np.log1p(now - last) / 1.0,
                          np.log1p(by(self.lines)) / 0.9], 1)  # fmt: skip
-        return Look(np.minimum(3, by(self.talks, 3)), np.minimum(2, by(self.noes)), size, np.minimum(3, grid["bought"]), np.minimum(1, grid["asked"]))
+        return Look(np.minimum(3, by(self.talks, 3)), np.minimum(2, by(self.noes)), size, np.minimum(3, grid["bought"]), np.minimum(1, grid["asked"]), near)
 
 
 def _any_size(s: Any, i: int) -> str | None:
@@ -322,7 +329,7 @@ class _Maker:
         if what in ("ended", "other_person"):  # with nothing of their own besides
             can &= ~crowd.offers["harmless"][spots]
         group = what, bool(shown), bool(look.refused[n])
-        drift = self.drift.setdefault(group, np.zeros(look.size.shape[1] + 2))
+        drift = self.drift.setdefault(group, np.zeros(look.size.shape[1] + 3))
         costs, more = _costs(look, n, rows, s.sub[columns], drift)
         costs = np.where(can, costs, np.inf) + 0.3 * np.arange(len(columns)) / len(columns)  # what they want most came first
         best: tuple[float, Match, np.ndarray] | None = None
@@ -374,10 +381,11 @@ def kind_tells(clash: Counter[str], partner: Counter[str]) -> float:
 def _costs(look: Look, n: int, rows: np.ndarray, subs: np.ndarray, drift: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     """How unlike customer `n` the others are, by other customer and product; and the signs of the differences. What leaned one way so far is made up for."""
     apart = np.repeat((look.size[n] - look.size[rows])[:, None], len(subs), axis=1)
-    near = np.stack([look.bought[n, subs] - look.bought[np.ix_(rows, subs)], look.asked[n, subs] - look.asked[np.ix_(rows, subs)]], axis=2)
+    near = np.stack([look.bought[n, subs] - look.bought[np.ix_(rows, subs)], look.asked[n, subs] - look.asked[np.ix_(rows, subs)],
+                     look.near[n, subs] - look.near[np.ix_(rows, subs)]], axis=2)  # fmt: skip
     apart = np.concatenate([apart, near], axis=2)
     more = np.sign(np.where(abs(apart) < 1e-9, 0, apart))
-    return abs(apart) @ np.array([0.5, 0.8, 0.7, 0.2, 0.5, 0.6, 1.0]) + more @ np.clip(0.08 * drift, -0.8, 0.8), more
+    return abs(apart) @ np.array([0.5, 0.8, 0.7, 0.2, 0.5, 0.6, 1.0, 0.6]) + more @ np.clip(0.08 * drift, -0.8, 0.8), more
 
 
 def _similar(values: np.ndarray, value: float) -> np.ndarray:

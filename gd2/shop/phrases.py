@@ -19,7 +19,7 @@ KEYS = {"who", "act", "topic", "part", "detail", "voices", "channels", "moods", 
         "item", "subs", "fits", "listing", "unless", "on", "months",  # what it is about
         "needs", "forbids", "sets", "facets", "asks", "answers", "pair", "path",  # what is known, asked and answered; `facets` is the old `sets`
         "link", "kind", "shows", "goods",  # circumstances; `goods` is what a question about something else is about
-        "if", "assumes", "about_item", "starts", "number", "near", "defect", "fault", "when"}  # customers, problems.jsonl
+        "if", "assumes", "about_item", "starts", "rare", "number", "near", "defect", "fault", "when"}  # customers, problems.jsonl
 LINKS = ("reason", "matter", "aside", "side", "note")
 
 
@@ -34,7 +34,7 @@ _FACTS = [(re.compile(topic), fact, value, re.compile(text, re.IGNORECASE)) for 
     (r".", "used", "no", r"never (used|opened)|\bunused|\bunopened|not used|haven't (touched|used)|hasn't been (opened|used)|\bsealed\b|(not|never|haven't|hasn't) opened|did not use it"
                          r"|tags are still on|haven't even broken the seal|put it right back|still closed|never cooked in it|as good as new|only opened the box|still in the box|stayed in the box$"),
     (r".", "used", "yes", r"used once|\bused it\b|I've used|lasted|stopped working after|ordinary use|stopped day|couple of times|wore (it|them)"),
-    (r".", "opened", "no", r"hasn't been opened|\bunopened|never (been )?opened|still (sealed|closed)|the seal\b.*\b(on|intact)|haven't even (opened|broken)|didn't even open"),
+    (r".", "opened", "no", r"still in (the|its) box|hasn't been opened|\bunopened|never (been )?opened|still (sealed|closed)|the seal\b.*\b(on|intact)|haven't even (opened|broken)|didn't even open"),
     (r".", "opened", "yes", r"only opened|got it out\b|put it right back|took it out|tried (it|them) on|opened (it|the (box|package|bag|jar|can|tin|bottle|\{item\})|them)\b"),
     (r"defect|any|to/", "noticed", "first", r"day one|from the start|right out of the box|first (day|use|time)|before I even|(came|arrived) (damaged|broken|defective)"
                                             r"|with a (crack|flaw|defect)|on arrival|pre-broken|opened the package|the whole time|from the beginning"),
@@ -390,6 +390,7 @@ class Line:
     answers: str | None
     shows: str | None
     kin: str | None  # whose present it was, if the words say so
+    rare: bool = False  # a striking line, which nobody should read twice
 
 
 def _known(facts: Mapping[str, str], wants: Sequence[tuple[str, frozenset[str]]]) -> bool:
@@ -466,6 +467,8 @@ class Setting:
             w *= 2.5 if self.voice in line.voices else 0.5
         if line.moods:
             w *= 1.6
+        if line.rare:
+            w *= .06
         if line.number in self.heard:
             w *= 0.02
         if line.opening in self.openings:
@@ -536,6 +539,10 @@ def _serves(raw: dict[str, Any], text: str, basic: frozenset[str]) -> frozenset[
 _KIN = re.compile(r"\bmy (sister|brother|mom|dad|mother|father|cousin|neighbor|aunt|uncle|friend|coworker|niece|nephew|husband|wife|son|daughter|grandson|granddaughter|grandmother|grandfather|goddaughter|godson|boss)\b", re.IGNORECASE)
 
 
+_ALOUD = re.compile(r"^\[?(hang on|hold on|one sec|one moment, I|let me (look|see|check)[,.])|\bhang on\b[.,]|\bhold on[.,]", re.IGNORECASE)  # nobody writes this in a letter
+_BYE = re.compile(r"\bbye\b|that settles it|good, that's that", re.IGNORECASE)
+
+
 def _line(number: int, raw: dict[str, Any], basic: frozenset[str] = frozenset()) -> Line:
     if unknown := raw.keys() - KEYS:
         raise BankError(f"unknown keys {sorted(unknown)} in {raw}")
@@ -573,14 +580,17 @@ def _line(number: int, raw: dict[str, Any], basic: frozenset[str] = frozenset())
     slots = frozenset(SLOT.findall(text))
     asks = raw.get("asks")
     asks = (asks,) if isinstance(asks, str) else ("denial",) if act == "ask_detail" and raw["topic"].startswith("denied/") else questions(act, text)
-    return Line(number, who, act, raw["topic"], raw["part"], int(raw.get("detail") or 2), _names(raw.get("voices")), _names(raw.get("channels")),
+    channels = _names(raw.get("channels"))
+    if _ALOUD.search(text) or who == "agent" and act == "close" and _BYE.search(text):
+        channels = (channels or frozenset({"email", "chat", "phone"})) - {"email"} or channels
+    return Line(number, who, act, raw["topic"], raw["part"], int(raw.get("detail") or 2), _names(raw.get("voices")), channels,
                 _names(raw.get("moods")), text, slots, kinds, frozenset(needs), tuple(_facts(raw).items()),
                 frozenset(raw["months"]) if raw.get("months") else None, raw.get("near"), tuple(raw["fits"]) if raw.get("fits") else None,
                 raw.get("defect"), raw.get("fault"), asks, opening(text), bool(raw.get("starts")), bool(_AWKWARD.search(text)), bool(_NUMBER.search(text)),
                 _serves(raw, text, basic), frozenset(tag[1:] for tag in item if tag[0] == "!"), _wants(raw.get("needs")), _wants(raw.get("forbids")),
                 _names(raw.get("subs")), frozenset([raw["on"]] if isinstance(raw["on"], str) else raw["on"]) if raw.get("on") else None, listing, unless,
                 link, bool(raw.get("item") or raw.get("fits") or raw.get("subs") or raw.get("on") or raw.get("listing")), frozenset(raw.get("goods") or ()), raw.get("pair"), raw.get("path"), raw.get("answers"), raw.get("shows"),
-                m[1].lower() if who == "customer" and raw["topic"].startswith(("gift", "to/ask_detail")) and (m := _KIN.search(text)) else None)
+                m[1].lower() if who == "customer" and raw["topic"].startswith(("gift", "to/ask_detail")) and (m := _KIN.search(text)) else None, bool(raw.get("rare")))
 
 
 class Bank:
@@ -728,7 +738,7 @@ def fill(text: str, slots: dict[str, str]) -> str:
 # --- joining ----------------------------------------------------------------------------------------------------------
 
 _PROPER = re.compile(r"^(I\b|I'|[A-Z]{2,}|[A-Z][a-z]+(?:day|uary|ember|tober)\b|March\b|April\b|June\b|July\b|August\b|Mr|Mrs|Ms|Dr|Christmas|Easter|Thanksgiving"
-                     r"|Wi-Fi|Hollis|O\d{4}|Android|HDMI|Bluetooth|T-shirt)")
+                     r"|Wi-Fi|Hollis|O[0-9A-Z]{7,}\b|Android|HDMI|Bluetooth|T-shirt)")
 
 
 def lower_first(text: str) -> str:

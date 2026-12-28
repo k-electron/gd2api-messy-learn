@@ -122,6 +122,7 @@ class Brief:
     delivery: dict[str, Any] | None = None  # for topic "delivery": path, days_late, photo ("own", "other" or None: the driver's photo of the door)
     compares: dict[str, Any] | None = None  # advice: the other product they cannot choose between
     condition: str | None = None  # returns and exchanges: unused, tried, opened, used or damaged
+    remark: str | None = None  # advice: a kind that is not true of the customer. If they speak of somebody else's circumstance, it is this; the product fits it
 
 
 @dataclass

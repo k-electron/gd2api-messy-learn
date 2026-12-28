@@ -70,7 +70,7 @@ denials, where one standard error is about 5 points. Rounds with 6,000 people ha
 The plan was 12,000 people. At the rates of round 5 that gives about 2,700 everyday and 5,800 past orders, below the floors of 3,000 and 6,000 in spec.md, so the shop has 16,000.
 This was decided from the counts of orders, before the final shop was built.
 
-**2026-12-28, more everyday orders (proposed, not built yet).** The power analysis asks for about 10,100 everyday orders, one per customer, to find a difference of 0.01 in ranking score
+**2026-12-28, more everyday orders.** The power analysis asks for about 10,100 everyday orders, one per customer, to find a difference of 0.01 in ranking score
 4 times in 5 between two contestants that agree at 0.80. One per customer would take about 39,000 people. The everyday set is therefore a plain draw of order lines, and a customer can have
 several. Measured on a trial of 16,000 people (seed 123, 13,322 lines of 3,782 customers), with invented rivals and customers redrawn:
 
@@ -103,6 +103,23 @@ bought and what was bought or asked about in the same subcategory. Shares are ho
 
 The last row is the price of leaving everyday orders alone: customers who told something by photo alone are no longer steered from there to the twins. In pairs whose partner said nothing on
 the subject, the overlap of the text with the listing still tells the sides apart in 0.62, as it should: there, noticing the subject is enough. They are not among the hard pairs.
+
+**Photo-only customers.** They are few: about 200 of the 16,000 in that trial. The twins get those dealt to Past, before anything else is drawn from there, and they are never spent as the harmless side
+of a pair. That costs Past 2 photo-only clashes in 7,800 lines, all it had. GBM + Google therefore learns from past orders in which no photo alone gives a clash away, and may trust Google a little
+too little where one does. Among everyday orders that is 7 in 14,700, so it cannot move the main result.
+
+## Asking before buying
+
+In an advice talk, one circumstance of the customer's own, still true or over, may be why they ask. If they say so, the product is drawn from what they would look at that day, among all products it
+concerns: those it clashes with and those that are fine alike, as if they did not know which. Of the others, 35% ask about something that concerns a circumstance which is not theirs, so that a product
+fitting the remark says nothing. The rest ask as before. The draw sees no later order. No rate was changed, and no more people ask than before.
+
+Trial, seed 140, 6,000 people, with the engine of 28 December (not the final one): 333 of 1,000 conversations are advice, and in 68% of those a fact of their own is told. 62 of 530 pairs are photo-only
+(about 175 of 1,500 with 17,000 people), 230 partners had only old news or somebody else's problem. All 22 rates are in band; photos in emails and chats about returns are at its edge, 20.2% (20-30).
+
+**A link that the shop has on purpose:** who asked about a product then buys it 55% of the time, or 12% if they know that it would not do. The product asked about is therefore that of a later everyday
+order more often than by chance: the same subcategory in 4.2 to 5.0% against 2.2 to 2.8%. This was so before, and every contestant sees it. Among twins there is no such link: with a fact of
+their own told, 14.6% against 14.8% by chance on the side with the clash, and 12.3% against 13.0% on the other (`tools/attacks/a10.py`).
 
 ## The first full shop (v1)
 

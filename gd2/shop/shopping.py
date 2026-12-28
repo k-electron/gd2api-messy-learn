@@ -284,6 +284,7 @@ RELATIVES = {"kids": ("nephew", "niece", "godson", "goddaughter"), "womens": ("s
              "mens": ("brother", "cousin", "friend", "coworker")}  # fmt: skip
 ADVICE = {"wary": 0.15}  # chance per order that they ask before buying; elsewhere:
 ADVICE_ELSE = 0.08
+ASIDE = 0.35  # of those who ask and bring up nothing of their own, the ones who ask about something that would concern others
 ADVISED = (0.55, 0.12)  # chance that they then buy what they asked about; the second where they know of a circumstance that it clashes with
 DISPUTE = 0.03  # chance per return by form that they have to ask where the money is
 EXCHANGE = 0.35  # of misfits in a conversation, those that want the other size
@@ -428,7 +429,8 @@ def door_photo(number: str) -> str | None:
     return "own" if stream(number, "door").random() < 0.4 else None
 
 
-def opaque(prefix: str, *parts: Any, length: int = 8) -> str:
+def opaque(prefix: str, *parts: Any, length: int = 10) -> str:
+    """An ID that says nothing. 30^10 are enough that no two of a million are the same."""
     digest = hashlib.sha256(":".join(map(str, (SEED, prefix, *parts))).encode()).digest()
     return prefix + "".join("23456789ABCDEFGHJKMNPQRSTVWXYZ"[b % 30] for b in digest[:length])
 
@@ -721,7 +723,8 @@ class Shopper:
         own, _ = self.wants._departments(day)
         return department != "kids" and (department not in ("womens", "mens") or department in own) and self.wants.whose(day)[i] < 0
 
-    def _demand(self, day: date) -> np.ndarray:
+    def _demand(self, day: date, minding: bool = True) -> np.ndarray:
+        """`minding`: whether they keep away from what they know would not do."""
         s, n = self.shelf, day.toordinal()
         want = self.wants.base(day) * s.season(day, self.wants.keen, self.wants.waits) * s.on_sale(day)
         want *= np.where(self.until > n, self.block, np.where(self.had, 0.6, 1.0))
@@ -739,7 +742,7 @@ class Shopper:
         for kind, special in s.made_for.items():
             if kind not in self.has:
                 want = np.where(special, 0.1 * want, want)
-        for c in self.p.circumstances:
+        for c in self.p.circumstances if minding else ():
             if active(c, day):
                 want = self._mind(c.kind, self._knows(c, day), day, want)
         return want
@@ -988,27 +991,53 @@ class Shopper:
         self._talk(at, "refund_dispute", order, line)
 
     def _ask_advice(self, at: datetime) -> None:
-        """Some days before an order, about something they might buy."""
-        rng, when = self.rng, at
-        want = self._demand(at.date())
-        # A question is more likely where a circumstance bears on the product.
-        for c in self.p.circumstances:
-            if self._knows(c, at.date()):
-                want = want * np.where(self.shelf.clash_of[c.kind], 3.0, 1.0)
-        i = draw(rng, want)
+        """Before an order, about something they might buy. Often a circumstance is why they ask, and then it concerns the product:
+        it may be fine with it or clash with it, whichever they would look at without knowing. What they order later plays no part."""
+        rng, when, day = self.rng, at, at.date()
+        luck = stream(self.id, "asks about", len(self.h.talks))
+        mention, remark = self._on_their_mind(luck, day), None
+        if not mention and luck.random() < ASIDE:
+            remark = luck.choice(sorted(set(self.shelf.kinds) - {c.kind for c in self.p.circumstances}))
+        i = None
+        if about := mention[0] if mention else remark:
+            i = draw(luck, self._demand(day, minding=False) * self.shelf.subject_of[about])
+        if i is None:
+            mention, remark, want = None, None, self._demand(day)
+            # A question is more likely where a circumstance bears on the product.
+            for c in self.p.circumstances:
+                if self._knows(c, day):
+                    want = want * np.where(self.shelf.clash_of[c.kind], 3.0, 1.0)
+            i = draw(rng, want)
         if i is not None:
             size = self.size(i, at.date()) if self.shelf.size_kind[i] else None
-            self._talk(when - timedelta(minutes=rng.uniform(40, 600)), "advice", None, (i, size))
+            self._talk(when - timedelta(minutes=rng.uniform(40, 600)), "advice", None, (i, size), mention=mention, remark=remark)
             clash, _ = self.bearing(i, size, at.date())  # whoever has asked about it buys it now or soon, unless it would not do
             if rng.random() < (ADVISED[1] if any(k in self.known for k in clash) else ADVISED[0]):
                 self.due.append((at.date() + timedelta(days=rng.choice((0, 0, 0, 4, 12))), i, size, 0.0, "asked"))
 
+    def _on_their_mind(self, rng: Random, day: date) -> tuple[str, str] | None:
+        """One circumstance of their own that may be why they ask, and whether they say so: (kind, "now" or "ended")."""
+        open_ = [c for c in self.p.circumstances if self._knows(c, day) or self._outlived(c, day)]
+        if not open_:
+            return None
+        c, told = rng.choice(open_), {x.kind for x in self.h.told if x.how != "ended"}
+        how = "now" if self._knows(c, day) else "ended"
+        chance = lambda what: TELL[what][0] + TELL[what][1] * self.t["openness"]
+        p = chance("asked") * (AGAIN if c.kind in told else 1) if how == "now" else chance("ended") + TELL["ended_told"] * (c.kind in told)
+        return (c.kind, how) if rng.random() < p else None
+
     # --- talking to the shop ---
+
+    def _outlived(self, c: Circumstance, day: date) -> bool:
+        """Over by now, they knew of it, there are words for it, and they have not said so yet."""
+        return bool(c.until and c.until <= day and c.kind in self.world.can_end and c.kind in self.known) and not any(
+            x.kind == c.kind and x.how == "ended" for x in self.h.told)  # fmt: skip
 
     def _knows(self, c: Circumstance, day: date) -> bool:
         return active(c, day) and c.kind in self.known and self.known[c.kind] <= day
 
-    def _talk(self, at: datetime, topic: str, order: Order | None, line: Any, denial: str | None = None) -> tuple[Talk, dict[str, Any]]:
+    def _talk(self, at: datetime, topic: str, order: Order | None, line: Any, denial: str | None = None,
+              mention: tuple[str, str] | None = None, remark: str | None = None) -> tuple[Talk, dict[str, Any]]:
         rng = self.rng
         i, size = line if order is None else (line.i, line.size)
         cause = topic if order is None or topic in ("delivery", "refund_dispute") else line.cause
@@ -1019,10 +1048,11 @@ class Shopper:
         clash = () if order is None else line.clash
         paid = product.price if order is None else line.price
         photo, role = self._photo(rng, number, at.date(), channel, order, cause, i, size, paid, clash)
-        tells = self._tells(stream(number, "tells"), at.date(), topic, cause, i, size, clash, photo, role)
+        tells = self._tells(stream(number, "tells"), at.date(), topic, cause, i, size, clash, photo, role, mention)
         facts = {"order_id": None, "line_id": None, "ordered_at": None, "size": size, "qty": 1, "unit_price": product.price}
         about: dict[str, Any] = {"before": self._before()}
         if topic == "advice":
+            about["remark"] = remark
             about["compares"] = self._torn(stream(number, "torn"), i, at.date())
         if order is not None:
             facts = {"order_id": order.order_id, "line_id": line.line_id, "ordered_at": order.at.isoformat(timespec="seconds"), "size": size,
@@ -1122,13 +1152,15 @@ class Shopper:
         return self.world.photograph(stream(number, "photo"), opaque("P", number), i, size, price, shows, subject, self.p), role
 
     def _tells(self, rng: Random, day: date, topic: str, cause: str, i: int, size: str | None, clash: tuple[str, ...], photo: Scene | None,
-               role: str) -> list[tuple[str, str]]:  # fmt: skip
+               role: str, mention: tuple[str, str] | None = None) -> list[tuple[str, str]]:  # fmt: skip
         """Which circumstances come up. It depends on what the talk is about and how open the person is, never on what they will order."""
         openness, tells = self.t["openness"], []
         chance_of = lambda what: TELL[what][0] + TELL[what][1] * openness
         shown = next((c.kind for c in self.p.circumstances if photo and photo.shows == "circumstance" and self.shelf.kinds[c.kind].photo == photo.subject), None)
         if shown:
             tells.append((shown, "photo" if role == "only" else "now"))
+        if mention and mention[0] != shown:
+            tells.append(mention)
         if cause == "clash":
             for n, k in enumerate(clash):
                 if not shown and rng.random() < chance_of("cause") * (0.3 if n else 1):
@@ -1144,7 +1176,7 @@ class Shopper:
                 bears = c.kind in near or (topic == "delivery" and self.shelf.kinds[c.kind].group in AT_THE_DOOR)
                 p = chance_of("passing" if not bears else "asked" if topic == "advice" else "near")
                 how, p = "now", p * (AGAIN if c.kind in told else 1)
-            elif c.until and c.until <= day and c.kind in self.world.can_end and c.kind in self.known and any(x.kind == c.kind and x.how == "ended" for x in self.h.told) is False:
+            elif self._outlived(c, day):
                 how, p = "ended", (chance_of("ended") if c.kind in near else 0.02) + TELL["ended_told"] * (c.kind in told)
             else:
                 continue

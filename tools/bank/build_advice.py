@@ -86,6 +86,16 @@ def code(s):
     s=s.strip();m=re.match(r"(post|[a-z])\|",s)
     return (m[1],s[m.end():].strip()) if m else ('',s)
 NOTFIT=notfit()
+RARE=re.compile('|'.join(f'(?:{l.strip()})' for l in open(HERE/'rare.txt',encoding='utf-8') if l.strip() and l[0]!='#'),re.I)
+def rares(lines,group,also=lambda d:False):
+    """Marks the striking lines and sees to it that enough plain ones remain."""
+    plain=collections.Counter();have=collections.Counter()
+    for d in lines:
+        g=group(d);have[g]+=1
+        if RARE.search(d['text']) or also(d): d['rare']=True
+        else: plain[g]+=1
+    short=[(g,plain[g],n) for g,n in have.items() if plain[g]<min(2,n)]
+    if short: raise SystemExit('too few plain lines: '+'; '.join(map(str,short)))
 WHOLE=re.compile(r"^\^?(\(\?![^P]*?\))?\(\?P<x>\.\*")
 def emit(pairs,cat):
     out=[]
@@ -307,6 +317,9 @@ if __name__=='__main__':
     for d in res:
         for key in('listing','unless'):
             if key in d: re.compile(d[key],re.I)
+    # a story told about half the clothes in the shop is soon told twice
+    wide={p['id'] for p in allp if sum(s['subcategory'] in p['subs'] and (not p['fit'] or any(x in s['title'].lower() for x in p['fit'])) for s in CAT)>=40}
+    rares(res,lambda d:(d['pair'],d['act']),lambda d:d['act']=='ask' and d['pair'] in wide and d.get('voices')==CV['c'])
     dest=sys.argv[1]
     open(dest,'w',encoding='utf-8').write(''.join(json.dumps(d,ensure_ascii=False)+'\n' for d in res))
     print(len(allp),'pairs',len(res),'lines',collections.Counter(d['act'] for d in res))

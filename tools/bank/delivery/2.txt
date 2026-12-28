@@ -616,6 +616,8 @@ D.f@return | The period runs separately for each item, from its arrival.
 K | Okay. I'll wait and see, then.
 K | Alright. I'll write again if it's not here.
 K | Okay, that's something at least.
+K | Okay, thanks.
+K | Alright, I'll wait.
 K | Fine, let's see.
 K | Okay. At least now I know what's going on.
 K | Good to know somebody's on it.
@@ -644,6 +646,7 @@ K.f!up | I shall hold you to that.
 
 @ damaged_box address_before signature split
 K | Okay, good.
+K | Okay, thanks.
 K | Oh, good. That was easy.
 K | Great, that's all I needed.
 K | Alright, sounds good.

@@ -1,0 +1,38 @@
+# Striking sentences, one pattern per line (delivery and advice). A line that contains one gets "rare": true and is drawn seldom, so that
+# nobody reads it twice in an evening. Both builders stop if a pair or path is left with fewer than two plain lines per act.
+# delivery, customer
+write again if it's not here
+A recording told me|very nice robot|pizza place|is a menu for the place
+At least now I know|fingers crossed|keep an eye on the door|believe it when it's in my hands|hold you to that|porch light|stop asking me every hour
+one less thing to think about|off the phone\.|whole speech ready|have come to this
+coffee on the porch|every time a truck comes down|look like I made it up|little truck is nowhere|moved my whole|cleared a spot|not jealous|says "soon"
+in my socks|with a sandwich|in the recycling|the porch says no|never even slowed down|two days, just to be fair|making it up
+like a crazy person|perfectly good photo|doesn't know that door|had a long day|How hard is it to read a number
+stood on it|like a taco|kicked here all the way|knew it as soon as I picked|flat as a pancake|run over\. Does|pure luck|dropped it and ran|didn't survive it
+browser filled in|half my mail still|old kitchen|said "yes, yes"
+for ten minutes, for milk|never going to meet|like a birthday|shook the box
+like a parade|order in October|eating my words|mail carrier waves|lost in the pile|same time every year|"Holiday volume"|hands full
+in the grill|knows everything that happens|behind the trash cans|like a post office|loud dog|between them they know every door|seen that door in my life
+Hold on, scissors|mile of paper|not supposed to look like that|read it twice|off the steps|gave me back my mail|broken bell|four of those pickup places
+a day, not a story|two of those days that turn into|Simple\.$|can't sit here all day
+# delivery, agent
+missed a truck|wrong hub|in their hands today|poor thing|puts it back in the line
+come right back to me|gave you a date and missed|paid for express|Express fee|express shipping comes off|watching a tracking page|make the truck go faster|give you an hour
+promise you a date|snowed in|with everybody else's|along with everybody|zoo out there|trucks are stuffed|know when the holidays are|been a long week
+up the wall|never says what you want|somebody would've noticed|never loaded|on a cart|it never does|name on this one|dig it out|actually has to look|shakes it loose
+Or not find|play detective|not much use without the box|maddening|make their numbers|fight it out|and then some|"ring the bell"|makes it stranger|don't always\.$
+picture of his mistake|one way to deliver a box|knocking on (doors|strangers)|hunting for it|driver won't like it|ring anybody's bell|don't argue about it
+more than anybody admits|thing to find at the door|They never do|which figures|padding was good for|pretend it never happened|all the paperwork
+saved address is sneaky|hang around forever|done that too|end up with strangers|You're in luck
+talent for it|cards are the worst|could at least have rung
+very quiet email|say it louder|Two boxes was our idea|must've thought we forgot
+bet on|making it up if I named|Wouldn't that be something|evening on hold|sent things to the wrong place myself|its own way back|You paid for one, you get one|Not a cent
+# advice, customer
+half the page is cut off|last thing I need to know|rather ask now than send it back|just shrugged|and I had no idea
+sent back enough stuff|only got the one shot|nobody there could tell me|forgot my glasses|the one thing they left out|dumb question|promised myself
+scrolled right past|say three different things|save me a lot of thinking|as far as the checkout|got that wrong once|says I should ask first|should've written it down
+in line to ask that|don't trust the picture|Sounds small|settle it for me|Maybe I'm blind|open since breakfast|closed the page by accident|back and forth on this
+almost forgot .*came here for|just stood there|wrote down two questions|this close to ordering
+# advice, agent
+In the first month you don't even|either fits or it doesn't|Measure once at home|always looks different from the photo|Measure twice
+didn't miss much|had to scroll for it|I know where that is, one second|know you did|Fine for a few steps|Copying it over|Do the math
