@@ -95,11 +95,22 @@ def test_what_the_file_holds(shop, made, tmp_path):
         estimates.load(path, ROOT / "tests" / "fixtures" / "ministore")
 
 
-def test_models_rank_and_the_facts_help(shop, made):
-    full = models.add_facts(json.loads(json.dumps(made)), shop[1])
-    rank = {name: s["rank"] for name, s in models.evaluate(full, "past", shop[1]).items()}
+def test_models_rank(shop, made):
+    rank = {name: s["rank"] for name, s in models.evaluate(made, "past", shop[1]).items()}
     assert min(rank[m] for m in ("regression", "gbm", "gbm_tables")) > 0.3  # this shop is too small to say which of them is best
-    assert rank["gbm_facts"] > rank["gbm"]
+
+
+def test_the_facts_help_where_they_matter(tmp_path):
+    r, n = np.random.default_rng(4), 20_000
+    gbm, told, clash = r.normal(-2, 0.7, n), r.random(n) < 0.5, r.random(n) < 0.2
+    odds = models.sigmoid(gbm + 2.0 * (told & clash))
+    keys, hit = [f"o{i}/l1" for i in range(n)], r.random(n) < odds
+    truth = tmp_path / "truth.jsonl"
+    truth.write_text("".join(json.dumps({"id": k, "set": "past", "person_id": k, "p_return": float(o), "returned": bool(h), "clash": ["a"] * int(c), "told": ["a"] * int(t), "ended": [], "near_miss": []}) + "\n" for k, o, h, c, t in zip(keys, odds, hit, clash, told)))
+    p = dict(zip(keys, models.sigmoid(gbm).tolist()))
+    full = models.add_facts({"meta": {"settings": {}}, "past": {"gbm": p}, "test": {"gbm": {k: p[k] for k in keys[:500]}}, "past_returned": [k for k, h in zip(keys, hit) if h], "past_customer": {k: k for k in keys}}, truth)
+    rank = {name: s["rank"] for name, s in models.evaluate(full, "past", truth).items()}
+    assert rank["gbm_facts"] > rank["gbm"] + 0.02 and rank["gbm_facts"] > 0.98
 
 
 def test_what_columns_add_is_judged_on_the_past(shop):
@@ -120,7 +131,7 @@ def test_words_find_the_term_that_goes_with_a_kind_of_product(shop):
     assert "induction" in " ".join(w.terms(rows, back, cookware, 25))
     columns = w.columns(rows, back, t.test)
     assert len(columns) == len(rows) + len(t.test)
-    fact = columns["text_telling_facts"].to_numpy()[: len(rows)]
+    fact = columns["text_telling_listing"].to_numpy()[: len(rows)]
     assert fact[back].mean() > fact[~back].mean()  # on rows judged by a copy that did not see the customer
 
 

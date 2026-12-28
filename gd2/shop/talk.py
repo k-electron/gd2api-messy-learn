@@ -1163,7 +1163,7 @@ class _Conversation:
             deadline = self.form and not self.bulky and "send_by" not in self.asked and rng.random() < .3
             line = self._pick(act, ["denied"] if self.denial and said_no and rng.random() < .85 else ["approved"] if deadline else [topic, "any"], where=lambda l: l.asks and not set(l.asks) & self.asked and (self.ask_order or "gift_number" not in l.asks) and not (self.outcome and set(l.asks) & {"window", "try", "opened", "how"})
                               and not (self.denial and (set(l.asks) & MISLEADING or "window" in l.asks and self.denial != "window"))
-                              and (self.outcome in ("", "refunded") or self.form == "refunded" or "refund_time" not in l.asks) and (said_no and set(l.asks) <= {"fine_print", "warranty", "appeal"} or not said_no and "fine_print" not in l.asks) and (topic in RETURNS or l.topic == topic))
+                              and ("refund_time" not in l.asks or self.offer != "offer_exchange" and (self.outcome in ("", "refunded") or self.form == "refunded")) and (said_no and set(l.asks) <= {"fine_print", "warranty", "appeal"} or not said_no and "fine_print" not in l.asks) and (topic in RETURNS or l.topic == topic))
             if line:
                 self.policy = line.asks
                 self.asked |= set(line.asks)

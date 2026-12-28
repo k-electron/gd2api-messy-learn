@@ -2,7 +2,7 @@
 
 Customers are split at random first, so that no set takes what another one needs: past customers are never test customers, and the everyday
 draw does not miss those whom the twins would have used up. Every pool is in a fixed random order, kept in hidden/draw.json: the first N of
-it are a random draw of size N.
+it are a random draw of size N, except that twins told by photo alone or in a denied return come early (`EARLY`), so that a run has enough of them.
 """
 
 from __future__ import annotations
@@ -39,7 +39,7 @@ SHARES = {"past": 0.36, "twin": 0.15}  # of customers, at random; the rest are f
 SHOWN = {"past": 0.0, "twin": 0.85}  # the same for the few who showed something in a photo and never said it: twins are a designed set, and a third of
 # them are to be told by photo only. Everyday rows of such customers weigh more in return (`weight`)
 SAME_PRODUCT = 8  # pairs about one product
-PHOTO_ONLY = 1 / 3
+EARLY = {"photo": 1 / 3, "denied": 0.18}  # told by a photo alone; told while a return was turned down
 SAME_SUBJECT = 0.62  # how often the other twin is first sought among those who told something on the same subject; about half are found there
 SIMILAR = 2.0  # twins have orders and conversations within this factor of each other
 TWIN_DAYS = (date(2026, 9, 5), date(2026, 12, 20))
@@ -173,12 +173,17 @@ def twins(histories: Iterable[History], world: World, most: int) -> list[tuple[P
 
 
 def _mixed(rng: Random, pairs: list[tuple[Pick, Pick]]) -> list[tuple[Pick, Pick]]:
-    """The first N pairs are what a run asks about. One in three of them was told by photo only, for as long as there are any."""
+    """The first N pairs are what a run asks about, so the two rarer ways to have told it come early, in the shares of `EARLY`, while there are any."""
     rng.shuffle(pairs)
-    shown = [p for p in pairs if (told := told_by(p[0].history, p[0].as_of)) and all(told[k] == {"photo"} for k in p[0].line.clash if k in told)]
-    rest, out = [p for p in pairs if p not in shown], []
-    while rest or shown:
-        out.append(shown.pop() if shown and (not rest or rng.random() < PHOTO_ONLY) else rest.pop())
+    groups: dict[str, list[tuple[Pick, Pick]]] = {k: [] for k in (*EARLY, "")}
+    for pair in pairs:
+        a = pair[0]
+        told = told_by(a.history, a.as_of)
+        only = all(told[k] == {"photo"} for k in a.line.clash if k in told)
+        groups["photo" if only else "denied" if in_denied(a.history, a.line.clash, a.as_of) else ""].append(pair)
+    out = []
+    while left := {k: EARLY.get(k, 1 - sum(EARLY.values())) for k, those in groups.items() if those}:
+        out.append(groups[rng.choices(list(left), list(left.values()))[0]].pop())
     return out
 
 

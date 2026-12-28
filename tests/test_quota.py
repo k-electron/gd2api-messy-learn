@@ -258,6 +258,7 @@ def test_a_big_request_is_not_overtaken_for_ever(tmp_path):
 
 def test_after_a_429_one_at_a_time_until_an_answer(quota, clock):
     quota.settle(quota.reserve(10), 10)
+    clock.now += 1
     assert quota.refused() == 1
     quota.reserve(10)
     before = clock.slept

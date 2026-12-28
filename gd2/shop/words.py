@@ -5,12 +5,12 @@ For an order, the text is everything that was said in the customer's conversatio
 - the usual summary: TF-IDF of single words and pairs, reduced by SVD;
 - how well it matches the listing of the new order, as a whole and for the best matching conversation;
 - telling terms: words that went with more (or fewer) returns than the tables explain, separately for each subcategory, category and
-  listing fact, so that a word can count against one kind of product and nowhere else;
+  common word of the listings, so that a word can count against one kind of product and nowhere else;
 - a pairing of text and listing: a penalised logistic regression on all products of the two reduced forms.
 
 The last two learn from outcomes. A row that is learned from gets its value from a copy that did not see that customer. No word or topic is
-named in this file. But its author knew the hidden list of circumstances when choosing these parts, and also wrote the patterns in listing.py behind the
-"listing facts". docs/models.md says so too.
+named here, and the words of the listings are chosen by frequency, not with the patterns of listing.py, whose author had seen the hidden list of
+circumstances. The author of this file had, too, when choosing its parts (docs/models.md).
 
 The facts that said.py finds by rule are added as they are.
 """
@@ -58,7 +58,7 @@ class Words:
         self.products = [store.products[s] for s in store.products]
         place = {s: i for i, s in enumerate(store.products)}
         self.product = np.array([place[s] for s in table.skus])
-        self.flags = listing.facts(self.products)[1]
+        self.listed = listing.terms(self.products)
 
         # Terms are chosen from what was said before the first test order.
         by_talk = pd.Series([m[3] for m in said])[at < table.cutoff].groupby(talk[at < table.cutoff]).agg(" ".join)
@@ -129,10 +129,10 @@ class Words:
         return pd.concat([words, said], axis=1) if "said" in parts else words
 
     def _groups(self, rows: Array) -> tuple[Array, list[slice]]:
-        """For each row a 1 for its subcategory, its category and every fact in its listing."""
+        """For each row a 1 for its subcategory, its category and every common word in its listing."""
         category = codes([p["category"] for p in self.products])
         subcategory = codes(category, [p["subcategory"] for p in self.products])
-        parts = [np.eye(subcategory.max() + 1)[subcategory], np.eye(category.max() + 1)[category], self.flags]
+        parts = [np.eye(subcategory.max() + 1)[subcategory], np.eye(category.max() + 1)[category], self.listed]
         ends = np.cumsum([0, *(p.shape[1] for p in parts)])
         return np.concatenate(parts, axis=1)[self.product[rows]].astype(np.float32), [slice(a, b) for a, b in zip(ends, ends[1:])]
 
@@ -157,8 +157,8 @@ class Words:
             points = by_document[documents[here]] * groups[here]
             for i, part in enumerate(parts):
                 scores[here, i] = np.c_[points[:, part].sum(axis=1), points[:, part].max(axis=1), points[:, part].min(axis=1)]
-        out = {f"text_telling_{name}": scores[:, i, 0] for i, name in enumerate(("subcategory", "category", "facts"))}
-        return out | {"text_telling_facts_max": scores[:, 2, 1], "text_telling_facts_min": scores[:, 2, 2]}
+        out = {f"text_telling_{name}": scores[:, i, 0] for i, name in enumerate(("subcategory", "category", "listing"))}
+        return out | {"text_telling_listing_max": scores[:, 2, 1], "text_telling_listing_min": scores[:, 2, 2]}
 
     def _pairing(self, rows: Array, returned: Array, chance: Array, fold: Array, both: Array) -> Array:
         """One Newton step from the first guess, with the penalty that does best on customers left out."""

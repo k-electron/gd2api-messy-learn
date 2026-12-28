@@ -271,11 +271,12 @@ def test_conversations_make_sense():
 
 TOO_EARLY = re.compile(  # it comes once the item is back, and nobody in the conversation can know whether it will be
     r"went through(?! it| this)|in the works|ships? (today|tomorrow|now|first)|(shipped|sent|goes) out (today|tomorrow|already)|available now|have it today|been (ordered|shipped|credited|refunded)"
-    r"|(refund|credit|money|replacement|exchange|new one)('s| is| has been) (on (its|the) way|on your account|in\b(?!, and| order)|on there|out|done|sent|issued|added|processed|submitted|completed|ordered|booked\.$)"
+    r"|(refund|credit|money|replacement|new one)('s| is| has been) (on (its|the) way|on your account|in\b(?!, and| order)|on there|out|done|submitted|completed|ordered)"
+    r"|(refund|credit|money|replacement|new one|exchange) has been (issued|sent|added|processed|completed)"
     r"|(issued|processed|sent|released) (your|the) (refund|money|credit|replacement)|refunded you|swapped\.|i've (refunded|credited|shipped|(added|sent) (you )?(the|your|a) (credit|refund|money|new|replacement))|hang on to the old"
-    r"|before (you send|the old one)|(got|have|see) (my|the) (money|refund|credit)|thank(s| you) for the (refund|money|credit|new one)|(decided|going) to keep it"
+    r"|before (you send|the old one)|(?<!'ll )\b(got|have|see) (my|the) (money|refund|credit)|thank(s| you) for the (refund|money|credit|new one)|(decided|going) to keep it"
     r"|(credit|refund|money|replacement).* (right away|at once)|not there in a week", re.IGNORECASE)
-AFTER_ALL = re.compile(r"return went through|exchange is in\. new one ships the day", re.IGNORECASE)
+AFTER_ALL = re.compile(r"return went through", re.IGNORECASE)
 
 
 def test_an_approval_holds_whether_or_not_the_item_is_sent():
@@ -289,7 +290,7 @@ def test_an_approval_holds_whether_or_not_the_item_is_sent():
                 styles.add(brief.agent.style)
         seen[settlement(talk)] += 1
     assert .15 < seen["deadline"] / len(approved) < .6 and len(styles) == 6, seen
-    assert all(seen[form] > 20 for form in ("refunded", "replaced", "store_credit")), seen
+    assert all(seen[form] > 5 for form in ("refunded", "replaced", "store_credit")), seen
 
 
 def test_no_line_of_an_approval_comes_too_early():

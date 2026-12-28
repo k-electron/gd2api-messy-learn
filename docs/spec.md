@@ -250,7 +250,7 @@ Topics. The engine goes from the specific to the general, and an act without any
 - `to/<act>` and `to/ask_detail/<question>`: the customer's reply; `to/ask_policy/<question>`: the agent's answer;
 - `policy/<rule>`: naming or applying one rule. `denied/...`: denied returns, with `denied/<reason>` for the question about the deciding fact,
   its answers and the objections, and `again plead manager repeat credit above_credit advice` for what follows the no;
-- `case/<topic>`, `outcome/<result>`, `subject/<topic>` (email subjects), and small moments such as `found back reply above again else`.
+- `case/<topic>`, `outcome/<result>` (with `send_by` and `send_by_bulky` for the 30 days to send it), `approved`, `subject/<topic>` (email subjects), and small moments such as `found back reply above again else`.
 
 Keys that only some lines have:
 

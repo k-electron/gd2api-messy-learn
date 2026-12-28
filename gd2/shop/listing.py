@@ -1,7 +1,8 @@
 """Facts that a shop holds about its listings: numbers and yes/no facts read out of title, attributes and `details`, and how
 alike two listings are. One row per product, from `store/products` only. Used by table.py.
 
-The patterns were written from the words that listings use most, before any model was trained. docs/models.md says what else their author knew.
+The yes/no patterns (FLAGS) are not independent of the hidden side: their author had seen the list of circumstances, and several of them mark nearly the same
+products as its rules do (docs/models.md). They describe listings, never what a customer said. `terms` is made without anybody's choice of words.
 """
 
 from __future__ import annotations
@@ -102,6 +103,17 @@ def facts(products: list[Mapping[str, Any]]) -> tuple[dict[str, np.ndarray], np.
     texts = [words(p) for p in products]
     numbers = {name: np.array([number(t, name) for t in texts]) for name in NUMBERS}
     return numbers, np.array([[bool(p.search(t)) for p in _FLAGS.values()] for t in texts], dtype=float)
+
+
+def terms(products: list[Mapping[str, Any]], most: int = 200) -> np.ndarray:
+    """A yes/no matrix: the words and pairs that most listings share, short of half of them. Chosen by frequency alone."""
+    from sklearn.feature_extraction.text import CountVectorizer
+
+    counter = CountVectorizer(ngram_range=(1, 2), min_df=min(8, 1 + len(products) // 50), max_df=0.5, stop_words="english", token_pattern=r"(?u)\b[a-zA-Z][\w-]+\b", binary=True)
+    found = counter.fit_transform(map(words, products)).toarray().astype(float)
+    found = found[:, np.argsort(-found.sum(axis=0), kind="stable")]
+    different = np.sort(np.unique(found, axis=1, return_index=True)[1])  # a pair often marks the same listings as one of its words
+    return found[:, different[:most]]
 
 
 def places(products: list[Mapping[str, Any]]) -> np.ndarray:

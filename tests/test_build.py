@@ -61,3 +61,23 @@ def test_nothing_hidden_in_the_store(built):
     assert not any(f'"{p}"' in text for p in people)
     for word in ("p_return", "twin", "everyday", "satisfaction", "defect_rate"):
         assert f'"{word}"' not in text
+
+
+def test_a_parcel_that_never_comes_looks_like_any_other_until_the_request_lapses(built):
+    """Give each such case the ending that others have: at no moment before that does the store show a difference."""
+    _, result = built
+    tables = result["tables"]
+    never = [r for r in tables["returns"] if r["outcome"] == "not_sent"]
+    assert len(never) >= 5
+    arrives = [r if r["outcome"] != "not_sent" else r | {"returned_at": r["closed_at"], "closed_at": None, "outcome": "refunded"} for r in tables["returns"]]
+    photos = {f"{p}.jpg" for c in tables["conversations"] for m in c["messages"] for p in m["photos"]}
+    here, there = make_store(tables, photos), make_store(tables | {"returns": arrives}, photos)
+    buyer = {o["order_id"]: o["customer_id"] for o in tables["orders"]}
+    this = lambda store, r, as_of: [s.case for s in known_sales(store, buyer[r["order_id"]], as_of) if (s.order["order_id"], s.line["line_id"]) == (r["order_id"], r["line_id"])]
+    for r in never:
+        who, days = buyer[r["order_id"]], (r["opened_at"], r["closed_at"][:10] + "T00:00:00", r["closed_at"])
+        for as_of in days:
+            assert this(here, r, as_of) == this(there, r, as_of) and known_talks(here, who, as_of) == known_talks(there, who, as_of)
+        late = f"{int(r['closed_at'][:4]) + 1}{r['closed_at'][4:].replace('-02-29', '-02-28')}"
+        assert this(here, r, late) != this(there, r, late)
+    assert {t["outcome"] for t in tables["conversations"]} <= {"approved", "refused", "closed"}  # nobody is told of money before it moves

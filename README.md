@@ -70,6 +70,8 @@ and a stopped run continues without asking again for what it has.
 
 Every attempt counts, including failures and retries, in a ledger shared by all processes on this machine (`.gd2/`). Google counts per project, so usage from another
 machine, another app or a new cloud container doesn't show up in it. Without billing, going over should get you a 429 and no bill.
+After a 429 every process waits as long as Google says, then tries one request at a time until there is an answer. If it happens again within half an hour, the
+pace drops by a tenth each time, down to half. After five in a row the run stops, or with `--wait` tries once an hour. No answer is lost.
 
 ## Where things are
 

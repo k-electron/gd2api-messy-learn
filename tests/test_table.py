@@ -135,6 +135,17 @@ def test_approved_and_never_sent(tables):
     assert not back[list(rows).index(line)]
 
 
+def test_refused_requests_count_but_not_as_returns(tables):
+    waiting, row, _ = lines_with(tables, returned_at="2026-10-15T09:00:00", outcome="refunded")
+    refused, _, line = lines_with(tables, returned_at=None, outcome="refused")
+    before, after = waiting.frame.iloc[row], refused.frame.iloc[row]
+    assert [after[c] - before[c] for c in ("refused", "refused_reason_changed_mind", "unhappy", "cases_open", "returns", "not_sent")] == [1, 1, 1, -1, 0, 0]
+    assert after["unhappy_rate"] > before["unhappy_rate"] and after["refused_share"] == after["refused"] / after["cases"]
+    assert after["days_since_refused"] == pytest.approx(41.08, abs=0.01)
+    rows, back = refused.settled()
+    assert not back[list(rows).index(line)]
+
+
 def test_settled_lines_are_known_and_before_the_test_period(world):
     _, t = world
     rows, back = t.settled()
