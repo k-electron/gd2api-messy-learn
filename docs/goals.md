@@ -165,3 +165,15 @@ The power analysis was corrected at the same time: it had assumed one everyday o
   a talk about itself, and the past line `OD8ZVJFGA95/L1`. Both are neither sent nor scored, so 15,696 everyday lines and 9,410 past lines remain. The talks say nothing about a return. The store stays as it is.
 - **Question 6, when it falls short** (added the same day, still before any request): with photos Google is at or below 50% on these pairs, or the gain from photos is surely under 5 points. Anything between is undecided. These are the older rules, now
   applied to the 179 pairs.
+
+**2026-12-28, what the final shop can show** (`data/models/power.json`, [docs/models.md](models.md)), before any request was sent to Google. Measured on past orders only; no trained model has been compared with the truth on everyday or
+twin orders. No mark changes.
+
+- **The planned 0.01 is missed.** With 15,697 everyday lines, a true difference of **0.012** in ranking score is found 4 times in 5 if Google and the GBM agree at 0.80, 0.009 at 0.90 and 0.006 at 0.95. Finding 0.01 at 0.80 would take about
+  22,000 lines, because some customers have up to 41. The shop stays as it is: it has passed its checks, and a larger one would have to pass them all again. If M1 ends undecided, the smallest difference that could have been found is stated
+  with it. We will not add orders after seeing results.
+- **M1 leaves little room for reading.** Knowing every told clash perfectly puts a contestant about 0.0086 [0.0064, 0.0110] above `gbm`. This replaces the 0.004 and 0.007 from the first dataset. That much is found only if the two agree at
+  about 0.9 or more. Whether Google can read is still decided by question 4, on the hard pairs.
+- **The conversation columns don't clearly help the GBM on this shop.** On past orders `gbm` is 0.0025 [0.0010, 0.0041] *below* `gbm_tables` in ranking score, and not clearly different in log loss or AUROC. `gbm` stays the contestant,
+  because that was fixed before. **M1 will therefore be shown against `gbm_tables` too, right next to it,** and a Google lead over `gbm` that isn't also a lead over `gbm_tables` will be described as such.
+- **Pairs:** the 1,081 hard pairs show a lead of 4.3 points over 50% and of 6.0 over another contestant; the 195 photo-only pairs show 10.0 and 14.2.

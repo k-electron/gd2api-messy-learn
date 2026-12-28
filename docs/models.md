@@ -60,6 +60,29 @@ rank as well as the GBM ranks past orders take their place.
 - **What has been scored on test orders so far:** the first shop's everyday orders, for the line above. That shop is thrown away. On the final shop no trained model has been compared with the truth on
   everyday or twin orders. The same question is measured there on past orders (`tools/ceiling.py`), weighted to the everyday share of told clashes.
 
+## The final shop (v3), past orders only
+
+Measured on 2026-12-28, before any test order was sent to Google. 95% intervals, customers redrawn.
+
+| 9,411 past orders, each judged by a copy that never saw the customer | Log loss | AUROC | Ranking score |
+|---|---|---|---|
+| `regression` | 0.3570 | 0.7314 | 0.808 |
+| `gbm_tables` | 0.3556 | 0.7349 | 0.819 |
+| `gbm` | 0.3550 | 0.7364 | 0.816 |
+| `gbm_facts` | 0.3551 | 0.7365 | 0.816 |
+| `product_rate` | 0.3614 | 0.7183 | 0.779 |
+
+- **The conversation columns don't clearly help here.** Against `gbm_tables`, `gbm` changes log loss by -0.0006 [-0.0014, +0.0002], AUROC by +0.0016 [-0.0005, +0.0035] and ranking score by -0.0025
+  [-0.0041, -0.0010]: clearly worse in the measure that decides M1. `gbm` stays the contestant, because that was fixed before.
+- By part, on 19,462 orders of the last year before the test (log loss against the tables, two fixed settings): `said.py` -0.0005 [-0.0011, +0.0001], `words.py` +0.0002 [-0.0002, +0.0007], both
+  -0.0002 [-0.0008, +0.0004].
+- **What a perfect reader could gain** (`tools/ceiling.py`), with past orders weighted to the everyday share of told clashes (2.0% instead of 1.0%): `gbm_tables` with the true effect of every told clash ranks
+  0.0086 [0.0064, 0.0110] above `gbm`. Added to `gbm` itself it gives 0.0037 [0.0019, 0.0057], which is too low, because `gbm` has raised many of these orders already.
+- **What the test can show**, with 15,697 everyday lines of 4,507 customers: a true difference of 0.012 in ranking score is found 4 times in 5 if two contestants agree at 0.80, 0.009 at 0.90 and 0.006 at 0.95.
+  To find 0.01 at 0.80 would take 22,000 lines, more than the 16,000 planned, because some customers have up to 41 lines.
+- **Pairs:** on the 1,081 hard pairs, a lead of 4.3 points over 50% and of 6.0 points over another contestant. On the 195 of them told by photo only, 10.0 and 14.2 points.
+- **Past orders:** 9,411 are enough. With 8,000, imperfect weights cost 0.0015 in ranking score on average.
+
 ## Limits
 
 - **The author of `table.py`, `listing.py` and `words.py` had seen the hidden list of circumstances.** Until 2026-12-28 `listing.py` held 104 yes/no patterns and 28 number patterns written by

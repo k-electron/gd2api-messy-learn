@@ -1,0 +1,245 @@
+{
+ "effect": 0.01,
+ "power": 0.8,
+ "drawn_from": "everyday",
+ "past_orders": 9411,
+ "pairs": [
+  {
+   "pair": "gbm - gbm_facts",
+   "agreement": 0.997,
+   "standard_error": 0.00058,
+   "found": 0.0016,
+   "orders_needed": 251
+  },
+  {
+   "pair": "gbm - gbm_tables",
+   "agreement": 0.994,
+   "standard_error": 0.0008,
+   "found": 0.0022,
+   "orders_needed": 475
+  },
+  {
+   "pair": "gbm - regression",
+   "agreement": 0.985,
+   "standard_error": 0.00131,
+   "found": 0.0037,
+   "orders_needed": 1259
+  },
+  {
+   "pair": "gbm - product_rate",
+   "agreement": 0.945,
+   "standard_error": 0.003,
+   "found": 0.0084,
+   "orders_needed": 6656
+  }
+ ],
+ "everyday": {
+  "orders": 15697,
+  "customers": 4507,
+  "rivals": [
+   {
+    "agreement": 0.5,
+    "standard_error": 0.00509,
+    "found": 0.0143,
+    "orders_needed": 31879,
+    "needed_one_each": 16063
+   },
+   {
+    "agreement": 0.6,
+    "standard_error": 0.00517,
+    "found": 0.0145,
+    "orders_needed": 32967,
+    "needed_one_each": 15907
+   },
+   {
+    "agreement": 0.7,
+    "standard_error": 0.00488,
+    "found": 0.0137,
+    "orders_needed": 29375,
+    "needed_one_each": 14182
+   },
+   {
+    "agreement": 0.8,
+    "standard_error": 0.00423,
+    "found": 0.0119,
+    "orders_needed": 22084,
+    "needed_one_each": 10895
+   },
+   {
+    "agreement": 0.85,
+    "standard_error": 0.00376,
+    "found": 0.0105,
+    "orders_needed": 17387,
+    "needed_one_each": 8700
+   },
+   {
+    "agreement": 0.9,
+    "standard_error": 0.00314,
+    "found": 0.0088,
+    "orders_needed": 12116,
+    "needed_one_each": 6144
+   },
+   {
+    "agreement": 0.95,
+    "standard_error": 0.00227,
+    "found": 0.0064,
+    "orders_needed": 6336,
+    "needed_one_each": 3256
+   },
+   {
+    "agreement": 0.98,
+    "standard_error": 0.00146,
+    "found": 0.0041,
+    "orders_needed": 2623,
+    "needed_one_each": 1361
+   },
+   {
+    "agreement": 0.99,
+    "standard_error": 0.00104,
+    "found": 0.0029,
+    "orders_needed": 1340,
+    "needed_one_each": 699
+   }
+  ]
+ },
+ "expected_agreement": {
+  "M1": 0.8,
+  "M2": 0.95
+ },
+ "needed_by_question": {
+  "M1": 22084,
+  "M2": 6336
+ },
+ "found_when_played_out": {
+  "orders": 22500,
+  "agreement": 0.8,
+  "share": 0.845
+ },
+ "smallest_difference_found": {
+  "1000": 0.047,
+  "2000": 0.0332,
+  "4000": 0.0235,
+  "8000": 0.0166,
+  "12000": 0.0136,
+  "15697": 0.0119,
+  "16000": 0.0117,
+  "22500": 0.0099
+ },
+ "by_customer": [
+  {
+   "agreement": 0.8,
+   "alike": 0.195,
+   "orders_needed": {
+    "1": 10895,
+    "2": 13018,
+    "3": 15141,
+    "4": 17263
+   }
+  },
+  {
+   "agreement": 0.9,
+   "alike": 0.208,
+   "orders_needed": {
+    "1": 6144,
+    "2": 7425,
+    "3": 8706,
+    "4": 9987
+   }
+  }
+ ],
+ "past": [
+  {
+   "past_orders": 500,
+   "lost_on_average": 0.01321,
+   "lost_19_of_20": 0.03535,
+   "estimates_move": 0.2851,
+   "worse_than_gbm_alone": 0.083
+  },
+  {
+   "past_orders": 1000,
+   "lost_on_average": 0.00665,
+   "lost_19_of_20": 0.02252,
+   "estimates_move": 0.195,
+   "worse_than_gbm_alone": 0.017
+  },
+  {
+   "past_orders": 2000,
+   "lost_on_average": 0.00477,
+   "lost_19_of_20": 0.01294,
+   "estimates_move": 0.1524,
+   "worse_than_gbm_alone": 0.0
+  },
+  {
+   "past_orders": 3000,
+   "lost_on_average": 0.00285,
+   "lost_19_of_20": 0.00998,
+   "estimates_move": 0.112,
+   "worse_than_gbm_alone": 0.0
+  },
+  {
+   "past_orders": 4000,
+   "lost_on_average": 0.00293,
+   "lost_19_of_20": 0.01064,
+   "estimates_move": 0.1181,
+   "worse_than_gbm_alone": 0.0
+  },
+  {
+   "past_orders": 6000,
+   "lost_on_average": 0.0013,
+   "lost_19_of_20": 0.0055,
+   "estimates_move": 0.0867,
+   "worse_than_gbm_alone": 0.0
+  },
+  {
+   "past_orders": 8000,
+   "lost_on_average": 0.00154,
+   "lost_19_of_20": 0.00531,
+   "estimates_move": 0.0777,
+   "worse_than_gbm_alone": 0.0
+  },
+  {
+   "past_orders": 12000,
+   "lost_on_average": 0.00098,
+   "lost_19_of_20": 0.00397,
+   "estimates_move": 0.0641,
+   "worse_than_gbm_alone": 0.0
+  },
+  {
+   "past_orders": 16000,
+   "lost_on_average": 0.00069,
+   "lost_19_of_20": 0.00314,
+   "estimates_move": 0.0622,
+   "worse_than_gbm_alone": 0.0
+  }
+ ],
+ "twins": [
+  {
+   "pairs": "all",
+   "number": 1351,
+   "over_guessing": 0.0381,
+   "over_another": 0.0539
+  },
+  {
+   "pairs": "hard",
+   "number": 1081,
+   "over_guessing": 0.0426,
+   "over_another": 0.0603
+  },
+  {
+   "pairs": "told by photo only",
+   "number": 266,
+   "over_guessing": 0.0859,
+   "over_another": 0.1215
+  },
+  {
+   "pairs": "hard, by photo only",
+   "number": 195,
+   "over_guessing": 0.1003,
+   "over_another": 0.1419
+  }
+ ],
+ "recommendation": {
+  "everyday": 22500,
+  "past": 6000
+ }
+}
