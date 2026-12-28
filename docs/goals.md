@@ -187,3 +187,7 @@ twin orders. No mark changes.
   touches the latest such photo of either customer, in 53 any of them ([list](reviews/mismatched-photos.json)). Google sees them all, so question 6 is also shown without the 53 pairs, on the 126 that remain. The verdict stays on all 179.
   The store stays as it is, because new wording would void every check made on it.
 - **What question 6 can't show:** the pictures are rendered scenes that follow few patterns. A good result means that Google recognises these scenes, not that it would do as well on real customers' photos.
+
+**2026-12-28, provisional figures during the run** (before any test order was sent). The first version of this file said that everything is scored once, at the end. The owner wants the results page to follow the run, so scores are made and
+published while it goes on, marked PROVISIONAL. What keeps this honest: the number of requests, their order, the marks, the training code and the settings are fixed before the start, and nothing about them changes because of a provisional figure.
+The run is neither stopped early nor extended. Verdicts count only from the complete run. Faults that show up on the way are fixed if they are faults for every contestant alike, and each fix is dated here.
