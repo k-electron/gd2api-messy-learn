@@ -554,6 +554,8 @@ class _Conversation:
         sku, size = b.product["sku"], b.order.get("size")
         self.domain = clashes(sku, size) | safe_for(sku, size) | unclear_for(sku, size) if sku in load_catalogue() else None  # the circumstances that this product has to do with
         self.by_photo = [k for k, how in b.tells if how == GONE]
+        self.pleads = set(now) & clashes(sku, size) - self.clashing if b.denial and self.domain is not None else set()  # it is not why they send it back, but against a no it counts
+        self.customer.holds |= {f"clash:{kind}" for kind in self.pleads}
         asides: list[dict[str, Any]] = []
         for kind, how in b.tells:
             if how != GONE:
@@ -727,8 +729,8 @@ class _Conversation:
             return None
         opening = not self.answered_once
         settled = self.stage in ("settled", "refused")
-        if self.stage == "refused":  # after a no, nobody goes on about something else; they may say their reason again
-            self.asides = [a for a in self.asides if a["main"] or a.get("again")]
+        if self.stage == "refused":  # after a no, nobody goes on about something else; but what speaks against keeping the item they may say now, or again
+            self.asides = [a for a in self.asides if a["main"] or a.get("again") or a["kind"] and a["route"] == "matter" and not self.closed]
         if self.stage == "settled" and self.topic in RETURNS:  # the item goes back, so what it would have been like at home no longer matters
             self.asides = [a for a in self.asides if a["main"] or a["route"] != "matter"]
         if self.email and self.closed:  # no new matters once the last letter is written
@@ -760,7 +762,7 @@ class _Conversation:
         s, topic = self.customer, "red_herring" if kind is None else kind + ("/ended" if how == "ended" else "")
         lines = self.bank.index.get(("customer", "give_detail" if kind is None else "give_circumstance", topic, "core"), []) \
             + self.bank.index.get(("customer", "give_detail" if kind is None else "give_circumstance", topic, "whole"), [])
-        matter = any(l.link in ("matter", None) and self._bears(l) and s.allows(l) for l in lines)
+        matter = any(l.link in ("matter", "reason", None) and self._bears(l) and s.allows(l) for l in lines)
         return {"matter": matter} | {link: any(l.link == link and s.allows(l) and (link == "note" or self._offers(l, kind if how != "ended" else None)) for l in lines) for link in ("side", "note")}
 
     def _offers(self, line: Line, kind: str | None) -> list[Offer]:
@@ -769,9 +771,11 @@ class _Conversation:
 
     def _bears(self, line: Line) -> bool:
         """Does it have to do with this product, and with what the talk is about? Short sleeves are no news in a complaint about a zipper."""
-        if not line.placed or self.topic not in MATTERS and line.on is None:
-            return False
         kind = line.near if line.topic == "red_herring" else line.topic.partition("/")[0]
+        if line.link == "reason":
+            return kind in self.pleads
+        if not line.placed or self.topic not in MATTERS and line.on is None and not (self.denial and kind in (self.domain or ())):
+            return False
         return kind is None or self.domain is None or kind in self.domain or self.topic == "delivery" and not (line.fits or line.subs or line.listing or line.needs)
 
     def _place(self, kind: str | None, how: str, taken: Collection[str] = ()) -> dict[str, Any]:
@@ -1885,10 +1889,10 @@ class _Conversation:
                     self.verdicts.append((line.near, "near_miss"))
         else:
             topic = kind + ("/ended" if how == "ended" else "")
-            links = (aside["place"],) if side or note else ("reason",) if aside["main"] else ("matter",)
+            links = (aside["place"],) if side or note else ("reason",) if aside["main"] else ("matter", "reason") if kind in self.pleads else ("matter",)
             told = topic in {k for x in b.before or () for k in x.get("told") or ()}
             fits = (lambda l: not l.counted and l.detail < 3) if aside.get("again") else (lambda l: True)
-            line = self._pick(act, [topic], ("core", "whole"), lambda l: l.link in links and fits(l) and (l.link != "matter" or self._bears(l)) and (not side or bool(self._offers(l, None if how == "ended" else kind))), 1)
+            line = self._pick(act, [topic], ("core", "whole"), lambda l: l.link in links and fits(l) and (l.link not in ("matter", "reason") or aside["main"] or self._bears(l)) and (not side or bool(self._offers(l, None if how == "ended" else kind))), 1)
             if line is None and aside["main"]:
                 line = self._pick(act, [topic], ("core", "whole"), lambda l: l.link not in (*ASKED, "aside") and (l.link != "matter" or self._bears(l)) and fits(l), 1)
                 if line is None:
@@ -1913,7 +1917,7 @@ class _Conversation:
                 self.agent.told.add(kind)
                 self.customer.told.add(kind)
             elif how != "ended" and not aside.get("again"):
-                self.news = None if self.topic == "advice" else (kind, not aside["main"])
+                self.news = None if self.topic == "advice" else (kind, not aside["main"] and kind not in self.pleads)
                 self.agent.told.add(kind)
                 self.customer.told.add(kind)
         if note:  # one answer is enough

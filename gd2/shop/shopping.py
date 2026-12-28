@@ -288,9 +288,10 @@ ASIDE = 0.35  # of those who ask and bring up nothing of their own, the ones who
 ADVISED = (0.55, 0.12)  # chance that they then buy what they asked about; the second where they know of a circumstance that it clashes with
 DISPUTE = 0.03  # chance per return by form that they have to ask where the money is
 EXCHANGE = 0.35  # of misfits in a conversation, those that want the other size
-TELL = {"cause": (0.60, 0.32), "asked": (0.55, 0.40), "near": (0.50, 0.45), "passing": (0.08, 0.28), "ended": (0.15, 0.40), "ended_told": 0.2}
+TELL = {"cause": (0.60, 0.32), "refused": (0.55, 0.40), "asked": (0.55, 0.40), "near": (0.50, 0.45), "passing": (0.08, 0.28), "ended": (0.15, 0.40), "ended_told": 0.2}
 # chance to bring a circumstance up: base, plus this times openness. "cause": it is why the thing goes back. "asked": advice on a product it
 # bears on. "near": the talk is about a product it bears on, or about a parcel and it is about the home. "passing": about anything else.
+# "refused": it bears on the product and the return is being turned down: people argue, and then the real reason comes out.
 # "ended_told": added if the shop had been told. Set so that about half of what people know about themselves comes up over the years
 AT_THE_DOOR = {"home", "family"}  # groups that bear on a delivery
 AGAIN = 0.35  # times this for what the shop was told before
@@ -1048,7 +1049,7 @@ class Shopper:
         clash = () if order is None else line.clash
         paid = product.price if order is None else line.price
         photo, role = self._photo(rng, number, at.date(), channel, order, cause, i, size, paid, clash)
-        tells = self._tells(stream(number, "tells"), at.date(), topic, cause, i, size, clash, photo, role, mention)
+        tells = self._tells(stream(number, "tells"), at.date(), topic, cause, i, size, clash, photo, role, mention, denial is not None)
         facts = {"order_id": None, "line_id": None, "ordered_at": None, "size": size, "qty": 1, "unit_price": product.price}
         about: dict[str, Any] = {"before": self._before()}
         if topic == "advice":
@@ -1152,7 +1153,7 @@ class Shopper:
         return self.world.photograph(stream(number, "photo"), opaque("P", number), i, size, price, shows, subject, self.p), role
 
     def _tells(self, rng: Random, day: date, topic: str, cause: str, i: int, size: str | None, clash: tuple[str, ...], photo: Scene | None,
-               role: str, mention: tuple[str, str] | None = None) -> list[tuple[str, str]]:  # fmt: skip
+               role: str, mention: tuple[str, str] | None = None, denied: bool = False) -> list[tuple[str, str]]:  # fmt: skip
         """Which circumstances come up. It depends on what the talk is about and how open the person is, never on what they will order."""
         openness, tells = self.t["openness"], []
         chance_of = lambda what: TELL[what][0] + TELL[what][1] * openness
@@ -1166,6 +1167,11 @@ class Shopper:
                 if not shown and rng.random() < chance_of("cause") * (0.3 if n else 1):
                     tells.append((k, "now"))
         near = frozenset().union(*self.shelf.verdict(i, size))
+        if denied and cause != "clash" and not tells:
+            bad, fine = self.shelf.verdict(i, size)
+            mine = [c.kind for c in self.p.circumstances if self._knows(c, day)]
+            if (fits := [k for k in mine if k in bad] or [k for k in mine if k in fine]) and rng.random() < chance_of("refused"):
+                tells.append((rng.choice(fits), "now"))
         told = {x.kind for x in self.h.told if x.how != "ended"}
         others = [c for c in self.p.circumstances if c.kind not in {k for k, _ in tells} and c.kind not in clash]
         rng.shuffle(others)

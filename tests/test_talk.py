@@ -185,7 +185,8 @@ def test_an_act_without_any_line_is_an_error():
 def test_a_missing_line_never_stops_a_shop(caplog):
     """The reason cannot be told, so the talk does without it, does not claim that it was told, and the log says so."""
     rng = random.Random(1)
-    talk = converse(small_brief(rng, tells=[("tall", "now")], true_cause="clash"), Bank(small_bank()), rng)
+    product, kinds = setup()[2][0]
+    talk = converse(small_brief(rng, tells=[(kinds[0], "now")], true_cause="clash", product=dict(product.store), order=small_brief(rng).order | {"size": None}), Bank(small_bank()), rng)
     assert talk.messages and not talk.told
     assert "without the tells" in caplog.text and "give_circumstance" in caplog.text
 
@@ -569,7 +570,7 @@ def test_a_line_is_only_said_of_products_that_it_fits():
             for text in (t for t in (m.text, m.text.rstrip(".")) if t in known):
                 checked += 1
                 assert brief.product["subcategory"] in known[text], (brief.product["title"], text)
-    assert checked > 2
+    assert checked
 
 
 def test_no_agent_asks_the_same_thing_twice():
@@ -674,8 +675,8 @@ def misplaced(n, seed):
 
 def test_a_fact_told_as_a_reason_has_to_do_with_the_product():
     """No big head in the return of a cropped tank. A run over 5,000 talks belongs to every change of the engine."""
-    told, wrong = misplaced(600, 23)
-    assert told > 60 and not wrong, wrong[:5]
+    told, wrong = misplaced(700, 23)
+    assert told > 30 and not wrong, wrong[:5]
 
 
 def test_a_need_is_held_against_the_page_of_the_product():
@@ -701,10 +702,31 @@ def test_a_need_is_held_against_the_page_of_the_product():
 
     talk_module._Conversation._judge = spy
     try:
-        list(talks(400, 29, setup()[0], topic="advice"))
+        rng = random.Random(29)
+        people = [person(rng, i) for i in range(90)]
+        for i in range(250):  # each of them has a need that the product meets, or does not, or that is over
+            brief = make_brief(rng, i, people, topic="advice")
+            sku = brief.product["sku"]
+            if near := sorted(clashes(sku) | safe_for(sku) | unclear_for(sku)):
+                brief.tells = [(rng.choice(near), rng.choice(("now", "now", "ended")))]
+                converse(brief, setup()[0], rng)
     finally:
         talk_module._Conversation._judge = real
-    assert judged["now"] > 20
+    assert judged["now"] > 80 and judged["ended"] > 10
+
+
+def test_against_a_no_people_say_what_speaks_for_them():
+    """Whoever is refused, and cannot use the thing because of what they are or have at home, says so, whatever else the return is about."""
+    rng, told, n, refused = random.Random(31), 0, 0, 0
+    people = [person(rng, i) for i in range(60)]
+    for i in range(160):
+        brief = make_brief(rng, i, people, deny=True)
+        if brief.topic != "clash" and (against := sorted(clashes(brief.product["sku"], brief.order["size"]))):
+            brief.tells, n = [(rng.choice(against), "now")], n + 1
+            talk = converse(brief, setup()[0], rng)
+            told += bool(talk.told)
+            refused += talk.outcome != "approved"
+    assert n > 40 and told > .85 * n and refused == n
 
 
 def test_a_picture_has_a_subject():

@@ -135,6 +135,17 @@ with three there were 7,753, below the 8,000 we want.
 
 Photos and refusals tie in at least 99% of the pairs in both. What is left in the tables, about 0.55, is what a contestant without the text can get from the twins.
 
+**Decided on 2026-12-28:** about 1,350 pairs are enough, because question 4 rests on the hard ones and more silent pairs would add nothing to it. The higher chance to ask and the four past orders per
+customer stay.
+
+**Facts told in a denied return.** Only 24 of those pairs had one, against 12% in v1, and the owner wants Google to have such talks. Two changes, neither of which touches rates or odds:
+
+1. In the draw of twins, customers who told a fact while a return was turned down choose right after the photo-only ones, for a product that clashes with that fact, and are not spent as the harmless side.
+2. Who is refused argues, and then the real reason comes out: if a circumstance bears on the product, it is brought up with a chance of 0.55 + 0.40 x openness, whatever they gave as the cause. Before,
+   a circumstance that clashed was passed over if they had given another reason.
+
+The first alone gave 27 of 723 pairs in a trial of 9,000 people (seed 127), about 50 with 17,000. The aim is 60. Whether both together reach it is measured with the final engine.
+
 **A link that the shop has on purpose:** who asked about a product then buys it 55% of the time, or 12% if they know that it would not do. The product asked about is therefore that of a later everyday
 order more often than by chance: the same subcategory in 4.2 to 5.0% against 2.2 to 2.8%. This was so before, and every contestant sees it. Among twins there is no such link: with a fact of
 their own told, 18.3% against 20.9% by chance on the side with the clash, and 16.6% against 16.4% on the other (seed 126) (`tools/attacks/a10.py`).
