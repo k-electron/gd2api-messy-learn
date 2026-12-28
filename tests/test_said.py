@@ -52,6 +52,14 @@ def test_a_fact_is_heard(text: str, fact: str) -> None:
         "By the way, my friend is allergic to latex.",
         "A lady at work is diabetic so we do a fruit plate for her birthday.",
         "My cousin's sofa has been stuck in her stairwell since Sunday.",
+        "Stu swells up from latex, poor thing, and I blow up all the balloons.",
+        "Bev has to ask at home before he buys anything, I just buy it.",
+        "Rob's little boy puts everything in his mouth, so I pick up the floor before they come.",
+        "Marcy needs everything in extra wide, and I can put on any shoe in the store.",
+        "Wool never bothered me, even the scratchy kind.",
+        "Noise doesn't bother me.",
+        "I don't have it on me, but it's under Mary, and the number I'm calling from is the one on the account.",
+        "I stayed home, had my coffee on the porch and everything, and no truck.",
         "Maria wrote on May 3:\n> I am allergic to wool and we rent, no holes in the walls.\nWhere is my refund?",
     ],
 )
@@ -67,6 +75,7 @@ def test_other_people_and_small_talk_say_nothing(text: str) -> None:
         ("We all switched to Android phones when the contract ran out.", "iphone"),
         ("My back finally healed, so heavy things are fine again.", "weak_back"),
         ("The tiny counter isn't a problem anymore.", "small_counter"),
+        ("I had an iPhone, and last month we've all switched from iPhone to Android.", "iphone"),
     ],
 )
 def test_a_fact_can_be_over(text: str, fact: str) -> None:
@@ -82,6 +91,7 @@ PRODUCTS = [
     product("TEE", "Cotton tee", "Clothing & Shoes", "Tops", ["100% cotton", "Regular length"], sizes=["S", "M", "L"]),
     product("SHELF", "Floating wall shelf", "Home & Kitchen", "Decor", ["Screws into the wall, drill needed"]),
     product("STICKY", "Picture ledge", "Home & Kitchen", "Decor", ["Peel-and-stick back, no drilling, no screws"]),
+    product("CASE", "Phone case for iPhone", "Electronics", "Phones & Accessories", ["For iPhone, magnetic"]),
     product("CANDLE", "Candle", "Home & Kitchen", "Decor", ["Unscented, fragrance-free"]),
 ]
 
@@ -92,10 +102,11 @@ def test_a_listing_is_read_with_its_negations() -> None:
     assert "no_drill" in clashes["SHELF"] and "no_drill" not in clashes["STICKY"]
     assert "scent" not in clashes["CANDLE"]
     assert "tall" in clashes["TEE"]
+    assert "android" in clashes["CASE"] and "iphone" not in clashes["CASE"]
 
 
-def talk(customer: str, *messages: tuple[str, str, str]) -> dict[str, Any]:
-    return {"customer_id": customer, "outcome": "POISON", "messages": [{"at": at, "from": who, "text": text, "photos": []} for at, who, text in messages]}
+def talk(customer: str, *messages: tuple[str, str, str], sku: str | None = None) -> dict[str, Any]:
+    return {"customer_id": customer, "sku": sku, "outcome": "POISON", "messages": [{"at": at, "from": who, "text": text, "photos": []} for at, who, text in messages]}
 
 
 ORDERS = [  # customer, product, moment
@@ -114,22 +125,62 @@ TALKS = [
 ]
 
 
-def frame(talks: list[dict[str, Any]], rows: list[int] | None = None) -> pd.DataFrame:
+def frame(talks: list[dict[str, Any]], rows: list[int] | None = None, orders: list[tuple[str, str, str]] = ORDERS) -> pd.DataFrame:
     store = SimpleNamespace(products={p["sku"]: p for p in PRODUCTS}, conversations=dict(enumerate(talks)), base_sku=lambda sku: sku)
-    n = len(ORDERS)
+    n = len(orders)
     table = SimpleNamespace(
-        customers=np.array([o[0] for o in ORDERS], dtype=object), skus=np.array([o[1] for o in ORDERS], dtype=object), at=asked_at([o[2] for o in ORDERS]),
+        customers=np.array([o[0] for o in orders], dtype=object), skus=np.array([o[1] for o in orders], dtype=object), at=asked_at([o[2] for o in orders]),
         frame=pd.DataFrame({"price": np.full(n, 40.0), "size": np.full(n, 3.0)}))  # fmt: skip
     return Said(store, table).columns(np.arange(n) if rows is None else np.array(rows))  # type: ignore[arg-type]
 
 
+def same(values: pd.Series, wanted: list[float]) -> bool:
+    return np.array_equal(values.to_numpy(float), np.array(wanted, dtype=float), equal_nan=True)
+
+
+NAN = float("nan")
+
+
 def test_a_row_knows_what_was_said_before_it() -> None:
     f = frame(TALKS)
-    assert f["said_has_wool"].tolist() == [0, 1, 1, 0, 0, 0]
-    assert f["said_clash_wool"].tolist() == [0, 1, 0, 0, 0, 0]
-    assert f["said_clash_noted"].tolist() == [0, 1, 0, 0, 0, 0]
-    assert f["said_clash_no_drill"].tolist() == [0, 0, 0, 1, 0, 0], "over once they bought a house"
+    assert same(f["said_fit_wool"], [NAN, -1, 1, NAN, NAN, NAN])
+    assert same(f["said_clash_noted"], [0, 1, 0, 0, 0, 0])
+    assert same(f["said_fit_no_drill"], [NAN, NAN, NAN, -1, NAN, NAN]), "over once they bought a house"
     assert np.isnan(f["said_size_minus_usual"][0]) and f["said_size_minus_usual"][1] == 0
+
+
+def test_each_of_several_orders_of_a_customer_sees_its_own_past() -> None:
+    orders = [("dan", "SWEATER", f"2026-0{month}-01T10:00:00") for month in (3, 5, 7, 9)]
+    talks = [talk("dan", ("2026-04-01T10:00:00", "customer", "Wool makes me itch.")), talk("dan", ("2026-07-01T10:00:00", "customer", "Wool makes me itch, really.")),
+             talk("dan", ("2026-08-01T10:00:00", "customer", "The wool allergy turned out to be the detergent, so wool is fine again."))]  # fmt: skip
+    f = frame(talks, orders=orders)
+    assert same(f["said_clash"], [0, 1, 1, 0]) and same(f["said_clash_times"], [0, 1, 1, 0]), "a message at the very moment of the order is not before it"
+    for i, order in enumerate(orders):  # the same as if nothing later had been said and no other order existed
+        before = [t | {"messages": [m for m in t["messages"] if m["at"] < order[2]]} for t in talks]
+        pd.testing.assert_frame_equal(frame(before, orders=[order]), f.iloc[[i]].reset_index(drop=True))
+
+
+def test_an_agent_who_judges_a_product_tells_the_need_too() -> None:
+    orders = [("eve", "SWEATER", "2026-03-01T10:00:00"), ("eve", "SWEATER", "2026-05-01T10:00:00"), ("eve", "TEE", "2026-05-01T10:00:00")]
+    asked = talk("eve", ("2026-04-01T09:00:00", "customer", "Would the crewneck be a good idea, given my skin?"),
+                 ("2026-04-01T09:01:00", "agent", "I'd be careful, because there is wool or something close to it in it."), sku="SWEATER")  # fmt: skip
+    f = frame([asked], orders=orders)
+    assert same(f["said_fit_wool"], [NAN, -1, 1]) and same(f["said_told"], [NAN, -1, NAN])
+
+
+def test_an_agent_who_finds_no_answer_takes_back_what_the_listing_would_have_answered() -> None:
+    orders = [("fay", "SWEATER", "2026-05-01T10:00:00")]
+    ask, silent = ("2026-04-01T09:00:00", "customer", "Wool makes me itch."), ("2026-04-01T09:01:00", "agent", "The page doesn't say, so I can't promise.")
+    assert frame([talk("fay", ask, silent, sku="SWEATER")], orders=orders)["said_clash"][0] == 0
+    assert frame([talk("fay", ask, silent, sku="CANDLE")], orders=orders)["said_clash"][0] == 1, "a candle says nothing about wool"
+    earlier = talk("fay", ("2026-02-01T09:00:00", "customer", "Wool makes me itch."))
+    assert frame([earlier, talk("fay", ask, silent, sku="SWEATER")], orders=orders)["said_clash"][0] == 1
+
+
+def test_of_two_phones_the_latest_counts() -> None:
+    talks = [talk("gus", ("2026-02-01T09:00:00", "customer", "We all have iPhones.")), talk("gus", ("2026-04-01T09:00:00", "customer", "We're all on Android here."))]
+    f = frame(talks, orders=[("gus", "CASE", "2026-03-01T10:00:00"), ("gus", "CASE", "2026-05-01T10:00:00")])
+    assert same(f["said_fit_iphone"], [1, NAN]) and same(f["said_fit_android"], [NAN, -1])
 
 
 def test_what_is_said_after_the_order_changes_nothing() -> None:
