@@ -143,6 +143,7 @@ class Material:
     missing: list[str]  # why some contestants are not here
     curve: Record | None
     store: Store
+    power: Record | None = None  # what the test can find, by agreement: `everyday` of data/models/power.json, with its `power`
 
 
 # --- files -------------------------------------------------------------------------------------------------------------------------------
@@ -320,7 +321,7 @@ def _refits(estimates: Record, past: Mapping[str, Result], test: Mapping[str, Re
 
 
 def gather(run_dir: Path, past_run: Path | None = None, *, store_dir: Path | None = None, hidden_dir: Path | None = None,
-           estimates_file: Path | None = None, curve_file: Path | None = None) -> Material:  # fmt: skip
+           estimates_file: Path | None = None, curve_file: Path | None = None, power_file: Path | None = None) -> Material:  # fmt: skip
     estimates_file, curve_file = estimates_file or trained.ESTIMATES, curve_file or trained.CURVE
     meta, results = _open(run_dir, past=False)
     store_dir = store_dir or Path(meta["recipe"]["store"] or STORE_DIR)
@@ -351,7 +352,9 @@ def gather(run_dir: Path, past_run: Path | None = None, *, store_dir: Path | Non
         missing.append("GBM + Google needs Google's answers on past orders (--past-run), so M2 waits." if not n_past else
                        f"GBM + Google needs more past orders: of those answered, only {n_back} came back. So M2 waits.")  # fmt: skip
 
-    truth = {t["id"]: t for t in read_rows(hidden_dir / "truth.jsonl") if t["set"] != "past" and t["id"] not in LEFT_OUT}
+    truth = {t["id"]: t for t in read_rows(hidden_dir / "truth.jsonl") if t["set"] != "past"}
+    power = power_of(power_file or trained.MODELS_DIR / "power.json", sum(t["set"] == "everyday" for t in truth.values()))
+    truth = {k: t for k, t in truth.items() if k not in LEFT_OUT}
     if any(t["set"] == "twin" and not t["told_how"] and not t.get("partner") for t in truth.values()):
         missing.append("The truth does not say what the other twin told, so questions 4, 6 and 7 cannot be asked.")
     if any("unclear" not in t for t in truth.values()):
@@ -389,7 +392,15 @@ def gather(run_dir: Path, past_run: Path | None = None, *, store_dir: Path | Non
     }  # fmt: skip
     use = usage(results.values(), "test") + usage(past_results.values(), "past")
     return Material(mock, cases, pairs_of(cases), progress, use, combination and combination["meta"], refits, missing,
-                    None if mock else curve_of(Path(run_dir), curve_file, store_dir), store)  # fmt: skip
+                    None if mock else curve_of(Path(run_dir), curve_file, store_dir), store, power)  # fmt: skip
+
+
+def power_of(path: Path, orders: int) -> Record | None:
+    """The power analysis made before the run, if it is about a shop with as many everyday orders as this one."""
+    if not path.exists():
+        return None
+    made = json.loads(path.read_text(encoding="utf-8"))
+    return made["everyday"] | {"power": made["power"]} if made["everyday"]["orders"] == orders else None
 
 
 def _said(of: str, truth: Record, got: Mapping[str, Result], store: Store, estimates: Record | None, combination: Record | None) -> dict[str, float]:

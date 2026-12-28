@@ -46,13 +46,20 @@ computation (`gd2/shop/score.py`). No figure in `report.md` is missing here.
 
 ## Verdicts
 
-`{id, question, verdict, mark_met, too_few, provisional, parts, guessing, note, products_redrawn}`, for M1 `ceiling`, for M2 `with_doubt_about_the_weights`, for question 4 `by_partner`, and for question 6 `pictures`, `both_showed` and `all_hard`.
+`{id, question, verdict, mark_met, too_few, provisional, parts, guessing, note, products_redrawn}`, for M1 `ceiling`, `against_tables` and `could_find`, for M2 `with_doubt_about_the_weights`, for question 4 `by_partner`, and for question 6 `pictures`, `both_showed` and `all_hard`.
 While a question waits, `parts` is empty; only question 4 already shows Google's share when just the GBM is missing.
 
 - `verdict`: `holds_up`, `undecided`, `falls_short`, or `waiting` (cannot be asked yet). `mark_met` is the question's own mark (1, 0, -1), before the check against guessing.
 - `parts`: the numbers it rests on: `what`, `on`, `measure`, `n`, `customers`, `value`. `measure` is `rank`, `right` (share of pairs), `gap`, `lean` or `log_odds`.
 - `guessing`: `{what, on, measure, n, customers, value, better}`. **A mark that is met stays undecided unless every `better` is true.** Fewer than 30 customers or pairs give no verdict either.
 - `ceiling`: {`told` (orders that run into something told), `share`, `adds`}: the most that conversations and photos can add to the ranking score, below.
+- `against_tables`: Google minus the GBM that sees only the tables, on the same orders and redraws as M1. The keys of a part, plus `note`: a sentence if Google is clearly ahead of `gbm` but not clearly
+  ahead of `gbm_tables`, else "". **Show it right next to M1**, as promised in [goals.md](goals.md); the verdict and the mark rest on `gbm` alone. Null if one of the three is missing.
+- `could_find`: only while M1 is undecided, else null. The smallest true difference that the test finds (`power`: how often, 0.8), read from `data/models/power.json`, which was made before the run:
+  {`difference`, `agreement`, `outside`, `orders`, `power`, `note`}. `agreement` is the rank correlation between Google's likelihoods and the GBM's on the everyday orders scored. The difference is
+  interpolated in a straight line between the listed agreements on either side. `outside` is null, or `below` or `above` if the measured agreement lies beyond the list. Above it, the
+  last value is given, which is a little too large. Below it, `difference` is null, as the nearest value would promise too much. It holds for all `orders`, so
+  `note` says so while fewer are scored. Null also if the file is missing or about a shop with another number of everyday orders.
 - `by_partner`: the hard pairs of question 4 by what the other customer told. Rows {`key`: `harmless`, `ended` (and said so), `other_person`; `pairs`, `few`, `right` {`google`, `gbm`}, `difference`}.
   It decides nothing; the mark is for all hard pairs. **Show the harmless pairs next to the total**: simple word lists get 50% there, but more of the other two kinds.
   The row `ended` has `by_answer`: the same numbers for the pairs in which an agent `answered` the remark with a line such as "that doesn't stand in the way" (true), and for the rest (false). Where one

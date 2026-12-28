@@ -83,6 +83,10 @@ def _verdicts(r: Record) -> list[str]:
             c = v["ceiling"]
             ends.append(f"What M1 can show is limited: {c['told']:,} of these orders ({percent(c['share'])}) run into something the customer had told. "
                         f"Knowing all of that perfectly adds {plain(c['adds'])} to the ranking score.")  # fmt: skip
+        if x := v.get("against_tables"):
+            ends.append(f"Beside it, without a say in the verdict: {_part(x)}." + (f" **{x['note']}**" if x["note"] else ""))
+        if v["id"] == "M1" and v["verdict"] == "undecided":
+            ends.append(x["note"] if (x := v["could_find"]) else "There is no power analysis for this shop, so the smallest difference that could have been found is not known.")
         if v["too_few"]:
             ends.append("Too few customers or pairs for a verdict.")
         if v["mark_met"] == 1 and v["verdict"] == "undecided" and not v["too_few"]:

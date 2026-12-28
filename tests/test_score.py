@@ -217,6 +217,67 @@ def test_without_estimates_reading_shows_google_alone():
     assert [p["what"] for p in found["4"]["parts"]] == ["Google"] and "Waits for the GBM" in markdown(r)
 
 
+POWER = {"orders": 1500, "power": 0.8, "rivals": [{"agreement": 0.9, "found": 0.02}, {"agreement": 0.5, "found": 0.05}, {"agreement": 0.7, "found": 0.04}]}
+
+
+def first(m: Material) -> dict:
+    return score.verdicts(m, score.Board([c for c in m.cases if c.truth["set"] == "everyday"]), score.Pairs(m.pairs))[0]
+
+
+def test_m1_is_shown_against_the_gbm_with_tables_only():
+    worse = {"gbm": lambda full, tables, rng: float(chance(tables + rng.normal(0, 1))), "gbm_tables": lambda full, tables, rng: float(chance(tables))}
+    m = material(lambda full, rng, how: float(chance(full + rng.normal(0, 0.8))), pairs=50, **worse)
+    v = first(m)
+    beside = v["against_tables"]
+    assert v["verdict"] == "holds_up" and v["could_find"] is None and len(v["parts"]) == 1 and v["parts"][0]["what"] == "Google minus GBM"
+    everyday = score.Board([c for c in m.cases if c.truth["set"] == "everyday"])
+    assert beside["what"] == "Google minus GBM, tables only" and beside["value"] == score.number(everyday.rank("google", "gbm_tables")) and beside["n"] == 1500
+    assert (beside["note"] == score.AHEAD_OF_GBM_ONLY) == (beside["value"][1] <= 0)
+    for c in m.cases:
+        c.said["gbm_tables"] = c.said["google"]  # surely not ahead of this one
+    assert first(m)["against_tables"]["note"] == score.AHEAD_OF_GBM_ONLY and first(m)["verdict"] == "holds_up"
+    assert f"**{score.AHEAD_OF_GBM_ONLY}**" in markdown(score.build(m))
+    for c in m.cases:
+        c.said["gbm_tables"] = 0.2
+    assert first(m)["against_tables"]["note"] == ""
+    for c in m.cases:
+        del c.said["gbm_tables"]
+    assert first(m)["against_tables"] is None and first(m)["verdict"] == "holds_up" and "tables only, everyday" not in markdown(score.build(m)).split("| M2")[0]
+
+
+def test_an_undecided_m1_says_what_could_have_been_found():
+    m = material(lambda full, rng, how: 0.0, pairs=50)
+    rng = np.random.default_rng(3)
+    for c in m.cases:
+        c.said["google"] = float(chance(np.log(c.said["gbm"] / (1 - c.said["gbm"])) + rng.normal(0, 0.9)))
+    for c in m.cases:  # as good as the other, on average
+        c.said["google"], c.said["gbm"] = (c.said["google"], c.said["gbm"]) if rng.random() < 0.5 else (c.said["gbm"], c.said["google"])
+    assert first(m)["verdict"] == "undecided" and first(m)["could_find"] is None and "no power analysis" in markdown(score.build(m))
+    m.power = POWER
+    x = first(m)["could_find"]
+    cases = [c for c in m.cases if c.truth["set"] == "everyday"]
+    agreement = np.corrcoef(*(np.argsort(np.argsort([c.said[k] for c in cases])) for k in ("google", "gbm")))[0, 1]
+    assert 0.7 < agreement < 0.9 and x["agreement"] == pytest.approx(agreement, abs=1e-3) and x["outside"] is None
+    assert x["difference"] == pytest.approx(0.04 - 0.02 * (agreement - 0.7) / 0.2, abs=1e-4)
+    assert "read between" in x["note"] and "count here" not in x["note"] and x["note"] in markdown(score.build(m))
+    m.power = POWER | {"orders": 4000, "rivals": POWER["rivals"][:1]}
+    x = first(m)["could_find"]
+    assert x["outside"] == "below" and x["difference"] is None and "is not known" in x["note"] and x["note"] in markdown(score.build(m))
+    m.power["rivals"] = POWER["rivals"][1:2]
+    x = first(m)["could_find"]
+    assert x["outside"] == "above" and x["difference"] == 0.05 and "a little smaller" in x["note"] and "Only 1,500 orders count here" in x["note"]
+    for c in m.cases:
+        c.said["gbm"] = 0.2
+    assert first(m)["could_find"] is None
+
+
+def test_the_power_analysis_must_be_about_this_shop(tmp_path):
+    path = tmp_path / "power.json"
+    assert score_data.power_of(path, 1500) is None
+    path.write_text(json.dumps({"power": 0.8, "everyday": {"orders": 1500, "rivals": POWER["rivals"]}}))
+    assert score_data.power_of(path, 1500) == POWER and score_data.power_of(path, 4) is None
+
+
 def test_question_3_can_rest_on_a_share_of_the_orders():
     m = material(lambda full, rng, how: float(chance(full)), **HELPED)
     for c in m.cases:

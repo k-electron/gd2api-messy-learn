@@ -317,7 +317,7 @@ def verdicts(m: Material, everyday: Board, twins: Pairs) -> list[Record]:
             "provisional": not m.progress["finished"] or waits_for_past,
             "products_redrawn": {"verdict": w.verdict, "values": [number(p.stat) for p in w.parts]} if v.parts else None,
         })  # fmt: skip
-    out[0]["ceiling"] = ceiling_of(everyday)
+    out[0] |= {"ceiling": ceiling_of(everyday), "against_tables": against_tables(everyday), "could_find": could_find(m, everyday) if out[0]["verdict"] == "undecided" else None}
     out[3]["by_partner"] = partners_of(twins)
     out[5] |= photo_pairs_of(twins)
     loud = [r for r in rules_of(twins) if r["above_half"]]
@@ -346,6 +346,44 @@ def refit_spread(m: Material, everyday: Board) -> float | None:
 
 
 # --- tables for the charts ---------------------------------------------------------------------------------------------------------------
+
+
+AHEAD_OF_GBM_ONLY = (
+    "Google is clearly ahead of the GBM, but not clearly ahead of the GBM that sees only the tables. So part of the lead may come from the conversation columns, which may have made the GBM worse."
+)
+
+
+def against_tables(everyday: Board) -> Record | None:
+    """M1 against the GBM without conversation columns, promised in docs/goals.md because those columns did not help the GBM on past orders. Decides nothing."""
+    if not {"google", "gbm", "gbm_tables"} <= set(everyday.names):
+        return None
+    lead, other = everyday.rank("google", "gbm"), everyday.rank("google", "gbm_tables")
+    part = Part(f"{NAMES['google']} minus {NAMES['gbm_tables']}", "everyday", "rank", len(everyday), customers(everyday.cases), other)
+    return part.json() | {"note": AHEAD_OF_GBM_ONLY if lead.side() > 0 >= other.side() else ""}
+
+
+def could_find(m: Material, everyday: Board) -> Record | None:
+    """The smallest true difference that the test finds, by the analysis made before the run, at the agreement of Google and the GBM measured now."""
+    if m.power is None or not {"google", "gbm"} <= set(everyday.names):
+        return None
+    one = Sample(np.zeros(len(everyday)))  # without redraws
+    agreement = rankings(one, {"google": everyday.said["google"]}, everyday.said["gbm"], everyday.returned)["google"]["rank"].value
+    if agreement is None:  # the GBM says the same of every order
+        return None
+    known = sorted((r["agreement"], r["found"]) for r in m.power["rivals"])
+    listed = [a for a, _ in known]
+    outside = "below" if agreement < listed[0] else "above" if agreement > listed[-1] else None
+    difference, orders = float(np.interp(agreement, *zip(*known))), m.power["orders"]
+    found = {"difference": None if outside == "below" else round(difference, 4), "agreement": round(agreement, 3), "outside": outside, "orders": orders, "power": m.power["power"]}
+    measured = f"the agreement between Google and the GBM measured here, {agreement:.2f}"
+    if outside == "below":  # less agreement makes a test blunter, so the nearest value would promise too much
+        return found | {"note": f"The smallest difference that could have been found is not known: the analysis made before the run starts at an agreement of {listed[0]}, and {measured}, is lower."}
+    how = f"the highest that the analysis covers is {listed[-1]}, so the real figure is a little smaller" if outside else "read between the agreements listed in the analysis made before the run"
+    note = (f"The test on all {orders:,} everyday orders finds a true difference of {difference:.3f} in ranking score {m.power['power']:.0%} of the time, and smaller ones less often. "
+            f"This is for {measured} ({how}).")  # fmt: skip
+    if len(everyday) < 0.99 * orders:
+        note += f" Only {len(everyday):,} orders count here, so only larger differences are found."
+    return found | {"note": note}
 
 
 def partners_of(twins: Pairs) -> list[Record]:
