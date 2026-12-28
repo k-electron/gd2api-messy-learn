@@ -1,7 +1,7 @@
 // The charts of the results page: what each asks, how to read it, what it says now, its options and its numbers. Everything is computed from results.json.
 export const FOUR = ['regression', 'gbm', 'google', 'gbm_google'];
-export const THE = { regression: 'the regression', gbm: 'the GBM', google: 'Google', gbm_google: 'GBM + Google', gbm_text: 'the GBM with text' };
-const NAME = { regression: 'Regression', gbm: 'GBM', google: 'Google', gbm_google: 'GBM + Google', gbm_text: 'GBM with text', gbm_facts: 'GBM told the facts', google_tables: 'Google, tables only', google_no_photos: 'Google, no photos',
+export const THE = { regression: 'the regression', gbm: 'the GBM', google: 'Google', gbm_google: 'GBM + Google', gbm_tables: 'the GBM on tables only' };
+const NAME = { regression: 'Regression', gbm: 'GBM', google: 'Google', gbm_google: 'GBM + Google', gbm_tables: 'GBM, tables only', gbm_facts: 'GBM told the facts', google_tables: 'Google, tables only', google_no_photos: 'Google, no photos',
   control: 'GBM, same formula', average: 'Average of the two', product_rate: 'Past return rate', true_odds: 'True odds' };
 export const cap = (s) => s[0].toUpperCase() + s.slice(1), num = (n) => n.toLocaleString('en-US');
 export const pc = (x, d = 0) => `${(x * 100).toFixed(d)}%`, two = (x) => x.toFixed(2).replace('-', '−'), signed = (x, f = two) => (x > 0 ? '+' : '') + f(x), points = (x) => `${(x * 100).toFixed(1).replace('-', '−')} points`;
@@ -58,10 +58,10 @@ const few = (g) => (g.few ? ' (few)' : '');
 // --- the charts ----------------------------------------------------------------------------------------------------------------------------
 const MEASURE = { rank: ['Ranking score', two, 1, 0], auroc: ['Chance to rate the right one riskier', two, 1, 0.5], log_loss: ['Surprise', two, -1, null] };
 const GROUPS = {
-  clash: ['clash_told', 'clash_untold', 'false_lead', 'no_clash'], denied: ['denied', 'denied_told', 'never_denied'], photo: ['clash_text', 'clash_photo', 'clash_both', 'with_photo', 'no_photo'],
+  clash: ['clash_told', 'clash_untold', 'false_lead', 'no_clash'], denied: ['denied', 'denied_told', 'never_denied'], unsent: ['unsent', 'unsent_told', 'never_unsent'], photo: ['clash_text', 'clash_photo', 'clash_both', 'with_photo', 'no_photo'],
   channel: ['last_channel_email', 'last_channel_chat', 'last_channel_phone'], talks: ['conversations_1', 'conversations_2', 'conversations_3', 'conversations_4'], fresh: ['customer_new', 'customer_old', 'product_new', 'product_old'],
 };
-const SHORT = { clash_told: 'Clash the customer told', clash_untold: 'Clash never told', false_lead: 'False lead', no_clash: 'No clash', denied: 'Refused before', denied_told: 'Refused, and told a fact', never_denied: 'Never refused', clash_text: 'Clash told in words', clash_photo: 'Clash only in a photo',
+const SHORT = { clash_told: 'Clash the customer told', clash_untold: 'Clash never told', false_lead: 'False lead', no_clash: 'No clash', denied: 'Refused before', denied_told: 'Refused, and told a fact', never_denied: 'Never refused', unsent: 'Never sent an item back', unsent_told: 'Never sent, and told a fact', never_unsent: 'All others', clash_text: 'Clash told in words', clash_photo: 'Clash only in a photo',
   clash_both: 'Clash in both', with_photo: 'Has sent a photo', no_photo: 'No photo', customer_new: 'Customer under a year', customer_old: 'Longer', product_new: 'On sale under 3 months', product_old: 'Longer on sale' };
 
 export const CHARTS = [
@@ -78,7 +78,7 @@ export const CHARTS = [
       return `${cap(THE[a])} ${s.m === 'log_loss' ? 'is surprised least' : 'sorts best'}, with ${f(va[0])}, followed by ${THE[b]} with ${f(vb[0])}. ${side(minus(r.differences.everyday, a, b, s.m)) ? 'The difference is clear.' : 'That is too close to call.'}`;
     },
     option(r, s, c) {
-      const of = r.scores.everyday.of, [name, f, , guess] = MEASURE[s.m], keys = [...FOUR, ...(s.refs === 'yes' ? ['gbm_text', 'gbm_facts', 'google_tables', 'google_no_photos', 'average', 'product_rate'] : []), ...(s.m === 'rank' ? [] : ['true_odds'])].filter((k) => has(of[k]?.[s.m]));
+      const of = r.scores.everyday.of, [name, f, , guess] = MEASURE[s.m], keys = [...FOUR, ...(s.refs === 'yes' ? ['gbm_tables', 'gbm_facts', 'google_tables', 'google_no_photos', 'average', 'product_rate'] : []), ...(s.m === 'rank' ? [] : ['true_odds'])].filter((k) => has(of[k]?.[s.m]));
       const zero = guess ?? r.scores.everyday.log_loss_of_guessing?.[0], [min, max] = ends(keys.map((k) => of[k][s.m]), 0.05, ...(zero == null ? [] : [zero]));
       return dots(c, { rows: keys.map((k) => NAME[k]), series: [{ key: keys, name, values: keys.map((k) => of[k][s.m]) }], min: s.m === 'rank' ? Math.min(0, min) : min, max: s.m === 'rank' ? 1 : max, f, name, ref: zero == null ? [] : [[zero, 'guessing']] });
     },
@@ -86,9 +86,10 @@ export const CHARTS = [
   },
   {
     id: 'where', title: 'Where does reading help?',
-    controls: (r) => [['g', [['clash', 'What it runs into'], ['denied', 'Refused returns'], ['photo', 'Words or photos'], ['channel', 'Last channel'], ['talks', 'Conversations so far'], ['fresh', 'New or not']].filter(([g]) => rowsOf(r, g).length)]],
+    controls: (r) => [['g', [['clash', 'What it runs into'], ['denied', 'Refused returns'], ['unsent', 'Approved, never sent'], ['photo', 'Words or photos'], ['channel', 'Last channel'], ['talks', 'Conversations so far'], ['fresh', 'New or not']].filter(([g]) => rowsOf(r, g).length)]],
     how: (r, s) => `${{ clash: 'The same ranking score, for one kind of order at a time. If reading helps, Google should gain in the first row, where the customer has told the shop what the order runs into. When nobody was told, nobody can know. A false lead is something that is over, or no problem for this product.',
-      denied: 'The same ranking score, for customers whose return was refused before. The tables count that item as kept, and only the conversation says what was wrong with it.' }[s.g] ?? 'The same ranking score, for one kind of order at a time.'} With so many groups, some differences look clear by luck, so none of this gets a verdict.`,
+      denied: 'The same ranking score, for customers whose return was refused before. The tables count that item as kept, and only the conversation says what was wrong with it.',
+      unsent: 'The same ranking score, for customers who once got a return approved and never sent the item, so that it counts as kept. A request that was still open at the time of the order is not among them.' }[s.g] ?? 'The same ranking score, for one kind of order at a time.'} With so many groups, some differences look clear by luck, so none of this gets a verdict.`,
     now(r, s) {
       const line = rowsOf(r, s.g).map((g) => [g, minus(g.differences, 'google', 'gbm', 'rank')]).filter(([, d]) => has(d)).sort((a, b) => b[1][0] - a[1][0]);
       const say = ([g, d]) => `“${SHORT[g.key] ?? g.title}” (${signed(d[0])}, ${side(d) ? 'clear' : 'not clear'}${g.few ? ', few orders' : ''})`;
@@ -111,7 +112,7 @@ export const CHARTS = [
       const d = s.h === 'all' ? minus(r.twins.differences, 'google', 'gbm', 'right') : null;
       return `Google picks the right customer in ${pc(v[0])} of ${num(g.pairs)} pairs, which is ${side(v, 0.5) > 0 ? 'clearly better than' : side(v, 0.5) < 0 ? 'clearly worse than' : 'not clearly different from'} guessing.${has(w) ? ` The GBM gets ${pc(w[0])}${d ? `, and that difference is ${side(d) ? '' : 'not '}clear` : ''}.` : ''}`;
     },
-    option(r, s, c) { const g = pairsOf(r, s), keys = [...FOUR, 'gbm_text', 'gbm_facts'].filter((k) => has(g.right[k])); return dots(c, { rows: keys.map((k) => NAME[k]), series: [{ key: keys, name: 'Right pairs', values: keys.map((k) => g.right[k]) }], min: 0, max: 1, f: pct, name: 'Pairs with the right customer rated riskier', ref: [[0.5, 'guessing']] }); },
+    option(r, s, c) { const g = pairsOf(r, s), keys = [...FOUR, 'gbm_tables', 'gbm_facts'].filter((k) => has(g.right[k])); return dots(c, { rows: keys.map((k) => NAME[k]), series: [{ key: keys, name: 'Right pairs', values: keys.map((k) => g.right[k]) }], min: 0, max: 1, f: pct, name: 'Pairs with the right customer rated riskier', ref: [[0.5, 'guessing']] }); },
     table: (r) => { const cols = [['All pairs', r.twins.pairs, r.twins.right], ...r.told.how.filter((g) => g.pairs).map((g) => [cap(g.title), g.pairs, g.right])]; return [['', ...cols.map(([t, n]) => `${t}, ${num(n)}`)], Object.keys(r.twins.right).map((k) => [NAME[k] ?? k, ...cols.map(([, , o]) => cell(o[k], pct))])]; },
   },
   {
@@ -128,7 +129,7 @@ export const CHARTS = [
     controls: (r) => [['k', [['any', 'Both'], ['ended', 'No longer true'], ['near_miss', 'No problem here']].filter(([k]) => r.false_leads.lift.twins[k].n)]],
     how: () => 'The customer has said something that sounds like a problem but isn’t one for this order. The figure is how much riskier the order was rated than comparable ones, in log-odds. Zero is right, and beyond 0.3 we call it fooled.',
     now(r, s) { const { of, n } = r.false_leads.lift.twins[s.k], v = of.google; return has(v) ? `Google rates such orders ${v[0] >= 0 ? 'riskier' : 'safer'} by ${two(Math.abs(v[0]))}, measured on ${num(n)} orders. ${side(v, 0.3) > 0 ? 'It is fooled.' : side(v, 0.3) < 0 ? 'It is not fooled, or hardly.' : 'That doesn’t settle whether it is fooled.'}` : null; },
-    option(r, s, c) { const { of } = r.false_leads.lift.twins[s.k], keys = [...FOUR, 'gbm_text'].filter((k) => has(of[k])), [min, max] = ends(keys.map((k) => of[k]), 0.2, 0, 0.4); return dots(c, { rows: keys.map((k) => NAME[k]), series: [{ key: keys, name: 'Rated riskier by', values: keys.map((k) => of[k]) }], min, max, f: two, name: 'Rated riskier by, in log-odds', ref: [[0, 'right'], [0.3, 'fooled']] }); },
+    option(r, s, c) { const { of } = r.false_leads.lift.twins[s.k], keys = [...FOUR, 'gbm_tables'].filter((k) => has(of[k])), [min, max] = ends(keys.map((k) => of[k]), 0.2, 0, 0.4); return dots(c, { rows: keys.map((k) => NAME[k]), series: [{ key: keys, name: 'Rated riskier by', values: keys.map((k) => of[k]) }], min, max, f: two, name: 'Rated riskier by, in log-odds', ref: [[0, 'right'], [0.3, 'fooled']] }); },
     table: (r) => { const l = r.false_leads.lift.twins, kinds = ['any', 'ended', 'near_miss']; return [['', `Both, ${num(l.any.n)}`, `No longer true, ${num(l.ended.n)}`, `No problem here, ${num(l.near_miss.n)}`], Object.keys(l.any.of).map((k) => [NAME[k] ?? k, ...kinds.map((x) => cell(l[x].of[k], two))])]; },
   },
   {
@@ -165,7 +166,7 @@ export const CHARTS = [
       return [up ? `Up to ${num(up)} past orders, Google is clearly ahead of the GBM.` : 'Google isn’t clearly ahead of the GBM even at the smallest size.', x ? `The averages cross between ${num(x[0])} and ${num(x[1])}.` : '', from ? `From ${num(from)} on, the GBM is clearly ahead.` : 'The GBM isn’t clearly ahead even with all of them.'].filter(Boolean).join(' ');
     },
     option(r, s, c) {
-      const l = r.learning_curve, keys = ['regression', 'gbm', 'gbm_text'].filter((k) => l.curves[k]), google = l.google?.spearman, shown = [...keys, ...(google == null ? [] : ['google'])], low = ends(keys.map((k) => l.curves[k].flatMap((x) => x.rank)), 0.1, google ?? 1)[0];
+      const l = r.learning_curve, keys = ['regression', 'gbm', 'gbm_tables'].filter((k) => l.curves[k]), google = l.google?.spearman, shown = [...keys, ...(google == null ? [] : ['google'])], low = ends(keys.map((k) => l.curves[k].flatMap((x) => x.rank)), 0.1, google ?? 1)[0];
       const band = (k) => ({ type: 'custom', silent: true, z: 1, clip: true, data: [[l.sizes[0], 0]], renderItem: (_, api) => { const p = l.curves[k]; return { type: 'polygon', shape: { points: [...p.map((x) => api.coord([x.n, x.rank[1]])), ...[...p].reverse().map((x) => api.coord([x.n, x.rank[2]]))] }, style: { fill: look(k, c).color, opacity: 0.16 } }; } });
       const line = (k, data, more) => ({ type: 'line', name: NAME[k], z: 3, symbol: look(k, c).symbol, symbolSize: 9, lineStyle: { width: 2, color: look(k, c).color }, itemStyle: { color: look(k, c).color }, data, ...more });
       return { ...words(c), animation: false, height: 420, grid: { left: 50, right: 20, top: 12, bottom: 96 },
@@ -174,7 +175,7 @@ export const CHARTS = [
         xAxis: axis(c, (x) => (x >= 1000 ? `${x / 1000}k` : x), { type: 'log', min: l.sizes[0], max: l.sizes.at(-1), name: 'Past orders used for training', splitLine: { show: false } }), yAxis: axis(c, (x) => x.toFixed(1), { min: low, max: 1, name: 'Ranking score', nameGap: 34 }),
         series: [...keys.map(band), ...keys.map((k) => line(k, l.curves[k].map((x) => [x.n, x.rank[0]]))), ...(google == null ? [] : [line('google', l.sizes.map((n) => [n, google]), { symbolSize: 6 })])] };
     },
-    table: (r) => { const l = r.learning_curve, keys = ['regression', 'gbm', 'gbm_text'].filter((k) => l.curves[k]); return [['Past orders', 'Returns among them', ...keys.map((k) => NAME[k])], l.curves[keys[0]].map((row, i) => [num(row.n), num(Math.round(row.returns)), ...keys.map((k) => { const v = l.curves[k][i].rank; return `${two(v[0])} (${two(v[1])} to ${two(v[2])})`; })])]; },
+    table: (r) => { const l = r.learning_curve, keys = ['regression', 'gbm', 'gbm_tables'].filter((k) => l.curves[k]); return [['Past orders', 'Returns among them', ...keys.map((k) => NAME[k])], l.curves[keys[0]].map((row, i) => [num(row.n), num(Math.round(row.returns)), ...keys.map((k) => { const v = l.curves[k][i].rank; return `${two(v[0])} (${two(v[1])} to ${two(v[2])})`; })])]; },
   },
   {
     id: 'orders', title: 'Every order at once', first: { w: 'google' },

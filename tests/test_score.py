@@ -68,7 +68,7 @@ def verdicts(m: Material) -> dict[str, str]:
     return {v["id"]: v["verdict"] for v in score.verdicts(m, everyday, score.Pairs(m.pairs))}
 
 
-HELPED = {"gbm_text": lambda full, tables, rng: float(chance(tables)), "control": lambda full, tables, rng: float(chance(tables)),
+HELPED = {"gbm_tables": lambda full, tables, rng: float(chance(tables + rng.normal(0, 0.6))), "control": lambda full, tables, rng: float(chance(tables)),
           "gbm_google": lambda full, tables, rng: float(chance(full))}  # fmt: skip
 
 
@@ -81,7 +81,7 @@ def test_who_knows_everything_passes_everything():
 
 @pytest.mark.parametrize("seed", range(3))
 def test_who_guesses_passes_nothing(seed):
-    said = {k: lambda full, tables, rng: float(rng.random()) for k in HELPED}
+    said = {k: lambda full, tables, rng: float(rng.random()) for k in HELPED} | {"gbm_tables": lambda full, tables, rng: float(chance(full))}
     found = verdicts(material(lambda full, rng, how: float(rng.random()), seed=seed, **said))
     assert "holds_up" not in found.values()
     assert found["M1"] == found["4"] == found["5"] == "falls_short"
@@ -89,7 +89,7 @@ def test_who_guesses_passes_nothing(seed):
 
 @pytest.mark.parametrize("level", [0.0, 0.2, 1.0])
 def test_who_always_says_the_same_passes_nothing(level):
-    said = {k: lambda full, tables, rng: level for k in HELPED}
+    said = {k: lambda full, tables, rng: level for k in HELPED} | {"gbm_tables": lambda full, tables, rng: float(chance(full))}
     m = material(lambda full, rng, how: level, n=600, pairs=150, **said)
     assert "holds_up" not in verdicts(m).values()
     if level == 0.2:
@@ -100,6 +100,14 @@ def test_a_constant_is_not_fooled_but_that_is_no_pass():
     everyday = material(lambda full, rng, how: 0.2, **HELPED)
     seventh = score.judge(score.Board([c for c in everyday.cases if c.truth["set"] == "everyday"]), score.Pairs(everyday.pairs))[6]
     assert seventh.met == 1 and seventh.verdict == "undecided"
+
+
+def test_columns_from_conversations_are_judged_by_what_the_gbm_gains():
+    same = {"gbm_tables": lambda full, tables, rng: float(chance(tables))}
+    assert verdicts(material(lambda full, rng, how: 0.2, **HELPED))["8"] == "holds_up"  # whatever Google does
+    assert verdicts(material(lambda full, rng, how: 0.2, **same))["8"] == "falls_short"
+    guesses = {k: lambda full, tables, rng: float(rng.random()) for k in ("gbm", "gbm_tables")}
+    assert verdicts(material(lambda full, rng, how: 0.2, **guesses))["8"] != "holds_up"
 
 
 def test_being_fooled_is_found_and_measured():

@@ -1,14 +1,17 @@
-"""Columns that a competent team would take from the conversations, for `gbm_text`: could the GBM have read them too?
+"""Conversations as columns, for the GBM: what a competent team would take from the text without a language model.
 
 For an order, the text is everything that was said in the customer's conversations before it, by both sides. From it come
 
 - the usual summary: TF-IDF of single words and pairs, reduced by SVD;
 - how well it matches the listing of the new order, as a whole and for the best matching conversation;
 - telling terms: words that went with more (or fewer) returns than the tables explain, separately for each subcategory, category and
-  listing fact, so that "induction" can count against a pan that is not for induction and nowhere else;
+  listing fact, so that a word can count against one kind of product and nowhere else;
 - a pairing of text and listing: a penalised logistic regression on all products of the two reduced forms.
 
-The last two learn from outcomes. A row that is learned from gets its value from a copy that did not see that customer.
+The last two learn from outcomes. A row that is learned from gets its value from a copy that did not see that customer. Nothing here was written
+for particular words, and no settings were chosen on conversations whose making the author knows.
+
+The facts that said.py finds by rule are added as they are.
 """
 
 from __future__ import annotations
@@ -29,6 +32,7 @@ PAIRED = 20  # of these, and of the listing's, that are multiplied with each oth
 TERMS = 8_000  # that may be telling
 FOLDS = 5
 TELLING = 2.5  # a term counts from this many standard errors on
+PARTS = ("words", "said")
 PENALTIES = (100.0, 1_000.0, 10_000.0)
 FIRST_GUESS = ("product_logit", "excess", "customer_rate", "category_excess", "price", "size_never_kept", "discount_pct")  # what the tables explain, roughly
 _QUOTED = re.compile(r"^\s*>.*$", re.M)
@@ -84,6 +88,7 @@ class Words:
         self.plain["text_like_listing"] = np.asarray(weights[self.document].multiply(shown[self.product]).sum(axis=1)).ravel()
         self.plain["text_like_listing_reduced"] = np.einsum("ij,ij->i", self.topics[self.document], self.shown[self.product])
         self.plain |= self._best_talk(messages, who, talk, at, len(talks), weigh, reduce)
+        self.said = facts_said(store, table)
 
     def _best_talk(self, messages, who: Array, talk: Array, at: Array, talks: int, weigh, reduce) -> dict[str, Array]:  # noqa: ANN001
         """The match between the listing and the single conversation that fits it best, and the latest one."""
@@ -105,9 +110,12 @@ class Words:
             last[rows] = match  # the latest one is written last
         return {"text_best_talk": best, "text_last_talk": last}
 
-    def columns(self, rows: Array, returned: Array, asked: Array) -> pd.DataFrame:
-        """All text columns for `rows` (learned from) and then `asked` (not learned from)."""
+    def columns(self, rows: Array, returned: Array, asked: Array, parts: Sequence[str] = PARTS) -> pd.DataFrame:
+        """The columns for `rows` (learned from) and then `asked` (not learned from). `parts` leaves some out, to see what they are worth."""
         both, n = np.r_[rows, asked], len(rows)
+        said = self.said.iloc[both if "said" in parts else both[:0]].reset_index(drop=True)
+        if "words" not in parts:
+            return said if "said" in parts else pd.DataFrame(index=range(len(both)))
         fold = customer_folds(self.table.customers[rows], FOLDS)
         guess = self.table.frame.iloc[both][list(FIRST_GUESS)].to_numpy(float)
         guess = np.where(np.isnan(guess), np.nanmean(np.r_[guess[:n], np.zeros((1, guess.shape[1]))], axis=0), guess)
@@ -116,7 +124,8 @@ class Words:
         out = {name: values[both] for name, values in self.plain.items()}
         out |= self._telling(rows, returned - chance[:n], chance[:n] * (1 - chance[:n]), fold, both)
         out["text_pairing"] = self._pairing(rows, returned, chance, fold, both)
-        return pd.DataFrame(out, dtype=np.float32)
+        words = pd.DataFrame(out, dtype=np.float32)
+        return pd.concat([words, said], axis=1) if "said" in parts else words
 
     def _groups(self, rows: Array) -> tuple[Array, list[slice]]:
         """For each row a 1 for its subcategory, its category and every fact in its listing."""
@@ -184,6 +193,25 @@ class Words:
         inside = self.present[self.document[rows[mine]]]
         extra = np.asarray(inside.T @ (returned - chance)[mine]).ravel() / np.sqrt(np.asarray(inside.T @ (chance * (1 - chance))[mine]).ravel() + 1)
         return [str(self.names[i]) for i in np.argsort(-extra)[:most]]
+
+
+def facts_said(store: Store, table: Table) -> pd.DataFrame:
+    """The columns of said.py for every row of the table. None if there is no such file."""
+    try:
+        from .said import Said
+    except ModuleNotFoundError as e:
+        if e.name != f"{__package__}.said":
+            raise
+        return pd.DataFrame(index=range(len(table.keys)))
+    found = Said(store, table).columns(np.arange(len(table.keys)))
+    if len(found) != len(table.keys):
+        raise ValueError(f"said.py gave {len(found)} rows for {len(table.keys)} orders")
+    if strangers := [c for c in found if not str(c).startswith("said_")] + [c for c in found if found.columns.tolist().count(c) > 1]:
+        raise ValueError(f"said.py: columns must be called said_... and only once, not {strangers[0]!r}")
+    found = found.reset_index(drop=True).astype(np.float32)
+    if np.isinf(found.to_numpy()).any():
+        raise ValueError("said.py: a value is infinite")
+    return found
 
 
 def customer_folds(customers: Sequence[str] | Array, folds: int, seed: int = 1) -> Array:

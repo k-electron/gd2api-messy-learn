@@ -34,7 +34,7 @@
 .q .now { font-size: 1rem; }
 .q.holds_up { border-top: 4px solid var(--good); } .q.falls_short { border-top: 4px solid var(--bad); } .q.undecided, .q.waiting { border-top: 4px solid var(--rule); }
 .at { position: relative; height: 1.15rem; }
-.at em { position: absolute; left: 0; font: 400 .78rem/1.15rem Next, sans-serif; color: var(--soft); }
+
 .at .value { position: absolute; top: 50%; width: 15px; height: 15px; border-radius: 50%; background: var(--ink); border: 2.5px solid var(--card); transform: translate(-50%, -50%); z-index: 2; }
 .at .span { position: absolute; top: 50%; height: 5px; border-radius: 3px; background: var(--ink); transform: translateY(-50%); z-index: 1; }
 

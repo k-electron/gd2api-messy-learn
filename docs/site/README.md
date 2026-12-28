@@ -24,7 +24,7 @@ through [requirements.md](requirements.md).
 | File | Holds |
 |---|---|
 | `index.json` | `sample`, `totals` of the shop, and one entry for each customer shown |
-| `customers/NN.json` | one customer: `record` (what the shop has), then what it can't see (`backstory`, `traits`, `life`, `facts`, `shop_states`), and `orders`, `conversations`, `pictures` |
+| `customers/NN.json` | one customer: `record` (what the shop has), then what it can't see (`backstory`, `traits`, `life`, `facts`, `shop_states`), and `orders`, `conversations`, `pictures`. `back` in an order line is the return request: `outcome` is `refused` (with `denied`, the reason) or `not_sent` (with `closed_at`) where the item was kept |
 | `agents.json` | all service agents with their style, story and number of conversations |
 | `population.json` | shares in the shop and in the survey, by field |
 | `chains.json` | each Markov chain: `intended` odds, `estimated` ones counted in the data, `gap` |

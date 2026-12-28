@@ -1,8 +1,7 @@
 """Facts that a shop holds about its listings: numbers and yes/no facts read out of title, attributes and `details`, and how
 alike two listings are. One row per product, from `store/products` only. Used by table.py.
 
-The patterns were written from the words that listings use most, before any model was trained. They are no copy of the rules in
-`source/circumstances.jsonl`, but whoever wrote them knew that those exist, so take them as the work of a thorough team.
+The patterns were written from the words that listings use most, before any model was trained. docs/models.md says what else their author knew.
 """
 
 from __future__ import annotations

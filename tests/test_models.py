@@ -7,6 +7,7 @@ import sys
 from dataclasses import asdict
 
 import numpy as np
+import pandas as pd
 import pytest
 
 pytest.importorskip("lightgbm")
@@ -14,7 +15,7 @@ pytest.importorskip("lightgbm")
 from random_store import random_tables, write
 
 from gd2.schema import ROOT, Result
-from gd2.shop import estimates, models, table, words
+from gd2.shop import estimates, models, said, table, words
 from gd2.shop import store as st
 
 GRID = (models.Settings(4, 30, 0.3, 10, 0.1, trees=150), models.Settings(8, 60, 0.3, 30, 0.1, codes=False, trees=150))
@@ -51,7 +52,7 @@ print(json.dumps(models.build(Path({str(shop[0])!r}), grid, (30.0, 300.0), bag=1
 
 def test_only_named_functions_touch_the_hidden_side():
     """`facts_told` and `true_odds` are the only readers, and nothing that trains calls them."""
-    code = {name: ast.parse((ROOT / "gd2" / "shop" / f"{name}.py").read_text(encoding="utf-8")) for name in ("table", "listing", "words", "models", "estimates")}
+    code = {name: ast.parse((ROOT / "gd2" / "shop" / f"{name}.py").read_text(encoding="utf-8")) for name in ("table", "listing", "words", "said", "models", "estimates")}
     users = {}
     for name, tree in code.items():
         for f in ast.walk(tree):
@@ -91,6 +92,14 @@ def test_models_rank_and_the_facts_help(shop, made):
     assert rank["gbm_facts"] > rank["gbm"]
 
 
+def test_what_columns_add_is_judged_on_the_past(shop):
+    made = models.what_columns_add(shop[0], GRID[:1])
+    assert set(made["models"]) == {"tables", "words", "said", "both"} and made["columns"]["words"] > made["columns"]["tables"]
+    d = made["models"]["words"]["all"]
+    assert d["low"] <= d["difference"] <= d["high"]
+    assert d["difference"] == pytest.approx(made["models"]["words"]["log_loss"] - made["models"]["tables"]["log_loss"])
+
+
 def test_words_find_the_term_that_goes_with_a_kind_of_product(shop):
     store = st.load_store(shop[0])
     t = table.build(store)
@@ -118,7 +127,27 @@ def test_words_after_the_moment_change_nothing(shop):
             if m["at"] >= now:
                 m["text"] = "induction elevator woollen " * 5
     changed = st.make_store(tables)
-    assert len(asked) and words.Words(changed, table.build(changed)).columns(rows, back, asked).equals(first)
+    again = table.build(changed)
+    assert len(asked) and words.Words(changed, again).columns(rows, back, asked).equals(first)
+    both = np.r_[rows, asked]  # whatever rules said.py holds by now
+    assert said.Said(changed, again).columns(both).equals(said.Said(store, t).columns(both))
+
+
+def test_facts_found_by_rule_become_columns(shop, monkeypatch):
+    store = st.load_store(shop[0])
+    t = table.build(store)
+    rows, back = t.settled()
+
+    def with_columns(frame):
+        monkeypatch.setattr(said.Said, "columns", lambda self, rows: frame(len(rows)))
+        return words.Words(store, t)
+
+    none = with_columns(lambda n: pd.DataFrame(index=range(n))).columns(rows, back, t.test)
+    some = with_columns(lambda n: pd.DataFrame({"said_place": np.arange(n)})).columns(rows, back, t.test)
+    assert some.drop(columns="said_place").equals(none) and np.array_equal(some["said_place"], np.r_[rows, t.test])
+    for wrong, why in ((lambda n: pd.DataFrame({"place": np.zeros(n)}), "said_"), (lambda n: pd.DataFrame({"said_x": np.zeros(n - 1)}), "rows"), (lambda n: pd.DataFrame({"said_x": np.full(n, np.inf)}), "infinite")):
+        with pytest.raises(ValueError, match=why):
+            with_columns(wrong)
 
 
 def answered_orders(n, weights, seed=3):

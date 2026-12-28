@@ -1290,12 +1290,12 @@ opened. The complete license is preserved in
           <text x="148" y="308" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="154">the other main result</text>
         </g>
 
-        <g id="node-q3" data-node-id="q3" data-node-label="Do messages help?" tabindex="0" role="button" aria-label="Focus Do messages help?, with and without them, Architecture component" aria-pressed="false" data-node-kind="backend" data-node-sublabel="with and without them" data-node-context="Architecture component" data-node-card="">
-          <title>Do messages help? · with and without them · Architecture component</title>
+        <g id="node-q3" data-node-id="q3" data-node-label="Do messages help?" tabindex="0" role="button" aria-label="Focus Do messages help?, Google with and without, Architecture component" aria-pressed="false" data-node-kind="backend" data-node-sublabel="Google with and without" data-node-context="Architecture component" data-node-card="">
+          <title>Do messages help? · Google with and without · Architecture component</title>
           <rect x="136" y="334" width="172" height="52" rx="8" class="c-mask"/>
           <rect x="136" y="334" width="172" height="52" rx="8" class="c-backend" data-animate="node" style="--step: 6; --flow-node-name: archify-relay-node-6;" stroke-width="1.5"/>
           <text data-node-label="" x="148" y="355.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="154">Do messages help?</text>
-          <text x="148" y="372" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="154">with and without them</text>
+          <text x="148" y="372" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="154">Google with and without</text>
         </g>
 
         <g id="node-q4" data-node-id="q4" data-node-label="Can it read?" tabindex="0" role="button" aria-label="Focus Can it read?, twins, Architecture component" aria-pressed="false" data-node-kind="backend" data-node-sublabel="twins" data-node-context="Architecture component" data-node-card="">
@@ -1322,20 +1322,20 @@ opened. The complete license is preserved in
           <text x="148" y="564" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="154">facts shown, not said</text>
         </g>
 
-        <g id="node-q7" data-node-id="q7" data-node-label="Fooled by old news?" tabindex="0" role="button" aria-label="Focus Fooled by old news?, facts that ended, Architecture component" aria-pressed="false" data-node-kind="backend" data-node-sublabel="facts that ended" data-node-context="Architecture component" data-node-card="">
-          <title>Fooled by old news? · facts that ended · Architecture component</title>
+        <g id="node-q7" data-node-id="q7" data-node-label="Fooled by old news?" tabindex="0" role="button" aria-label="Focus Fooled by old news?, or by others’ problems, Architecture component" aria-pressed="false" data-node-kind="backend" data-node-sublabel="or by others’ problems" data-node-context="Architecture component" data-node-card="">
+          <title>Fooled by old news? · or by others’ problems · Architecture component</title>
           <rect x="136" y="590" width="172" height="52" rx="8" class="c-mask"/>
           <rect x="136" y="590" width="172" height="52" rx="8" class="c-backend" data-animate="node" style="--step: 10; --flow-node-name: archify-relay-node-10;" stroke-width="1.5"/>
           <text data-node-label="" x="148" y="611.5" class="t-primary" font-size="13.2" font-weight="600" text-anchor="start" data-card-width="154">Fooled by old news?</text>
-          <text x="148" y="628" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="154">facts that ended</text>
+          <text x="148" y="628" class="t-muted" font-size="9" text-anchor="start" data-card-width="154">or by others’ problems</text>
         </g>
 
-        <g id="node-q8" data-node-id="q8" data-node-label="Or could a GBM read it?" tabindex="0" role="button" aria-label="Focus Or could a GBM read it?, GBM + text, Architecture component" aria-pressed="false" data-node-kind="backend" data-node-sublabel="GBM + text" data-node-context="Architecture component" data-node-card="">
-          <title>Or could a GBM read it? · GBM + text · Architecture component</title>
+        <g id="node-q8" data-node-id="q8" data-node-label="Do columns help?" tabindex="0" role="button" aria-label="Focus Do columns help?, the GBM with and without, Architecture component" aria-pressed="false" data-node-kind="backend" data-node-sublabel="the GBM with and without" data-node-context="Architecture component" data-node-card="">
+          <title>Do columns help? · the GBM with and without · Architecture component</title>
           <rect x="136" y="654" width="172" height="52" rx="8" class="c-mask"/>
           <rect x="136" y="654" width="172" height="52" rx="8" class="c-backend" data-animate="node" style="--step: 11; --flow-node-name: archify-relay-node-11;" stroke-width="1.5"/>
-          <text data-node-label="" x="148" y="675.5" class="t-primary" font-size="10.9" font-weight="600" text-anchor="start" data-card-width="154">Or could a GBM read it?</text>
-          <text x="148" y="692" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="154">GBM + text</text>
+          <text data-node-label="" x="148" y="675.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="154">Do columns help?</text>
+          <text x="148" y="692" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="154">the GBM with and without</text>
         </g>
 
         <!-- Connection labels -->

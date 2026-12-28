@@ -20,7 +20,7 @@ from ..schema import Result
 from . import estimates as trained
 from .store import STORE_DIR, Store, before, days_between, known_sales, known_talks, load_store
 
-TRAINED = ("regression", "gbm", "gbm_text", "gbm_facts", "product_rate")
+TRAINED = ("regression", "gbm", "gbm_tables", "gbm_facts", "product_rate")
 CONDITIONS = {"messy": "google", "tables": "google_tables", "no_photos": "google_no_photos"}
 REFITS = 10
 

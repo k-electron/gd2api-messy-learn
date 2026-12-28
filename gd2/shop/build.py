@@ -120,7 +120,7 @@ def store_tables(shelf: Shelf, histories: dict[str, History], tests: list[picks.
                 there.add(o.order_id)
                 out["orders"].append({"order_id": o.order_id, "customer_id": h.customer["customer_id"], "ordered_at": o.at.isoformat(timespec="seconds"),
                                       "gift_option": o.gift_option, "ship_to": o.ship_to, "lines": [line_record(shelf, x) for x in o.lines]})  # fmt: skip
-        out["returns"] += [r for r in h.returns if r["order_id"] in there and max(r["opened_at"], r["returned_at"] or "") < CLOCK_END and r["opened_at"] < end]
+        out["returns"] += [r for r in h.returns if r["order_id"] in there and r["opened_at"] < end]  # how it ends may lie in the future: the store hides that
         out["conversations"] += [t for t in h.talks if t["started_at"] < end and t["ended_at"] < CLOCK_END and (t["order_id"] is None or t["order_id"] in there)]
     out["checkouts"] = [
         {"checkout_id": t.id, "customer_id": t.history.customer["customer_id"], "as_of": t.as_of.isoformat(timespec="seconds"),
@@ -161,7 +161,7 @@ def hidden_lines(shelf: Shelf, histories: dict[str, History]) -> Iterator[dict[s
         for o in h.orders:
             for x in o.lines:
                 yield {"order_id": o.order_id, "line_id": x.line_id, "person_id": h.person.person_id, "sku": shelf.products[x.i].sku,
-                       "source": x.source, "p_return": round(x.p, 5), "returned": x.returned, "wanted": x.wants, "denied": x.denied, "cause": x.cause if x.wants else None, "clash": x.clash,
+                       "source": x.source, "p_return": round(x.p, 5), "returned": x.returned, "wanted": x.wants, "denied": x.denied, "unsent": x.unsent, "cause": x.cause if x.wants else None, "clash": x.clash,
                        "relationship": o.state}  # fmt: skip
 
 

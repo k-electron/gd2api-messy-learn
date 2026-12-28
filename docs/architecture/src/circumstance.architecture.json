@@ -94,7 +94,7 @@
       "id": "file",
       "type": "database",
       "label": "On file",
-      "sublabel": "in a conversation, in no table",
+      "sublabel": "but only in a conversation",
       "pos": [
         12,
         382

@@ -1,11 +1,12 @@
-{"order_id": "o355871", "line_id": "l1", "opened_at": "2025-02-24T09:12:00", "returned_at": "2025-03-03T15:00:00", "reason": "defective", "via": "email", "outcome": "refunded"}
-{"order_id": "o402266", "line_id": "l1", "opened_at": "2025-12-29T18:30:00", "returned_at": "2026-01-05T12:00:00", "reason": "too_small", "via": "form", "outcome": "refunded"}
-{"order_id": "o318845", "line_id": "l1", "opened_at": "2024-06-20T10:00:00", "returned_at": "2024-06-27T10:30:00", "reason": "changed_mind", "via": "form", "outcome": "store_credit"}
-{"order_id": "o471963", "line_id": "l1", "opened_at": "2026-10-02T17:41:00", "returned_at": "2026-10-09T09:00:00", "reason": "not_as_described", "via": "chat", "outcome": "refunded"}
-{"order_id": "o329917", "line_id": "l1", "opened_at": "2024-11-25T08:20:00", "returned_at": null, "reason": "changed_mind", "via": "email", "outcome": "refused"}
-{"order_id": "o441052", "line_id": "l1", "opened_at": "2026-05-23T13:05:00", "returned_at": "2026-05-30T11:00:00", "reason": "changed_mind", "via": "phone", "outcome": "refunded"}
-{"order_id": "o345530", "line_id": "l1", "opened_at": "2024-12-18T19:02:00", "returned_at": "2024-12-27T10:00:00", "reason": "too_small", "via": "chat", "outcome": "replaced"}
-{"order_id": "o390084", "line_id": "l1", "opened_at": "2025-10-08T07:30:00", "returned_at": "2025-10-15T16:00:00", "reason": "no_reason_given", "via": "form", "outcome": "refunded"}
-{"order_id": "o300412", "line_id": "l1", "opened_at": "2023-10-27T12:10:00", "returned_at": "2023-11-02T09:00:00", "reason": "defective", "via": "email", "outcome": "refunded"}
-{"order_id": "o420939", "line_id": "l1", "opened_at": "2026-02-19T10:10:00", "returned_at": "2026-02-26T10:00:00", "reason": "defective", "via": "form", "outcome": "refunded"}
-{"order_id": "o433378", "line_id": "l1", "opened_at": "2026-04-09T15:15:00", "returned_at": "2026-04-17T13:00:00", "reason": "too_small", "via": "form", "outcome": "refunded"}
+{"order_id": "o355871", "line_id": "l1", "opened_at": "2025-02-24T09:12:00", "returned_at": "2025-03-03T15:00:00", "reason": "defective", "via": "email", "outcome": "refunded", "closed_at": null}
+{"order_id": "o402266", "line_id": "l1", "opened_at": "2025-12-29T18:30:00", "returned_at": "2026-01-05T12:00:00", "reason": "too_small", "via": "form", "outcome": "refunded", "closed_at": null}
+{"order_id": "o318845", "line_id": "l1", "opened_at": "2024-06-20T10:00:00", "returned_at": "2024-06-27T10:30:00", "reason": "changed_mind", "via": "form", "outcome": "store_credit", "closed_at": null}
+{"order_id": "o471963", "line_id": "l1", "opened_at": "2026-10-02T17:41:00", "returned_at": "2026-10-09T09:00:00", "reason": "not_as_described", "via": "chat", "outcome": "refunded", "closed_at": null}
+{"order_id": "o329917", "line_id": "l1", "opened_at": "2024-11-25T08:20:00", "returned_at": null, "reason": "changed_mind", "via": "email", "outcome": "refused", "closed_at": null}
+{"order_id": "o441052", "line_id": "l1", "opened_at": "2026-05-23T13:05:00", "returned_at": "2026-05-30T11:00:00", "reason": "changed_mind", "via": "phone", "outcome": "refunded", "closed_at": null}
+{"order_id": "o345530", "line_id": "l1", "opened_at": "2024-12-18T19:02:00", "returned_at": "2024-12-27T10:00:00", "reason": "too_small", "via": "chat", "outcome": "replaced", "closed_at": null}
+{"order_id": "o390084", "line_id": "l1", "opened_at": "2025-10-08T07:30:00", "returned_at": "2025-10-15T16:00:00", "reason": "no_reason_given", "via": "form", "outcome": "refunded", "closed_at": null}
+{"order_id": "o390084", "line_id": "l2", "opened_at": "2025-10-09T12:15:00", "returned_at": null, "reason": "changed_mind", "via": "chat", "outcome": "not_sent", "closed_at": "2025-11-08T12:19:00"}
+{"order_id": "o300412", "line_id": "l1", "opened_at": "2023-10-27T12:10:00", "returned_at": "2023-11-02T09:00:00", "reason": "defective", "via": "email", "outcome": "refunded", "closed_at": null}
+{"order_id": "o420939", "line_id": "l1", "opened_at": "2026-02-19T10:10:00", "returned_at": "2026-02-26T10:00:00", "reason": "defective", "via": "form", "outcome": "refunded", "closed_at": null}
+{"order_id": "o433378", "line_id": "l1", "opened_at": "2026-04-09T15:15:00", "returned_at": "2026-04-17T13:00:00", "reason": "too_small", "via": "form", "outcome": "refunded", "closed_at": null}

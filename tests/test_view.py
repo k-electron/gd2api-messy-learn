@@ -100,13 +100,24 @@ def test_agents_stay_nameless(store):
 
 def test_contact_figures(store):
     f = view.contact_figures(store, store.checkouts["k51940"])
-    assert f == {"contacts": 2, "channels": {"email": 1, "phone": 1}, "topics": {"return": 2}, "outcomes": {"refused": 1, "refunded": 1},
+    assert f == {"contacts": 2, "channels": {"email": 1, "phone": 1}, "topics": {"return": 2}, "outcomes": {"refused": 1, "approved": 1},
                  "messages": 6, "customer_messages": 4, "photos": 0, "days_since_last_contact": 173, "return_requests": 2,
-                 "requested_via": {"email": 1, "phone": 1}, "reasons": {"changed_mind": 2}, "refused": 1, "open": 0}  # fmt: skip
+                 "requested_via": {"email": 1, "phone": 1}, "reasons": {"changed_mind": 2}, "refused": 1, "not_sent": 0, "open": 0}  # fmt: skip
     shown = section(request_of(store, "k51940", "tables"), "Service contacts")
     assert "refused 1" in shown and "173 days ago" in shown and "- v714398: 2024-11-25, email" in shown
     f = view.contact_figures(store, store.checkouts["k88264"])
     assert f["outcomes"] == {"closed": 1, "open": 1} and f["open"] == 1 and f["reasons"] == {"changed_mind": 1}
+
+
+def test_an_approved_return_that_was_never_sent(store):
+    request = request_of(store, "k74629")
+    line = "Return asked for 2025-10-09: changed_mind, by chat, approved 2025-10-09, never sent, closed as kept 2025-11-08"
+    assert line in section(request, "Order history")
+    assert "approved but never sent 1, still open 0" in section(request_of(store, "k74629", "tables"), "Service contacts")
+    early = store.checkouts["k74629"] | {"as_of": "2025-11-01T10:00:00"}
+    assert view.contact_figures(store, early)["not_sent"] == 0 and view.contact_figures(store, early)["open"] == 1
+    text = text_of(view.build(store, early, "messy"))
+    assert "Return asked for 2025-10-09: changed_mind, by chat, still open" in text and "never sent" not in text.replace("never sent 0", "")
 
 
 def test_customer_figures(store):

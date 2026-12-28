@@ -27,11 +27,11 @@ from .score_stats import (
 )  # fmt: skip
 
 CONTESTANTS = ("regression", "gbm", "google", "gbm_google")
-REFERENCES = ("control", "gbm_text", "gbm_facts", "google_tables", "average", "product_rate", "true_odds")
+REFERENCES = ("control", "gbm_tables", "gbm_facts", "google_tables", "average", "product_rate", "true_odds")
 ORDER = CONTESTANTS + REFERENCES
 NAMES = {
     "regression": "Regression", "gbm": "GBM", "google": "Google", "gbm_google": "GBM + Google", "control": "GBM, same formula without Google",
-    "gbm_text": "GBM + text features", "gbm_facts": "GBM told the facts by hand", "google_tables": "Google, tables only", "google_no_photos": "Google, no photos",
+    "gbm_tables": "GBM, tables only", "gbm_facts": "GBM told the facts by hand", "google_tables": "Google, tables only", "google_no_photos": "Google, no photos",
     "average": "Average of GBM and Google", "product_rate": "The product's past return rate", "true_odds": "True odds (the ceiling)",
 }  # fmt: skip
 SHARES = (0.05, 0.1, 0.2)
@@ -129,14 +129,14 @@ def lead_lift(others: Sequence[Case], name: str, draws: int = DRAWS, by: Callabl
 # --- verdicts: the pass marks of docs/goals.md -------------------------------------------------------------------------------------------
 
 QUESTIONS = {
-    "M1": "Does Google, reading everything, beat a GBM trained on this shop's tables?",
+    "M1": "Does Google, reading everything, beat a GBM trained on this shop's records, conversations turned into columns included?",
     "M2": "Does the GBM gain from Google?",
     "3": "Do conversations and photos help Google?",
     "4": "Can it read? Two customers place the same order, and one of them has told the shop of a problem with just this",
     "5": "Do its likelihoods mean what they say?",
     "6": "Does it see what only a photo shows?",
     "7": "Is it fooled by old news and other people's problems?",
-    "8": "Could the GBM have read the text too?",
+    "8": "Is it worth turning conversations into columns for the GBM?",
 }
 VERDICTS = {1: "holds_up", 0: "undecided", -1: "falls_short"}
 
@@ -238,14 +238,9 @@ def judge(everyday: Board, twins: Pairs, by: Callable[[Case], str] | None = None
         return Verdict("7", met, [Part(NAMES["google"], "twins with a false lead", "log_odds", min(len(leads), len(others) - len(leads)), lift)],
                        [Part(NAMES["google"], "twins with a false lead", "rank", len(leads), board.rank("google"))])  # fmt: skip
 
-    def text() -> Verdict:
-        if "gbm_text" not in everyday.names or not twins.has("google", "gbm_text"):
-            return Verdict("8", None)
-        parts = [rank("google", "gbm_text"), right(twins, "twins", "google", "gbm_text")]
-        return Verdict("8", min(p.stat.side() for p in parts), parts, [rank("google"), right(twins, "twins", "google")])
-
     return [ranked("M1", "google", "gbm", Stat.side), ranked("M2", "gbm_google", "control", mark_gain), ranked("3", "google", "google_tables", mark_gain),
-            reading(), calibration(), photos(), fooled(), text()]  # fmt: skip
+            reading(), calibration(), photos(), fooled(),
+            ranked("8", "gbm", "gbm_tables", mark_gain)]  # fmt: skip
 
 
 def verdicts(m: Material, everyday: Board, twins: Pairs) -> list[Record]:
@@ -352,9 +347,9 @@ def everyday_groups(cases: Sequence[Case]) -> list[tuple[str, str, list[Case]]]:
         ("denied", "Was denied a return before", lambda c: c.denied),
         ("denied_told", "Told the shop a fact while being denied a return", lambda c: c.told_in_denied),
         ("never_denied", "Never denied a return", lambda c: not c.denied),
-        ("unsent", "Never sent back an approved return before", lambda c: c.unsent),
+        ("unsent", "Had an approved return that was never sent", lambda c: c.unsent),
         ("unsent_told", "Told the shop a fact about a return approved but never sent", lambda c: c.told_in_unsent),
-        ("never_unsent", "Sent back every approved return", lambda c: not c.unsent),
+        ("never_unsent", "No approved return left unsent", lambda c: not c.unsent),
         ("customer_new", "Customer for less than a year", lambda c: c.customer_age < 365),
         ("customer_old", "Customer for a year or more", lambda c: c.customer_age >= 365),
         ("product_new", "On sale for less than 3 months", lambda c: c.product_age < 90),
@@ -369,7 +364,7 @@ def groups_of(cases: Sequence[Case]) -> list[Record]:
     out = []
     for key, title, part in everyday_groups(cases):
         board = Board(part, GROUP_DRAWS)
-        shown = [k for k in (*CONTESTANTS, "gbm_text", "gbm_facts", "google_tables") if k in board.names]
+        shown = [k for k in (*CONTESTANTS, "gbm_tables", "gbm_facts", "google_tables") if k in board.names]
         out.append({
             "key": key, "title": title, "n": len(part), "few": len(part) < FEW,
             "came_back": round(float(board.returned.mean()), 4) if part else None, "true_odds": round(float(board.odds.mean()), 4) if part else None,
@@ -395,7 +390,7 @@ def _found(title: str, cases: Sequence[Case], pairs: Sequence[tuple[Case, Case]]
     """How well a kind of evidence is found: by the question `clash` on all such orders, and by the likelihood within twins."""
     two = Pairs(pairs, GROUP_DRAWS)
     return {"title": title, "n": len(cases), "few": len(cases) < FEW, "found": number(_yes(cases)), "likelihood": _likelihoods(cases), "pairs": len(two),
-            "few_pairs": len(two) < FEW, "right": {k: number(two.share(k)) for k in (*CONTESTANTS, "gbm_text", "true_odds") if two.has(k)}}  # fmt: skip
+            "few_pairs": len(two) < FEW, "right": {k: number(two.share(k)) for k in (*CONTESTANTS, "gbm_tables", "true_odds") if two.has(k)}}  # fmt: skip
 
 
 def told_of(cases: Sequence[Case], pairs: Sequence[tuple[Case, Case]]) -> dict[str, list[Record]]:
@@ -447,7 +442,7 @@ def leads_of(cases: Sequence[Case], pairs: Sequence[tuple[Case, Case]]) -> Recor
     twins = [b for _, b in pairs]
     calm = [c for c in cases if c.truth["set"] == "everyday" and not c.truth["clash"]]
     rules = {"any": lambda c: c.lead, "ended": lambda c: bool(c.truth["ended"]), "near_miss": lambda c: bool(c.truth["near_miss"])}
-    names = [k for k in (*CONTESTANTS, "google_tables", "gbm_text") if all(k in c.said for c in cases)]
+    names = [k for k in (*CONTESTANTS, "google_tables", "gbm_tables") if all(k in c.said for c in cases)]
 
     def lifts(some: Sequence[Case], rule: Callable[[Case], bool]) -> Record:
         part = [c for c in some if rule(c) or not c.lead]

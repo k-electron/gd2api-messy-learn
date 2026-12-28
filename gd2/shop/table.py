@@ -1,6 +1,6 @@
 """What the shop's tables said about an order line at the moment it was placed: one row per line, for the trained models.
 
-Built from `data/store/` only and without a word of any conversation (models.py adds the words for `gbm_text`). Each figure about a
+Built from `data/store/` only and without a word of any conversation (words.py and said.py add those). Each figure about a
 customer, a product or a contact counts only what had happened before that moment. The rules are those of store.py: nothing at the same
 moment counts, so neither does the rest of the same order, and the outcome of a case counts from when the shop had decided it.
 

@@ -42,6 +42,7 @@ def spoken(item):
 
 SEALED = """
 import sys
+from datetime import datetime, timedelta
 from pathlib import Path
 
 class Blocker:
@@ -229,17 +230,17 @@ def with_other_future(t, as_of):
     ]  # fmt: skip
     returns = []
     for r in t["returns"]:
-        if r["returned_at"] is None or st.before(r["returned_at"], as_of):
+        if r["outcome"] == "refused" or st.before(r["returned_at"] or r["closed_at"], as_of):
             returns.append(r)
         else:
-            returns.append(r | {"returned_at": LATE, "outcome": "store_credit"} | ({"reason": "arrived_late"} if (r["order_id"], r["line_id"]) in undecided else {}))
+            returns.append(r | {"returned_at": LATE, "outcome": "store_credit", "closed_at": None} | ({"reason": "arrived_late"} if (r["order_id"], r["line_id"]) in undecided else {}))
     done = {(r["order_id"], r["line_id"]) for r in returns}
     returns += [{"order_id": o["order_id"], "line_id": x["line_id"], "opened_at": as_of, "returned_at": LATE, "reason": "defective", "via": "form",
-                 "outcome": "refunded"} for o in t["orders"] for x in o["lines"] if (o["order_id"], x["line_id"]) not in done]  # fmt: skip
+                 "outcome": "refunded", "closed_at": None} for o in t["orders"] for x in o["lines"] if (o["order_id"], x["line_id"]) not in done]  # fmt: skip
     sku = t["products"][0]["sku"]
     line = {"line_id": "f1", "sku": sku, "size": None, "qty": 9, "unit_price": 999.0, "discount_pct": 0}
     t["orders"] = [*t["orders"], {"order_id": MARK, "customer_id": customer_id, "ordered_at": as_of, "gift_option": True, "ship_to": "other", "lines": [line]}]
-    t["returns"] = [*returns, {"order_id": MARK, "line_id": "f1", "opened_at": as_of, "returned_at": LATE, "reason": "defective", "via": "chat", "outcome": "refunded"}]
+    t["returns"] = [*returns, {"order_id": MARK, "line_id": "f1", "opened_at": as_of, "returned_at": LATE, "reason": "defective", "via": "chat", "outcome": "refunded", "closed_at": None}]
     t["conversations"].append({"conversation_id": MARK, "customer_id": customer_id, "agent_id": agent, "channel": "chat", "topic_code": "advice",
                                "started_at": as_of, "ended_at": LATE, "order_id": None, "line_id": None, "sku": sku, "outcome": "closed",
                                "messages": [shout("customer"), shout("agent")]})  # fmt: skip
@@ -264,6 +265,37 @@ def test_the_future_changes_no_request(world, change):
         assert [spoken(view.build(changed, c, k)) for k in view.conditions_of(changed, c)] == want, c["checkout_id"]
         assert not any(MARK in w for w in want)
         assert [view.contact_figures(s, c) for s in (base, changed)] == [view.contact_figures(base, c)] * 2
+
+
+def test_nothing_tells_early_that_an_approved_item_will_never_be_sent(world):
+    """Two shops that differ only in this: in one the parcel arrives, in the other the request lapses."""
+    store, orders = world
+    looked = 0
+    for c in {c["customer_id"]: c for c in orders}.values():
+        t = tables_of(store, c) | {"checkouts": [], "past": []}
+        for r in [r for r in t["returns"] if r["outcome"] != "refused"][-3:]:
+            end = (datetime.fromisoformat(r["opened_at"]) + timedelta(days=40)).isoformat()
+            others = [x for x in t["returns"] if x is not r]
+            sent = r | {"returned_at": end, "outcome": "refunded", "closed_at": None}
+            unsent = r | {"returned_at": None, "outcome": "not_sent", "closed_at": end}
+            a, b = (make(t | {"returns": [*others, x]}, store) for x in (sent, unsent))
+            for as_of in (*(m["at"] for x in t["conversations"] if x["order_id"] == r["order_id"] for m in x["messages"]), end):
+                asked = c | {"as_of": as_of}
+                if st.before(as_of, r["opened_at"]) or not st.before(store.product(c["line"]["sku"])["listed_on"], as_of):
+                    continue
+                looked += 1
+                assert [spoken(view.build(a, asked, k)) for k in view.CONDITIONS] == [spoken(view.build(b, asked, k)) for k in view.CONDITIONS], as_of
+                assert view.contact_figures(a, asked) == view.contact_figures(b, asked)
+    assert looked > 5
+
+
+def test_no_conversation_tells_that_an_item_will_come(world):
+    """One that ends before the item is back says "approved", whatever was promised. "refunded" would tell it from one never sent."""
+    store, _ = world
+    for c in store.conversations.values():
+        case = store.returns.get((c["order_id"], c["line_id"]))
+        if case and case["outcome"] != "refused" and st.before(c["ended_at"], case["returned_at"] or case["closed_at"]):
+            assert c["outcome"] not in ("refunded", "replaced"), c["conversation_id"]
 
 
 def test_the_end_of_a_product_is_never_told(world):

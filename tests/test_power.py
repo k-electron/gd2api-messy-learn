@@ -14,7 +14,7 @@ def pool(n=1500, seed=1, name="everyday"):
     r = np.random.default_rng(seed)
     true = r.normal(-2, 1.2, n)
     gbm = models.sigmoid(true + r.normal(0, 1.0, n))
-    return power.Orders([f"{name}{i}" for i in range(n)], np.array([f"{name}c{i // 2}" for i in range(n)]), models.sigmoid(true), {"gbm": gbm, "gbm_text": models.sigmoid(models.logit(gbm) + r.normal(0, 0.3, n))})
+    return power.Orders([f"{name}{i}" for i in range(n)], np.array([f"{name}c{i // 2}" for i in range(n)]), models.sigmoid(true), {"gbm": gbm, "gbm_tables": models.sigmoid(models.logit(gbm) + r.normal(0, 0.3, n))})
 
 
 def test_standard_error_and_orders_needed():
@@ -26,7 +26,7 @@ def test_standard_error_and_orders_needed():
     diffs = []
     for _ in range(400):
         at = np.concatenate([np.flatnonzero(p.customers == c) for c in r.choice(names, len(names))])
-        diffs.append(spearmanr(p.p["gbm"][at], p.odds[at])[0] - spearmanr(p.p["gbm_text"][at], p.odds[at])[0])
+        diffs.append(spearmanr(p.p["gbm"][at], p.odds[at])[0] - spearmanr(p.p["gbm_tables"][at], p.odds[at])[0])
     assert got["standard_error"] == pytest.approx(np.std(diffs), rel=0.2)
     assert power.needed(0.01, 1000) == pytest.approx(1000 * 2.8016**2, rel=1e-3)
     assert power.needed(0.02, 1000) == pytest.approx(4 * power.needed(0.01, 1000), rel=1e-3)

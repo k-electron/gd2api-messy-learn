@@ -25,7 +25,7 @@ const ICON = {
 };
 const icon = (c) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">${ICON[c]}</svg>`;
 const TALK = { email: 'Email', chat: 'Chat', phone: 'Phone call' };
-const ENDS = { refunded: ['good', '✓ refunded'], replaced: ['good', '✓ replaced'], store_credit: ['good', '✓ store credit'], refused: ['bad', '✕ return refused'], escalated: ['warn', '↑ passed on'], closed: ['open', '– answered'] };
+const ENDS = { approved: ['good', '✓ return approved'], refunded: ['good', '✓ refunded'], replaced: ['good', '✓ replaced'], store_credit: ['good', '✓ store credit'], refused: ['bad', '✕ return refused'], escalated: ['warn', '↑ passed on'], closed: ['open', '– answered'] };
 const ending = (o) => { const [kind, text] = ENDS[o] ?? ['open', plain(o)]; return `<span class="chip ${kind}">${text}</span>`; };
 const press = (buttons, on) => buttons.forEach((b) => b.setAttribute('aria-pressed', b === on));
 
@@ -37,10 +37,14 @@ const FEEL = { loyal: 'good', annoyed: 'bad', wary: 'bad', gone: 'bad' }, HEALTH
 const strip = (from, spells, colour = {}) => { let at = from; return `<div class="strip">${spells.map(([s, n]) => { const left = at / 0.72; at += n; const label = cap(plain(s)); return `<i class="${s === 'minor' ? 'none' : colour[s] ?? ''}" style="left:${left}%;width:${n / 0.72}%" title="${label}, ${many(n, 'month')}">${n > 6 ? label : ''}</i>`; }).join('')}</div>`; };
 const lane = (title, inner, cls = '') => `<div class="lane ${cls}"><b>${title}</b>${inner}</div>`;
 
+/** What became of the item that a conversation is about. */
+const backOf = (p, t) => p.orders.filter((o) => o.id === t.order).flatMap((o) => o.lines).filter((x) => x.back && (!t.line || x.line === t.line)).map((x) => x.back);
+const FATE = { refused: ['denied', 'return refused'], not_sent: ['unsent', 'return approved, never sent'] };
+
 function years(p) {
   const lines = p.orders.flatMap((o) => o.lines.map((x) => ({ ...x, at: o.at })));
-  const dots = lines.sort((a, b) => !!a.back - !!b.back).map((x) => { const how = !x.back ? 'kept' : x.back.outcome === 'refused' ? 'return refused' : 'returned';
-    return `<span class="${!x.back ? '' : x.back.outcome === 'refused' ? 'denied' : 'back'}" style="left:${place(x.at)}%" title="${esc(x.title)}, ${day(x.at)}, ${how}"></span>`; }).join('');
+  const dots = lines.sort((a, b) => !!a.back - !!b.back).map((x) => { const [mark, how] = !x.back ? ['', 'kept'] : FATE[x.back.outcome] ?? ['back', 'returned'];
+    return `<span class="${mark}" style="left:${place(x.at)}%" title="${esc(x.title)}, ${day(x.at)}, ${how}"></span>`; }).join('');
   const talks = p.conversations.map((t, i) => `<button type="button" data-talk="${i}" class="${t.messages.some((m) => m.told?.some(([k]) => own(p, k))) ? 'says' : ''}" style="left:${place(t.at)}%" aria-label="${TALK[t.channel]}, ${day(t.at)}" title="${TALK[t.channel]}, ${day(t.at)}">${icon(t.channel)}</button>`).join('');
   const facts = p.facts.map((f) => { const a = f.since ? place(f.since) : 0, b = f.until ? place(f.until) : 100, said = f.told.length;
     return lane(cap(f.meaning), `<div class="strip"><i class="${said ? 'fact' : 'unsaid'}" style="left:${a}%;width:${Math.max(1, b - a)}%">${said ? 'told the shop' : 'never told'}</i></div>`, 'secret'); }).join('');
@@ -51,14 +55,14 @@ function years(p) {
     ${facts}
     ${LANES.map(([k, title]) => lane(title, strip(0, p.states[k], k === 'health' ? HEALTH : {}), 'secret')).join('')}
     <div class="axis" aria-hidden="true">${[2021, 2022, 2023, 2024, 2025, 2026].map((y) => `<span>${y}</span>`).join('')}</div>
-    <ul class="key"><li><i></i>kept</li><li><i class="back"></i>returned</li><li><i class="denied"></i>wanted to return it, refused</li><li class="secret"><i class="fact"></i>a fact came up</li><li class="secret"><i class="unsaid"></i>a fact the shop was never told</li></ul></div>`;
+    <ul class="key"><li><i></i>kept</li><li><i class="back"></i>returned</li><li><i class="denied"></i>wanted to return it, refused</li>${lines.some((x) => x.back?.outcome === 'not_sent') ? '<li><i class="unsent"></i>return approved, never sent</li>' : ''}<li class="secret"><i class="fact"></i>a fact came up</li><li class="secret"><i class="unsaid"></i>a fact the shop was never told</li></ul></div>`;
 }
 const own = (p, kind) => p.facts.some((f) => f.kind === kind);
 
 function orders(p) {
   const rows = [...p.orders].reverse().flatMap((o) => o.lines.map((x) => {
     const chips = [];
-    if (x.back) chips.push(x.back.outcome === 'refused' ? `<span class="chip bad">✕ return refused, said “${plain(x.back.reason)}”</span>` : `<span class="chip open">↩ returned, “${plain(x.back.reason)}”</span>`);
+    if (x.back) chips.push(x.back.outcome === 'refused' ? `<span class="chip bad">✕ return refused, said “${plain(x.back.reason)}”</span>` : x.back.outcome === 'not_sent' ? `<span class="chip warn">– return approved, never sent, said “${plain(x.back.reason)}”</span>` : `<span class="chip open">↩ returned, “${plain(x.back.reason)}”</span>`);
     x.clash.forEach((k) => chips.push(`<span class="chip fact secret">clashes: ${esc(p.facts.find((f) => f.kind === k)?.meaning ?? plain(k))}</span>`));
     if (o.gift) chips.push('<span class="chip">gift</span>');
     return `<tr><td><time>${day(o.at)}</time></td><td>${esc(x.title)}${x.size ? `, size ${esc(x.size)}` : ''}${x.qty > 1 ? `, ${x.qty} pieces` : ''}<br>${chips.join('')}</td><td class="num">$${x.price.toFixed(2)}</td><td class="num secret">${pct(x.odds)}</td></tr>`;
@@ -86,10 +90,12 @@ function talk(p, i) {
     if (t.channel === 'chat') return `<div class="bubble ${m.from} ${cls(m)}"><span class="sr">${esc(who)}: </span>${esc(m.text)}${photos(p, m)}${after}<time>${m.at.slice(11, 16)}</time></div>${feel}`;
     return `<div class="turn ${m.from} ${cls(m)}"><b>${esc(who)}</b><span>${esc(m.text)}${photos(p, m)}${after}</span>${feel}</div>`;
   }).join('');
-  const no = t.outcome === 'refused' && NO[p.orders.flatMap((o) => o.lines.map((x) => (o.id === t.order && x.back?.denied ? x.back.denied : ''))).find(Boolean)];
+  const no = t.outcome === 'refused' && NO[backOf(p, t).find((b) => b.denied)?.denied];
   const refused = t.outcome === 'refused' ? `<p class="small">${no ? `The shop said no because ${no}. ` : ''}In the tables this item counts as kept, with “refused” beside it. Why ${esc(p.name)} wanted to be rid of it stands only here.</p>` : '';
+  const lapsed = backOf(p, t).find((b) => b.outcome === 'not_sent' && b.via === t.channel);
+  const unsent = lapsed ? `<p class="small">The shop said yes, but the item never came. ${lapsed.closed_at ? `On ${day(lapsed.closed_at)} the request closed` : 'The request closed after 30 days'}, and the item counts as kept.</p>` : '';
   const head = `<header><b>${TALK[t.channel]} with ${esc(t.agent_name)}</b>, ${day(t.at)}. ${t.about ? `About: ${esc(t.about)}` : ''}</header>`;
-  return `<div class="talk ${t.channel}">${head}${t.channel === 'email' ? body : `<div class="body">${body}</div>`}</div>${refused}`;
+  return `<div class="talk ${t.channel}">${head}${t.channel === 'email' ? body : `<div class="body">${body}</div>`}</div>${refused}${unsent}`;
 }
 
 function openTalk(i, move) {
@@ -104,7 +110,7 @@ function openTalk(i, move) {
 function show(p) {
   person = p;
   const said = p.facts.filter((f) => f.told.length).length;
-  const refusedAt = p.conversations.findIndex((t) => t.outcome === 'refused'), saidAt = p.conversations.findIndex((t) => t.messages.some((m) => m.told?.some(([k]) => own(p, k))));
+  const no = p.conversations.findIndex((t) => t.outcome === 'refused'), refusedAt = no >= 0 ? no : p.conversations.findIndex((t) => backOf(p, t).some((b) => b.outcome === 'not_sent' && b.via === t.channel)), saidAt = p.conversations.findIndex((t) => t.messages.some((m) => m.told?.some(([k]) => own(p, k))));
   $('#person').innerHTML = `<h3>${esc(p.name)}<span class="secret">, ${p.age}</span></h3>
     <p class="record">Customer ${p.record.id}, account since ${month(p.record.account_opened)}, ships to the ${p.record.region}, ${p.record.marketing ? 'gets' : 'doesn’t get'} the newsletter</p>
     <p class="secret">${esc(p.backstory)}</p>
@@ -155,9 +161,9 @@ function agents(list) {
 function bands(found) {
   const box = $('#bands');
   if (!found?.rows?.length) { box.innerHTML = '<p class="note">The finished shop has not been measured yet. The figures will be here once it has, whether they lie in the ranges or not.</p>'; return; }
-  const inside = (r) => r.value >= r.low && r.value <= r.high, d = (x) => pct(x, x < 0.1 ? 1 : 0), out = found.rows.filter((r) => !inside(r));
+  const inside = (r) => r.value >= r.low && r.value <= r.high, d = (x) => pct(x, Number.isInteger(+(x * 100).toFixed(6)) ? 0 : 1), out = found.rows.filter((r) => !inside(r));
   const GROUPS = { overall: 'All orders', denied: 'Refusals', category: 'By kind of product', reason: 'Reasons', returners: 'Who returns' }, BASIS = { sourced: 'published', worked_out: 'worked out from surveys', judged: 'our judgment' };
-  box.innerHTML = `<p class="now">${found.sample ? `The trial shop, ${num(found.lines)} order lines: ` : ''}${out.length ? `${found.rows.length - out.length} of ${found.rows.length} figures lie in their range.` : `${found.sample ? 'all' : 'All'} ${found.rows.length} figures lie in their range.`}</p>` + Object.keys(GROUPS).map((g) => { const rows = found.rows.filter((r) => r.group === g); if (!rows.length) return '';
+  box.innerHTML = `<p class="now">${found.sample ? `The trial shop, ${num(found.lines)} order lines: ` : ''}${out.length ? `${found.rows.length - out.length} of ${found.rows.length} figures lie in their range.` : `${found.sample ? 'all' : 'All'} ${found.rows.length} figures lie in their range.`}</p>` + Object.keys(GROUPS).map((g) => { const rows = found.rows.filter((r) => (r.group in GROUPS ? r.group : 'overall') === g); if (!rows.length) return '';
     const top = Math.max(...rows.flatMap((r) => [r.high, r.value])) * 1.1;
     return `<h3>${GROUPS[g]}</h3><div class="cmp bands">${rows.map((r) => `<div class="row"><span>${esc(r.title)}</span><div class="track" aria-hidden="true"><i class="band" style="left:${r.low / top * 100}%;width:${(r.high - r.low) / top * 100}%"></i><i class="dot" style="left:${r.value / top * 100}%"></i></div><span><b>${pct(r.value, 1)}</b> <small>${d(r.low)} to ${d(r.high)}, ${BASIS[r.basis] ?? ''}</small> ${inside(r) ? '<span class="chip good">✓ in range</span>' : '<span class="chip bad">✕ outside</span>'}</span></div>`).join('')}</div>`; }).join('');
 }

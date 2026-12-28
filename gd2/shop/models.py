@@ -1,6 +1,10 @@
-"""The trained contestants and the reference lines: regression, GBM, GBM with words, GBM told the facts, and GBM + Google.
+"""The trained contestants and the reference lines: regression, GBM, GBM on the tables alone, GBM told the facts, and GBM + Google.
+
+The GBM learns from the tables (table.py) and from conversations turned into columns (words.py, and said.py for facts found by rule). `gbm_tables` is the same without
+the conversations. The regression stays on the tables, as the simple baseline.
 
     python -m gd2.shop.models               train on the store, write data/models/estimates.json
+    python -m gd2.shop.models --columns     on past orders only: what do the columns made from conversations add?
     python -m gd2.shop.models --look SET    compare the saved estimates with the truth (SET: past, everyday, twin)
 
 Everything that learns, learns from lines whose outcome the shop knew before the first test order. Only two functions read `data/hidden/`:
@@ -25,7 +29,7 @@ from typing import TYPE_CHECKING, Any
 
 from ..run import answered, load_run, write_atomic
 from ..schema import DATA_DIR
-from .estimates import ESTIMATES, load, store_hash
+from .estimates import ESTIMATES, code_hash, load, store_hash
 from .store import STORE_DIR, Store, load_store
 
 try:
@@ -48,7 +52,7 @@ MOST_TREES, PATIENCE = 3000, 100
 CLIP = 0.001  # chances are moved this far from 0 and 1 before taking the logit
 RIDGES = (3.0, 30.0, 100.0, 300.0, 1000.0, 3000.0)
 STACK_RIDGES = (0.3, 1.0, 3.0, 10.0, 30.0, 100.0)
-CONTESTANTS = ("regression", "gbm", "gbm_text", "gbm_facts", "product_rate")
+CONTESTANTS = ("regression", "gbm", "gbm_tables", "gbm_facts", "product_rate")
 
 
 def logit(p: Any) -> Array:
@@ -360,25 +364,22 @@ def build(store_dir: Path = STORE_DIR, grid: Sequence[Settings] = GRID, ridges: 
     truth = np.concatenate([w.truth for w in parts])
     ridge, ridges_tried, by_line = choose_ridge(frame, parts, ridges, workers)
     tell(f"regression: penalty {ridge:g}")
-    settings, tried, by_gbm = choose_settings([frame] * len(parts), parts, grid, workers)
+    plain, plain_tried, by_tables = choose_settings([frame] * len(parts), parts, grid, workers)
+    tell(f"gbm_tables: {plain}")
+    told = with_conversations(frame, words, parts)
+    settings, tried, by_gbm = choose_settings([f for f, _ in told], [w for _, w in told], grid, workers)
     tell(f"gbm: {settings}")
-    # The words get the same settings, a finer draw of columns and a simpler and a richer neighbour. The rows of each frame are its own.
-    told = [(f, replace(here, truth=w.truth)) for w in parts for f, here in [_with_words(frame, words, w.rows, w.hit, w.asked)]]
-    near = tuple(dict.fromkeys([replace(settings, trees=MOST_TREES), replace(settings, trees=MOST_TREES, feature_fraction=settings.feature_fraction * 2 if settings.feature_fraction < 0.5 else 1.0),
-                                replace(settings, trees=MOST_TREES, num_leaves=max(2, settings.num_leaves // 2)), replace(settings, trees=MOST_TREES, num_leaves=2 * settings.num_leaves + 1)]))  # fmt: skip
-    text_settings, text_tried, by_text = choose_settings([f for f, _ in told], [w for _, w in told], near, workers)
-    tell(f"gbm_text: {text_settings}")
-    judged = {"regression": by_line, "gbm": by_gbm, "gbm_text": by_text}
+    judged = {"regression": by_line, "gbm": by_gbm, "gbm_tables": by_tables}
     fixes = {name: calibrate(p, truth) for name, p in judged.items()}
 
     def fit(rows: Array, hit: Array, asked: Array) -> dict[str, Array]:
         """All three, learned from `rows`, for `asked`."""
         joined, w = _with_words(frame, words, rows, hit, asked)
-        data, read = dataset(frame, rows, hit, settings.codes), dataset(joined, w.rows, w.hit, text_settings.codes)
-        jobs = [(d, s, SEED + i) for d, s in ((data, settings), (read, text_settings)) for i in range(bag)]
+        data, bare = dataset(joined, w.rows, w.hit, settings.codes), dataset(frame, rows, hit, plain.codes)
+        jobs = [(d, s, SEED + i) for d, s in ((data, settings), (bare, plain)) for i in range(bag)]
         line, *trees = side_by_side(lambda job: job(), [lambda: regression(frame, rows, hit, asked, ridge), *(partial(boosted, d, s, seed=k) for d, s, k in jobs)], workers=workers)
-        gain.append(_importance(trees[:bag], columns_for(frame, settings.codes)) | {"text: " + k: v for k, v in _importance(trees[bag:], columns_for(joined, text_settings.codes)).items()})
-        return {"regression": line, "gbm": estimate(trees[:bag], frame, asked, settings), "gbm_text": estimate(trees[bag:], joined, w.asked, text_settings)}
+        gain.append(_importance(trees[:bag], columns_for(joined, settings.codes)))
+        return {"regression": line, "gbm": estimate(trees[:bag], joined, w.asked, settings), "gbm_tables": estimate(trees[bag:], frame, asked, plain)}
 
     gain: list[dict[str, float]] = []
     final = fit(rows, hit, test)
@@ -397,15 +398,15 @@ def build(store_dir: Path = STORE_DIR, grid: Sequence[Settings] = GRID, ridges: 
     rate = frame["product_rate"].to_numpy()
     return {
         "meta": {
-            "store_hash": store_hash(store_dir), "seed": SEED, "cutoff": str(np.datetime64(table.cutoff, "s")), "learned_lines": len(rows), "learned_returns": int(hit.sum()),
-            "columns": frame.shape[1], "text_columns": told[0][0].shape[1] - frame.shape[1],
+            "store_hash": store_hash(store_dir), "code_hash": code_hash(), "seed": SEED, "cutoff": str(np.datetime64(table.cutoff, "s")), "learned_lines": len(rows), "learned_returns": int(hit.sum()),
+            "columns": {"tables": frame.shape[1], "words": told[0][0].shape[1] - frame.shape[1] - words.said.shape[1], "said": words.said.shape[1]},
             "made_with": {k: version(k) for k in ("lightgbm", "numpy", "pandas", "scikit-learn")},
-            "settings": {"regression": {"ridge": ridge}, "gbm": asdict(settings) | {"bag": bag}, "gbm_text": asdict(text_settings) | {"bag": bag}},
+            "settings": {"regression": {"ridge": ridge}, "gbm": asdict(settings) | {"bag": bag}, "gbm_tables": asdict(plain) | {"bag": bag}},
             "validation": {
                 "windows": [{"learned": len(w.rows), "judged": len(w.asked), "returns": int(w.truth.sum())} for w in parts],
                 "models": {name: {"log_loss": round(log_loss(p, truth), 6), "log_loss_calibrated": round(log_loss(fixes[name](p), truth), 6), "auroc": round(auroc(p, truth), 5)} for name, p in judged.items()}
                 | {"product_rate": {"log_loss": round(log_loss(np.concatenate([rate[w.asked] for w in parts]), truth), 6), "auroc": round(auroc(np.concatenate([rate[w.asked] for w in parts]), truth), 5)}},
-                "tried": {"regression": ridges_tried, "gbm": tried, "gbm_text": text_tried},
+                "tried": {"regression": ridges_tried, "gbm": tried, "gbm_tables": plain_tried},
             },
             "calibration": {name: asdict(c) for name, c in fixes.items()}, "importance": gain[0],
         },
@@ -416,13 +417,57 @@ def build(store_dir: Path = STORE_DIR, grid: Sequence[Settings] = GRID, ridges: 
     }  # fmt: skip
 
 
-def _with_words(frame: pd.DataFrame, words: Words, rows: Array, hit: Array, asked: Array) -> tuple[pd.DataFrame, Window]:
-    """A smaller table with the text columns, for `rows` and then `asked`, and where they are in it."""
+def _with_words(frame: pd.DataFrame, words: Words, rows: Array, hit: Array, asked: Array, parts: Sequence[str] = ("words", "said")) -> tuple[pd.DataFrame, Window]:
+    """A smaller table with the columns from conversations, for `rows` and then `asked`, and where they are in it."""
     import pandas as pd
 
     both = np.r_[rows, asked]
-    joined = pd.concat([frame.iloc[both].reset_index(drop=True), words.columns(rows, hit, asked)], axis=1)
+    joined = pd.concat([frame.iloc[both].reset_index(drop=True), words.columns(rows, hit, asked, parts)], axis=1)
     return joined, Window(np.arange(len(rows)), hit, np.arange(len(rows), len(both)), np.zeros(0, bool))
+
+
+def with_conversations(frame: pd.DataFrame, words: Words, windows: Sequence[Window], parts: Sequence[str] = ("words", "said")) -> list[tuple[pd.DataFrame, Window]]:
+    return [(f, replace(here, truth=w.truth)) for w in windows for f, here in [_with_words(frame, words, w.rows, w.hit, w.asked, parts)]]
+
+
+@one_thread_each
+def what_columns_add(store_dir: Path = STORE_DIR, settings: Sequence[Settings] = (Settings(), Settings(8, 100, 0.6)), workers: int = 0) -> dict[str, Any]:
+    """On the windows of the last year before the test period: the GBM on the tables, with the words, with the facts of said.py, and with both. Differences are in log loss
+    per order (below zero: better), with a 95% interval that redraws customers, over all orders and over those with an earlier conversation. Looks at no test order."""
+    from . import table as tables
+    from .words import Words
+
+    store = load_store(store_dir)
+    table = tables.build(store)
+    words, parts = Words(store, table), windows(table)
+    truth, asked = np.concatenate([w.truth for w in parts]), np.concatenate([w.asked for w in parts])
+    losses, out = {}, {"orders": len(asked), "with_conversation": int(words.has_text[asked].sum()), "columns": {}, "models": {}}
+    for name, some in (("tables", ()), ("words", ("words",)), ("said", ("said",)), ("both", ("words", "said"))):
+        told = with_conversations(table.frame, words, parts, some)
+        chosen, _, p = choose_settings([f for f, _ in told], [w for _, w in told], settings, workers)
+        losses[name] = -np.log(np.clip(np.where(truth, p, 1 - p), 1e-6, 1))
+        out["columns"][name] = told[0][0].shape[1]
+        out["models"][name] = {"log_loss": float(losses[name].mean()), "auroc": auroc(p, truth), "trees": chosen.trees, "leaves": chosen.num_leaves}
+        if name != "tables":
+            for who, keep in (("all", np.ones(len(asked), bool)), ("with_conversation", words.has_text[asked])):
+                out["models"][name][who] = _mean_and_interval((losses[name] - losses["tables"])[keep], table.customers[asked][keep])
+    if words.said.shape[1]:
+        found = words.said.iloc[parts[-1].rows]
+        joined, w = _with_words(table.frame, words, parts[-1].rows, parts[-1].hit, parts[-1].asked, ("said",))
+        booster = boosted(dataset(joined, w.rows, w.hit, True), replace(settings[0], trees=300))
+        share = _importance([booster], columns_for(joined, True), joined.shape[1])
+        out["said"] = {c: {"share_of_gain": share[c], "orders_with_a_value": round(float((found[c].fillna(0) != 0).mean()), 4)} for c in sorted(found, key=lambda c: -share[c])}
+    return out
+
+
+def _mean_and_interval(values: Array, customers: Array, n_boot: int = 2000) -> dict[str, float]:
+    names, whose = np.unique(customers, return_inverse=True)
+    if not len(names):
+        return {"difference": 0.0, "low": 0.0, "high": 0.0}
+    total, count = np.bincount(whose, values), np.bincount(whose)
+    drawn = np.random.default_rng(SEED).integers(0, len(names), (n_boot, len(names)))
+    low, high = np.quantile(total[drawn].sum(axis=1) / count[drawn].sum(axis=1), (0.025, 0.975))
+    return {"difference": float(values.mean()), "low": float(low), "high": float(high)}
 
 
 def _importance(models: Sequence[Any], names: list[str], most: int = 40) -> dict[str, float]:
@@ -553,7 +598,17 @@ def main() -> None:
     parser.add_argument("--truth", type=Path, default=TRUTH)
     parser.add_argument("--out", type=Path, default=ESTIMATES)
     parser.add_argument("--look", choices=("past", "everyday", "twin"), help="only compare saved estimates with the truth")
+    parser.add_argument("--columns", action="store_true", help="only try, on past orders, what the columns made from conversations add")
     args = parser.parse_args()
+    if args.columns:
+        made = what_columns_add(args.store)
+        print(f"{made['orders']:,} past orders, {made['with_conversation']:,} of them after a conversation. Difference in log loss to the tables alone, below zero is better.")
+        for name, m in made["models"].items():
+            versus = "".join(f"  {who}: {m[who]['difference']:+.5f} [{m[who]['low']:+.5f}, {m[who]['high']:+.5f}]" for who in ("all", "with_conversation") if who in m)
+            print(f"{name:<7} {made['columns'][name]:>4} columns  log loss {m['log_loss']:.5f}  AUROC {m['auroc']:.4f}{versus}")
+        for name, m in made.get("said", {}).items():
+            print(f"  {name:<50} {m['share_of_gain']:.2%} of the gain, {m['orders_with_a_value']:.1%} of orders")
+        return
     if args.look:
         for name, scores in evaluate(load(args.out, args.store), args.look, args.truth).items():
             print(f"{name:<13}", *(f"{k} {v:.4f}" for k, v in scores.items()), sep="  ")

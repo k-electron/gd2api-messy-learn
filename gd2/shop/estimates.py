@@ -26,6 +26,14 @@ def store_hash(store_dir: Path = STORE_DIR) -> str:
     return digest.hexdigest()
 
 
+def code_hash() -> str:
+    """Of the files that decide what the models learn from and how."""
+    digest = hashlib.sha256()
+    for name in ("store", "listing", "table", "words", "said", "models", "curve"):
+        digest.update((Path(__file__).with_name(f"{name}.py")).read_bytes())
+    return digest.hexdigest()
+
+
 def load(path: Path = ESTIMATES, store_dir: Path = STORE_DIR) -> dict[str, Any]:
     """{"meta", "test": {contestant: {checkout_id: p}}, "past": {contestant: {"order_id/line_id": p}}, "past_returned": [keys],
     "past_customer": {key: customer_id}}. The estimates for past lines come from copies that never saw that customer."""

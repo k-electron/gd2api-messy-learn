@@ -30,7 +30,8 @@ SAID_AS = {"defect": "damaged", "not_as_described": "not_as_described", "regret"
 BANDS: list[tuple[str, str, str, float, float, str]] = [  # id, group, title, low, high, basis
     ("returned_lines", "overall", "Completed returns, share of order lines", 0.13, 0.17, "judged"),
     ("returned_value", "overall", "Completed returns, share of sales value", 0.16, 0.20, "sourced"),
-    ("attempted_lines", "overall", "Attempts to return, share of order lines", 0.14, 0.18, "worked_out"),
+    ("attempted_lines", "overall", "Attempts to return, share of order lines", 0.145, 0.19, "worked_out"),
+    ("not_sent", "overall", "Approved but never sent, share of approved", 0.04, 0.08, "judged"),
     ("contacted", "overall", "Returns with a conversation, share of returns", 0.35, 0.45, "judged"),
     ("photos", "overall", "Emails and chats about a return that hold a photo", 0.20, 0.30, "judged"),
     ("denied", "denied", "Denied, share of attempts", 0.04, 0.06, "worked_out"),
@@ -101,7 +102,8 @@ def measure(folder: Path) -> dict[str, Any]:
     goods = {k: products[x["sku"]] for k, x in known.items()}
     aisles = {k: aisle(p.category, p.subcategory) for k, p in goods.items()}
     back = {k for k, r in cases.items() if r["returned_at"]}
-    denied = cases.keys() - back
+    denied = {k for k, r in cases.items() if r["outcome"] == "refused"}
+    unsent = {k for k, r in cases.items() if r["outcome"] == "not_sent"}
 
     def value(keys: Any) -> float:
         return sum(sold[k][2]["unit_price"] * sold[k][2]["qty"] for k in keys)
@@ -115,7 +117,7 @@ def measure(folder: Path) -> dict[str, Any]:
     parts: dict[str, tuple[float, float]] = {
         "returned_lines": (len(back), len(sold)), "returned_value": (value(back), value(sold)), "attempted_lines": (len(cases), len(sold)),
         "contacted": (sum(cases[k]["via"] != "form" for k in back), len(back)), "photos": (sum(any(m["photos"] for m in t["messages"]) for t in written), len(written)),
-        "denied": (len(denied), len(cases)), "heaviest": (sum(year[: round(len(year) / 10)]), sum(year)),
+        "denied": (len(denied), len(cases)), "not_sent": (len(unsent), len(cases) - len(denied)), "heaviest": (sum(year[: round(len(year) / 10)]), sum(year)),
     }  # fmt: skip
     parts |= {f"denied_{name}": (sum(noes[k] for k in group), len(denied)) for name, group in DENIED_FOR.items()}
     for name in ("apparel", "electronics", "accessories", "home", "beauty", "low"):
@@ -130,7 +132,7 @@ def measure(folder: Path) -> dict[str, Any]:
     categories = Counter(p.category for p in goods.values())
     also = {
         "attempted_value": share(value(cases), value(sold)),
-        "wanted_but_never_asked": share(sum(not x["returned"] and not x["denied"] for x in wanted), len(wanted)),
+        "wanted_but_never_asked": share(sum(not (x["returned"] or x["denied"] or x["unsent"]) for x in wanted), len(wanted)),
         "never_returned_with_10_lines_or_more": share(sum(c not in returners for c in often), len(often)),
         "orders_with_a_return": share(len({k[0] for k in back}), len({k[0] for k in sold})),
         "denied_in_a_conversation": share(sum(cases[k]["via"] != "form" for k in denied), len(denied)),

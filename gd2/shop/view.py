@@ -76,6 +76,7 @@ def contact_figures(store: Store, checkout: Record) -> Record:
         "requested_via": dict(Counter(c.via for c in cases)),
         "reasons": dict(Counter(c.reason for c in cases if c.reason)),
         "refused": sum(c.status == "refused" for c in cases),
+        "not_sent": sum(c.status == "not_sent" for c in cases),
         "open": sum(c.status == "open" for c in cases),
     }
 
@@ -267,7 +268,7 @@ def _customer(store: Store, checkout: Record, product: Record) -> list[str]:
 def _contacts(store: Store, checkout: Record, talks: list[Record]) -> list[str]:
     f = contact_figures(store, checkout)
     counts = lambda c: ", ".join(f"{k} {n}" for k, n in c.items()) or "none"  # noqa: E731
-    out = [f"Return requests: {f['return_requests']}, of them refused {f['refused']}, still open {f['open']}; "
+    out = [f"Return requests: {f['return_requests']}, of them refused {f['refused']}, approved but never sent {f['not_sent']}, still open {f['open']}; "
            f"made by: {counts(f['requested_via'])}; reasons on file: {counts(f['reasons'])}"]  # fmt: skip
     if not talks:
         return [*out, "Conversations: none"]
@@ -315,6 +316,9 @@ def _history_line(store: Store, s: Sale) -> str:
         return f"{text}. RETURNED {s.case.returned_at[:10]}: {s.case.reason}, by {s.case.via}, {s.case.outcome}"
     if s.case.status == "refused":
         return f"{text}. Return asked for {s.case.opened_at[:10]}: {s.case.reason}, by {s.case.via}, refused by the shop"
+    if s.case.status == "not_sent":
+        return (f"{text}. Return asked for {s.case.opened_at[:10]}: {s.case.reason}, by {s.case.via}, "
+                f"approved {s.case.approved_at[:10]}, never sent, closed as kept {s.case.closed_at[:10]}")  # fmt: skip
     return f"{text}. Return asked for {s.case.opened_at[:10]}{f': {s.case.reason}' if s.case.reason else ''}, by {s.case.via}, still open"
 
 

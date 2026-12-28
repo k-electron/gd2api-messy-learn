@@ -23,15 +23,15 @@ const SCALE = {
   share: (x) => x * 100,
 };
 function marksOf(q, v) {
-  const [p, second] = v.parts, all = v.parts.flatMap((x) => x.value.filter((y) => y != null).map(Math.abs));
+  const [p] = v.parts, all = v.parts.flatMap((x) => x.value.filter((y) => y != null).map(Math.abs));
   const place = { 4: SCALE.share, 5: SCALE.gap, 7: (x) => (x / 0.6) * 100, 6: SCALE.around(0, 1) }[q.id] ?? SCALE.around(0, Math.max(...all) * 1.15 || 1);
   const at = (x) => Math.min(99, Math.max(1, place(x)));
-  const mark = (value, label = '') => (has(value) ? `<div class="at">${label ? `<em>${label}</em>` : ''}<b class="value" style="left:${at(value[0])}%"></b>${value[1] == null ? '' : `<b class="span" style="left:${at(value[1])}%;width:${Math.max(0.6, at(value[2]) - at(value[1]))}%"></b>`}</div>` : '');
-  return q.id === '8' && second ? mark(p.value, 'orders') + mark(second.value, 'pairs') : mark(p.value);
+  const mark = (value) => (has(value) ? `<div class="at"><b class="value" style="left:${at(value[0])}%"></b>${value[1] == null ? '' : `<b class="span" style="left:${at(value[1])}%;width:${Math.max(0.6, at(value[2]) - at(value[1]))}%"></b>`}</div>` : '');
+  return mark(p.value);
 }
 /** What the numbers of a question say, in a sentence. */
 function finding(q, v, r) {
-  const [p, more] = v.parts, x = p?.value, of = r.scores.everyday.of, against = (d, f, whom) => (Math.abs(d[0]) < 0.0005 ? 'level with' : `${f(Math.abs(d[0]))} ${d[0] > 0 ? 'ahead of' : 'behind'}`) + whom;
+  const [p, more] = v.parts, x = p?.value, of = r.scores.everyday.of;
   if (!has(x)) return 'There is nothing to measure yet.';
   const change = (what, f = rankText) => `${what} ${f(x[0])}${span(x, f)}`;
   const say = {
@@ -42,9 +42,9 @@ function finding(q, v, r) {
     5: () => `Google is off by ${points(x[0])}${span(x, points)}.${side(more?.value) ? ` It rates orders too ${more.value[0] > 0 ? 'risky' : 'safe'} by ${points(Math.abs(more.value[0]))}.` : ''}`,
     6: () => `With the photos, the share of right pairs changes by ${pairText(x[0])}${span(x, pairText)}. Pairs of this kind: ${num(p.n)}.`,
     7: () => `Google rates such an order ${x[0] >= 0 ? 'riskier' : 'safer'} by ${two(Math.abs(x[0]))} (interval ${x[1] == null ? 'not known yet' : `${two(x[1])} to ${two(x[2])}`}).`,
-    8: () => `Google is ${against(x, (d) => d.toFixed(3), ' the GBM with text')} on everyday orders${span(x, rankText)}${has(more?.value) ? `, and ${against(more.value, points, ' it')} on the pairs${span(more.value, pairText)}` : ''}.`,
+    8: () => `${change('With the columns from the conversations, the GBM’s ranking score changes by')}.`,
   }[q.id]();
-  const guess = v.mark_met === 1 && v.verdict === 'undecided' && !v.too_few ? ' The mark is met, but it isn’t clear yet that Google does better than guessing here.' : '';
+  const guess = v.mark_met === 1 && v.verdict === 'undecided' && !v.too_few ? ` The mark is met, but it isn’t clear yet that ${q.id === '8' ? 'the GBM' : 'Google'} does better than guessing here.` : '';
   return say + guess + (v.too_few ? ` That is based on ${num(Math.min(...v.parts.map((y) => y.n)))} only, too few for a verdict.` : '') + (q.id !== 'M1' && v.note ? ` ${v.note}` : '');
 }
 function questions(r) {

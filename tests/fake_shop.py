@@ -43,7 +43,7 @@ def fake_converse(brief: Brief) -> Talk:
     messages = [Message(at, "customer", f"about {brief.product['title']}: " + " ".join(k for k, how in brief.tells if how != "photo"),
                         [brief.photo.photo_id] if brief.photo else [], "state_problem", brief.mood),
                 Message(at + timedelta(minutes=9), "agent", "noted", [], "confirm" if brief.refundable else "refuse", brief.mood)]  # fmt: skip
-    outcome = "closed" if brief.topic in ("advice", "delivery") else "refused" if not brief.refundable else "replaced" if brief.topic == "exchange" else "refunded"
+    outcome = "closed" if brief.topic in ("advice", "delivery") else "refused" if not brief.refundable else "approved"
     satisfaction = rng.uniform(0.0, 0.5) if outcome == "refused" else rng.uniform(0.3, 1.0)
     told = [(k, {"now": "text"}.get(how, how), 0) for k, how in brief.tells]
     return Talk(messages, outcome, ["opened", outcome], "changed_mind", satisfaction, told)

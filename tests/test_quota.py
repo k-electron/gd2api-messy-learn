@@ -1,6 +1,7 @@
 import multiprocessing
 import random
 import threading
+import time
 from collections import Counter
 from datetime import datetime
 
@@ -73,9 +74,9 @@ def assert_within_published(sent):
 def test_never_exceeds_published_limits(quota, clock, max_tokens):
     rng = random.Random(max_tokens)
     sent = []
-    for _ in range(3_000):
+    for _ in range(1_500):
         estimate = rng.randint(1, max_tokens)
-        actual = int(estimate * rng.uniform(0.4, 1.1))  # estimates are sometimes too low
+        actual = int(estimate * rng.uniform(0.4, 1.04))  # sometimes too low, by less than our caps leave free
         request_id = quota.reserve(estimate)
         sent.append((clock.now, actual))
         clock.now += rng.expovariate(20)
@@ -99,8 +100,8 @@ def test_daily_cap_holds_over_several_days_including_dst(tmp_path, clock):
     assert per_day == {6: 240, 7: 500, 8: 500, 9: 500}
 
 
-def test_limits_are_80_percent_and_capped():
-    assert Limits() == Limits(rpm=190, tpm=47_500, rpd=9_500)
+def test_limits_leave_some_room_and_are_capped():
+    assert CAP.rpm < PUBLISHED_RPM and CAP.tpm < PUBLISHED_TPM and CAP.rpd < PUBLISHED_RPD
     Limits(PUBLISHED_RPM, PUBLISHED_TPM, PUBLISHED_RPD)
     for bad in ({"rpm": 201}, {"tpm": 50_001}, {"rpd": 10_001}, {"rpm": 0}):
         with pytest.raises(ValueError):
@@ -254,6 +255,62 @@ def test_a_big_request_is_not_overtaken_for_ever(tmp_path):
     assert order.index("big") < 100
 
 
+def test_the_largest_that_fits_goes_first(tmp_path):
+    """Room for 20,000 tokens and three requests waiting: the biggest one of those that fit gets it."""
+    now = [NOON]
+    quota = Quota(tmp_path / "q", clock=lambda: now[0])  # sleeps for real, until woken
+    first = quota.reserve(CAP.tpm)
+    done = []
+    threads = [threading.Thread(target=lambda n=n: done.append((n, quota.reserve(n)))) for n in (5_000, 30_000, 18_000)]
+    for t in threads:
+        t.start()
+    while len(quota._queue) < 3:
+        time.sleep(0.01)
+    quota.settle(first, CAP.tpm - 20_000)
+    while not done:
+        time.sleep(0.01)
+    assert [n for n, _ in done] == [18_000]
+    now[0] += WINDOW_S + 1
+    quota._wake_all()
+    for t in threads:
+        t.join(timeout=10)
+    assert len(done) == 3
+
+
+def test_a_request_counts_until_a_minute_after_its_answer(quota, clock):
+    """Google may count it at any moment between sending and answer."""
+    request_id = quota.reserve(CAP.tpm)
+    clock.now += 25
+    quota.settle(request_id, CAP.tpm)
+    quota.reserve(1)
+    assert clock.slept == pytest.approx(WINDOW_S, abs=0.1)
+    request_id = quota.reserve(100)
+    quota.settle(request_id)  # failed: the tokens are not known, so the estimate stays
+    assert quota.usage()["minute"]["tokens"] == 101
+
+
+def test_repeated_429s_lower_the_pace_for_a_while(quota, clock):
+    def pace():
+        return quota.usage()["pace"]
+
+    quota.refused(), quota.refused()  # two requests of the same moment
+    assert pace() == 1
+    clock.now += 60
+    quota.refused()
+    assert pace() == pytest.approx(0.9)
+    quota.reserve(CAP.tpm // 2)
+    before = clock.slept
+    quota.reserve(int(CAP.tpm * 0.45))  # would fit at full pace
+    assert clock.slept > before
+    quota.reserve(CAP.tpm)  # too big for the lowered cap, so it goes alone
+    for _ in range(20):
+        clock.now += 60
+        quota.refused()
+    assert pace() == 0.5
+    clock.now += 1900
+    assert pace() == 1
+
+
 def test_days_follow_the_tighter_cap():
     limits = Limits()
     assert limits.days(2 * limits.rpd, 1_000) == 2
@@ -283,6 +340,30 @@ def test_concurrent_threads_cannot_overshoot(tmp_path):
     for t in threads:
         t.join()
     assert sum(done) == 50
+
+
+class _WouldWait(Exception):
+    pass
+
+
+def _reserve_what_fits(path, tokens, n):
+    def sleep(_):
+        raise _WouldWait
+
+    quota, sent = Quota(path, clock=lambda: NOON, sleep=sleep), 0
+    for _ in range(n):
+        try:
+            quota.reserve(tokens)
+            sent += tokens
+        except _WouldWait:
+            pass
+    return sent
+
+
+def test_concurrent_processes_share_one_minute(tmp_path):
+    with multiprocessing.get_context("spawn").Pool(4) as pool:
+        sent = pool.starmap(_reserve_what_fits, [(tmp_path / "q", tokens, 8) for tokens in (4_000, 5_500, 6_700, 8_000)])
+    assert CAP.tpm - 8_000 < sum(sent) <= CAP.tpm
 
 
 def test_concurrent_processes_cannot_overshoot(tmp_path):

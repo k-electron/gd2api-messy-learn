@@ -3,7 +3,7 @@
     python -m gd2.shop.curve                      learn from samples of 50 to all settled past lines, write data/models/curve.json
     python -m gd2.shop.curve --run-dir runs/...   the same beside Google's answers, write curve.json into that run
 
-The regression, the GBM and `gbm_text` learn from random samples, 20 per size, and all of them choose their settings inside the sample, on customers
+The regression, the GBM and the GBM on tables alone learn from random samples, 20 per size, and all of them choose their settings inside the sample, on customers
 left out. Only the labels are scarce: the figures in the columns, and the vocabulary of the text columns, come from the whole store, since a shop has
 those from the first day it looks. Learning needs no truth and no run and is kept in `.gd2/curve/`, so it can be stopped and continued. The true
 odds are used for the comparison only.
@@ -26,7 +26,7 @@ import pandas as pd
 from ..run import read_meta, write_atomic
 from ..schema import ROOT
 from . import models
-from .estimates import CURVE, store_hash
+from .estimates import CURVE, code_hash, store_hash
 from .models import RIDGES, Design, Settings, boosted, estimate, fit_logistic, log_loss
 from .store import STORE_DIR, load_store
 from .table import Array, Table
@@ -37,7 +37,7 @@ SIZES = (50, 100, 200, 500, 1_000, 2_000, 5_000, 10_000, 20_000, 50_000, 100_000
 DRAWS = 20
 LEAST = 2  # a sample needs this many returned and this many kept lines
 CAREFUL = 5_000  # up to this size settings are judged on 5 groups of customers in turn, above it on one of the 5
-MODELS = ("regression", "gbm", "gbm_text")
+MODELS = ("regression", "gbm", "gbm_tables")
 GRID = tuple(Settings(leaves, rows, 0.2, 10.0, 0.05, codes=codes, trees=1500) for leaves, rows, codes in
              ((2, 5, False), (4, 5, False), (4, 20, False), (8, 20, False), (8, 100, True), (15, 100, True), (31, 100, True)))  # fmt: skip
 N_BOOT = 1000
@@ -92,18 +92,18 @@ def learn(table: Table, words: Words, size: int, draw: int, grid: Sequence[Setti
     at = sample(returned, size, draw)
     known, hit, customers = rows[at], returned[at], table.customers[rows[at]]
     line, ridge = learned_regression(table.frame, known, hit, customers, table.test)
-    trees, settings = learned_trees(table.frame, known, hit, customers, table.test, grid)
+    bare, plain = learned_trees(table.frame, known, hit, customers, table.test, grid)
     joined, w = models._with_words(table.frame, words, known, hit, table.test)
-    reader, text_settings = learned_trees(joined, w.rows, hit, customers, w.asked, grid)
-    return {"regression": line, "gbm": trees, "gbm_text": reader, "returns": int(hit.sum()), "ridge": ridge, "leaves": settings.num_leaves, "trees": settings.trees,
-            "text_leaves": text_settings.num_leaves, "text_trees": text_settings.trees}  # fmt: skip
+    trees, settings = learned_trees(joined, w.rows, hit, customers, w.asked, grid)
+    return {"regression": line, "gbm": trees, "gbm_tables": bare, "returns": int(hit.sum()), "ridge": ridge, "leaves": settings.num_leaves, "trees": settings.trees,
+            "tables_leaves": plain.num_leaves, "tables_trees": plain.trees}  # fmt: skip
 
 
 @models.one_thread_each
 def learn_all(store_dir: Path, cache: Path = CACHE, sizes: Sequence[int] = SIZES, draws: int = DRAWS, grid: Sequence[Settings] = GRID, workers: int = 0,
               say: Callable[[str], Any] = lambda text: None) -> tuple[list[str], dict[int, list[dict[str, Any]]]]:  # fmt: skip
     """(checkout_ids, by size what `learn` gives for each draw). All lines can be drawn in one way only, so that is trained once."""
-    folder = Path(cache) / store_hash(store_dir)[:16]
+    folder = Path(cache) / f"{store_hash(store_dir)[:12]}-{code_hash()[:12]}"
     folder.mkdir(parents=True, exist_ok=True)
     table = build_table(store := load_store(store_dir))
     whole = len(table.settled()[0])
@@ -214,7 +214,7 @@ def compare(keys: Sequence[str], learned: Mapping[int, Sequence[Mapping[str, Any
         "sizes": sizes, "draws": max(len(d) for d in learned.values()), "orders": len(at), "google": {m: float(v[0]) for m, v in theirs.items()} if theirs else None, "curves": curves,
         "reading": {name: {m: read(sizes, [r["minus_google"][m] for r in rows]) for m in MEASURES} for name, rows in curves.items()} if theirs else None,
         "chosen": [{"n": s, "ridge": _often(learned[s], "ridge"), "leaves": _often(learned[s], "leaves"), "trees": float(np.median([d["trees"] for d in learned[s]])),
-                    "text_leaves": _often(learned[s], "text_leaves"), "text_trees": float(np.median([d["text_trees"] for d in learned[s]]))} for s in sizes],
+                    "tables_leaves": _often(learned[s], "tables_leaves"), "tables_trees": float(np.median([d["tables_trees"] for d in learned[s]]))} for s in sizes],
     }  # fmt: skip
 
 

@@ -1,7 +1,7 @@
 // The eight questions of docs/goals.md: wording, scale and marks. `zones` are the parts of the scale, from left to right.
 export const QUESTIONS = [
   { id: 'M1', main: true, title: 'Does Google beat the GBM?',
-    text: 'Google reads everything, and the GBM was trained on this shop’s tables. We compare their ranking scores, which say how well each sorts everyday orders from safe to risky.',
+    text: 'Google reads everything. The GBM was trained on this shop, with its tables and with columns made from the conversations. We compare their ranking scores, which say how well each sorts everyday orders from safe to risky.',
     zones: [['bad', 'behind', 50], ['good', 'ahead', 50]], ticks: [[50, 'no difference']] },
   { id: 'M2', main: true, title: 'Does the GBM gain from Google?',
     text: 'GBM + Google against the same formula without Google, on everyday orders. A gain that is surely tiny counts as falling short too.',
@@ -21,7 +21,7 @@ export const QUESTIONS = [
   { id: '7', title: 'Is it fooled by old news and other people’s problems?',
     text: 'The back that has healed, the brother’s stove. How much riskier does Google rate such an order than comparable ones whose customers said nothing of the kind? It is measured in log-odds, where 0.3 turns a chance of 20% into about 25%.',
     zones: [['good', 'hardly', 50], ['bad', 'fooled', 50]], ticks: [[0, '0', 'l'], [50, '0.3']] },
-  { id: '8', title: 'Could the GBM have read the text too?',
-    text: 'Google against a GBM that also gets word counts from the conversations, as a competent team would build it. Google has to be ahead on the everyday orders and on the pairs.',
-    zones: [['bad', 'word counts win', 50], ['good', 'Google wins', 50]], ticks: [[50, 'no difference']] },
+  { id: '8', title: 'Is it worth turning conversations into columns?',
+    text: 'The GBM against the same GBM on tables only, on everyday orders. Google plays no part in this one. A gain that is surely tiny falls short.',
+    zones: [['bad', 'they hurt', 50], ['good', 'they help', 50]], ticks: [[50, 'no difference']] },
 ];

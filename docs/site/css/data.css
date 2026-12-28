@@ -37,7 +37,7 @@
 .dots span, .dots button { position: absolute; top: 50%; transform: translate(-50%, -50%); }
 .dots span { width: 9px; height: 9px; border-radius: 50%; background: var(--plain); box-shadow: 0 0 0 1.5px var(--page); }
 .dots span.back { background: var(--page); border: 2.5px solid var(--bad); width: 11px; height: 11px; }
-.dots span.denied { background: var(--bad); border-radius: 2px; }
+.dots span.denied { background: var(--bad); border-radius: 2px; } .dots span.unsent { background: var(--page); border: 2.5px solid var(--bad); border-radius: 2px; width: 11px; height: 11px; }
 .dots button { width: 1.9rem; height: 1.9rem; padding: 0; border-radius: 50% 50% 50% 15%; border: 2px solid var(--page); background: var(--agent); color: var(--agent-ink); cursor: pointer; display: grid; place-items: center; }
 .dots button svg { width: 1rem; height: 1rem; }
 .dots button.says::after { content: ""; position: absolute; right: -3px; top: -3px; width: .7rem; height: .7rem; border-radius: 50%; background: var(--marker); border: 1.5px solid var(--page); }
@@ -48,7 +48,7 @@
 .key { display: flex; flex-wrap: wrap; gap: .3rem 1.1rem; margin: .7rem 0 0; padding: 0; list-style: none; font-size: .87rem; color: var(--soft); max-width: none; }
 .key li { display: flex; align-items: center; gap: .4rem; }
 .key i { width: 11px; height: 11px; border-radius: 50%; background: var(--plain); }
-.key .back { background: none; border: 2.5px solid var(--bad); } .key .denied { background: var(--bad); border-radius: 2px; } .key .fact { background: var(--marker); } .key .unsaid { border-radius: 2px; background: repeating-linear-gradient(135deg, var(--rule) 0 2px, transparent 2px 4px); box-shadow: inset 0 0 0 1px var(--rule); }
+.key .back { background: none; border: 2.5px solid var(--bad); } .key .denied { background: var(--bad); border-radius: 2px; } .key .unsent { background: none; border: 2.5px solid var(--bad); border-radius: 2px; } .key .fact { background: var(--marker); } .key .unsaid { border-radius: 2px; background: repeating-linear-gradient(135deg, var(--rule) 0 2px, transparent 2px 4px); box-shadow: inset 0 0 0 1px var(--rule); }
 .life-list { columns: 17rem; column-gap: 2rem; padding: 0; margin: .5rem 0 0; list-style: none; font-size: .95rem; }
 .life-list li { break-inside: avoid; padding: .15rem 0; } .life-list time { color: var(--soft); display: inline-block; width: 5.4rem; font-variant-numeric: tabular-nums; }
 

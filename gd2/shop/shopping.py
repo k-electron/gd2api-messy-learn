@@ -138,6 +138,23 @@ def denials(shelf: Shelf, i: int, cause: str, late: float, clash: bool) -> dict[
     return {k: v for k, v in out.items() if v}
 
 
+# Approved, and never sent: the parcel is a bother, they forget, they get used to the thing. The request lapses and the order counts as kept.
+# Fixed when the order is placed, like the denials, so the odds stay exact. No word of it reaches the conversation. Our judgement: 4-8% of what is approved.
+NEVER_SENT = {"base": 0.012, "indecisive": 0.07, "impatient": 0.05}
+UNSENT_CAUSE = {"defect": 0.5, "not_as_described": 0.75, "spare": 0.7, "price": 0.7, "clash": 0.85, "regret": 1.3, "gift": 1.2, "late": 1.3}  # else 1
+BULKY = {"chair", "table", "shelf", "sofa", "rug", "vacuum", "cat_tree", "aquarium", "cage", "grill", "crib", "stroller", "car_seat", "appliance_box"}
+UNWIELDY = 1.7  # times that for a parcel nobody likes to carry
+LAPSES = 30  # days after the approval
+DAWDLES = 0.15  # share of parcels that do arrive, but only after one to four weeks
+
+
+def unsent(shelf: Shelf, i: int, cause: str, traits: Mapping[str, float]) -> float:
+    """Chance that an approved return is never sent. The dearer the thing, the surer they are to go to the post office."""
+    person = NEVER_SENT["base"] + NEVER_SENT["indecisive"] * traits["indecisive"] + NEVER_SENT["impatient"] * (1 - traits["patience"])
+    price = min(1.5, max(0.25, (45 / float(shelf.price[i])) ** 0.4))
+    return person * price * UNSENT_CAUSE.get(cause, 1.0) * (UNWIELDY if shelf.products[i].family in BULKY else 1.0)
+
+
 FORM_REASONS = {  # what people tick on the form: coarse, and partly wrong
     "misfit_small": {"too_small": 82, "not_as_described": 6, "changed_mind": 4, "no_reason_given": 8},
     "misfit_large": {"too_large": 82, "not_as_described": 6, "changed_mind": 4, "no_reason_given": 8},
@@ -304,12 +321,17 @@ class Line:
     price: float
     clash: tuple[str, ...]
     terms: dict[str, float]
-    p: float  # chance of a completed return: they want it, ask for it, and the shop accepts
+    p: float  # chance of a completed return: they want it, ask for it, the shop accepts, and they send it
     returned: bool
     cause: str
     wants: bool = False  # wants to send it back
     denied: str | None = None  # asked, and the policy said no: one of DENIALS
     safe: tuple[str, ...] = ()  # the person's circumstances that the product is made for, or is fine with
+    unsent: bool = False  # asked, the shop said yes, and it never came back
+
+    @property
+    def asked(self) -> bool:
+        return self.returned or self.unsent or self.denied is not None
 
 
 @dataclass
@@ -584,21 +606,23 @@ class Shopper:
 
     def settle(self, rng: Random, line_id: str, at: datetime, i: int, size: str | None, source: str, off: float, qty: int, discount: int,
                clash: tuple[str, ...], safe: tuple[str, ...], state: str) -> Line:  # fmt: skip
-        """The true odds, and then the draws. In `terms`, "policy" is what silence and denials take off the log-odds of wanting to return it."""
+        """The true odds, and then the draws. In `terms`, "policy" is what silence, denials and parcels never sent take off the log-odds of wanting to return it."""
         terms = return_terms(self.shelf, i, habit=self.t["return_habit"], comfort=self.wants.comfort, off=off, gift=source == "gift",
                              whim=source == "whim", spare=source == "spare", clash=clash, state=state)  # fmt: skip
         wish, weights = chance(terms), cause_weights(terms, off)
         late, asks = self._too_late(at), 1 - SILENT * self.h.learned_to("silent", at)
         no = {cause: denials(self.shelf, i, cause, late, cause == "clash") for cause in weights}
-        p = wish * asks * sum(w * (1 - sum(no[cause].values())) for cause, w in weights.items()) / sum(weights.values())
+        lost = {cause: unsent(self.shelf, i, cause, self.t) for cause in weights}
+        p = wish * asks * sum(w * (1 - sum(no[cause].values())) * (1 - lost[cause]) for cause, w in weights.items()) / sum(weights.values())
         terms["policy"] = math.log(p / (1 - p)) - math.log(wish / (1 - wish))
         cause = choose(rng, weights)
         wants, spoke, luck = rng.random() < wish, rng.random() < asks, rng.random()
         reasons, bounds = list(no[cause]), [*accumulate(no[cause].values())]
         denied = next((k for k, bound in zip(reasons, bounds) if luck < bound), None) if wants and spoke else None
-        returned = wants and spoke and denied is None
+        approved = wants and spoke and denied is None
+        never = stream(self.id, "sends", line_id, at.isoformat()).random() < lost[cause] and approved  # a stream of its own: nothing else can hang on it
         price = round(float(self.shelf.price[i]) * (1 - discount / 100), 2)
-        return Line(line_id, i, size, source, off, qty, discount, price, clash, terms, p, returned, cause, wants, denied, safe)
+        return Line(line_id, i, size, source, off, qty, discount, price, clash, terms, p, approved and not never, cause, wants, denied, safe, never)
 
     def _too_late(self, at: datetime) -> float:
         """Chance that a return is only asked for once the window has closed."""
@@ -781,15 +805,15 @@ class Shopper:
         """What this purchase changes, and what will come of it."""
         rng, s, i, n = self.rng, self.shelf, line.i, order.at.toordinal()
         self._remember(line, n)
-        if line.returned or line.denied:
+        if line.asked:
             opened = self._opened(rng, order, line)
             self._at(opened, lambda when: self._send_back(when, order, line))
-        if not line.returned:
+        else:
             for k in line.clash:
                 if k not in self.known and rng.random() < LEARN_KEPT:
                     self.known[k] = order.at.date() + timedelta(days=14)
-            if line.source != "gift" and s.days[i] and rng.random() < AGAIN_BUY * (0.15 if line.clash else 1):
-                self.due.append((order.at.date() + timedelta(days=int(s.days[i] * line.qty * rng.uniform(0.8, 1.2))), i, line.size, line.off, "again"))
+        if not line.wants and line.source != "gift" and s.days[i] and rng.random() < AGAIN_BUY * (0.15 if line.clash else 1):
+            self.due.append((order.at.date() + timedelta(days=int(s.days[i] * line.qty * rng.uniform(0.8, 1.2))), i, line.size, line.off, "again"))
 
     def _remember(self, line: Line, n: int) -> None:
         s, i = self.shelf, line.i
@@ -802,8 +826,9 @@ class Shopper:
         self.had[i] = True
         self.block[i], self.until[i] = 0.0, n + 500
         self.recent.append((n, int(s.sub[i]), 0.35 if s.price[i] > 60 else 0.7))
-        if not line.returned:
+        if not line.wants:
             self.brands[s.brands[i]] = True
+        if not line.returned and not line.unsent:  # until it lapses, a request that comes to nothing changes no more than any other
             if s.thing[i] >= 0:
                 same = (s.thing == s.thing[i]) & (np.arange(len(s.thing)) != i)
                 self.block[same] = 0.03
@@ -840,16 +865,22 @@ class Shopper:
             via, outcome = "form", rng.choices(("refunded", "replaced", "store_credit"), (86, 7, 7))[0]
             kind = self.shelf.kinds[line.clash[0]] if line.clash else None
             reason = choose(rng, form_reasons(line.cause, line.size is not None, kind.reason_codes if kind else None))
-        back = ended + timedelta(days=rng.triangular(1.5, 7, 3))
+        later = stream(self.id, "later", order.order_id, line.line_id)  # so that nobody's next steps shift when a parcel is not sent
+        back = ended + timedelta(days=later.triangular(6, 27, 9) if later.random() < DAWDLES else later.triangular(1.5, 7, 3))
+        lapse = ended + timedelta(days=LAPSES)
         self.h.returns.append({"order_id": order.order_id, "line_id": line.line_id, "opened_at": opened.isoformat(timespec="seconds"),
-                               "returned_at": back.isoformat(timespec="seconds"), "reason": reason, "via": via, "outcome": outcome})  # fmt: skip
+                               "returned_at": None if line.unsent else back.isoformat(timespec="seconds"), "reason": reason, "via": via,
+                               "outcome": "not_sent" if line.unsent else outcome,
+                               "closed_at": lapse.isoformat(timespec="seconds") if line.unsent else None})  # fmt: skip
         self.kick[1] |= problem
-        if line.cause.startswith("misfit") and outcome != "replaced" and rng.random() < 0.4 and self.shelf.size_kind[line.i] in ("top", "bottom", "shoe"):
+        if line.unsent:
+            return self._at(lapse, self._lapsed)
+        if line.cause.startswith("misfit") and outcome != "replaced" and later.random() < 0.4 and self.shelf.size_kind[line.i] in ("top", "bottom", "shoe"):
             sizes, step = self.shelf.products[line.i].sizes, 1 if line.cause == "misfit_small" else -1
             if line.size in sizes and 0 <= sizes.index(line.size) + step < len(sizes):
                 self.due.append((back.date(), line.i, sizes[sizes.index(line.size) + step], line.off + step, "again"))
-        if via == "form" and rng.random() < DISPUTE:
-            self._at(back + timedelta(days=rng.uniform(6, 16)), lambda when: self._dispute(when, order, line))
+        if via == "form" and later.random() < DISPUTE:
+            self._at(back + timedelta(days=later.uniform(6, 16)), lambda when: self._dispute(when, order, line))
 
     def _turned_down(self, at: datetime, order: Order, line: Line) -> None:
         """They ask, and the policy says no. The thing stays with them, and so does what they have found out."""
@@ -867,7 +898,11 @@ class Shopper:
         if lesson:
             self.h.lessons.append((over, lesson))
         self.h.returns.append({"order_id": order.order_id, "line_id": line.line_id, "opened_at": opened, "returned_at": None, "reason": reason,
-                               "via": via, "outcome": "refused"})  # fmt: skip
+                               "via": via, "outcome": "refused", "closed_at": None})  # fmt: skip
+
+    def _lapsed(self, at: datetime) -> None:
+        """No parcel, no refund. Some hold it against the shop."""
+        self.kick[1] |= self.rng.random() < 0.25
 
     def _parcel(self, at: datetime, order: Order, line: Line) -> None:
         self._talk(at, "delivery", order, line)

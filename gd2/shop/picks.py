@@ -300,15 +300,24 @@ def in_denied(h: History, kinds: Iterable[str], at: datetime) -> bool:
     return any(x.kind in kinds and x.how != "ended" and x.at < at and x.conversation_id in refused for x in h.told)
 
 
+def in_unsent(h: History, kinds: Iterable[str], at: datetime) -> bool:
+    """Whether they told one of these when a return was approved that they then never sent."""
+    kept = {(o.order_id, x.line_id) for o in h.orders for x in o.lines if x.unsent}
+    talks = {t["conversation_id"] for t in h.talks if t["topic_code"] in ("return", "exchange") and (t["order_id"], t["line_id"]) in kept}
+    return any(x.kind in kinds and x.how != "ended" and x.at < at and x.conversation_id in talks for x in h.told)
+
+
 def truth_of(pick: Pick, shopper: Shopper) -> dict[str, Any]:
     h, x, told = pick.history, pick.line, told_by(pick.history, pick.as_of)
     near, ended = on_subject(h, shopper, x.i, x.size, pick.as_of)
     hows = set().union(*(told[k] - {"ended"} for k in x.clash if k in told)) if any(k in told for k in x.clash) else set()
     how = None if not hows else "both" if len(hows) > 1 or "both" in hows else next(iter(hows))
+    subject = set(x.clash) or set(near)
     return {
         "id": pick.id, "set": pick.set, "person_id": h.person.person_id, "p_return": round(x.p, 6), "returned": x.returned,
         "cause": x.cause if x.returned else None, "clash": sorted(x.clash), "told": sorted(k for k, how in told.items() if how - {"ended"}),
-        "told_how": how, "told_in_denied": in_denied(h, set(x.clash) or set(near), pick.as_of), "ended": ended, "near_miss": near, "relationship": pick.state, "twin_id": pick.twin_id, "weight": pick.weight,
+        "told_how": how, "told_in_denied": in_denied(h, subject, pick.as_of), "told_in_unsent": in_unsent(h, subject, pick.as_of),
+        "ended": ended, "near_miss": near, "relationship": pick.state, "twin_id": pick.twin_id, "weight": pick.weight,
         "terms": {k: round(v, 5) for k, v in x.terms.items()},
     }  # fmt: skip
 

@@ -143,13 +143,14 @@ def choose(shop: Shop, count: int) -> list[str]:
         offers[c] = {f"channel {t['channel']}" for t in talks} | {f"told {t['kind']}" for t in told} | {f"how {t['how']}" for t in told} | {
             f"voice {p['voice']}", f"region {p['demography']['region']}", f"age {age // 12}", f"work {p['demography']['work']}", f"place {p['demography']['place']}",
             f"gender {p['gender']}", f"clash {clash}", f"photo {any(m['photos'] for t in talks for m in t['messages'])}", *(f"outcome {t['outcome']}" for t in talks),
-            *(f"pet {x['kind']}" for x in p["pets"])}  # fmt: skip
-    weight = lambda feature: 4 if feature in ("how ended", "how photo", "photo True", "clash True", "outcome refused") else 1  # noqa: E731
+            *(f"pet {x['kind']}" for x in p["pets"]),
+            *("never sent" for t in talks if shop.returns.get((t["order_id"], t["line_id"]), {}).get("outcome") == "not_sent")}  # fmt: skip
+    weight = lambda feature: 4 if feature in ("how ended", "how photo", "photo True", "clash True", "outcome refused", "never sent") else 1  # noqa: E731
     seen: Counter[str] = Counter()
     out: list[str] = []
     while offers and len(out) < count:
-        denied = [c for c in offers if "outcome refused" in offers[c]] if not out else []  # one of them was turned down with a return
-        best = max(sorted(denied or offers), key=lambda c: sum(weight(f) / (1 + 2 * seen[f]) for f in offers[c]) - len(shop.talks[c]) * 0.05)
+        case = ("outcome refused", "never sent")[len(out)] if len(out) < 2 else ""  # one was turned down with a return, one never sent an approved one
+        best = max(sorted([c for c in offers if case in offers[c]] or offers), key=lambda c: sum(weight(f) / (1 + 2 * seen[f]) for f in offers[c]) - len(shop.talks[c]) * 0.05)
         out.append(best)
         seen.update(offers.pop(best))
     return out
@@ -170,7 +171,7 @@ def customer(shop: Shop, c: str, meaning: dict[str, str]) -> Record:
             sku = truth["sku"]
             lines.append({"line": x["line_id"], "title": shop.products[sku]["title"], "kind": shop.products[sku]["subcategory"], "price": x["unit_price"], "size": x["size"],
                           "qty": x["qty"], "odds": round(truth["p_return"], 3), "clash": truth["clash"], "cause": truth["cause"],
-                          "back": {k: back[k] for k in ("returned_at", "reason", "via", "outcome")} | {"denied": truth.get("denied")} if back else None})  # fmt: skip
+                          "back": {k: back[k] for k in ("returned_at", "reason", "via", "outcome")} | {"denied": truth.get("denied"), "closed_at": back.get("closed_at")} if back else None})  # fmt: skip
         orders.append({"id": o["order_id"], "at": o["ordered_at"][:10], "gift": o["gift_option"], "lines": lines})
     talks = []
     for t in sorted(shop.talks[c], key=lambda t: t["started_at"]):
@@ -182,7 +183,7 @@ def customer(shop: Shop, c: str, meaning: dict[str, str]) -> Record:
                     | ({"told": marks[i]} if i in marks else {}) for i, m in enumerate(t["messages"])]  # fmt: skip
         title = shop.products[shop.lines[t["order_id"], t["line_id"]]["sku"]]["title"] if t["order_id"] else product_title(shop, t["sku"])
         talks.append({"id": t["conversation_id"], "channel": t["channel"], "topic": t["topic_code"], "at": t["started_at"][:16], "agent": t["agent_id"],
-                      "agent_name": shop.agents[t["agent_id"]]["first_name"], "order": t["order_id"], "about": title, "outcome": t["outcome"], "messages": messages})  # fmt: skip
+                      "agent_name": shop.agents[t["agent_id"]]["first_name"], "order": t["order_id"], "line": t["line_id"], "about": title, "outcome": t["outcome"], "messages": messages})  # fmt: skip
     return {
         "name": person["name"], "age": age_at(person["born"], "2026-12-31"), "backstory": person["backstory"], "voice": person["voice"], "traits": person["traits"],
         "record": {"id": c, "account_opened": record["account_opened"], "region": record["region"], "marketing": record["marketing_opt_in"]},

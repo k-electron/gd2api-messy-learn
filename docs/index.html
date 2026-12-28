@@ -6,7 +6,7 @@
 <title>The messy shop: can Google's Decisions API read customer conversations?</title>
 <meta name="description" content="An experiment with an invented shop: four contestants predict which orders will come back, and one of them reads years of emails, chats, phone transcripts and photos.">
 <meta property="og:title" content="The messy shop">
-<meta property="og:description" content="Can Google's Decisions API find the sentence that matters in years of customer conversations, and is it worth anything beside a model trained on the shop's tables?">
+<meta property="og:description" content="Can Google's Decisions API find the sentence that matters in years of customer conversations, and is it worth anything beside a model trained on the shop's own orders?">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://k-electron.github.io/gd2api-messy-learn/">
 <link rel="icon" href="site/css/icon.svg" type="image/svg+xml">
@@ -104,12 +104,12 @@ Dana</div>
       <thead><tr><th scope="col">Contestant</th><th scope="col">Reads the tables</th><th scope="col">Reads talk and photos</th><th scope="col">Trained on this shop</th></tr></thead>
       <tbody>
         <tr><th scope="row"><span class="who regression">Regression</span><small>logistic regression, which gives each column one weight</small></th><td class="yes">yes</td><td class="no">no</td><td class="yes">yes</td></tr>
-        <tr><th scope="row"><span class="who gbm">GBM</span><small>gradient boosted trees, the usual first choice for tables</small></th><td class="yes">yes</td><td class="no">no</td><td class="yes">yes</td></tr>
+        <tr><th scope="row"><span class="who gbm">GBM</span><small>gradient boosted trees, the usual first choice for tables</small></th><td class="yes">yes</td><td>only what fits into columns</td><td class="yes">yes</td></tr>
         <tr><th scope="row"><span class="who google">Google</span><small>the Decisions API with the model <code>gemini-decision-2</code></small></th><td class="yes">yes</td><td class="yes">yes</td><td class="no">no</td></tr>
         <tr><th scope="row"><span class="who both">GBM + Google</span><small>a small formula that learns how far to trust each</small></th><td class="yes">yes</td><td class="yes">through Google</td><td class="yes">yes</td></tr>
       </tbody>
     </table></div>
-    <p>A trained model is hard to beat on tables, because it has seen thousands of this shop's orders and how they ended. We expect both trained models to do well on most orders. Google has seen none of them. You send it some input and a set of closed questions, and it answers with probabilities instead of text. Its chance to win is in what no table holds.</p>
+    <p>A trained model is hard to beat on tables, because it has seen thousands of this shop's orders and how they ended. We expect both trained models to do well on most orders. Google has seen none of them. You send it some input and a set of closed questions, and it answers with probabilities instead of text. Its chance to win is in reading. We turn as much of the conversations as we can into columns for the GBM, but only Google gets the messages and photos themselves.</p>
   </section>
 
   <section aria-labelledby="scale">

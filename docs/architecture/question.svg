@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg viewBox="0 0 320 372" role="img" lang="en" aria-labelledby="archify-diagram-title archify-diagram-description" data-animation="trace" data-preset="classic" data-quality-profile="showcase" data-node-ui="" data-diagram-type="architecture" data-reader-fit="authored-height" style="--flow-cycle: 6.836s; width: 320px; height: 372px; min-width: 0px;" width="320" height="372" xmlns="http://www.w3.org/2000/svg"><style>
+<svg viewBox="0 0 320 392" role="img" lang="en" aria-labelledby="archify-diagram-title archify-diagram-description" data-animation="trace" data-preset="classic" data-quality-profile="showcase" data-node-ui="" data-diagram-type="architecture" data-reader-fit="authored-height" style="--flow-cycle: 6.545s; width: 320px; height: 392px; min-width: 0px;" width="320" height="392" xmlns="http://www.w3.org/2000/svg"><style>
 /*
 JetBrains Mono variable WOFF2 subsets from Google Fonts service revision v24.
 These fixed bytes are shared by the viewer and its SVG/raster exports.
@@ -538,137 +538,92 @@ svg[data-preset="editorial"] { --flow-halo-peak: 0.07; --flow-glow-peak: 0.28; -
 }
 @keyframes archify-relay-ripple { 
   0% { r: 2px; opacity: var(--flow-peak, 0.6); }
-  19.947%, 100% { r: 20px; opacity: 0; }
+  20.833%, 100% { r: 20px; opacity: 0; }
 }
 @keyframes archify-relay-comet-0 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  2.234% { opacity: var(--flow-peak, 0.9); }
-  11.17% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
-  15.426%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+  2.333% { opacity: var(--flow-peak, 0.9); }
+  11.667% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  16.111%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
 }
 @keyframes archify-relay-wake-0 { 
   0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  11.17% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
-  35.106%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+  11.667% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
+  36.667%, 100% { stroke-dashoffset: 0px; opacity: 0; }
 }
 @keyframes archify-relay-comet-1 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  2.234% { opacity: var(--flow-peak, 0.9); }
-  11.17% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
-  15.426%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+  2.333% { opacity: var(--flow-peak, 0.9); }
+  11.667% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  16.111%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
 }
 @keyframes archify-relay-wake-1 { 
   0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  11.17% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
-  35.106%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+  11.667% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
+  36.667%, 100% { stroke-dashoffset: 0px; opacity: 0; }
 }
 @keyframes archify-relay-comet-2 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  2.234% { opacity: var(--flow-peak, 0.9); }
-  11.17% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
-  15.426%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+  2.333% { opacity: var(--flow-peak, 0.9); }
+  11.667% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  16.111%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
 }
 @keyframes archify-relay-wake-2 { 
   0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  11.17% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
-  35.106%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+  11.667% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
+  36.667%, 100% { stroke-dashoffset: 0px; opacity: 0; }
 }
 @keyframes archify-relay-comet-3 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  2.234% { opacity: var(--flow-peak, 0.9); }
-  11.17% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
-  15.426%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+  2.333% { opacity: var(--flow-peak, 0.9); }
+  11.667% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  16.111%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
 }
 @keyframes archify-relay-wake-3 { 
   0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  11.17% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
-  35.106%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+  11.667% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
+  36.667%, 100% { stroke-dashoffset: 0px; opacity: 0; }
 }
 @keyframes archify-relay-comet-4 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  2.234% { opacity: var(--flow-peak, 0.9); }
-  11.17% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
-  15.426%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+  2.333% { opacity: var(--flow-peak, 0.9); }
+  11.667% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  16.111%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
 }
 @keyframes archify-relay-wake-4 { 
   0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  11.17% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
-  35.106%, 100% { stroke-dashoffset: 0px; opacity: 0; }
-}
-@keyframes archify-relay-comet-5 { 
-  0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  2.234% { opacity: var(--flow-peak, 0.9); }
-  11.17% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
-  15.426%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
-}
-@keyframes archify-relay-wake-5 { 
-  0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  11.17% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
-  35.106%, 100% { stroke-dashoffset: 0px; opacity: 0; }
-}
-@keyframes archify-relay-comet-6 { 
-  0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  2.234% { opacity: var(--flow-peak, 0.9); }
-  11.17% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
-  15.426%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
-}
-@keyframes archify-relay-wake-6 { 
-  0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  11.17% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
-  35.106%, 100% { stroke-dashoffset: 0px; opacity: 0; }
-}
-@keyframes archify-relay-comet-7 { 
-  0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  2.234% { opacity: var(--flow-peak, 0.9); }
-  11.17% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
-  15.426%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
-}
-@keyframes archify-relay-wake-7 { 
-  0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  11.17% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
-  35.106%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+  11.667% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
+  36.667%, 100% { stroke-dashoffset: 0px; opacity: 0; }
 }
 @keyframes archify-relay-node-0 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
   0% { filter: var(--ambient-node-base-filter, none); }
-  3.191%, 11.17% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
-  31.915% { filter: var(--ambient-node-base-filter, none); }
+  3.333%, 11.667% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
+  33.333% { filter: var(--ambient-node-base-filter, none); }
 }
 @keyframes archify-relay-node-1 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
-  11.17% { filter: var(--ambient-node-base-filter, none); }
-  14.362%, 22.34% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
-  43.085% { filter: var(--ambient-node-base-filter, none); }
+  11.667% { filter: var(--ambient-node-base-filter, none); }
+  15%, 23.333% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
+  45% { filter: var(--ambient-node-base-filter, none); }
 }
 @keyframes archify-relay-node-2 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
-  11.17% { filter: var(--ambient-node-base-filter, none); }
-  14.362%, 22.34% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
-  43.085% { filter: var(--ambient-node-base-filter, none); }
+  11.667% { filter: var(--ambient-node-base-filter, none); }
+  15%, 23.333% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
+  45% { filter: var(--ambient-node-base-filter, none); }
 }
 @keyframes archify-relay-node-3 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
-  25% { filter: var(--ambient-node-base-filter, none); }
-  28.191%, 36.17% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
-  56.915% { filter: var(--ambient-node-base-filter, none); }
+  11.667% { filter: var(--ambient-node-base-filter, none); }
+  15%, 23.333% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
+  45% { filter: var(--ambient-node-base-filter, none); }
 }
 @keyframes archify-relay-node-4 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
-  25% { filter: var(--ambient-node-base-filter, none); }
-  28.191%, 36.17% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
-  56.915% { filter: var(--ambient-node-base-filter, none); }
-}
-@keyframes archify-relay-node-5 { 
-  0%, 100% { filter: var(--ambient-node-base-filter, none); }
-  25% { filter: var(--ambient-node-base-filter, none); }
-  28.191%, 36.17% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
-  56.915% { filter: var(--ambient-node-base-filter, none); }
-}
-@keyframes archify-relay-node-6 { 
-  0%, 100% { filter: var(--ambient-node-base-filter, none); }
-  38.83% { filter: var(--ambient-node-base-filter, none); }
-  42.021%, 50% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
-  70.745% { filter: var(--ambient-node-base-filter, none); }
+  26.111% { filter: var(--ambient-node-base-filter, none); }
+  29.444%, 37.778% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
+  59.444% { filter: var(--ambient-node-base-filter, none); }
 }
 svg[data-node-ui] [data-node-id] &gt; rect:not(.c-mask) { stroke-width: 1.25px; }
 :is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] &gt; rect:not(.c-mask).c-frontend { fill: color-mix(in srgb, var(--frontend-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--frontend-stroke) 72%, var(--mask)); }
@@ -694,7 +649,7 @@ svg[data-node-ui][data-preset="editorial"] :is([data-graph-role="structural-fram
 svg[data-theme="light"] { --bg: #f4f5f7; --grid: #e9edf2; --canvas-dot: #e2e7ec; --text: #111827; --text-muted: #5b6474; --text-dim: #9aa3b2; --text-faint: #6b7280; --text-heading: color-mix(in srgb, #5b6474 70%, #111827); --panel: #ffffff; --panel-border: #e5e7eb; --lane-fill: rgba(248, 250, 252, 0.65); --lane-stroke: #cbd5e1; --arrow: #64748b; --arrow-emphasis: #059669; --arrow-security: #b43b57; --arrow-dashed: #6d4fc2; --edge-label: #5b6474; --mask: #ffffff; --sigil-fill-mix: 11%; --sigil-stroke-mix: 88%; --frontend-fill: rgba(34, 211, 238, 0.15); --frontend-stroke: #0891b2; --backend-fill: rgba(52, 211, 153, 0.18); --backend-stroke: #059669; --database-fill: rgba(167, 139, 250, 0.2); --database-stroke: #7c3aed; --cloud-fill: rgba(251, 191, 36, 0.18); --cloud-stroke: #d97706; --security-fill: rgba(251, 113, 133, 0.15); --security-stroke: #e11d48; --messagebus-fill: rgba(251, 146, 60, 0.15); --messagebus-stroke: #ea580c; --external-fill: rgba(148, 163, 184, 0.18); --external-stroke: #64748b; --frontend-card-fill: color-mix(in srgb, #0891b2 6%, #ffffff); --backend-card-fill: color-mix(in srgb, #059669 6%, #ffffff); --database-card-fill: color-mix(in srgb, #7c3aed 5%, #ffffff); --cloud-card-fill: color-mix(in srgb, #d97706 5%, #ffffff); --security-card-fill: color-mix(in srgb, #e11d48 5%, #ffffff); --messagebus-card-fill: color-mix(in srgb, #ea580c 6%, #ffffff); --external-card-fill: color-mix(in srgb, #64748b 6%, #ffffff); --toolbar-bg: rgba(255, 255, 255, 0.92); --toolbar-border: #cbd5e1; --toolbar-text: #334155; --toolbar-hover: #ffffff; --toolbar-menu-bg: #ffffff; --reader-accent: #077f9c; --sketch-region-fill: ; --sketch-region-stroke: ; --sketch-sg-fill: ; --sketch-sg-stroke: ; --sketch-hachure-opacity: ; --sketch-hachure-fill-opacity: ; --sketch-hachure-extra-display: ; --sketch-hachure-extra-fill-opacity: ; --sketch-edge-width: ; --sketch-soft-shadow-color: ; --sketch-soft-shadow-opacity: ; --sketch-shadow: ; --sketch-ink: ; --archify-active-label-clip: ; --archify-read-pill: ; --flow-cycle: ; --flow-halo-peak: ; --flow-glow-peak: ; --flow-tail-peak: ; --flow-head-peak: ; --flow-wake-peak: ; --flow-ripple-peak: ; --flow-peak: ; }
 svg[data-theme="dark"] { --bg: #020617; --grid: #1e293b; --canvas-dot: rgba(148, 163, 184, 0.16); --text: #ffffff; --text-muted: #94a3b8; --text-dim: #475569; --text-faint: #7d8da1; --text-heading: color-mix(in srgb, #94a3b8 70%, #ffffff); --panel: rgba(15, 23, 42, 0.5); --panel-border: #1e293b; --lane-fill: rgba(15, 23, 42, 0.22); --lane-stroke: #334155; --arrow: #94a3b8; --arrow-emphasis: #34d399; --arrow-security: #e28295; --arrow-dashed: #9d8df1; --edge-label: #94a3b8; --mask: #0f172a; --sigil-fill-mix: 25%; --sigil-stroke-mix: 95%; --frontend-fill: rgba(8, 51, 68, 0.4); --frontend-stroke: #22d3ee; --backend-fill: rgba(6, 78, 59, 0.4); --backend-stroke: #34d399; --database-fill: rgba(76, 29, 149, 0.4); --database-stroke: #a78bfa; --cloud-fill: rgba(120, 53, 15, 0.3); --cloud-stroke: #fbbf24; --security-fill: rgba(136, 19, 55, 0.4); --security-stroke: #fb7185; --messagebus-fill: rgba(251, 146, 60, 0.3); --messagebus-stroke: #fb923c; --external-fill: rgba(30, 41, 59, 0.5); --external-stroke: #94a3b8; --frontend-card-fill: rgba(8, 51, 68, 0.4); --backend-card-fill: rgba(6, 78, 59, 0.4); --database-card-fill: rgba(76, 29, 149, 0.4); --cloud-card-fill: rgba(120, 53, 15, 0.3); --security-card-fill: rgba(136, 19, 55, 0.4); --messagebus-card-fill: rgba(251, 146, 60, 0.3); --external-card-fill: rgba(30, 41, 59, 0.5); --toolbar-bg: rgba(15, 23, 42, 0.8); --toolbar-border: #334155; --toolbar-text: #e2e8f0; --toolbar-hover: rgba(15, 23, 42, 0.95); --toolbar-menu-bg: #0f172a; --reader-accent: #077f9c; --sketch-region-fill: ; --sketch-region-stroke: ; --sketch-sg-fill: ; --sketch-sg-stroke: ; --sketch-hachure-opacity: ; --sketch-hachure-fill-opacity: ; --sketch-hachure-extra-display: ; --sketch-hachure-extra-fill-opacity: ; --sketch-edge-width: ; --sketch-soft-shadow-color: ; --sketch-soft-shadow-opacity: ; --sketch-shadow: ; --sketch-ink: ; --archify-active-label-clip: ; --archify-read-pill: ; --flow-cycle: ; --flow-halo-peak: ; --flow-glow-peak: ; --flow-tail-peak: ; --flow-head-peak: ; --flow-wake-peak: ; --flow-ripple-peak: ; --flow-peak: ; }
 rect.c-bg-rect { fill: var(--bg); }
-</style><rect x="0" y="0" width="320" height="372" class="c-bg-rect"/><metadata id="archify-software-notices">NOTICE
+</style><rect x="0" y="0" width="320" height="392" class="c-bg-rect"/><metadata id="archify-software-notices">NOTICE
 Archify
 Copyright (c) 2026 tt-a1i (Archify)
 Copyright (c) 2025 Cocoon AI
@@ -1130,97 +1085,69 @@ opened. The complete license is preserved in
         <rect width="100%" height="100%" fill="url(#grid)"/>
 
         <!-- Boundaries (behind everything) -->
-
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="0" data-composition-frame-label="Trained on this shop" x="120" y="8" width="196" height="272" rx="12" class="c-region" stroke-width="1"/>
 
         <!-- Connection paths (before components for correct z-order) -->
         <g data-graph-role="automatic-crossover" style="--step:0">
-          <path data-graph-role="automatic-crossover-underlay" d="M 160 66 L 160 108" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="order" data-edge-to="tables" data-edge-key="0" data-edge-id="order-tables" data-composition-points="160,66;160,108" data-composition-crossover="halo" data-composition-independent="true" d="M 160 66 L 160 108" class="a-emphasis" data-animate="edge" style="--step: 0;" stroke-width="1.8" marker-start="url(#edge-port-emphasis)" marker-end="url(#arrowhead-emphasis)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 88 68 L 128 68" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="order" data-edge-to="reg" data-edge-key="0" data-edge-id="order-reg" data-composition-points="88,68;128,68" data-composition-crossover="halo" data-composition-independent="true" d="M 88 68 L 128 68" class="a-default" data-animate="edge" style="--step: 0;" stroke-width="1.5" marker-start="url(#edge-port-default)" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:1">
-          <path data-graph-role="automatic-crossover-underlay" d="M 224 66 L 224 108" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="order" data-edge-to="talks" data-edge-key="1" data-edge-id="order-talks" data-composition-points="224,66;224,108" data-composition-crossover="halo" data-composition-independent="true" d="M 224 66 L 224 108" class="a-emphasis" data-animate="edge" style="--step: 1;" stroke-width="1.8" marker-start="url(#edge-port-emphasis)" marker-end="url(#arrowhead-emphasis)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 88 174 L 98.4 174 Q 108 174 108 164.4 L 108 147 Q 108 142 113 142 L 128 142" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="order" data-edge-to="gbm" data-edge-key="1" data-edge-id="order-gbm" data-composition-points="88,174;108,174;108,142;128,142" data-composition-crossover="halo" data-composition-independent="true" d="M 88 174 L 98.4 174 Q 108 174 108 164.4 L 108 147 Q 108 142 113 142 L 128 142" class="a-default" data-animate="edge" style="--step: 1;" stroke-width="1.5" marker-start="url(#edge-port-default)" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:2">
-          <path data-graph-role="automatic-crossover-underlay" d="M 84 160 L 84 206" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="tables" data-edge-to="reg" data-edge-key="2" data-edge-id="tables-reg" data-composition-points="84,160;84,206" data-composition-crossover="halo" data-composition-independent="true" d="M 84 160 L 84 206" class="a-default" data-animate="edge" style="--step: 2;" stroke-width="1.5" marker-start="url(#edge-port-default)" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 88 336 L 128 336" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="order" data-edge-to="google" data-edge-key="2" data-edge-id="order-google" data-composition-points="88,336;128,336" data-composition-crossover="halo" data-composition-independent="true" d="M 88 336 L 128 336" class="a-emphasis" data-animate="edge" style="--step: 2;" stroke-width="1.8" marker-start="url(#edge-port-emphasis)" marker-end="url(#arrowhead-emphasis)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:3">
-          <path data-graph-role="automatic-crossover-underlay" d="M 140 160 L 140 206" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="tables" data-edge-to="gbm" data-edge-key="3" data-edge-id="tables-gbm" data-composition-points="140,160;140,206" data-composition-crossover="halo" data-composition-independent="true" d="M 140 160 L 140 206" class="a-default" data-animate="edge" style="--step: 3;" stroke-width="1.5" marker-start="url(#edge-port-default)" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 218 168 L 218 208" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="gbm" data-edge-to="both" data-edge-key="3" data-edge-id="gbm-both" data-composition-points="218,168;218,208" data-composition-crossover="halo" data-composition-independent="true" d="M 218 168 L 218 208" class="a-emphasis" data-animate="edge" style="--step: 3;" stroke-width="1.8" marker-start="url(#edge-port-emphasis)" marker-end="url(#arrowhead-emphasis)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:4">
-          <path data-graph-role="automatic-crossover-underlay" d="M 154 160 L 154 171.96 Q 154 183 165.04 183 L 190.25 183 Q 196 183 196 188.75 L 196 206" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="tables" data-edge-to="google" data-edge-key="4" data-edge-id="tables-google" data-composition-points="154,160;154,183;196,183;196,206" data-composition-crossover="halo" data-composition-independent="true" d="M 154 160 L 154 171.96 Q 154 183 165.04 183 L 190.25 183 Q 196 183 196 188.75 L 196 206" class="a-default" data-animate="edge" style="--step: 4;" stroke-width="1.5" marker-start="url(#edge-port-default)" marker-end="url(#arrowhead)"/>
-        </g>
-        <g data-graph-role="automatic-crossover" style="--step:5">
-          <path data-graph-role="automatic-crossover-underlay" d="M 258 160 L 258 206" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="talks" data-edge-to="google" data-edge-key="5" data-edge-id="talks-google" data-composition-points="258,160;258,206" data-composition-crossover="halo" data-composition-independent="true" d="M 258 160 L 258 206" class="a-emphasis" data-animate="edge" style="--step: 5;" stroke-width="1.8" marker-start="url(#edge-port-emphasis)" marker-end="url(#arrowhead-emphasis)"/>
-        </g>
-        <g data-graph-role="automatic-crossover" style="--step:6">
-          <path data-graph-role="automatic-crossover-underlay" d="M 140 258 L 140 304" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="gbm" data-edge-to="both" data-edge-key="6" data-edge-id="gbm-both" data-composition-points="140,258;140,304" data-composition-crossover="halo" data-composition-independent="true" d="M 140 258 L 140 304" class="a-default" data-animate="edge" style="--step: 6;" stroke-width="1.5" marker-start="url(#edge-port-default)" marker-end="url(#arrowhead)"/>
-        </g>
-        <g data-graph-role="automatic-crossover" style="--step:7">
-          <path data-graph-role="automatic-crossover-underlay" d="M 244 258 L 244 304" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="google" data-edge-to="both" data-edge-key="7" data-edge-id="google-both" data-composition-points="244,258;244,304" data-composition-crossover="halo" data-composition-independent="true" d="M 244 258 L 244 304" class="a-emphasis" data-animate="edge" style="--step: 7;" stroke-width="1.8" marker-start="url(#edge-port-emphasis)" marker-end="url(#arrowhead-emphasis)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 218 320 L 218 260" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="google" data-edge-to="both" data-edge-key="4" data-edge-id="google-both" data-composition-points="218,320;218,260" data-composition-crossover="halo" data-composition-independent="true" d="M 218 320 L 218 260" class="a-emphasis" data-animate="edge" style="--step: 4;" stroke-width="1.8" marker-start="url(#edge-port-emphasis)" marker-end="url(#arrowhead-emphasis)"/>
         </g>
 
         <!-- Components -->
-        <g id="node-order" data-node-id="order" data-node-label="One new order" tabindex="0" role="button" aria-label="Focus One new order, will it come back?, Architecture component" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="will it come back?" data-node-context="Architecture component" data-node-card="">
-          <title>One new order · will it come back? · Architecture component</title>
-          <rect x="12" y="14" width="296" height="52" rx="8" class="c-mask"/>
-          <rect x="12" y="14" width="296" height="52" rx="8" class="c-frontend" data-animate="node" style="--step: 0; --flow-node-name: archify-relay-node-0;" stroke-width="1.5"/>
-          <text data-node-label="" x="24" y="35.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="278">One new order</text>
-          <text x="24" y="52" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="278">will it come back?</text>
+        <g id="node-order" data-node-id="order" data-node-label="Order" tabindex="0" role="button" aria-label="Focus Order, new one, Architecture component" aria-pressed="false" data-node-kind="frontend" data-node-sublabel="new one" data-node-context="Architecture component" data-node-card="">
+          <title>Order · new one · Architecture component</title>
+          <rect x="12" y="32" width="76" height="340" rx="8" class="c-mask"/>
+          <rect x="12" y="32" width="76" height="340" rx="8" class="c-frontend" data-animate="node" style="--step: 0; --flow-node-name: archify-relay-node-0;" stroke-width="1.5"/>
+          <text data-node-label="" x="24" y="197.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="58">Order</text>
+          <text x="24" y="214" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="58">new one</text>
         </g>
 
-        <g id="node-tables" data-node-id="tables" data-node-label="The shop’s tables" tabindex="0" role="button" aria-label="Focus The shop’s tables, orders, returns, products, Architecture component" aria-pressed="false" data-node-kind="database" data-node-sublabel="orders, returns, products" data-node-context="Architecture component" data-node-card="">
-          <title>The shop’s tables · orders, returns, products · Architecture component</title>
-          <rect x="12" y="108" width="186" height="52" rx="8" class="c-mask"/>
-          <rect x="12" y="108" width="186" height="52" rx="8" class="c-database" data-animate="node" style="--step: 1; --flow-node-name: archify-relay-node-1;" stroke-width="1.5"/>
-          <text data-node-label="" x="24" y="129.5" class="t-primary" font-size="11" font-weight="600" text-anchor="start" data-card-width="168">The shop’s tables</text>
-          <text x="24" y="146" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="168">orders, returns, products</text>
+        <g id="node-reg" data-node-id="reg" data-node-label="Regression" tabindex="0" role="button" aria-label="Focus Regression, tables only, Trained on this shop" aria-pressed="false" data-node-kind="backend" data-node-sublabel="tables only" data-node-context="Trained on this shop" data-node-card="">
+          <title>Regression · tables only · Trained on this shop</title>
+          <rect x="128" y="32" width="180" height="52" rx="8" class="c-mask"/>
+          <rect x="128" y="32" width="180" height="52" rx="8" class="c-backend" data-animate="node" style="--step: 1; --flow-node-name: archify-relay-node-1;" stroke-width="1.5"/>
+          <text data-node-label="" x="140" y="53.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="162">Regression</text>
+          <text x="140" y="70" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="162">tables only</text>
         </g>
 
-        <g id="node-talks" data-node-id="talks" data-node-label="Its messages" tabindex="0" role="button" aria-label="Focus Its messages, words, photos, Architecture component" aria-pressed="false" data-node-kind="database" data-node-sublabel="words, photos" data-node-context="Architecture component" data-node-card="">
-          <title>Its messages · words, photos · Architecture component</title>
-          <rect x="208" y="108" width="100" height="52" rx="8" class="c-mask"/>
-          <rect x="208" y="108" width="100" height="52" rx="8" class="c-database" data-animate="node" style="--step: 2; --flow-node-name: archify-relay-node-2;" stroke-width="1.5"/>
-          <text data-node-label="" x="220" y="129.5" class="t-primary" font-size="10.8" font-weight="600" text-anchor="start" data-card-width="82">Its messages</text>
-          <text x="220" y="146" class="t-muted" font-size="10.3" text-anchor="start" data-card-width="82">words, photos</text>
+        <g id="node-gbm" data-node-id="gbm" data-node-label="GBM" tabindex="0" role="button" aria-label="Focus GBM, tables, words in columns, Trained on this shop" aria-pressed="false" data-node-kind="backend" data-node-sublabel="tables, words in columns" data-node-context="Trained on this shop" data-node-card="">
+          <title>GBM · tables, words in columns · Trained on this shop</title>
+          <rect x="128" y="116" width="180" height="52" rx="8" class="c-mask"/>
+          <rect x="128" y="116" width="180" height="52" rx="8" class="c-backend" data-animate="node" style="--step: 2; --flow-node-name: archify-relay-node-2;" stroke-width="1.5"/>
+          <text data-node-label="" x="140" y="137.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="162">GBM</text>
+          <text x="140" y="154" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="162">tables, words in columns</text>
         </g>
 
-        <g id="node-reg" data-node-id="reg" data-node-label="Regression" tabindex="0" role="button" aria-label="Focus Regression, trained, Architecture component" aria-pressed="false" data-node-kind="backend" data-node-sublabel="trained" data-node-context="Architecture component" data-node-card="">
-          <title>Regression · trained · Architecture component</title>
-          <rect x="12" y="206" width="88" height="52" rx="8" class="c-mask"/>
-          <rect x="12" y="206" width="88" height="52" rx="8" class="c-backend" data-animate="node" style="--step: 3; --flow-node-name: archify-relay-node-3;" stroke-width="1.5"/>
-          <text data-node-label="" x="24" y="227.5" class="t-primary" font-size="11.4" font-weight="600" text-anchor="start" data-card-width="70">Regression</text>
-          <text x="24" y="244" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="70">trained</text>
+        <g id="node-both" data-node-id="both" data-node-label="GBM + Google" tabindex="0" role="button" aria-label="Focus GBM + Google, weighs the two ratings, Trained on this shop" aria-pressed="false" data-node-kind="backend" data-node-sublabel="weighs the two ratings" data-node-context="Trained on this shop" data-node-card="">
+          <title>GBM + Google · weighs the two ratings · Trained on this shop</title>
+          <rect x="128" y="208" width="180" height="52" rx="8" class="c-mask"/>
+          <rect x="128" y="208" width="180" height="52" rx="8" class="c-backend" data-animate="node" style="--step: 4; --flow-node-name: archify-relay-node-4;" stroke-width="1.5"/>
+          <text data-node-label="" x="140" y="229.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="162">GBM + Google</text>
+          <text x="140" y="246" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="162">weighs the two ratings</text>
         </g>
 
-        <g id="node-gbm" data-node-id="gbm" data-node-label="GBM" tabindex="0" role="button" aria-label="Focus GBM, trained, Architecture component" aria-pressed="false" data-node-kind="backend" data-node-sublabel="trained" data-node-context="Architecture component" data-node-card="">
-          <title>GBM · trained · Architecture component</title>
-          <rect x="110" y="206" width="60" height="52" rx="8" class="c-mask"/>
-          <rect x="110" y="206" width="60" height="52" rx="8" class="c-backend" data-animate="node" style="--step: 4; --flow-node-name: archify-relay-node-4;" stroke-width="1.5"/>
-          <text data-node-label="" x="120" y="227.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="45">GBM</text>
-          <text x="120" y="244" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="45">trained</text>
-        </g>
-
-        <g id="node-google" data-node-id="google" data-node-label="Google" tabindex="0" role="button" aria-label="Focus Google, not trained here, Architecture component" aria-pressed="false" data-node-kind="external" data-node-sublabel="not trained here" data-node-context="Architecture component" data-node-card="">
-          <title>Google · not trained here · Architecture component</title>
-          <rect x="180" y="206" width="128" height="52" rx="8" class="c-mask"/>
-          <rect x="180" y="206" width="128" height="52" rx="8" class="c-external" data-animate="node" style="--step: 5; --flow-node-name: archify-relay-node-5;" stroke-width="1.5"/>
-          <text data-node-label="" x="192" y="227.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="110">Google</text>
-          <text x="192" y="244" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="110">not trained here</text>
-        </g>
-
-        <g id="node-both" data-node-id="both" data-node-label="GBM + Google" tabindex="0" role="button" aria-label="Focus GBM + Google, learned how far to trust each, Architecture component" aria-pressed="false" data-node-kind="backend" data-node-sublabel="learned how far to trust each" data-node-context="Architecture component" data-node-card="">
-          <title>GBM + Google · learned how far to trust each · Architecture component</title>
-          <rect x="110" y="304" width="198" height="52" rx="8" class="c-mask"/>
-          <rect x="110" y="304" width="198" height="52" rx="8" class="c-backend" data-animate="node" style="--step: 7; --flow-node-name: archify-relay-node-6;" stroke-width="1.5"/>
-          <text data-node-label="" x="122" y="325.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="180">GBM + Google</text>
-          <text x="122" y="342" class="t-muted" font-size="10.1" text-anchor="start" data-card-width="180">learned how far to trust each</text>
+        <g id="node-google" data-node-id="google" data-node-label="Google" tabindex="0" role="button" aria-label="Focus Google, tables, words, photos, Architecture component" aria-pressed="false" data-node-kind="external" data-node-sublabel="tables, words, photos" data-node-context="Architecture component" data-node-card="">
+          <title>Google · tables, words, photos · Architecture component</title>
+          <rect x="128" y="320" width="180" height="52" rx="8" class="c-mask"/>
+          <rect x="128" y="320" width="180" height="52" rx="8" class="c-external" data-animate="node" style="--step: 3; --flow-node-name: archify-relay-node-3;" stroke-width="1.5"/>
+          <text data-node-label="" x="140" y="341.5" class="t-primary" font-size="14" font-weight="600" text-anchor="start" data-card-width="162">Google</text>
+          <text x="140" y="358" class="t-muted" font-size="10.5" text-anchor="start" data-card-width="162">tables, words, photos</text>
         </g>
 
         <!-- Connection labels -->
@@ -1230,11 +1157,11 @@ opened. The complete license is preserved in
 
 
 
-
-
-
         <!-- Boundary labels (foreground masks keep routes out of titles) -->
-
+        <g data-graph-role="structural-frame-label" data-composition-frame-id="0" data-composition-frame-kind="region" data-composition-frame-label="Trained on this shop">
+          <rect data-graph-role="structural-frame-label-mask" x="124" y="12" width="118" height="16" rx="3" class="c-mask"/>
+          <text data-boundary-label="" x="128" y="25" class="t-cloud" font-size="9" font-weight="600">Trained on this shop</text>
+        </g>
 
         <!-- Legend -->
 

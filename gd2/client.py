@@ -180,12 +180,10 @@ class Client:
                 raise failure
 
     def _corrected(self, estimate: int) -> int:
-        """`estimate_tokens` is too high on purpose. Once there are enough answers, reserve what nearly all of them would have needed."""
+        """`estimate_tokens` is too high on purpose. Once there are enough answers, reserve what would have been enough for each of them."""
         with self._sent_lock:
-            ratios = sorted(self._ratios)
-        if len(ratios) < 30:
-            return estimate
-        return math.ceil(estimate * min(1.0, 1.01 * ratios[int(0.95 * len(ratios))]))
+            enough = max(self._ratios) if len(self._ratios) >= 30 else 1.0
+        return math.ceil(estimate * min(1.0, enough))
 
     def _back_off(self, http: httpx.Response, error: dict, attempt: int) -> None:
         """Record a 429 in the shared ledger; the next reserve() of any process waits it out."""

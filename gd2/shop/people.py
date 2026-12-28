@@ -1141,7 +1141,7 @@ class Life:
 # the voice of a few, and here and there a circumstance (hates_assembly leans on patience, orders_to_compare on indecisive) with the event that ends it.
 TEMPERAMENT: dict[str, tuple[float, float, float]] = {
     #                middle spread per_year
-    "return_habit": (-0.92, 1.25, -0.006),  # sends back what others would keep
+    "return_habit": (-0.84, 1.25, -0.006),  # sends back what others would keep
     "indecisive":   (-0.80, 1.20, 0.0),     # orders two to compare, asks, changes the mind
     "impulsive":    (-0.45, 1.20, 0.0),     # buys on a whim
     "patience":     (0.20, 1.20, 0.008),    # with the shop and its agents

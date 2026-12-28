@@ -10,7 +10,7 @@ computation (`gd2/shop/score.py`). No figure in `report.md` is missing here.
   can't be computed.
 - Shares and likelihoods run from 0 to 1. In `orders` alone they are in thousandths.
 - `few: true` marks a group of fewer than 30 orders (`few_pairs`: pairs). Show the mark wherever you show the group.
-- **Contestants:** `regression`, `gbm`, `google`, `gbm_google`. **References:** `control` (the formula of GBM + Google without Google), `gbm_text`, `gbm_facts`, `google_tables`,
+- **Contestants:** `regression`, `gbm` (with columns made from the conversations), `google`, `gbm_google`. **References:** `control` (the formula of GBM + Google without Google), `gbm_tables` (the GBM without those columns), `gbm_facts`, `google_tables`,
   `google_no_photos`, `average`, `product_rate`, `true_odds`. One that has no estimates yet is absent. `names` holds the labels.
 - **`mock: true`** means made-up answers and shuffled estimates of the trained models. **`provisional: true`** means that a run is not complete.
   `notice` says both in words. Show it next to any figure.
@@ -68,8 +68,8 @@ computation (`gd2/shop/score.py`). No figure in `report.md` is missing here.
   another training sample would give other models. `with_doubt_about_the_weights` adds that for the formula of M2 (a jackknife over tenths of the past customers).
 - **Unanswered:** only orders that every needed condition has answered count, for all contestants alike. A twin whose partner is missing counts in `scores`, not in `twins`.
   An order without a photo has no request without photos, so `google_no_photos` takes the answer of `google`.
-- **Where goals.md leaves room:** a gain below 0.005 whose interval excludes 0.01 falls short even if it is clearly above zero. Question 8 holds up only if Google is clearly ahead on both sets,
-  and falls short if it is clearly behind on either.
+- **Where goals.md leaves room:** a gain below 0.005 whose interval excludes 0.01 falls short even if it is clearly above zero. That goes for M2 and questions 3 and 8.
+  Question 8 compares `gbm` with `gbm_tables`, so its check against guessing is about the GBM.
 - **Denied returns:** `denied` counts customers with a refused case that the shop knew of at the time of the order, by form or conversation. `denied_told` is `told_in_denied` in
   `hidden/truth.jsonl`: a circumstance was told in such a conversation, whether or not it bears on the order. The example of this group shows that conversation.
 - **Approved, never sent:** group `unsent` counts customers with a case of outcome `not_sent` whose `closed_at` lies before the order. While the request was still open, the shop could not

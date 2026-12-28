@@ -129,7 +129,7 @@ def _evidence(r: Record) -> list[str]:
     leads = r["false_leads"]
     out += ["### False leads", "", "How much riskier orders with a false lead are rated than others with the same true odds, in log-odds:", ""]
     name = {"any": "any", "ended": "over since", "near_miss": "no problem with this product"}
-    out += table(["", "False leads", "Others", "Google", "GBM"], ([f"{where}, {name[k]}", x["n"], x["without"], plain(x["of"].get("google"), 2, True), plain(x["of"].get("gbm"), 2, True)]
+    out += table(["", "False leads", "Others", "Google", "GBM", "GBM, tables only"], ([f"{where}, {name[k]}", x["n"], x["without"], *(plain(x["of"].get(k), 2, True) for k in ("google", "gbm", "gbm_tables"))]
                                                                   for where, rows in leads["lift"].items() for k, x in rows.items()))  # fmt: skip
     return out
 

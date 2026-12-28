@@ -28,7 +28,7 @@ STORE_DIR = DATA_DIR / "store"
 CHANNELS = ("email", "chat", "phone")
 TOPIC_CODES = ("return", "advice", "delivery", "exchange")
 RETURN_REASONS = ("too_small", "too_large", "defective", "not_as_described", "changed_mind", "arrived_late", "no_reason_given")
-RETURN_OUTCOMES = ("refunded", "replaced", "store_credit", "refused")
+RETURN_OUTCOMES = ("refunded", "replaced", "store_credit", "refused", "not_sent")
 CASE_STATES = ("opened", "info_asked", "photo_asked", "approved", "refused", "escalated", "replaced", "refunded", "closed")
 
 CHECKOUT_LINE = "sku size qty unit_price discount_pct"
@@ -37,7 +37,7 @@ FIELDS = {
     "product_months": "sku month units_sold units_returned reasons returned_by_month",
     "customers": "customer_id account_opened region marketing_opt_in",
     "orders": "order_id customer_id ordered_at gift_option ship_to lines",
-    "returns": "order_id line_id opened_at returned_at reason via outcome",
+    "returns": "order_id line_id opened_at returned_at reason via outcome closed_at",
     "conversations": "conversation_id customer_id agent_id channel topic_code started_at ended_at order_id line_id sku outcome messages",
     "agents": "agent_id first_name team",
     "checkouts": "checkout_id customer_id as_of gift_option ship_to line",
@@ -342,13 +342,14 @@ def _check_returns(rows: list[Record], orders: dict[str, Record], lines: dict[Li
         _one_of(where, r, "reason", RETURN_REASONS)
         _one_of(where, r, "via", ("form", *CHANNELS))
         _one_of(where, r, "outcome", RETURN_OUTCOMES)
-        if (r["returned_at"] is None) != (r["outcome"] == "refused"):
-            raise ValueError(f"{where}: returned_at must be null for refused cases, and only for them")
+        if (r["returned_at"] is None) != (r["outcome"] in ("refused", "not_sent")):
+            raise ValueError(f"{where}: returned_at must be null for cases refused or not sent, and only for them")
+        if (r["closed_at"] is None) != (r["outcome"] != "not_sent"):
+            raise ValueError(f"{where}: closed_at must be set for cases not sent, and only for them")
         moments = [orders[key[0]]["ordered_at"], _stamp(where, r["opened_at"])]
-        if r["returned_at"] is not None:
-            moments.append(_stamp(where, r["returned_at"]))
+        moments += [_stamp(where, r[k]) for k in ("returned_at", "closed_at") if r[k] is not None]
         if any(late[:10] < early[:10] for early, late in zip(moments, moments[1:])):
-            raise ValueError(f"{where}: dated before its order, or returned before it was opened")
+            raise ValueError(f"{where}: dated before its order, or over before it was opened")
         returns[key] = r
     return returns
 
@@ -456,10 +457,12 @@ class Case:
 
     opened_at: str
     via: str
-    status: str  # "open" | "returned" | "refused"
+    status: str  # "open" | "returned" | "refused" | "not_sent": approved, but the item never came and the request lapsed
     returned_at: str | None  # only when returned
     reason: str | None  # None until the shop has decided
-    outcome: str | None  # only when returned or refused
+    outcome: str | None  # None while open
+    approved_at: str | None = None  # only when not sent, like closed_at
+    closed_at: str | None = None
 
 
 @dataclass(frozen=True)
@@ -488,11 +491,14 @@ def known_sales(store: Store, customer_id: str, as_of: str) -> list[Sale]:
 
 
 def _known_case(case: Record, decided_at: str, as_of: str) -> Case | None:
+    """An approved case is "open" until the item arrives or the request lapses. Until then nothing may tell which it will be."""
     if not before(case["opened_at"], as_of):
         return None
     opened, via = case["opened_at"], case["via"]
     if case["returned_at"] is not None and before(case["returned_at"], as_of):
         return Case(opened, via, "returned", case["returned_at"], case["reason"], case["outcome"])
+    if case["closed_at"] is not None and before(case["closed_at"], as_of):
+        return Case(opened, via, "not_sent", None, case["reason"], "not_sent", decided_at, case["closed_at"])
     if not before(decided_at, as_of):
         return Case(opened, via, "open", None, None, None)
     if case["outcome"] == "refused":

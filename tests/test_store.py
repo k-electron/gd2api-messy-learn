@@ -97,8 +97,12 @@ def first(table, **where):
     (first("returns"), {"reason": "clash"}, "unknown reason"),
     (first("returns"), {"via": "fax"}, "unknown via"),
     (first("returns"), {"opened_at": "2020-01-01"}, "before its order"),
-    (first("returns"), {"returned_at": None}, "null for refused"),
-    (first("returns", outcome="refused"), {"returned_at": "2024-12-02"}, "null for refused"),
+    (first("returns"), {"returned_at": None}, "null for cases refused"),
+    (first("returns", outcome="refused"), {"returned_at": "2024-12-02"}, "null for cases refused"),
+    (first("returns", outcome="not_sent"), {"returned_at": "2025-10-20"}, "null for cases refused"),
+    (first("returns", outcome="not_sent"), {"closed_at": None}, "closed_at must be set"),
+    (first("returns"), {"closed_at": "2025-04-01"}, "closed_at must be set"),
+    (first("returns", outcome="not_sent"), {"closed_at": "2025-10-01"}, "over before it was opened"),
     (first("conversations"), {"mood": "angry"}, "unknown fields"),
     (first("conversations"), {"agent_id": "a99"}, "unknown agent"),
     (first("conversations"), {"customer_id": "c81355"}, "no order line"),
@@ -178,12 +182,23 @@ def test_a_refusal_is_known_when_the_conversation_ends(store):
     assert not any(s.returned for s in st.known_sales(store, "c26604", "2024-12-31"))
 
 
+def test_an_approved_case_stays_open_until_it_lapses(store):
+    steps = [("2025-10-09T12:15:00", None), ("2025-10-09T12:19:00", ("open", None)), ("2025-10-10", ("open", "changed_mind")),
+             ("2025-11-08T12:19:00", ("open", "changed_mind")), ("2025-11-09", ("not_sent", "changed_mind"))]  # fmt: skip
+    for as_of, want in steps:
+        case = case_of(store, "c93172", as_of, "o390084", "l2")
+        assert (case and (case.status, case.reason)) == want, as_of
+        assert case is None or case.status == "not_sent" or (case.outcome, case.approved_at, case.closed_at) == (None, None, None)
+    assert (case.approved_at, case.closed_at) == ("2025-10-09T12:19:00", "2025-11-08T12:19:00")
+    assert [s.line["line_id"] for s in st.known_sales(store, "c93172", "2026-12-31") if s.returned] == ["l1", "l1"]
+
+
 def test_open_conversations_are_cut(store):
     open_, = (t for t in st.known_talks(store, "c81355", "2026-10-03T18:05:00") if t["conversation_id"] == "v761204")
     assert (open_["outcome"], open_["ended_at"], len(open_["messages"])) == ("open", None, 2)
     assert not any(m["photos"] for m in open_["messages"])
     done = st.known_talks(store, "c81355", "2026-10-05")[-1]
-    assert (done["outcome"], len(done["messages"])) == ("refunded", 4)
+    assert (done["outcome"], len(done["messages"])) == ("approved", 4)
     assert [t["conversation_id"] for t in st.known_talks(store, "c81355", "2026-10-02T17:41:00")] == ["v709561"]
 
 

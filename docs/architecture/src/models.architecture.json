@@ -33,14 +33,14 @@
     {
       "id": "nums",
       "type": "database",
-      "label": "Figures",
+      "label": "From tables",
       "sublabel": "counts, rates, days",
       "pos": [
         12,
         106
       ],
       "size": [
-        178,
+        144,
         52
       ],
       "icon": "none"
@@ -48,14 +48,14 @@
     {
       "id": "words",
       "type": "database",
-      "label": "Words",
-      "sublabel": "from the talks",
+      "label": "From messages",
+      "sublabel": "words, stated facts",
       "pos": [
-        214,
+        164,
         106
       ],
       "size": [
-        94,
+        144,
         52
       ],
       "icon": "none"
@@ -76,31 +76,31 @@
       "icon": "none"
     },
     {
-      "id": "gbm",
+      "id": "plain",
       "type": "backend",
-      "label": "GBM",
-      "sublabel": "many trees",
+      "label": "Plain GBM",
+      "sublabel": "to compare",
       "pos": [
-        116,
+        112,
         206
       ],
       "size": [
-        74,
+        92,
         52
       ],
       "icon": "none"
     },
     {
-      "id": "text",
+      "id": "gbm",
       "type": "backend",
-      "label": "GBM + text",
-      "sublabel": "for comparison",
+      "label": "GBM",
+      "sublabel": "many trees",
       "pos": [
-        202,
+        216,
         206
       ],
       "size": [
-        106,
+        92,
         52
       ],
       "icon": "none"
@@ -141,16 +141,13 @@
       "id": "past-nums",
       "from": "past",
       "to": "nums",
-      "variant": "emphasis",
-      "fromSide": "bottom",
-      "toSide": "top"
+      "variant": "emphasis"
     },
     {
       "id": "past-words",
       "from": "past",
       "to": "words",
-      "fromSide": "bottom",
-      "toSide": "top"
+      "variant": "emphasis"
     },
     {
       "id": "nums-reg",
@@ -161,22 +158,22 @@
       "toSide": "top"
     },
     {
-      "id": "nums-gbm",
+      "id": "nums-plain",
       "from": "nums",
-      "to": "gbm",
-      "variant": "emphasis",
+      "to": "plain",
       "fromSide": "bottom",
       "toSide": "top"
     },
     {
-      "id": "nums-text",
+      "id": "nums-gbm",
       "from": "nums",
-      "to": "text"
+      "to": "gbm"
     },
     {
-      "id": "words-text",
+      "id": "words-gbm",
       "from": "words",
-      "to": "text",
+      "to": "gbm",
+      "variant": "emphasis",
       "fromSide": "bottom",
       "toSide": "top"
     },

@@ -97,9 +97,36 @@ def test_returned_lines_have_one_return_and_refused_ones_stay(lines):
         assert len({(r["order_id"], r["line_id"]) for r in h.returns}) == len(h.returns)
         for r in h.returns:
             order, line = by_line[r["order_id"], r["line_id"]]
-            assert (r["outcome"] == "refused") == (r["returned_at"] is None) == (not line.returned)
+            assert (r["returned_at"] is not None) == line.returned and (r["outcome"] == "refused") == (line.denied is not None)
+            assert (r["outcome"] == "not_sent") == line.unsent == (r["closed_at"] is not None)
             assert r["reason"] in REASON_CODES
             assert datetime.fromisoformat(r["opened_at"]) > order.at
+
+
+def test_whether_it_is_sent_shows_only_when_it_arrives_or_lapses(monkeypatch):
+    """The same lives, once with every approved parcel sent and once with none: up to the first arrival, not a letter differs."""
+    world, seen = fake_world(), 0
+    for person in fake_people(60, world.shelf.kinds, seed=6):
+        lives = []
+        for never in (0.0, 1.0):
+            monkeypatch.setattr(shopping, "unsent", lambda *_, never=never: never * 0.999)
+            lives.append(Shopper(person, world).live())
+        sent, kept = lives
+        first = min((r["returned_at"] for r in sent.returns if r["returned_at"]), default="9")
+        seen += first < "9"
+        said = lambda h: [(t, n) for t, n in zip(h.talks, h.notes, strict=True) if t["ended_at"] < first]
+        assert said(sent) == said(kept)
+        hide = lambda h: [(r["order_id"], r["line_id"], r["opened_at"], r["reason"], r["via"]) for r in h.returns if r["opened_at"] < first]
+        assert hide(sent) == hide(kept)
+        buys = lambda h: [(o.at, [(x.i, x.size, x.price) for x in o.lines]) for o in h.orders if o.at.isoformat() < first]
+        assert buys(sent) == buys(kept)
+    assert seen > 30
+
+
+def test_dear_things_are_sent_and_the_bulky_and_undecided_wait():
+    shelf, calm = fake_world().shelf, {"indecisive": 0.1, "patience": 0.8}
+    dear, cheap = int(shelf.price.argmax()), int(shelf.price.argmin())
+    assert shopping.unsent(shelf, dear, "defect", calm) < 0.02 < shopping.unsent(shelf, cheap, "regret", {"indecisive": 0.8, "patience": 0.2})
 
 
 def test_talks_mention_only_what_is_or_was_true():

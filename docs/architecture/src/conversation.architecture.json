@@ -49,7 +49,7 @@
       "id": "case",
       "type": "backend",
       "label": "Case",
-      "sublabel": "refund or not",
+      "sublabel": "yes or no",
       "pos": [
         208,
         106

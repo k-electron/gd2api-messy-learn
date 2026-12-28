@@ -11,52 +11,22 @@
     },
     "viewBox": [
       320,
-      372
+      392
     ]
   },
   "components": [
     {
       "id": "order",
       "type": "frontend",
-      "label": "One new order",
-      "sublabel": "will it come back?",
+      "label": "Order",
+      "sublabel": "new one",
       "pos": [
         12,
-        14
+        32
       ],
       "size": [
-        296,
-        52
-      ],
-      "icon": "none"
-    },
-    {
-      "id": "tables",
-      "type": "database",
-      "label": "The shop’s tables",
-      "sublabel": "orders, returns, products",
-      "pos": [
-        12,
-        108
-      ],
-      "size": [
-        186,
-        52
-      ],
-      "icon": "none"
-    },
-    {
-      "id": "talks",
-      "type": "database",
-      "label": "Its messages",
-      "sublabel": "words, photos",
-      "pos": [
-        208,
-        108
-      ],
-      "size": [
-        100,
-        52
+        76,
+        340
       ],
       "icon": "none"
     },
@@ -64,13 +34,13 @@
       "id": "reg",
       "type": "backend",
       "label": "Regression",
-      "sublabel": "trained",
+      "sublabel": "tables only",
       "pos": [
-        12,
-        206
+        128,
+        32
       ],
       "size": [
-        88,
+        180,
         52
       ],
       "icon": "none"
@@ -79,28 +49,13 @@
       "id": "gbm",
       "type": "backend",
       "label": "GBM",
-      "sublabel": "trained",
+      "sublabel": "tables, words in columns",
       "pos": [
-        110,
-        206
-      ],
-      "size": [
-        60,
-        52
-      ],
-      "icon": "none"
-    },
-    {
-      "id": "google",
-      "type": "external",
-      "label": "Google",
-      "sublabel": "not trained here",
-      "pos": [
-        180,
-        206
-      ],
-      "size": [
         128,
+        116
+      ],
+      "size": [
+        180,
         52
       ],
       "icon": "none"
@@ -109,13 +64,28 @@
       "id": "both",
       "type": "backend",
       "label": "GBM + Google",
-      "sublabel": "learned how far to trust each",
+      "sublabel": "weighs the two ratings",
       "pos": [
-        110,
-        304
+        128,
+        208
       ],
       "size": [
-        198,
+        180,
+        52
+      ],
+      "icon": "none"
+    },
+    {
+      "id": "google",
+      "type": "external",
+      "label": "Google",
+      "sublabel": "tables, words, photos",
+      "pos": [
+        128,
+        320
+      ],
+      "size": [
+        180,
         52
       ],
       "icon": "none"
@@ -123,44 +93,32 @@
   ],
   "connections": [
     {
-      "id": "order-tables",
+      "id": "order-reg",
       "from": "order",
-      "to": "tables",
-      "variant": "emphasis"
+      "to": "reg",
+      "fromSide": "right",
+      "toSide": "left"
     },
     {
-      "id": "order-talks",
+      "id": "order-gbm",
       "from": "order",
-      "to": "talks",
-      "variant": "emphasis"
+      "to": "gbm",
+      "fromSide": "right",
+      "toSide": "left"
     },
     {
-      "id": "tables-reg",
-      "from": "tables",
-      "to": "reg"
-    },
-    {
-      "id": "tables-gbm",
-      "from": "tables",
-      "to": "gbm"
-    },
-    {
-      "id": "tables-google",
-      "from": "tables",
-      "to": "google"
-    },
-    {
-      "id": "talks-google",
-      "from": "talks",
+      "id": "order-google",
+      "from": "order",
       "to": "google",
       "variant": "emphasis",
-      "fromSide": "bottom",
-      "toSide": "top"
+      "fromSide": "right",
+      "toSide": "left"
     },
     {
       "id": "gbm-both",
       "from": "gbm",
       "to": "both",
+      "variant": "emphasis",
       "fromSide": "bottom",
       "toSide": "top"
     },
@@ -169,8 +127,20 @@
       "from": "google",
       "to": "both",
       "variant": "emphasis",
-      "fromSide": "bottom",
-      "toSide": "top"
+      "fromSide": "top",
+      "toSide": "bottom"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Trained on this shop",
+      "wraps": [
+        "reg",
+        "gbm",
+        "both"
+      ],
+      "pad": 8
     }
   ]
 }

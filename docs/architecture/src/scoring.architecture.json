@@ -109,7 +109,7 @@
       "id": "q3",
       "type": "backend",
       "label": "Do messages help?",
-      "sublabel": "with and without them",
+      "sublabel": "Google with and without",
       "pos": [
         136,
         334
@@ -169,7 +169,7 @@
       "id": "q7",
       "type": "backend",
       "label": "Fooled by old news?",
-      "sublabel": "facts that ended",
+      "sublabel": "or by others’ problems",
       "pos": [
         136,
         590
@@ -183,8 +183,8 @@
     {
       "id": "q8",
       "type": "backend",
-      "label": "Or could a GBM read it?",
-      "sublabel": "GBM + text",
+      "label": "Do columns help?",
+      "sublabel": "the GBM with and without",
       "pos": [
         136,
         654
