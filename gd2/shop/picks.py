@@ -77,6 +77,13 @@ def showed_only(h: History) -> bool:
     return any(hows == {"photo"} and still(h, k, day) for k, hows in told.items())
 
 
+def told_when_refused(h: History) -> list[str]:
+    """Kinds still true of them on the day of their twin order that they had told while a return was being turned down."""
+    day = twin_day(h)
+    at = datetime.combine(day, datetime.min.time())
+    return [k for k, hows in told_by(h, at).items() if "ended" not in hows and still(h, k, day) and in_denied(h, [k], at)]
+
+
 def group_of(h: History) -> str:
     """By lot. Only the past gives up its few customers who said something by a photo alone (about 1 in 80): the twins need them."""
     luck = stream(h.person.person_id, "group").random()
@@ -258,7 +265,7 @@ def twins(histories: Iterable[History], world: World, most: int) -> list[tuple[P
     maker = _Maker(rng, _Crowd(sides, world))
     queue = [x for x in sides if any("ended" not in hows for hows in x.told.values())]
     rng.shuffle(queue)
-    queue.sort(key=lambda x: not showed_only(x.h))  # the rarest choose first
+    queue.sort(key=lambda x: 0 if showed_only(x.h) else 1 if told_when_refused(x.h) else 2)  # the rarest choose first
     first = {id(x): rng.random() < HARMLESS for x in queue}
     maker.go(queue, "ended")
     for turn in (True, False):
@@ -280,7 +287,7 @@ class _Maker:
         self.lean: Counter[str] = Counter()  # by kind: clash sides minus partners, among the hard pairs
         self.drift: dict[Any, np.ndarray] = {}  # by group: how often the clash side had more of something, minus how often it had less
         self.looks: dict[date, Look] = {}
-        self.rare = np.array([showed_only(x.h) for x in crowd.sides])  # too few to be spent as partners
+        self.rare = np.array([showed_only(x.h) or bool(told_when_refused(x.h)) for x in crowd.sides])  # too few to be spent as partners
 
     def go(self, queue: list[Side], what: str, most: float = math.inf) -> None:
         for a in queue:
@@ -302,6 +309,8 @@ class _Maker:
         kinds = [k for k, hows in told.items() if "ended" not in hows and still(a.h, k, day)]
         if shown := [k for k in kinds if told[k] == {"photo"}]:
             kinds = shown
+        elif refused := [k for k in told_when_refused(a.h) if k in kinds and (s.clash_of[k] & a.fine & s.on_sale(day)).any()]:
+            kinds = refused
         if not kinds:
             return None
         if day not in self.looks:
