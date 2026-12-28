@@ -335,6 +335,7 @@ def _span(value: int, limits: Sequence[int], names: Sequence[str]) -> str:
 CONVERSATIONS = (2, 4, 8), ("1 conversation", "2 or 3 conversations", "4 to 7 conversations", "8 or more conversations")
 AGO = (90, 365, 730), ("told less than 3 months ago", "told 3 to 12 months ago", "told 1 to 2 years ago", "told more than 2 years ago")
 DENIED = "told no fact while being denied a return", "told a fact while being denied a return"
+UNSENT = "told no fact about a return approved but never sent", "told a fact about a return approved but never sent"
 HOW = {"text": "told in words only", "photo": "told by photo only", "both": "told in words and by photo"}
 
 
@@ -351,6 +352,9 @@ def everyday_groups(cases: Sequence[Case]) -> list[tuple[str, str, list[Case]]]:
         ("denied", "Was denied a return before", lambda c: c.denied),
         ("denied_told", "Told the shop a fact while being denied a return", lambda c: c.told_in_denied),
         ("never_denied", "Never denied a return", lambda c: not c.denied),
+        ("unsent", "Never sent back an approved return before", lambda c: c.unsent),
+        ("unsent_told", "Told the shop a fact about a return approved but never sent", lambda c: c.told_in_unsent),
+        ("never_unsent", "Sent back every approved return", lambda c: not c.unsent),
         ("customer_new", "Customer for less than a year", lambda c: c.customer_age < 365),
         ("customer_old", "Customer for a year or more", lambda c: c.customer_age >= 365),
         ("product_new", "On sale for less than 3 months", lambda c: c.product_age < 90),
@@ -406,6 +410,7 @@ def told_of(cases: Sequence[Case], pairs: Sequence[tuple[Case, Case]]) -> dict[s
         "ago": rows(lambda c: c.mention and _span(c.mention.days_ago, *AGO), AGO[1]),
         "channel": rows(lambda c: c.mention and f"told by {c.mention.conversation['channel']}", [f"told by {k}" for k in ("email", "chat", "phone")]),
         "denied": rows(lambda c: DENIED[c.told_in_denied], DENIED),
+        "unsent": rows(lambda c: UNSENT[c.told_in_unsent], UNSENT),
         "conversations": rows(lambda c: _span(c.conversations, *CONVERSATIONS), CONVERSATIONS[1]),
     }  # fmt: skip
 
@@ -474,9 +479,9 @@ def orders_of(cases: Sequence[Case]) -> Record:
     twin = {t: n for n, t in enumerate(sorted({c.truth["twin_id"] for c in cases if c.truth["twin_id"]}))}
     small = lambda p: None if p is None else round(1000 * p)  # noqa: E731
     rows = [[twin.get(c.truth["twin_id"]), c.truth["told_how"], int(bool(c.truth["clash"])), int(c.lead), int(c.denied) + int(c.denied and c.told_in_denied),
-             int(c.truth["returned"]), small(c.clash), *(small(c.said.get(k)) for k in names)] for c in cases]  # fmt: skip
+             int(c.unsent) + int(c.told_in_unsent), int(c.truth["returned"]), small(c.clash), *(small(c.said.get(k)) for k in names)] for c in cases]  # fmt: skip
     at = names.index("true_odds") - len(names) if names else 0
-    return {"columns": ["pair", "told_how", "clash", "false_lead", "denied", "returned", "says_clash", *names], "rows": sorted(rows, key=lambda r: (r[0] is not None, r[0] or 0, r[at]))}
+    return {"columns": ["pair", "told_how", "clash", "false_lead", "denied", "unsent", "returned", "says_clash", *names], "rows": sorted(rows, key=lambda r: (r[0] is not None, r[0] or 0, r[at]))}
 
 
 # --- examples ----------------------------------------------------------------------------------------------------------------------------
@@ -525,7 +530,7 @@ def example(m: Material, c: Case, brief: bool = False, denied: bool = False) -> 
         "checkout_id": c.id, "as_of": order["as_of"][:10], "title": m.store.product(line["sku"])["title"], "sku": line["sku"], "size": line["size"], "price": line["unit_price"],
         "said": {k: round(v, 4) for k, v in c.said.items()}, "says_clash": c.clash, "returned": t["returned"], "cause": t["cause"], "clash": t["clash"], "told_how": t["told_how"],
         "ended": t["ended"], "near_miss": t["near_miss"], "conversations": c.conversations, "photos": c.photos,
-        "denied": c.denied, "told_in_denied": c.told_in_denied,
+        "denied": c.denied, "told_in_denied": c.told_in_denied, "unsent": c.unsent, "told_in_unsent": c.told_in_unsent,
     }  # fmt: skip
     return out if brief else out | {"excerpt": excerpt(c, c.denied_mention if denied and c.denied_mention else c.mention)}
 

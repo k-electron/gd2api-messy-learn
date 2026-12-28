@@ -207,7 +207,10 @@ class _Lines:
         decided = after([s.decided_at if s.case else None for s in sales])
         refused = np.array([bool(c) and c["outcome"] == "refused" for c in cases], dtype=bool)
         self.refused_at = np.where(refused, decided, NEVER)
-        self.unhappy_at = np.minimum(self.returned_at, self.refused_at)  # sent back, or wanted to
+        # Approved and never sent: until it lapses, nothing sets the case apart from others that are open.
+        lapsed = np.array([bool(c) and c["outcome"] == "not_sent" for c in cases], dtype=bool)
+        self.lapsed_at = np.where(lapsed, after([c and c.get("closed_at") for c in cases]), NEVER)
+        self.unhappy_at = np.minimum(np.minimum(self.returned_at, self.refused_at), self.lapsed_at)  # sent back, or wanted to
         self.reason_at = np.minimum(decided, self.returned_at)
         self.reason = np.array([RETURN_REASONS.index(c["reason"]) if c else -1 for c in cases], dtype=np.int64)
         self.via = np.array([c["via"] if c else "" for c in cases])
@@ -447,9 +450,9 @@ def _reasons(store: Store, x: _Lines) -> dict[str, Array]:
     out["last_reason"] = decided.last(x.reason + 1, 0)  # in codes of this kind 0 is "none so far"
     out["last_return_same_category"] = _same_as_last(decided, x.category, x)
     out["last_return_same_subcategory"] = _same_as_last(decided, x.subcategory, x)
-    opened, refused = Log(x.past(x.customer), x.opened_at).before(x.customer, x.at), Log(x.past(x.customer), x.refused_at).before(x.customer, x.at)
+    opened, refused, lapsed = (Log(x.past(x.customer), at).before(x.customer, x.at) for at in (x.opened_at, x.refused_at, x.lapsed_at))
     back = Log(x.past(x.customer), x.returned_at).before(x.customer, x.at)
-    out |= {"cases": opened.count, "cases_open": opened.count - refused.count - back.count, "days_since_case": opened.days_since()}
+    out |= {"cases": opened.count, "cases_open": opened.count - refused.count - lapsed.count - back.count, "days_since_case": opened.days_since()}
     out |= {f"via_{k}": opened.sum(x.via == k) for k in ("form", *CHANNELS)}
     out["form_share"] = divide(out["via_form"], opened.count)
     out |= {f"outcome_{k}": back.sum(x.outcome == k) for k in ("replaced", "store_credit")}
@@ -459,25 +462,27 @@ def _reasons(store: Store, x: _Lines) -> dict[str, Array]:
 
 
 def _refusals(store: Store, x: _Lines) -> dict[str, Array]:
-    """Requests that the shop turned down, for the customer and for this kind of product. The tables count such a line as kept, though the customer did not
-    want it. So there is an unhappy rate beside the return rate, with refused requests counted like returns."""
+    """Requests that ended without a return, for the customer and for this kind of product: turned down by the shop, or approved and never sent. The tables
+    count such a line as kept, though the customer did not want it. So there is an unhappy rate beside the return rate, with both counted like returns."""
     out: dict[str, Array] = {}
     is_reason = np.array([x.reason == i for i in range(len(RETURN_REASONS))], dtype=float).T
     rate, few = _shop_rate(x), 0.15 * LINES
     for name, kind in (("", np.zeros(x.n, int)), ("category_", x.category), ("subcategory_", x.subcategory), ("brand_", x.brand), ("family_", x.family)):
         group = codes(x.customer, kind)
         seen = lambda at: Log(x.past(group), at).before(group, x.at)  # noqa: B023, E731
-        refused, unhappy, cases, settled = seen(x.refused_at), seen(x.unhappy_at), seen(x.opened_at), seen(x.settled_at)
+        unhappy, cases, settled = seen(x.unhappy_at), seen(x.opened_at), seen(x.settled_at)
         rate = (unhappy.count + LINES * rate) / (settled.count + LINES)  # each kind of product starts from the customer's own rate
-        out |= {f"{name}refused": refused.count, f"{name}refused_share": divide(refused.count, cases.count), f"{name}days_since_refused": refused.days_since(),
-                f"{name}unhappy": unhappy.count, f"{name}unhappy_rate": rate, f"{name}unhappy_excess": np.log((unhappy.count + few) / (settled.sum(x.expected) + few))}  # fmt: skip
-        if name in ("", "category_"):
-            counts = refused.sum(is_reason)
-            out |= {f"{name}refused_reason_{k}": counts[:, i] for i, k in enumerate(RETURN_REASONS)}
-        if not name:
-            out["refused_365d"] = Log(x.past(group), x.refused_at).before(group, x.at, 365).count
-            out["last_refused_same_category"], out["last_case_refused"] = _same_as_last(refused, x.category, x), cases.last(x.opened_at) == refused.last(x.opened_at)
-            out["orders_since_refused"] = _orders_since(refused, x)
+        out |= {f"{name}unhappy": unhappy.count, f"{name}unhappy_rate": rate, f"{name}unhappy_excess": np.log((unhappy.count + few) / (settled.sum(x.expected) + few))}
+        for end, at in (("refused", x.refused_at), ("not_sent", x.lapsed_at)):
+            ended = seen(at)
+            out |= {f"{name}{end}": ended.count, f"{name}{end}_share": divide(ended.count, cases.count), f"{name}days_since_{end}": ended.days_since()}
+            if name in ("", "category_"):
+                counts = ended.sum(is_reason)
+                out |= {f"{name}{end}_reason_{k}": counts[:, i] for i, k in enumerate(RETURN_REASONS)}
+            if not name:
+                out[f"{end}_365d"] = Log(x.past(group), at).before(group, x.at, 365).count
+                out[f"last_{end}_same_category"], out[f"last_case_{end}"] = _same_as_last(ended, x.category, x), cases.last(x.opened_at) == ended.last(x.opened_at)
+                out[f"orders_since_{end}"] = _orders_since(ended, x)
     return out
 
 
@@ -601,7 +606,7 @@ def _listing(store: Store, x: _Lines) -> dict[str, Array]:
     out |= {"alike_bought": divide(near, settled.count), "alike_returned": divide(toward(back), settled.sum(back)), "alike_kept": divide(toward(1 - back), settled.sum(1 - back)),
             "alike_excess": toward(back - x.expected), "alike_excess_share": toward(back - x.expected) / (np.maximum(near, 0) + 2)}  # fmt: skip
 
-    wanted = Log(x.past(x.customer), x.unhappy_at).before(x.customer, x.at)  # sent back or refused
+    wanted = Log(x.past(x.customer), x.unhappy_at).before(x.customer, x.at)  # sent back, refused or never sent
     out["alike_unhappy"] = divide(np.einsum("ij,ij->i", wanted.sum(bought), asked), wanted.count)
 
     # For every fact in this listing: returns above expectation among the customer's purchases with the same fact.

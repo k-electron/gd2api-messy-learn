@@ -18,7 +18,7 @@ from ..metrics import SEED
 from ..run import answered, load_run
 from ..schema import Result
 from . import estimates as trained
-from .store import STORE_DIR, Store, days_between, known_sales, known_talks, load_store
+from .store import STORE_DIR, Store, before, days_between, known_sales, known_talks, load_store
 
 TRAINED = ("regression", "gbm", "gbm_text", "gbm_facts", "product_rate")
 CONDITIONS = {"messy": "google", "tables": "google_tables", "no_photos": "google_no_photos"}
@@ -56,6 +56,7 @@ class Case:
     mention: Mention | None = None  # of what the order clashes with, or else of the false lead
     denied: bool = False  # the shop has turned down a return of this customer before
     denied_mention: Mention | None = None  # a circumstance told while a return was being denied
+    unsent: bool = False  # an approved return of this customer has lapsed before, because the item never came
 
     @property
     def told(self) -> bool:
@@ -71,6 +72,10 @@ class Case:
     @property
     def told_in_denied(self) -> bool:
         return bool(self.truth.get("told_in_denied"))
+
+    @property
+    def told_in_unsent(self) -> bool:
+        return self.unsent and bool(self.truth.get("told_in_unsent"))
 
 
 @dataclass
@@ -183,6 +188,11 @@ def _mention(truth: Record, talks: list[Record], notes: Mapping[str, list[tuple[
     return None
 
 
+def never_sent(store: Store, customer: str, as_of: str) -> bool:
+    """Whether an approved return of the customer had lapsed by then. Until it lapses, the shop only knows of an open request."""
+    return any(s.case and s.case["outcome"] == "not_sent" and before(s.case["closed_at"], as_of) for s in store.sales[customer])
+
+
 def _denied_mention(talks: list[Record], notes: Mapping[str, list[tuple[str, int, str]]], as_of: str) -> Mention | None:
     for talk in reversed(talks):
         for kind, at, _ in notes.get(talk["conversation_id"], ()) if talk["outcome"] == "refused" else ():
@@ -203,6 +213,7 @@ def _case(store: Store, truth: Record, said: dict[str, float], got: Mapping[str,
         orders_before=len({s.order["order_id"] for s in sales}),
         product_age=days_between(store.product(order["line"]["sku"])["listed_on"], as_of), talks=talks, mention=_mention(truth, talks, notes, as_of),
         denied=any(s.case and s.case.status == "refused" for s in sales), denied_mention=_denied_mention(talks, notes, as_of),
+        unsent=never_sent(store, customer, as_of),
     )  # fmt: skip
 
 
@@ -270,6 +281,8 @@ def gather(run_dir: Path, past_run: Path | None = None, *, store_dir: Path | Non
         missing.append("GBM + Google needs Google's answers on past orders (--past-run).")
 
     truth = {t["id"]: t for t in read_rows(hidden_dir / "truth.jsonl") if t["set"] != "past"}
+    if absent := [k for k in ("told_in_denied", "told_in_unsent") if any(k not in t for t in truth.values())]:
+        missing.append(f"The truth does not say {' or '.join(absent)}, so those groups are empty.")
     if truth.keys() != store.checkouts.keys():
         raise ValueError(f"{hidden_dir}/truth.jsonl is not about the test orders of {store_dir}")
     by_order: dict[str, dict[str, Result]] = defaultdict(dict)

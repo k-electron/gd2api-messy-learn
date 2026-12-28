@@ -43,12 +43,13 @@ def material(google, *, n=1500, pairs=300, seed=0, **others) -> Material:
         full, tables = base + 1.8 * (how is not None), base + rng.normal(0, 0.8)
         p = float(chance(full))
         truth = {"id": name, "set": kind, "p_return": p, "returned": bool(rng.random() < p), "cause": None, "clash": ["induction_hob"] if how else [],
-                 "told": ["induction_hob"] if how or lead else [], "told_how": how, "ended": ["induction_hob"] if lead else [], "near_miss": [], "twin_id": twin, "told_in_denied": how == "text" and len(cases) % 2 == 0}  # fmt: skip
+                 "told": ["induction_hob"] if how or lead else [], "told_how": how, "ended": ["induction_hob"] if lead else [], "near_miss": [], "twin_id": twin, "told_in_denied": how == "text" and len(cases) % 2 == 0,
+                 "told_in_unsent": how == "photo"}  # fmt: skip
         says = {"google": google(full, rng, how), "google_tables": float(chance(tables)), "google_no_photos": google(base if how == "photo" else full, rng, how),
                 "gbm": float(chance(tables)), "regression": float(chance(tables + rng.normal(0, 0.5))), "true_odds": p}  # fmt: skip
         says |= {k: f(full, tables, rng) for k, f in others.items()}
         return Case(name, truth, says, 0.5, 0.9 if how else 0.1, 0.1, 1, int(rng.integers(1, 12)), 700, 9, 200, [TALK], Mention(TALK, 0, "induction_hob", 200) if how else None,
-                    truth["told_in_denied"] or len(cases) % 5 == 0, Mention(REFUSED, 0, "induction_hob", 300) if truth["told_in_denied"] else None)  # fmt: skip
+                    truth["told_in_denied"] or len(cases) % 5 == 0, Mention(REFUSED, 0, "induction_hob", 300) if truth["told_in_denied"] else None, len(cases) % 3 == 0)  # fmt: skip
 
     for k in range(n):
         cases.append(add(f"e{k}", "everyday", None, rng.normal(-2, 1), rng.choice(["text", "photo"]) if rng.random() < 0.1 else None, rng.random() < 0.1))
@@ -256,6 +257,24 @@ def test_denied_returns_have_groups_and_an_example(planted):
     assert sum(row[at] == 2 for row in r["orders"]["rows"]) == len(told)
     shown = r["examples"]["examples"][-1]
     assert "denied" in shown["group"] and shown["told_in_denied"] and shown["excerpt"]["conversation_id"] == "v0"
+
+
+def test_returns_never_sent_have_groups(planted):
+    m, r = planted
+    told = [c for c in m.cases if c.unsent and c.truth["told_in_unsent"]]
+    groups = {g["key"]: g["n"] for g in r["groups"]}
+    assert 0 < groups["unsent_told"] == sum(c.truth["set"] == "everyday" for c in told) < groups["unsent"] == 400 - groups["never_unsent"]
+    assert [x["n"] for x in r["told"]["unsent"]] == [sum(c.told for c in m.cases) - len(told), len(told)]
+    at = r["orders"]["columns"].index("unsent")
+    assert sum(row[at] == 2 for row in r["orders"]["rows"]) == len(told)
+
+
+@pytest.mark.parametrize(("closed_at", "known"), [("2026-09-30T10:00:00", True), ("2026-10-03T09:30:00", False), ("2026-11-01T10:00:00", False)])
+def test_an_approved_return_counts_only_once_it_has_lapsed(closed_at, known):
+    store, name = st.load_store(MINI), "k30517"  # ordered on 2026-10-03 at 09:30
+    line = store.sales[store.checkouts[name]["customer_id"]][0]
+    object.__setattr__(line, "case", {"opened_at": "2026-08-20T10:00:00", "returned_at": None, "reason": None, "via": "form", "outcome": "not_sent", "closed_at": closed_at})
+    assert score_data.never_sent(store, store.checkouts[name]["customer_id"], store.checkouts[name]["as_of"]) is known
 
 
 def test_groups_split_the_orders(planted):

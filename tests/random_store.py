@@ -7,6 +7,8 @@ import math
 from datetime import datetime, timedelta
 from random import Random
 
+from gd2.shop.store import FIELDS
+
 KINDS = {  # what a customer may have told: (words in a listing that clash, what they say)
     "hob": ("Not for induction", "we cook on an induction hob now, so half my pans went to my sister"),
     "wool": ("100% wool", "anything woollen makes my skin itch for days"),
@@ -15,6 +17,8 @@ KINDS = {  # what a customer may have told: (words in a listing that clash, what
 SHELVES = [("Home & Kitchen", "Cookware", "Pan", "Not for induction", "Works on all cooktops"), ("Clothing & Shoes", "Knitwear", "Sweater", "100% wool", "100% cotton"),
            ("Home & Kitchen", "Furniture", "Bookcase", "Weighs 80 lb", "Weighs 12 lb"), ("Pets", "Dogs", "Dog Bed", "Machine washable", "Holds 60 lb")]  # fmt: skip
 SMALL_TALK = ("it snowed all week here", "the parcel sat with a neighbour", "please hurry, I need this soon", "the box was dented on one side", "my order number is on the slip")
+# A request that was approved and never sent, once the store knows such cases.
+OPEN = {"closed_at": None} if "closed_at" in FIELDS["returns"] else {}
 REASONS = ("defective", "not_as_described", "changed_mind", "no_reason_given")
 
 
@@ -32,7 +36,7 @@ def random_tables(customers: int = 120, seed: int = 1, tell: float = 0.6, effect
                         | ({"predecessor_sku": products[i - 40]["sku"]} if i >= 44 else {}))  # fmt: skip
     quality = [r.gauss(0, noise) for _ in products]
     t = {k: [] for k in ("product_months", "customers", "orders", "returns", "conversations", "checkouts", "past")} | {"products": products, "agents": [{"agent_id": "a1", "first_name": "Ann", "team": "desk"}]}
-    truth, talks = [], 0
+    truth, talks, unsent = [], 0, bool(OPEN)
 
     def odds(habit, has, i, size, usual):
         clash = [k for k in has if KINDS[k][0] in products[i]["details"][0]]
@@ -78,9 +82,11 @@ def random_tables(customers: int = 120, seed: int = 1, tell: float = 0.6, effect
                         done = talk(c, asked, "return", order, line, products[i]["sku"], "refunded", [KINDS[k][1] for k in clash])
                         via = t["conversations"][-1]["channel"]
                     reason = r.choice(("too_small", "too_large")) if size and size != usual else r.choice(REASONS)
-                    t["returns"].append({"order_id": order, "line_id": line, "opened_at": stamp(asked), "returned_at": stamp(done + timedelta(days=r.uniform(1, 6))), "reason": reason, "via": via, "outcome": r.choice(("refunded", "replaced"))})  # fmt: skip
+                    t["returns"].append({"order_id": order, "line_id": line, "opened_at": stamp(asked), "returned_at": stamp(done + timedelta(days=r.uniform(1, 6))), "reason": reason, "via": via, "outcome": r.choice(("refunded", "replaced"))} | OPEN)  # fmt: skip
                 elif r.random() < 0.05:
-                    t["returns"].append({"order_id": order, "line_id": line, "opened_at": stamp(at + timedelta(days=40)), "returned_at": None, "reason": "changed_mind", "via": "form", "outcome": "refused"})
+                    t["returns"].append({"order_id": order, "line_id": line, "opened_at": stamp(at + timedelta(days=40)), "returned_at": None, "reason": "changed_mind", "via": "form", "outcome": "refused"} | OPEN)
+                elif unsent and r.random() < 0.05:
+                    t["returns"].append({"order_id": order, "line_id": line, "opened_at": stamp(asked), "returned_at": None, "reason": r.choice(REASONS), "via": "form", "outcome": "not_sent", "closed_at": stamp(asked + timedelta(days=30))})
                 elif r.random() < 0.1:
                     talk(c, asked, r.choice(("delivery", "advice")), order, line, products[i]["sku"], "closed", [])
             t["orders"].append({"order_id": order, "customer_id": c, "ordered_at": stamp(at), "gift_option": r.random() < 0.1, "ship_to": r.choice(("home", "home", "other")), "lines": lines})

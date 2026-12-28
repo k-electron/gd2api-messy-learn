@@ -82,3 +82,14 @@ No mark has changed, and no test order had been sent.
 **2026-12-28, approved returns that are never sent.** The owner asked for them: the shop approves, the item never comes, and the order goes back to closed, kept. They count as
 not returned. One more group is reported, without a verdict: test orders whose customer had such a case before. The band for attempts rises from 14-18% to 14.5-19% of order lines,
 because attempts now include these. No mark has changed, no test order had been sent, and the final store was not built.
+
+**2026-12-28, the GBM gets the conversations as columns.** The owner asked for a good-faith attempt to give the GBM what can be put into a table, so that it can do as well as it can
+(spec, *Conversations as columns*). What this changes:
+
+- **The contestant `gbm` is now the GBM with those columns**, in M1, in M2 and in question 4. This makes all three harder for Google. The marks themselves stay the same.
+- The GBM on tables alone becomes the reference `gbm_tables`. The former reference `gbm_text` is gone, because it is now part of the contestant.
+- **Question 8** asked whether the GBM could have read the text too. M1 and question 4 now answer that. It becomes: *is it worth turning conversations into columns?* Compared:
+  `gbm` - `gbm_tables`, everyday orders. Holds up if clearly above; falls short if clearly below, or if the gain is below 0.005 with an interval that excludes 0.01.
+- The learning curve shows the regression, `gbm` and `gbm_tables`.
+
+No test order had been sent, the final store was not built, and no contestant had been scored on it.

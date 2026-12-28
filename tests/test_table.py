@@ -8,7 +8,7 @@ import pytest
 
 pytest.importorskip("pandas")
 
-from random_store import random_tables
+from random_store import OPEN, random_tables
 
 from gd2.schema import ROOT
 from gd2.shop import listing, table, view
@@ -73,7 +73,7 @@ def test_the_future_changes_nothing(tables, world):
     for n, (o, x) in enumerate(open_lines):
         refused = n % 3 == 0
         late["returns"].append({"order_id": o["order_id"], "line_id": x["line_id"], "opened_at": "2026-10-02T08:00:00", "returned_at": None if refused else "2026-10-09",
-                                "reason": "too_small", "via": "form", "outcome": "refused" if refused else "refunded"})  # fmt: skip
+                                "reason": "too_small", "via": "form", "outcome": "refused" if refused else "refunded"} | OPEN)  # fmt: skip
         late["conversations"].append({**late["conversations"][0], "conversation_id": f"late{n}", "customer_id": o["customer_id"], "order_id": o["order_id"], "line_id": x["line_id"], "sku": x["sku"],
                                       "started_at": now, "ended_at": now, "messages": [{"at": now, "from": "customer", "text": "late", "photos": []}]})  # fmt: skip
         late["orders"].append({**o, "order_id": f"late{n}", "ordered_at": now})
@@ -102,6 +102,37 @@ def test_a_return_shows_from_the_moment_after(tables):
         built = table.build(st.make_store(t))
         seen.append(built.frame["returns"].iloc[built.test[0]])
     assert seen[1] == seen[0] + (case["returned_at"][-2:] != "59")
+
+
+def lines_with(tables, **case):
+    """The table when one line of a customer with a test order gets this case, and the row of that order."""
+    t = copy.deepcopy(tables)
+    known = {(r["order_id"], r["line_id"]) for r in t["returns"]}
+    c = t["checkouts"][0]
+    o, x = next((o, x) for o in t["orders"] for x in o["lines"] if o["customer_id"] == c["customer_id"] and (o["order_id"], x["line_id"]) not in known and o["ordered_at"] < "2026-07-01")
+    c["as_of"] = "2026-09-20T12:00:00"
+    t["returns"].append({"order_id": o["order_id"], "line_id": x["line_id"], "opened_at": "2026-08-10T10:00:00", "reason": "changed_mind", "via": "form"} | OPEN | case)
+    store = object.__new__(st.Store)  # past the checks: this is about the table
+    built = st.make_store(t | {"returns": t["returns"][:-1]})
+    for name in ("products", "customers", "orders", "conversations", "agents", "checkouts", "past", "product_months", "photo_dir"):
+        object.__setattr__(store, name, getattr(built, name))
+    object.__setattr__(store, "returns", built.returns | {(o["order_id"], x["line_id"]): t["returns"][-1]})
+    made = table.build(store)
+    return made, made.row_of[c["checkout_id"]], made.row_of[f"{o['order_id']}/{x['line_id']}"]
+
+
+def test_approved_and_never_sent(tables):
+    """Open like any other until it lapses, then a state of its own, and never a return."""
+    waiting, row, _ = lines_with(tables, returned_at="2026-10-15T09:00:00", outcome="refunded")
+    unknown, same, _ = lines_with(tables, returned_at=None, outcome="not_sent", closed_at="2026-09-21T10:00:00")
+    lapsed, _, line = lines_with(tables, returned_at=None, outcome="not_sent", closed_at="2026-09-09T10:00:00")
+    assert row == same and waiting.frame.iloc[row].equals(unknown.frame.iloc[row])  # no hint before it lapses
+    before, after = unknown.frame.iloc[row], lapsed.frame.iloc[row]
+    assert (after["not_sent"] - before["not_sent"], after["unhappy"] - before["unhappy"], after["cases_open"] - before["cases_open"]) == (1, 1, -1)
+    assert after["days_since_not_sent"] == pytest.approx(11.08, abs=0.01)
+    assert (after["cases"], after["returns"], after["refused"], after["product_returns"], after["product_rate"]) == tuple(before[["cases", "returns", "refused", "product_returns", "product_rate"]])
+    rows, back = lapsed.settled()
+    assert not back[list(rows).index(line)]
 
 
 def test_settled_lines_are_known_and_before_the_test_period(world):

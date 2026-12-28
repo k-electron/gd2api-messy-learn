@@ -42,6 +42,7 @@ def pacific(*args):
 
 
 NOON = pacific(2026, 12, 25, 12)
+CAP = Limits()
 
 
 @pytest.fixture
@@ -68,7 +69,7 @@ def assert_within_published(sent):
     assert max(days.values()) <= PUBLISHED_RPD
 
 
-@pytest.mark.parametrize("max_tokens", [50, 3_000, 40_000])
+@pytest.mark.parametrize("max_tokens", [50, 3_000, CAP.tpm])
 def test_never_exceeds_published_limits(quota, clock, max_tokens):
     rng = random.Random(max_tokens)
     sent = []
@@ -112,24 +113,24 @@ def test_waits_for_request_and_token_room(quota, clock):
     assert clock.slept == 0
     quota.reserve(1)
     assert clock.slept == pytest.approx(WINDOW_S, abs=0.1)
-    quota.reserve(39_999)
+    quota.reserve(CAP.tpm - 1)
     assert clock.slept == pytest.approx(WINDOW_S, abs=0.1)
     quota.reserve(2)
     assert clock.slept == pytest.approx(2 * WINDOW_S, abs=0.1)
 
 
 def test_settle_frees_or_takes_token_room(quota, clock):
-    quota.settle(quota.reserve(40_000), 100)
-    quota.settle(quota.reserve(100), 39_900)
-    assert quota.usage()["minute"] == {"requests": 2, "tokens": 40_000}
+    quota.settle(quota.reserve(CAP.tpm), 100)
+    quota.settle(quota.reserve(100), CAP.tpm - 100)
+    assert quota.usage()["minute"] == {"requests": 2, "tokens": CAP.tpm}
     assert clock.slept == 0
     quota.reserve(1)
     assert clock.slept > 60
 
 
 def test_oversized_request_is_refused_and_not_counted(quota, clock):
-    with pytest.raises(TooBig, match="40,001"):
-        quota.reserve(40_001)
+    with pytest.raises(TooBig, match=f"{CAP.tpm + 1:,}"):
+        quota.reserve(CAP.tpm + 1)
     assert quota.usage()["day"]["requests"] == 0
     assert clock.slept == 0
 
@@ -199,7 +200,7 @@ def test_wait_sits_out_a_long_block(tmp_path, clock):
     quota.reserve(1)
     assert clock.slept == pytest.approx(7200)
     with pytest.raises(TooBig):  # no day will help
-        quota.reserve(40_001)
+        quota.reserve(CAP.tpm + 1)
 
 
 def test_stop_ends_every_wait_at_once(tmp_path):
@@ -255,8 +256,8 @@ def test_a_big_request_is_not_overtaken_for_ever(tmp_path):
 
 def test_days_follow_the_tighter_cap():
     limits = Limits()
-    assert limits.days(16_000, 1_000) == 2
-    assert limits.days(100, 40_000 * 24 * 60) == pytest.approx(WINDOW_S / 60)
+    assert limits.days(2 * limits.rpd, 1_000) == 2
+    assert limits.days(100, limits.tpm * 24 * 60) == pytest.approx(WINDOW_S / 60)
 
 
 def _reserve_until_refused(path, n):

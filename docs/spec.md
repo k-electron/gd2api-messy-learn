@@ -9,7 +9,7 @@ A shop wants to know which new orders will come back. Four contestants rate the 
 | Contestant | Sees tables | Sees conversations and photos | Trained on this shop |
 |---|---|---|---|
 | Regression | yes | no | yes |
-| GBM | yes | no | yes |
+| GBM | yes | **as columns** made from the text, no photos | yes |
 | Google (`gemini-decision-2`) | yes | **yes** | no |
 | GBM + Google | yes | through Google | yes |
 
@@ -20,8 +20,26 @@ The difference to `gd2api-learn`: most of what matters about a customer was said
 
 Two references keep it fair. Neither is a contestant:
 
-- `gbm_text`: the GBM, plus features a competent team would take from the text (TF-IDF, reduced). It answers "could the GBM have read it too?"
+- `gbm_tables`: the GBM without the columns made from conversations. It shows what those columns are worth.
 - `gbm_facts`: the GBM, plus the hidden fact "this order clashes with something the customer has told the shop". It is the most that a perfect text pipeline could bring.
+
+### Conversations as columns
+
+The GBM gets a good-faith attempt to turn past conversations into columns, as a competent team without a language model would:
+
+1. **Counts:** contacts, channels, topics, outcomes, refusals, requests that lapsed, photos sent.
+2. **The words:** TF-IDF, reduced; how well earlier text matches the new listing; terms that went with more returns than the tables explain, per product group and listing fact.
+3. **Facts by rule** (`gd2/shop/said.py`): what a customer says about themselves or their home, when they said it, whether it still holds, whose problem it is, and whether the new
+   product's listing runs into it.
+
+Rules for the third part:
+
+- **Clean room.** Its author sees only the store, and only conversations from before the test period. Not the list of circumstances, the phrase bank, the generator, the hidden side, or
+  anything that describes them. Otherwise the GBM would be handed the answer key.
+- It is judged and improved on past orders only, and frozen before the first live test request.
+- Code, not a model's reading, applies the rules to every conversation. Photos are left out, except for their number: reading pictures is what this shop's tables cannot do.
+- The regression stays on tables alone, as the simple baseline.
+- **To be said openly:** the author of the rules is an AI of the same kind that wrote the phrases, so its guesses may fit this shop better than a real team's would fit a real one.
 
 ## The wall
 
