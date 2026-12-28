@@ -1,0 +1,275 @@
+{
+ "seed": 1,
+ "people": 16000,
+ "lines": 273756,
+ "rows": [
+  {
+   "id": "returned_lines",
+   "group": "overall",
+   "title": "Completed returns, share of order lines",
+   "value": 0.1378,
+   "low": 0.13,
+   "high": 0.17,
+   "n": 273756,
+   "basis": "judged"
+  },
+  {
+   "id": "returned_value",
+   "group": "overall",
+   "title": "Completed returns, share of sales value",
+   "value": 0.174,
+   "low": 0.16,
+   "high": 0.2,
+   "n": 273756,
+   "basis": "sourced"
+  },
+  {
+   "id": "attempted_lines",
+   "group": "overall",
+   "title": "Attempts to return, share of order lines",
+   "value": 0.1535,
+   "low": 0.145,
+   "high": 0.19,
+   "n": 273756,
+   "basis": "worked_out"
+  },
+  {
+   "id": "not_sent",
+   "group": "overall",
+   "title": "Approved but never sent, share of approved",
+   "value": 0.0564,
+   "low": 0.04,
+   "high": 0.08,
+   "n": 39973,
+   "basis": "judged"
+  },
+  {
+   "id": "contacted",
+   "group": "overall",
+   "title": "Returns with a conversation, share of returns",
+   "value": 0.3878,
+   "low": 0.35,
+   "high": 0.45,
+   "n": 37720,
+   "basis": "judged"
+  },
+  {
+   "id": "photos",
+   "group": "overall",
+   "title": "Emails and chats about a return that hold a photo",
+   "value": 0.2426,
+   "low": 0.2,
+   "high": 0.3,
+   "n": 10424,
+   "basis": "judged"
+  },
+  {
+   "id": "denied",
+   "group": "denied",
+   "title": "Denied, share of attempts",
+   "value": 0.0488,
+   "low": 0.04,
+   "high": 0.06,
+   "n": 42025,
+   "basis": "worked_out"
+  },
+  {
+   "id": "denied_window",
+   "group": "denied",
+   "title": "Denied because it was too late",
+   "value": 0.3582,
+   "low": 0.28,
+   "high": 0.42,
+   "n": 2052,
+   "basis": "sourced"
+  },
+  {
+   "id": "denied_forbidden",
+   "group": "denied",
+   "title": "Denied because such goods cannot go back",
+   "value": 0.3148,
+   "low": 0.23,
+   "high": 0.37,
+   "n": 2052,
+   "basis": "sourced"
+  },
+  {
+   "id": "denied_condition",
+   "group": "denied",
+   "title": "Denied for its condition: worn, damaged, incomplete",
+   "value": 0.327,
+   "low": 0.28,
+   "high": 0.42,
+   "n": 2052,
+   "basis": "judged"
+  },
+  {
+   "id": "apparel",
+   "group": "category",
+   "title": "Clothing and shoes, share of lines returned",
+   "value": 0.2631,
+   "low": 0.22,
+   "high": 0.28,
+   "n": 72377,
+   "basis": "worked_out"
+  },
+  {
+   "id": "electronics",
+   "group": "category",
+   "title": "Electronics",
+   "value": 0.1252,
+   "low": 0.1,
+   "high": 0.14,
+   "n": 21144,
+   "basis": "worked_out"
+  },
+  {
+   "id": "accessories",
+   "group": "category",
+   "title": "Jewelry, watches, bags",
+   "value": 0.1064,
+   "low": 0.08,
+   "high": 0.12,
+   "n": 9430,
+   "basis": "worked_out"
+  },
+  {
+   "id": "home",
+   "group": "category",
+   "title": "Home and furniture",
+   "value": 0.1082,
+   "low": 0.08,
+   "high": 0.12,
+   "n": 43924,
+   "basis": "judged"
+  },
+  {
+   "id": "beauty",
+   "group": "category",
+   "title": "Beauty and health",
+   "value": 0.0516,
+   "low": 0.035,
+   "high": 0.065,
+   "n": 18686,
+   "basis": "worked_out"
+  },
+  {
+   "id": "low",
+   "group": "category",
+   "title": "Pets, toys and grocery",
+   "value": 0.0569,
+   "low": 0.03,
+   "high": 0.08,
+   "n": 55470,
+   "basis": "judged"
+  },
+  {
+   "id": "fit",
+   "group": "reason",
+   "title": "Does not fit",
+   "value": 0.3094,
+   "low": 0.25,
+   "high": 0.35,
+   "n": 37720,
+   "basis": "judged"
+  },
+  {
+   "id": "damaged",
+   "group": "reason",
+   "title": "Damaged or defective",
+   "value": 0.2319,
+   "low": 0.2,
+   "high": 0.3,
+   "n": 37720,
+   "basis": "judged"
+  },
+  {
+   "id": "not_as_described",
+   "group": "reason",
+   "title": "Not as described",
+   "value": 0.1425,
+   "low": 0.11,
+   "high": 0.19,
+   "n": 37720,
+   "basis": "judged"
+  },
+  {
+   "id": "changed_mind",
+   "group": "reason",
+   "title": "Changed mind, or unsuitable at home",
+   "value": 0.2125,
+   "low": 0.15,
+   "high": 0.25,
+   "n": 37720,
+   "basis": "judged"
+  },
+  {
+   "id": "other",
+   "group": "reason",
+   "title": "Other: late, price, a present",
+   "value": 0.1037,
+   "low": 0.05,
+   "high": 0.15,
+   "n": 37720,
+   "basis": "judged"
+  },
+  {
+   "id": "heaviest",
+   "group": "returners",
+   "title": "Heaviest 10% of a year's returners, share of its returns",
+   "value": 0.2782,
+   "low": 0.2,
+   "high": 0.3,
+   "n": 10107,
+   "basis": "sourced"
+  }
+ ],
+ "also": {
+  "attempted_value": 0.1897,
+  "wanted_but_never_asked": 0.0131,
+  "never_returned_with_10_lines_or_more": 0.094,
+  "orders_with_a_return": 0.1825,
+  "denied_in_a_conversation": 0.7919,
+  "return_conversations_denied": 0.0949,
+  "clash_lines": 0.0402,
+  "denied_for": {
+   "customer_damage": 0.1174,
+   "hygiene": 0.2675,
+   "incomplete": 0.0439,
+   "opened_food": 0.0473,
+   "window": 0.3582,
+   "worn": 0.1657
+  },
+  "causes": {
+   "clash": 0.0763,
+   "defect": 0.2319,
+   "gift": 0.0148,
+   "late": 0.0483,
+   "misfit_large": 0.0679,
+   "misfit_small": 0.0842,
+   "not_as_described": 0.1425,
+   "price": 0.0405,
+   "regret": 0.1408,
+   "spare": 0.1527
+  },
+  "outcomes": {
+   "not_sent": 0.0536,
+   "refunded": 0.7274,
+   "refused": 0.0488,
+   "replaced": 0.1266,
+   "store_credit": 0.0435
+  },
+  "categories": {
+   "Baby & Kids": 0.1346,
+   "Beauty & Health": 0.0516,
+   "Books & Hobbies": 0.072,
+   "Clothing & Shoes": 0.245,
+   "Electronics": 0.1252,
+   "Garden, DIY & Car": 0.1094,
+   "Grocery & Household": 0.0322,
+   "Home & Kitchen": 0.1082,
+   "Pets": 0.0705,
+   "Sports & Outdoors": 0.1578
+  }
+ }
+}
