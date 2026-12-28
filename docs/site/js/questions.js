@@ -2,7 +2,7 @@
 export const QUESTIONS = [
   { id: 'M1', main: true, title: 'Does Google beat the GBM?',
     text: 'Google reads everything. The GBM was trained on this shop, with its tables and with columns made from the conversations. We compare their ranking scores, which say how well each sorts everyday orders from safe to risky.',
-    note: 'Reading can’t add much here. Few of these orders clash with something the customer has told. On the first version of the shop, knowing all those clashes perfectly would have put a contestant only about 0.004 ahead of the GBM. So this is mostly about reading tables, and question 4 is about reading people.',
+    note: 'Reading can’t add much here. Few of these orders clash with something the customer has told. On past orders, knowing all those clashes perfectly would put a contestant only about 0.009 ahead of the GBM. So this is mostly about reading tables, and question 4 is about reading people.',
     after: 'So this is mostly about reading tables, and question 4 is about reading people.',
     zones: [['bad', 'behind', 50], ['good', 'ahead', 50]], ticks: [[50, 'no difference']] },
   { id: 'M2', main: true, title: 'Does the GBM gain from Google?',
