@@ -1,387 +1,387 @@
 # wide_feet
-+ - | Put down that I need a wide, a 4E, so nobody talks me into a D again.
++ - | [Put|Write] down that I need a wide, a 4E, so nobody talks me into a D again.
 + t | wide feet, always EE or wider
-+ f | Kindly note that my feet are very broad and that I can only wear wide widths.
-+ e | Please write that I have wide feet, the normal shoes are too narrow for me.
-+ c | Write down feet like snowshoes, or if that's not a box you can tick, wide, extra wide.
-+ a | That my feet are wide, please, really wide, so I don't end up with another pair I can't get into.
++ f | Kindly [note|record] that my feet are very broad and that I can only wear wide widths.
++ e | Please [write|write down] that I have wide feet, the normal shoes are too narrow for me.
++ c | [Write|Put] down feet like snowshoes, or if that's not a box you can tick, wide, extra wide.
++ a | [That|Just that|Maybe that] my feet are wide, please, really wide, so I don't end up with another pair I can't get into.
 # narrow_feet
 + - | You could put down that my feet are narrow, regular widths fall off me.
 + t | narrow feet. AA
-+ f | Please record that I have narrow feet and require a narrow width.
-+ e | That my feet are very narrow, please, the normal shoe goes out by the heel.
-+ w | Oh, just that I've got skinny little feet and need a narrow, dear.
++ f | Please [note|write down] that I have narrow feet and require a narrow width.
++ e | [That|Please write that] my feet are very narrow, please, the normal shoe goes out by the heel.
++ w | Oh, [just|only] that I've got skinny little feet and need a narrow, dear.
 + b | Narrow feet. I walk out of anything else.
 # tall
-+ - | That I'm 6'4" and regular lengths are too short on me.
++ - | [That|Just that|Maybe that] I'm 6'4" and regular lengths are too short on me.
 + t | 6'5", needs tall sizes
-+ f | Please note that I am six feet four and require tall sizes throughout.
++ f | Please [note|write down] that I am six feet four and require tall sizes throughout.
 + e | Write please that I am very tall, 1.95, and need the long sizes.
 + c | Put "tall", in capitals, I'm 6'6" and I've got a drawer full of shirts that stop at my belt.
 + b | I'm 6'4". Don't send me regular length.
 # petite
-+ - | That I'm five feet tall, so anything regular is too long on me.
++ - | [That|Just that|Maybe that] I'm five feet tall, so anything regular is too long on me.
 + t | petite, 4'11"
-+ f | Please note that I am under five feet tall and require petite lengths.
-+ e | That I am very small, 1.50, the normal length is too long for me.
++ f | Please [note|write down] that I am under five feet tall and require petite lengths.
++ e | [That|Please write that] I am very small, 1.50, the normal length is too long for me.
 + w | You can put down that I'm a tiny thing, not quite five feet, and I need petites.
 + a | Maybe that I'm only 4'11"? Regular lengths drag on the floor, and I always forget to say it.
 # between_sizes
-+ - | That I'm two sizes, a medium on top and an extra large below, it saves us both some time.
++ - | [That|Just that|Maybe that] I'm two sizes, a medium on top and an extra large below, it saves us both some time.
 + t | 2 sizes bigger on the bottom than top
-+ f | Please note that my upper and lower body differ by two sizes.
-+ e | That I have two sizes, on top small and on the bottom large.
-+ c | Put down that I'm built like a bowling pin, a small up top and a large below, so one size never does it.
-+ p | Just that I'm between sizes. Nothing without stretch works on me.
-~+ - | You can take off the bit about two sizes, I lost the weight and I'm a medium all over.
++ f | Please [note|write down] that my upper and lower body differ by two sizes.
++ e | [That|Please write that] I have two sizes, on top small and on the bottom large.
++ c | [Put|Write] down that I'm built like a bowling pin, a small up top and a large below, so one size never does it.
++ p | [Just|Only] that I'm between sizes. Nothing without stretch works on me.
+~+ - | You can [take off|take out] the bit about two sizes, I lost the weight and I'm a medium all over.
 ~+ t | one size now, lost weight. delete the old note
-~+ f | Kindly remove the remark about my falling between sizes, as it no longer applies since I lost weight.
+~+ f | Kindly [remove|delete] the remark about my falling between sizes, as it no longer applies since I lost weight.
 ~+ e | I had before two sizes, now it is one, I am thinner. Please change it.
 # small_hands
-+ - | That my hands are very small, so big grips and big gloves are no use to me.
++ - | [That|Just that|Maybe that] my hands are very small, so big grips and big gloves are no use to me.
 + t | tiny hands, XS gloves
-+ f | Please record that I have unusually small hands.
-+ e | That my hands are little, the big things I can not hold.
++ f | Please [note|write down] that I have unusually small hands.
++ e | [That|Please write that] my hands are little, the big things I can not hold.
 + b | Small hands. Put that. Everything's made for giants.
-+ w | You could write that I've got hands like a child's, it does come up.
++ w | You [could|can] write that I've got hands like a child's, it does come up.
 # big_head
-+ - | Put down that I've got a big head, 25 inches, and one-size hats don't go on.
++ - | [Put|Write] down that I've got a big head, 25 inches, and one-size hats don't go on.
 + t | huge head, 64 cm
-+ f | Please note that my head measures sixty-four centimeters.
-+ e | That my head is very big, please, 64 centimeters.
++ f | Please [note|write down] that my head measures sixty-four centimeters.
++ e | [That|Please write that] my head is very big, please, 64 centimeters.
 + c | You can write "enormous head", everybody who's met me would sign it, 25 inches around.
-+ p | That my head's bigger than the usual sizes. I need XXL in anything that goes on it.
++ p | [That|Just that|Maybe that] my head's bigger than the usual sizes. I need XXL in anything that goes on it.
 # fragrance_sensitive
-+ - | That I can't have anything scented, it gives me migraines.
++ - | [That|Just that|Maybe that] I can't have anything scented, it gives me migraines.
 + t | no perfume, no scent. migraines
-+ f | Please note that fragrance of any kind brings on my asthma.
-+ e | That I can not have perfume in the things, I get sick in the head.
-+ a | That scent sets off my asthma, please, and maybe underline it, if you can underline.
++ f | Please [note|write down] that fragrance of any kind brings on my asthma.
++ e | [That|Please write that] I can not have perfume in the things, I get sick in the head.
++ a | [That|Just that|Maybe that] scent sets off my asthma, please, and maybe underline it, if you can underline.
 + b | I can't take scent. If it smells of flowers, I don't want it.
 # wool_itch
-+ - | That I can't wear wool, it makes me itch, merino too.
++ - | [That|Just that|Maybe that] I can't wear wool, it makes me itch, merino too.
 + t | no wool. itches
-+ f | Please record that my skin does not tolerate wool of any kind.
-+ e | That I can not wear wool, my skin gets red.
-+ w | Just that wool and I don't get along, it makes me itch something awful.
-+ c | Write that I'm the one who itches from wool, all of it, sheep, goat, whatever has four legs and a coat.
++ f | Please [note|write down] that my skin does not tolerate wool of any kind.
++ e | [That|Please write that] I can not wear wool, my skin gets red.
++ w | [Just|Only] that wool and I don't get along, it makes me itch something awful.
++ c | [Write|Put] that I'm the one who itches from wool, all of it, sheep, goat, whatever has four legs and a coat.
 # nickel_allergy
-+ - | That I'm allergic to nickel, so no cheap metal on my skin.
++ - | [That|Just that|Maybe that] I'm allergic to nickel, so no cheap metal on my skin.
 + t | nickel allergy
 + f | Please note my allergy to nickel.
 + e | Write please, allergy to nickel, I get red skin from it.
-+ a | That I've got a nickel allergy, I get blisters, so somebody should tell me if there's any in it.
++ a | [That|Just that|Maybe that] I've got a nickel allergy, I get blisters, so somebody should tell me if there's any in it.
 + b | Nickel gives me a rash. Titanium or gold, or leave it.
 # latex_allergy
-+ - | Put down that I'm allergic to latex, please.
++ - | [Put|Write] down that I'm allergic to latex, please.
 + t | allergic to latex
 + f | Please record a latex allergy on my account.
 + e | I have allergy to latex, this please write.
-+ w | That latex makes me swell up, I'm allergic, it's a good thing to have on paper.
++ w | [That|Just that|Maybe that] latex makes me swell up, I'm allergic, it's a good thing to have on paper.
 + p | I'm allergic to latex. That's probably worth having in there.
 # sleeps_hot
-+ - | That I sleep hot, I wake up soaked under anything warm.
++ - | [That|Just that|Maybe that] I sleep hot, I wake up soaked under anything warm.
 + t | sleeps hot
-+ f | Please note that I become overheated at night and prefer light bedding.
-+ e | That I am always too hot in the night, please.
++ f | Please [note|write down] that I become overheated at night and prefer light bedding.
++ e | [That|Please write that] I am always too hot in the night, please.
 + c | Put down "human furnace", I overheat every night of the year, and that's with the window open.
 + a | Maybe that I overheat at night? I wake up drenched, and I never think to say it.
 ~+ - | If it still says I sleep hot, that's over, I'm under two blankets now.
 ~+ b | I don't overheat at night anymore. Take that out.
 ~+ f | Please delete the remark that I become too warm at night, it no longer holds.
-~+ w | You can cross out my hot nights, they've passed, thank goodness, and I'm back to flannel.
+~+ w | You can [cross out|take out] my hot nights, they've passed, thank goodness, and I'm back to flannel.
 # noise_sensitive
-+ - | That I can't stand loud machines, noise really hurts me.
++ - | [That|Just that|Maybe that] I can't stand loud machines, noise really hurts me.
 + t | very sensitive to noise
-+ f | Please note that I am highly sensitive to noise.
-+ e | That I can not support loud things, my ears hurt.
++ f | Please [note|write down] that I am highly sensitive to noise.
++ e | [That|Please write that] I can not support loud things, my ears hurt.
 + b | No loud motors. They make me ill.
-+ w | That my ears are tender, noise goes right through me, so quiet things only.
++ w | [That|Just that|Maybe that] my ears are tender, noise goes right through me, so quiet things only.
 # gluten_free
-+ - | That I've got celiac and can't have any gluten.
++ - | [That|Just that|Maybe that] I've got celiac and can't have any gluten.
 + t | celiac, no gluten
-+ f | Please record that I have celiac disease and must avoid gluten.
-+ e | That I can not eat gluten, from this I get very sick.
-+ a | That I have celiac, please, not just that I don't like bread, I get really ill from it.
++ f | Please [note|write down] that I have celiac disease and must avoid gluten.
++ e | [That|Please write that] I can not eat gluten, from this I get very sick.
++ a | [That|Just that|Maybe that] I have celiac, please, not just that I don't like bread, I get really ill from it.
 + c | Put that I'm the celiac, no wheat, no barley, none of the fun ones.
 # no_caffeine
-+ - | That my doctor says no caffeine, not even a little.
++ - | [That|Just that|Maybe that] my doctor says no caffeine, not even a little.
 + t | no caffeine, doctor's orders
-+ f | Please note that I am not permitted any caffeine, on medical advice.
-+ e | That the doctor has forbidden me caffeine.
-+ w | You could put that I'm off caffeine because of my heart, only decaf for me.
++ f | Please [note|write down] that I am not permitted any caffeine, on medical advice.
++ e | [That|Please write that] the doctor has forbidden me caffeine.
++ w | You [could|can] put that I'm off caffeine because of my heart, only decaf for me.
 + b | No caffeine. My heart doctor means it.
 ~+ - | You can drop the no-caffeine thing, my doctor cleared me.
 ~+ t | caffeine is fine again
 ~+ f | The note regarding caffeine may be removed, as my physician has lifted the restriction.
 ~+ c | If there's a line in there about no caffeine, strike it, the doctor gave me my coffee back and I've had three today.
 # low_sugar
-+ - | That there's diabetes in the house, so we watch the sugar.
++ - | [That|Just that|Maybe that] there's diabetes in the house, so we watch the sugar.
 + t | diabetic
-+ f | Please record that I am diabetic and avoid sugar.
-+ e | That I have diabetes, sugar is not good for me.
-+ a | That I'm diabetic, please, in case somebody wants to send me chocolates.
++ f | Please [note|write down] that I am diabetic and avoid sugar.
++ e | [That|Please write that] I have diabetes, sugar is not good for me.
++ a | [That|Just that|Maybe that] I'm diabetic, please, in case somebody wants to send me chocolates.
 + p | I'm diabetic. Low sugar is what I look for.
 # vegan
-+ - | That I'm vegan, so no leather, no wool, no honey, none of it.
++ - | [That|Just that|Maybe that] I'm vegan, so no leather, no wool, no honey, none of it.
 + t | vegan, all of it, shoes too
-+ f | Please note that I do not purchase anything of animal origin.
-+ e | That I am vegan, I want nothing from animals.
++ f | Please [note|write down] that I do not purchase anything of animal origin.
++ e | [That|Please write that] I am vegan, I want nothing from animals.
 + b | Vegan. That means leather, too.
-+ w | Just that I'm vegan, so nothing that came off an animal, to eat or to wear.
++ w | [Just|Only] that I'm vegan, so nothing that came off an animal, to eat or to wear.
 # induction_hob
-+ - | That we cook on induction, so a pan has to be the magnetic kind.
++ - | [That|Just that|Maybe that] we cook on induction, so a pan has to be the magnetic kind.
 + t | induction stove
-+ f | Please note that my cooktop is an induction model.
-+ e | That I have induction in the kitchen, please.
-+ c | Write that we have induction, I've bought two pans that just sat there like paperweights.
++ f | Please [note|write down] that my cooktop is an induction model.
++ e | [That|Please write that] I have induction in the kitchen, please.
++ c | [Write|Put] that we have induction, I've bought two pans that just sat there like paperweights.
 + p | We've got an induction cooktop. That's good to know with pots.
 ~+ - | We don't have induction anymore, the new place has gas, so you can take that off.
 ~+ t | gas stove now, not induction
-~+ f | Kindly delete the reference to an induction cooktop, as we have moved and now cook on gas.
+~+ f | Kindly [remove|delete] the reference to an induction cooktop, as we have moved and now cook on gas.
 ~+ e | Not more induction, in the new house is gas.
 # narrow_stairs
-+ - | That the stairs here are narrow and there's no elevator, so nothing big in one piece.
++ - | [That|Just that|Maybe that] the stairs here are narrow and there's no elevator, so nothing big in one piece.
 + t | narrow stairs, no elevator
-+ f | Please note that access is by a narrow staircase only, without an elevator.
-+ e | That my stairs are very narrow and there is no lift.
-+ c | Put down that the staircase is as wide as a bathtub and there's no elevator, the last sofa went home again.
-+ a | That it's a tight stairwell with no elevator, please, I worry every time something big comes.
++ f | Please [note|write down] that access is by a narrow staircase only, without an elevator.
++ e | [That|Please write that] my stairs are very narrow and there is no lift.
++ c | [Put|Write] down that the staircase is as wide as a bathtub and there's no elevator, the last sofa went home again.
++ a | [That|Just that|Maybe that] it's a tight stairwell with no elevator, please, I worry every time something big comes.
 ~+ - | The narrow stairs are history, we're on the ground floor now, so you can take that out.
 ~+ b | Scratch the narrow stairs. I moved. Double door.
 ~+ f | The remark concerning my narrow staircase may be deleted, since we have moved to a house with wide access.
 ~+ e | We have now an elevator, before the stairs were narrow. Please change this.
 # small_apartment
-+ - | That I live in one room, so there's no space for anything big.
++ - | [That|Just that|Maybe that] I live in one room, so there's no space for anything big.
 + t | tiny studio, small stuff only
-+ f | Please record that my apartment is very small, about three hundred square feet.
-+ e | That I live in only one small room, please.
-+ w | You can write that my place is a dear little shoebox, one room, and nothing big will go in.
++ f | Please [note|write down] that my apartment is very small, about three hundred square feet.
++ e | [That|Please write that] I live in only one small room, please.
++ w | You [can|could] write that my place is a dear little shoebox, one room, and nothing big will go in.
 + b | I've got one small room. Don't offer me a sofa set.
 ~+ - | It might still say I live in a tiny studio, but we've got a whole house now.
 ~+ t | moved, big house. not tiny anymore
 ~+ c | Take off the one about the tiny apartment, I've got three bedrooms now and I get lost on the way to the kitchen.
 ~+ f | My former very small apartment may be struck from your records, as I now live in a house.
 # tiny_counter
-+ - | That I've got hardly any counter space, so wide appliances are out.
++ - | [That|Just that|Maybe that] I've got hardly any counter space, so wide appliances are out.
 + t | almost no counter space
-+ f | Please note that my kitchen has very little counter space.
-+ e | That on my counter is no place for big machines.
++ f | Please [note|write down] that my kitchen has very little counter space.
++ e | [That|Please write that] on my counter is no place for big machines.
 + p | My kitchen counter's about two feet long. That's all there is.
-+ c | Put down that my counter's the size of a cutting board, because it is one, on top of the sink.
++ c | [Put|Write] down that my counter's the size of a cutting board, because it is one, on top of the sink.
 ~+ - | The tiny counter's gone, we've got a new kitchen, so ignore that one.
 ~+ b | I've got a real counter now. New kitchen. Take the old note out.
 ~+ f | The remark about my limited counter space is out of date, the kitchen has been enlarged.
-~+ w | You can cross off my poor little counter, I've got a big long one in the new house.
+~+ w | You can [cross out|take out] my poor little counter, I've got a big long one in the new house.
 # no_drilling
-+ - | That I rent and I'm not allowed to drill, so nothing that needs screws in the wall.
++ - | [That|Just that|Maybe that] I rent and I'm not allowed to drill, so nothing that needs screws in the wall.
 + t | renter, no holes in walls
-+ f | Please note that my lease prohibits drilling into the walls.
-+ e | That I may not make holes in the wall, the owner forbids it.
-+ a | That I can't drill here, please, it's in my lease and I'd lose the deposit.
++ f | Please [note|write down] that my lease prohibits drilling into the walls.
++ e | [That|Please write that] I may not make holes in the wall, the owner forbids it.
++ a | [That|Just that|Maybe that] I can't drill here, please, it's in my lease and I'd lose the deposit.
 + b | No drilling. Landlord.
 ~+ - | I own the place now, so forget what it says about no drilling.
 ~+ t | bought a house. drilling ok now
 ~+ f | The restriction on drilling no longer applies, as we have purchased our home.
 ~+ e | I can make now holes, the house is mine. The old note is wrong.
 # no_outdoor_space
-+ - | That we've got no yard and no balcony, so nothing for outdoors.
++ - | [That|Just that|Maybe that] we've got no yard and no balcony, so nothing for outdoors.
 + t | no yard, no balcony
-+ f | Please note that I have neither a garden nor a balcony.
-+ e | That here is no garden and no balcony.
-+ w | Just that I'm all indoors, no yard, no balcony, not so much as a window box.
-+ c | Write that I've got no yard, no porch, no balcony, I've got a window that opens four inches.
++ f | Please [note|write down] that I have neither a garden nor a balcony.
++ e | [That|Please write that] here is no garden and no balcony.
++ w | [Just|Only] that I'm all indoors, no yard, no balcony, not so much as a window box.
++ c | [Write|Put] that I've got no yard, no porch, no balcony, I've got a window that opens four inches.
 ~+ - | We've got a yard now, so whatever you have there about no outdoor space is out of date.
 ~+ b | I've got a backyard now. Fix that.
 ~+ f | Please amend your record, we now have a garden, which we formerly lacked.
 ~+ w | You can put that we finally have a little garden, after all those years without so much as a balcony.
 # old_wiring
-+ - | That the wiring here is old and the breaker trips with anything strong.
++ - | [That|Just that|Maybe that] the wiring here is old and the breaker trips with anything strong.
 + t | old wiring, low watts only
-+ f | Please note that the wiring in my home is old and does not support strong appliances.
-+ e | That the electric in my house is old, the fuse goes out with big machines.
-+ a | That our wiring's old, please, a strong appliance trips everything and it scares me.
++ f | Please [note|write down] that the wiring in my home is old and does not support strong appliances.
++ e | [That|Please write that] the electric in my house is old, the fuse goes out with big machines.
++ a | [That|Just that|Maybe that] our wiring's old, please, a strong appliance trips everything and it scares me.
 + c | Put that the house was wired by somebody's grandfather and the breaker goes if you look at it.
 ~+ - | The old wiring's been replaced, so I can use anything now, you can take that off.
 ~+ t | house rewired, breaker's fine now
 ~+ f | The remark about our old wiring may be removed, it has been renewed throughout.
 ~+ e | The electric is new now, the fuse stays in. Please delete the old one.
 # weak_wifi
-+ - | That our Wi-Fi's weak and only 2.4, so nothing that needs a strong signal.
++ - | [That|Just that|Maybe that] our Wi-Fi's weak and only 2.4, so nothing that needs a strong signal.
 + t | bad wifi, 2.4 only
-+ f | Please note that my wireless connection is weak and limited to 2.4 GHz.
-+ e | That my internet is very weak, please.
++ f | Please [note|write down] that my wireless connection is weak and limited to 2.4 GHz.
++ e | [That|Please write that] my internet is very weak, please.
 + b | My Wi-Fi's terrible. Write that down.
-+ w | Just that the internet barely limps along at my house, so nothing that depends on it.
++ w | [Just|Only] that the internet barely limps along at my house, so nothing that depends on it.
 ~+ - | The bad Wi-Fi's fixed, we switched providers, so you can drop that.
 ~+ t | wifi's good now, new provider
-~+ f | Kindly delete the reference to my weak wireless connection, I have changed the provider.
+~+ f | Kindly [remove|delete] the reference to my weak wireless connection, I have changed the provider.
 ~+ c | Cross out the lousy Wi-Fi, we've got a new company and now it reaches the mailbox.
 # iphone_home
-+ - | That we've only got iPhones here, so it has to work with those.
++ - | [That|Just that|Maybe that] we've only got iPhones here, so it has to work with those.
 + t | iphone only
-+ f | Please record that our household uses iPhones exclusively.
-+ e | That we have only iPhones at home.
++ f | Please [note|write down] that our household uses iPhones exclusively.
++ e | [That|Please write that] we have only iPhones at home.
 + p | We all have iPhones. Nothing for Android, please.
-+ a | That it's iPhones here, please, I'm always afraid of getting the other kind.
++ a | [That|Just that|Maybe that] it's iPhones here, please, I'm always afraid of getting the other kind.
 ~+ - | It's Android now, not iPhone, all of us switched.
 ~+ t | no more iphone, on android
 ~+ f | Please change the entry from iPhone to Android, as I have replaced my telephone.
 ~+ e | I have not iPhone anymore, now it is Android.
 # android_home
-+ - | That we're all on Android, so nothing that's iPhone only.
++ - | [That|Just that|Maybe that] we're all on Android, so nothing that's iPhone only.
 + t | android, no iphone
-+ f | Please note that we use Android telephones only.
-+ e | That all in my house have Android.
++ f | Please [note|write down] that we use Android telephones only.
++ e | [That|Please write that] all in my house have Android.
 + b | Android. If it needs an iPhone, I don't want it.
-+ w | You could write that we're an Android family, every last one of us.
++ w | You [could|can] write that we're an Android family, every last one of us.
 ~+ - | I've got an iPhone now, so the Android thing isn't right anymore.
 ~+ t | switched from android to iphone
 ~+ f | Kindly amend the entry, I have exchanged my Android telephone for an iPhone.
 ~+ c | Take me off the Android list, my cousins finally wore me down and I've got an iPhone.
 # old_tv
-+ - | That our TV's an old one, no ARC and not smart, so plugs matter.
++ - | [That|Just that|Maybe that] our TV's an old one, no ARC and not smart, so plugs matter.
 + t | old tv, no HDMI ARC
-+ f | Please note that my television is an older model without ARC or smart functions.
-+ e | That my television is old, without internet and without ARC.
-+ c | Write down that my TV's an antique, no smart, no ARC, three plugs in red, white and yellow.
++ f | Please [note|write down] that my television is an older model without ARC or smart functions.
++ e | [That|Please write that] my television is old, without internet and without ARC.
++ c | [Write|Put] down that my TV's an antique, no smart, no ARC, three plugs in red, white and yellow.
 + p | I have an old TV with no smart functions. That would help next time.
 ~+ - | We've got a new TV, ARC and all, so the old one can come off.
 ~+ t | new smart tv, forget the old one
 ~+ f | The remark about my old television is obsolete, I have purchased a current model.
 ~+ b | The old TV's gone. New one's got every plug there is.
 # no_apps
-+ - | That I don't do apps or accounts, so nothing that needs one.
++ - | [That|Just that|Maybe that] I don't do apps or accounts, so nothing that needs one.
 + t | no apps, ever
-+ f | Please note that I will not use articles that require an application or an account.
-+ e | That I use no apps, I want only things with buttons.
++ f | Please [note|write down] that I will not use articles that require an application or an account.
++ e | [That|Please write that] I use no apps, I want only things with buttons.
 + b | No apps. No accounts. Put it in red.
-+ w | Only that I don't have any apps and don't want them, I like a thing with a switch.
++ w | [Just|Only] that I don't have any apps and don't want them, I like a thing with a switch.
 # mouthing_toddler
-+ - | That there's a toddler here who puts everything in his mouth, so no small parts.
++ - | [That|Just that|Maybe that] there's a toddler here who puts everything in his mouth, so no small parts.
 + t | toddler eats everything, no small parts
-+ f | Please note that we have a small child who puts objects into his mouth.
-+ e | That our small child takes all in the mouth, please nothing little.
-+ a | That our toddler puts everything in his mouth, please, I worry about anything with little pieces.
-+ c | Put down that we live with a very small man who eats buttons, batteries if you let him, so no loose parts.
-~+ - | You can take off the bit about small parts, he's four now and nothing goes in his mouth anymore.
++ f | Please [note|write down] that we have a small child who puts objects into his mouth.
++ e | [That|Please write that] our small child takes all in the mouth, please nothing little.
++ a | [That|Just that|Maybe that] our toddler puts everything in his mouth, please, I worry about anything with little pieces.
++ c | [Put|Write] down that we live with a very small man who eats buttons, batteries if you let him, so no loose parts.
+~+ - | You can [take off|take out] the bit about small parts, he's four now and nothing goes in his mouth anymore.
 ~+ t | kid's 4, small parts ok now
 ~+ f | The note about our toddler and small parts may be removed, the child has outgrown that stage.
 ~+ w | Our little one's stopped eating everything, she's nearly four, so you can cross that off.
 # sleeping_baby
-+ - | That we've got a baby who wakes from any noise, so quiet things only, and no bell.
++ - | [That|Just that|Maybe that] we've got a baby who wakes from any noise, so quiet things only, and no bell.
 + t | baby wakes up from everything. quiet stuff only
-+ f | Please note that we have an infant who wakes at the slightest sound.
-+ e | That our baby wakes up from each noise.
-+ w | Just that there's a very light sleeper in the crib here, the least little sound wakes our baby.
++ f | Please [note|write down] that we have an infant who wakes at the slightest sound.
++ e | [That|Please write that] our baby wakes up from each noise.
++ w | [Just|Only] that there's a very light sleeper in the crib here, the least little sound wakes our baby.
 + b | Baby. Wakes up from anything. No noise.
 ~+ - | You can take the baby off, he sleeps through anything now.
 ~+ t | baby sleeps fine now, noise ok
 ~+ f | The remark concerning our sleeping infant may be deleted, she is older now and no longer wakes at every sound.
 ~+ e | The baby is now bigger and sleeps with noise, you can take it away.
 # heavy_chewer
-+ - | That my dog shreds anything soft, so nothing with stuffing in it.
++ - | [That|Just that|Maybe that] my dog shreds anything soft, so nothing with stuffing in it.
 + t | dog destroys soft toys
-+ f | Please note that my dog destroys anything made of cloth or foam.
-+ e | That my dog breaks all with his teeth, please only strong things.
-+ c | Write that my dog has eaten four beds and part of a fifth, he tears up anything soft.
++ f | Please [note|write down] that my dog destroys anything made of cloth or foam.
++ e | [That|Please write that] my dog breaks all with his teeth, please only strong things.
++ c | [Write|Put] that my dog has eaten four beds and part of a fifth, he tears up anything soft.
 + b | My dog wrecks everything. Tough stuff only.
 ~+ - | He's too old to chew things up now, so soft toys are fine again.
 ~+ t | dog doesn't shred stuff anymore
 ~+ f | The remark that my dog destroys his things is out of date, he has become old and gentle.
-~+ w | You can cross out the chewing, my old boy hasn't torn a thing in a year.
+~+ w | You can [cross out|take out] the chewing, my old boy hasn't torn a thing in a year.
 # big_dog
-+ - | That I've got a very big dog, a hundred and thirty pounds, so it has to be the largest size.
++ - | [That|Just that|Maybe that] I've got a very big dog, a hundred and thirty pounds, so it has to be the largest size.
 + t | dog is 130 lb
-+ f | Please record that my dog weighs sixty kilograms.
-+ e | That my dog is very big, he has 60 kilo.
++ f | Please [note|write down] that my dog weighs sixty kilograms.
++ e | [That|Please write that] my dog is very big, he has 60 kilo.
 + p | My dog's huge, about 120 pounds. Extra large is usually too small.
-+ w | Just that my dog's a gentle giant, a hundred and forty pounds of him, so nothing small.
++ w | [Just|Only] that my dog's a gentle giant, a hundred and forty pounds of him, so nothing small.
 ~+ - | The big dog's passed away, and the new one's ten pounds, so please change the size.
 ~+ t | big dog died. small one now
 ~+ f | My large dog has died, and I would ask you to remove him from the record.
 ~+ e | The big dog is dead, now I have a little one. Please change it.
 # picky_cat
-+ - | That my cat won't touch anything new, so please tell me if a recipe changes.
++ - | [That|Just that|Maybe that] my cat won't touch anything new, so please tell me if a recipe changes.
 + t | cat refuses anything new
-+ f | Please note that my cat accepts no new food or furniture.
-+ e | That my cat takes only the things which she knows.
-+ c | Put down that the cat runs this house and she's against anything new, food, bowls, people.
-+ a | That my cat stops eating if anything's new, please, it frightens me every time.
++ f | Please [note|write down] that my cat accepts no new food or furniture.
++ e | [That|Please write that] my cat takes only the things which she knows.
++ c | [Put|Write] down that the cat runs this house and she's against anything new, food, bowls, people.
++ a | [That|Just that|Maybe that] my cat stops eating if anything's new, please, it frightens me every time.
 ~+ - | The picky cat's gone, poor thing, and the new one eats anything, so you can take that out.
 ~+ t | old fussy cat died, new one's easy
 ~+ f | The note about my cat refusing anything new may be deleted, she has died.
 ~+ w | My fussy old girl passed on, so that can go, and the kitten isn't choosy at all.
 # helps_parent
-+ - | That I buy for my mother, she's got arthritis, so it has to be easy to open and easy to hold.
++ - | [That|Just that|Maybe that] I buy for my mother, she's got arthritis, so it has to be easy to open and easy to hold.
 + t | shopping for mom, arthritis in her hands
-+ f | Please note that I purchase for my mother, whose hands are arthritic.
-+ e | That I buy for my mother, she has sick hands from the arthritis.
-+ w | You could put that a lot of this is for my mother, her arthritis won't let her do buttons or tight lids.
++ f | Please [note|write down] that I purchase for my mother, whose hands are arthritic.
++ e | [That|Please write that] I buy for my mother, she has sick hands from the arthritis.
++ w | You [could|can] put that a lot of this is for my mother, her arthritis won't let her do buttons or tight lids.
 + b | Half of it's for my mom. Arthritis. Nothing stiff.
 ~+ - | I don't buy for my mother's arthritis anymore, she passed in the spring, so you can take it out.
 ~+ t | not shopping for mom anymore, she's in a home
 ~+ f | I no longer purchase for my mother and her arthritic hands, so the note may be removed.
 ~+ e | My mother is not more here, the note about her hands can go away.
 # low_vision
-+ - | That my eyes are bad and I can't read small print, so large print where there is any.
++ - | [That|Just that|Maybe that] my eyes are bad and I can't read small print, so large print where there is any.
 + t | bad eyes, large print
-+ f | Please note that my eyesight is poor and that I cannot read small type.
-+ e | That I see not good, small letters I can not read.
-+ a | That I can't read small print, please, my eyes are bad, and I'd rather have it in big letters if you write to me.
++ f | Please [note|write down] that my eyesight is poor and that I cannot read small type.
++ e | [That|Please write that] I see not good, small letters I can not read.
++ a | [That|Just that|Maybe that] I can't read small print, please, my eyes are bad, and I'd rather have it in big letters if you write to me.
 + p | My eyesight's poor. Big buttons and big letters are what I need.
 ~+ - | I had my eyes done and I can read small print again, so the large-print note can go.
 ~+ t | eyes fixed, no large print needed
 ~+ f | Following my operation I can read normal type again, so please remove the note.
 ~+ c | Take off the bad eyes, I had the surgery, and now I can read the back of a shampoo bottle from the shower.
 # back_injury
-+ - | That my back's injured and I can't lift or bend, for now.
++ - | [That|Just that|Maybe that] my back's injured and I can't lift or bend, for now.
 + t | hurt back, no lifting
-+ f | Please note that I have a back injury and may neither lift nor bend.
-+ e | That I have a bad back, I can not lift heavy things.
++ f | Please [note|write down] that I have a back injury and may neither lift nor bend.
++ e | [That|Please write that] I have a bad back, I can not lift heavy things.
 + b | Bad back. Nothing heavy, nothing low.
-+ w | Just that my back's given out on me, so I can't lift a thing or get down to one.
++ w | [Just|Only] that my back's given out on me, so I can't lift a thing or get down to one.
 ~+ - | My back's healed, so you can take off the part about no lifting.
 ~+ t | back's fine, can lift again
 ~+ f | The remark about my back injury may be deleted, I have recovered fully.
 ~+ e | My back is good again, I can lift. The old note is not more right.
 # wrist_injury
-+ - | That I've only got one good hand for now, my wrist's in a splint.
++ - | [That|Just that|Maybe that] I've only got one good hand for now, my wrist's in a splint.
 + t | wrist in splint, one hand only
-+ f | Please note that I have the use of one hand only, my wrist being in a splint.
-+ e | That I have the hand in a splint, all must go with one hand.
++ f | Please [note|write down] that I have the use of one hand only, my wrist being in a splint.
++ e | [That|Please write that] I have the hand in a splint, all must go with one hand.
 + c | Put "one-handed", my wrist's in a splint and I've been opening things with my teeth.
-+ a | That my wrist's in a splint, please, I can't do anything that takes two hands.
++ a | [That|Just that|Maybe that] my wrist's in a splint, please, I can't do anything that takes two hands.
 ~+ - | The splint's off, I've got both hands again, so that note can go.
 ~+ t | no more splint, wrist's ok
 ~+ f | My wrist has healed, and the remark about the splint may be removed.
-~+ w | You can take off my splint, the doctor did, and I've got two good hands again.
+~+ w | You can [take off|take out] my splint, the doctor did, and I've got two good hands again.
 # hates_assembly
-+ - | That I don't assemble anything, it has to come in one piece.
++ - | [That|Just that|Maybe that] I don't assemble anything, it has to come in one piece.
 + t | nothing that needs assembly
-+ f | Please note that I do not purchase anything that must be assembled.
-+ e | That I do not build furniture, I want it finished.
++ f | Please [note|write down] that I do not purchase anything that must be assembled.
++ e | [That|Please write that] I do not build furniture, I want it finished.
 + b | I don't build things. Ever.
-+ w | Only that I can't put a thing together to save my life, so it has to come whole.
++ w | [Just|Only] that I can't put a thing together to save my life, so it has to come whole.
 # hates_synthetics
-+ - | That I can't stand synthetics, cotton or linen only.
++ - | [That|Just that|Maybe that] I can't stand synthetics, cotton or linen only.
 + t | natural fabrics only, no polyester
-+ f | Please record that I wear natural fibers exclusively.
-+ e | That I want no plastic clothes, only cotton and linen.
-+ c | Write that polyester gives me the shivers, I feel it before I see it, so cotton, linen, or real leather.
-+ a | That I can't have synthetic fabric on my skin, please, it makes me want to crawl out of it.
++ f | Please [note|write down] that I wear natural fibers exclusively.
++ e | [That|Please write that] I want no plastic clothes, only cotton and linen.
++ c | [Write|Put] that polyester gives me the shivers, I feel it before I see it, so cotton, linen, or real leather.
++ a | [That|Just that|Maybe that] I can't have synthetic fabric on my skin, please, it makes me want to crawl out of it.
 # no_plastic_food
-+ - | That I don't use plastic for food, glass or steel only.
++ - | [That|Just that|Maybe that] I don't use plastic for food, glass or steel only.
 + t | no plastic for food or drink
-+ f | Please note that I permit no plastic in contact with food.
-+ e | That for the food I want only glass or steel, not plastic.
++ f | Please [note|write down] that I permit no plastic in contact with food.
++ e | [That|Please write that] for the food I want only glass or steel, not plastic.
 + p | I don't use plastic with food. Please keep that in mind.
-+ w | Just that I keep plastic away from everything we eat, glass is what I like.
++ w | [Just|Only] that I keep plastic away from everything we eat, glass is what I like.
 # partner_vetoes
-+ - | That my partner and I decide on the expensive things together, so nothing big without both of us.
++ - | [That|Just that|Maybe that] my partner and I decide on the expensive things together, so nothing big without both of us.
 + t | big purchases: ask partner first
-+ f | Please note that larger purchases for the house require the consent of my partner.
-+ e | That the expensive things for the house we decide together, my partner and I.
++ f | Please [note|write down] that larger purchases for the house require the consent of my partner.
++ e | [That|Please write that] the expensive things for the house we decide together, my partner and I.
 + c | Put "do not let this person buy a sofa alone", my partner sends the big surprises straight back.
 + b | If it's big money for the house, my partner has to say yes, too.
 ~+ - | I live on my own now, so nobody has to sign off on the big things anymore.
@@ -389,25 +389,25 @@
 ~+ f | The remark about consulting my partner on large purchases is obsolete, as we have separated.
 ~+ e | I am alone now, I must not ask anybody for the expensive things.
 # orders_to_compare
-+ - | That I usually order a few and keep one, so the others will come back.
++ - | [That|Just that|Maybe that] I usually order a few and keep one, so the others will come back.
 + t | orders several, keeps one
-+ f | Please note that it is my custom to order several articles and to retain one.
-+ e | That I order always more and keep only one.
-+ w | You could put that I like to compare at home, I order a few and one gets to stay.
++ f | Please [note|write down] that it is my custom to order several articles and to retain one.
++ e | [That|Please write that] I order always more and keep only one.
++ w | You [could|can] put that I like to compare at home, I order a few and one gets to stay.
 + b | I order five and keep one. So nobody's surprised.
 # one_event
-+ - | That I buy party clothes for one evening and never wear them twice.
++ - | [That|Just that|Maybe that] I buy party clothes for one evening and never wear them twice.
 + t | party clothes = one-time wear
-+ f | Please note that I require formal clothing for single occasions only.
-+ e | That the clothes for a feast I wear only one time.
-+ c | Write that I dress up once, for the one party, and then the thing hangs in the closet till it's out of style.
++ f | Please [note|write down] that I require formal clothing for single occasions only.
++ e | [That|Please write that] the clothes for a feast I wear only one time.
++ c | [Write|Put] that I dress up once, for the one party, and then the thing hangs in the closet till it's out of style.
 + a | Maybe that I only ever need party things for a single evening? I never wear them again, and I feel bad about it every time.
 # near
 wide_feet + - | If it's for my brother, he takes a wide. I take whatever's in the box.
 wide_feet + b | My sister's got wide feet. That's her account, not mine.
 narrow_feet + w | If I order for {friend}, she needs a narrow, but I'm a plain medium.
 narrow_feet + t | for my cousin: narrow. me: regular
-tall + c | Put down that the tall sizes are for my nephew, he's 6'5" and still growing, I'm the short end of the family photo.
+tall + c | [Put|Write] down that the tall sizes are for my nephew, he's 6'5" and still growing, I'm the short end of the family photo.
 tall + p | Tall shirts are for my brother. Mine are regular.
 petite + - | My niece needs petites. I don't, so it depends who I'm ordering for.
 petite + f | Should I order in petite, it is for a friend, my own size is standard.
@@ -415,7 +415,7 @@ between_sizes + - | My sister's two sizes in one, so if I order for her it'll be
 between_sizes + e | My sister has two sizes, for me is one size good.
 small_hands + a | If I get gloves for my niece again, she needs the tiniest ones, mine were fine.
 small_hands + b | My sister's the one with small hands. Mine are normal.
-big_head + c | You can write that my brother's head doesn't go in any hat you sell, but mine's average, or so I'm told.
+big_head + c | You [can|could] write that my brother's head doesn't go in any hat you sell, but mine's average, or so I'm told.
 big_head + t | XXL hats are for my uncle, not me
 fragrance_sensitive + - | If I send something to my aunt, nothing scented, she gets headaches. I like it strong.
 fragrance_sensitive + p | My coworker can't have perfume near her. It doesn't bother me.
@@ -428,7 +428,7 @@ latex_allergy + t | friend has latex allergy, I don't
 sleeps_hot + e | My brother is always hot in the night, I take the thick blankets for me.
 sleeps_hot + - | Light sheets are for the guest room, my sister sleeps hot. I need the flannel.
 noise_sensitive + p | My aunt can't take noise. I hardly notice it.
-noise_sensitive + c | Put down that I'm half deaf from thirty years of band practice, so the louder the better, my poor sister covers her ears.
+noise_sensitive + c | [Put|Write] down that I'm half deaf from thirty years of band practice, so the louder the better, my poor sister covers her ears.
 gluten_free + - | The gluten-free things are for my nephew, he's got celiac. I eat bread.
 gluten_free + w | When I buy for {friend}, it has to be gluten free, but I'm all right with everything.
 no_caffeine + b | The decaf's for my dad. I want the real one.
@@ -445,7 +445,7 @@ small_apartment + w | My nephew's is the tiny apartment, bless him. I've got roo
 small_apartment + t | plenty of space here, big stuff ok
 tiny_counter + - | My sister's kitchen has no counter, ours is huge, so ask me who it's for.
 tiny_counter + f | The compact appliances are for a friend with a small kitchen, my own has ample room.
-no_drilling + c | You can write that I'm allowed to drill, it's my wall, unlike my poor cousin, whose landlord measures the nail holes.
+no_drilling + c | You [can|could] write that I'm allowed to drill, it's my wall, unlike my poor cousin, whose landlord measures the nail holes.
 no_drilling + p | {friend} can't drill at his place. I can.
 no_outdoor_space + - | My sister's got no yard, so plants for her have to live inside, ours get thrown out in the rain.
 no_outdoor_space + b | We've got a big yard. It's my brother who hasn't.
@@ -454,7 +454,7 @@ old_wiring + t | wiring's new here, any wattage ok
 weak_wifi + a | It's my aunt's Wi-Fi that's weak, I set it up for her, and I'd hate for that to end up on my account, ours is fine.
 weak_wifi + p | We have fast internet. It's my brother who has the bad Wi-Fi.
 iphone_home + - | The iPhone case was for my niece. I don't have one.
-iphone_home + c | Write that anything for an iPhone is for my sister, she goes through chargers like chewing gum, and I'm not in that club.
+iphone_home + c | [Write|Put] that anything for an iPhone is for my sister, she goes through chargers like chewing gum, and I'm not in that club.
 android_home + b | The Android stuff's for my dad. Not for me.
 android_home + f | The Android accessories were a gift for a colleague and say nothing about my own telephone.
 old_tv + w | It's my aunt with the old TV, dear thing, ours is brand new.
@@ -477,7 +477,7 @@ low_vision + e | The big letters are for my aunt, she sees bad. I see good.
 low_vision + p | The large print books are for my uncle. I read the normal ones.
 back_injury + - | My brother's the one with the bad back. I can lift whatever you send.
 back_injury + t | can lift heavy boxes, no problem
-wrist_injury + c | Write that the one-handed gadgets were for my nephew, he fell off a skateboard, and I've got both of mine and then some.
+wrist_injury + c | [Write|Put] that the one-handed gadgets were for my nephew, he fell off a skateboard, and I've got both of mine and then some.
 wrist_injury + a | My sister broke her wrist, so I ordered for her, and I just don't want anybody to think it's me.
 hates_assembly + - | I like putting things together, so flat boxes are fine. It's my sister who won't.
 hates_assembly + b | I'll build anything. Send it in a thousand pieces.
@@ -494,10 +494,10 @@ one_event + t | the costume wasn't for me lol
 # plain
 + - | Email's better than calling, I'm hardly ever near the phone.
 + - | If I don't pick up, just leave a message, I do listen to them.
-+ - | Only that the apartment number goes missing on the label sometimes.
-+ - | That the order confirmations go to my old address and I'd like that fixed someday.
++ - | [Just|Only] that the apartment number goes missing on the label sometimes.
++ - | [That|Just that|Maybe that] the order confirmations go to my old address and I'd like that fixed someday.
 + - | Nothing, really. Maybe that I'm not a morning person.
-+ - | That I'd like one box and not five, if things can wait for each other.
++ - | [That|Just that|Maybe that] I'd like one box and not five, if things can wait for each other.
 + - | The mailbox and the front door are on different streets, that confuses everybody.
 + p | Please don't call before ten.
 + p | I'd like fewer emails about sales.
@@ -508,27 +508,27 @@ one_event + t | the costume wasn't for me lol
 + t | no marketing emails pls
 + t | gate code changes monthly, call me
 + t | nope, all good
-+ c | Put down that I'm chatty and it's not your fault if this took a while, I've got nobody to talk to on {weekday}.
-+ c | That the house with the blue door is ours, not the one with the green door, he's got four of my parcels in his garage, and he's too polite to say so.
-+ c | You could write that I'm a pleasure to deal with, my {relative} would like to see that in writing.
-+ c | That I order late at night and regret about a third of it by breakfast.
++ c | [Put|Write] down that I'm chatty and it's not your fault if this took a while, I've got nobody to talk to on {weekday}.
++ c | [That|Just that|Maybe that] the house with the blue door is ours, not the one with the green door, he's got four of my parcels in his garage, and he's too polite to say so.
++ c | You [could|can] write that I'm a pleasure to deal with, my {relative} would like to see that in writing.
++ c | [That|Just that|Maybe that] I order late at night and regret about a third of it by breakfast.
 + f | Kindly address me by my last name in correspondence.
 + f | I should prefer to be contacted in writing.
 + f | Please be advised that I am out of town on most weekends.
 + f | There is nothing to add, I thank you for asking.
 + b | Yeah. Stop asking me to rate things.
-+ b | Write that I hate surveys.
++ b | [Write|Put] that I hate surveys.
 + b | Nothing. Just get the address right.
 + b | No calls at dinner.
 + a | Could you put that I always want a confirmation? I get nervous when I don't hear anything.
-+ a | That my old email got hacked, please, so nothing goes there anymore.
++ a | [That|Just that|Maybe that] my old email got hacked, please, so nothing goes there anymore.
 + a | Is there a place where it says I'm not to be charged twice? That happened to me at another store.
 + a | Maybe that I need a little longer on the phone, I like to write things down.
 + w | You can put down that the people on your end have been very kind to me.
-+ w | Just that our mail carrier knows us and can leave things with anybody on the block.
++ w | [Just|Only] that our mail carrier knows us and can leave things with anybody on the block.
 + w | Oh, only that I like a real person better than the menu.
-+ w | That I'm often at church on Wednesdays, so mornings are better.
++ w | [That|Just that|Maybe that] I'm often at church on Wednesdays, so mornings are better.
 + e | Please speak slowly with me, then I understand all.
-+ e | That it is better to write me than to call.
++ e | [That|Please write that] it is better to write me than to call.
 + e | My name is often written wrong, please look two times.
 + e | I work in the night, please do not call in the morning.

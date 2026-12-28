@@ -36,7 +36,8 @@ def slotted(text: str) -> str:
 
 def record(who: str, act: str, topic: str, voice: str, text: str, **more: object) -> dict[str, object]:
     voices = None if voice == "-" else [(AGENT if who == "agent" else CUSTOMER)[voice]]
-    size = 1 if len(text) < 60 else 2 if len(text) < 190 else 3
+    long = len(re.sub(r"\[([^|\]]*)\|[^\]]*\]", r"\1", text))  # with the first of each choice
+    size = 1 if long < 60 else 2 if long < 190 else 3
     return {"who": who, "act": act, "topic": topic, "part": "whole", "detail": size, "voices": voices, "channels": None, "moods": None,
             "text": slotted(text) if who == "customer" else text, **more}
 

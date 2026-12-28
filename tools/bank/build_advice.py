@@ -71,11 +71,21 @@ def parse(path):
                 br['a'].append((key,)+code(r))
             else: raise ValueError
         except Exception as e: raise SystemExit(f"{path}:{n}: {l!r} {e!r}")
-    for p in pairs: nots(p)
+    for p in pairs:
+        nots(p)
+        if NOTFIT.get(p['id']): p['no']='|'.join([*([p['no']] if p['no'] else []),'^(?:'+'|'.join(NOTFIT[p['id']])+')'])
     return pairs
+def notfit():
+    out=collections.defaultdict(list)
+    for l in open(HERE/'advice_fit.txt',encoding='utf-8'):
+        if l.strip() and l[0]!='#':
+            ids,ts=l.split('|')
+            for i in ids.split(): out[i]+=[re.sub(r'\\([ -])',r'\1',re.escape(t.strip())) for t in ts.split(';')]
+    return {i:list(dict.fromkeys(ts)) for i,ts in out.items()}
 def code(s):
     s=s.strip();m=re.match(r"(post|[a-z])\|",s)
     return (m[1],s[m.end():].strip()) if m else ('',s)
+NOTFIT=notfit()
 WHOLE=re.compile(r"^\^?(\(\?![^P]*?\))?\(\?P<x>\.\*")
 def emit(pairs,cat):
     out=[]

@@ -1,0 +1,816 @@
+# wide_feet
++ - | I need [wide shoes|a wide width|shoes in a wide], [regular ones are too tight|the regular width doesn't fit me].
++ - | [Just|Only] that my feet are wide, [so wide widths only|so I need a wide|a regular width is too narrow].
++ - | My [shoe width|width] is wide, [not medium|not regular].
++ - | [Yes, wide feet|Wide feet, 4E|Wide feet, please].
++ t | [wide width|shoes in wide|extra wide], [always|please|every time]
++ b | [Wide|Extra wide]. [Nothing else fits|Regular doesn't fit] my feet.
++ f | [I require|I always require] shoes in a wide width, [as my feet are broad|since my feet are broader than usual].
++ f | You may [note|record] wide feet; [the standard width is too narrow for me|the regular width does not fit].
++ e | I [need|take] always the wide shoes, my feet are [wide|very wide].
++ e | My foot is [wide|broad], in the normal shoe I [have pain|have no place].
+# narrow_feet
++ - | I need [narrow shoes|a narrow width|shoes in a narrow], [regular ones are too loose|the regular width is too wide on me].
++ - | [Just|Only] that my feet are narrow, [so narrow widths|so I look for a narrow].
++ - | My [shoe width|width] is narrow, [not medium|not regular].
++ - | [Yes, narrow feet|Narrow feet, please|Narrow feet, that's all].
++ t | [narrow width|shoes in narrow], [always|please|every time]
++ b | Narrow [shoes|width]. [Regular's too wide|Regular doesn't stay on].
++ f | [I require|I always require] shoes in a narrow width, [as my feet are slender|since my feet are narrower than usual].
++ f | You may [note|record] narrow feet; [the standard width is too wide for me|the regular width does not hold].
++ e | I [need|take] the narrow shoes, my feet are [thin|very narrow].
++ e | My foot is [narrow|thin], from the normal shoe I [slip out|go out].
+# tall
++ - | I'm [tall|very tall], so I need [tall sizes|the long lengths].
++ - | [Just|Only] that I'm tall, [regular lengths are too short|regular sizes end too soon] on me.
++ - | [Tall sizes|Tall, not regular], for [clothes|anything I wear].
++ - | I'm [well over six feet|over six foot three], so [it has to be a tall|I need tall sizes].
++ t | [tall sizes|size tall], [always|please|regular's too short]
++ b | I'm tall. [Regular's too short|I need tall sizes].
++ f | I am [very tall|unusually tall] and require [tall sizes|the longer lengths].
++ f | You may [note|record] that regular lengths are too short for me, [as I am very tall|owing to my height].
++ e | I am [very tall|very long], I need the [long|tall] sizes.
++ e | For me the normal length is [too short|always too short], I am a tall person.
+# petite
++ - | I'm [short|very short], so I need [petite sizes|petites|the short lengths].
++ - | [Just|Only] that I'm small, [regular lengths are too long|regular sizes are too long] on me.
++ - | [Petite sizes|Petite, not regular], for [clothes|anything I wear].
++ - | I'm [about five feet tall|barely five feet tall], so [petite, please|it has to be petite].
++ t | [petite sizes|size petite], [always|please|regular's too long]
++ b | I'm short. [Regular's too long|I need petites].
++ f | I am [very short|of small stature] and require [petite sizes|the shorter lengths].
++ f | You may [note|record] that regular lengths are too long for me, [as I am quite short|owing to my height].
++ e | I am [very small|a small person], I need the [short|petite] sizes.
++ e | For me the normal length is [too long|always too long], I am short.
+# between_sizes
++ - | I'm [between sizes|always between two sizes], so I need [some stretch|things that give].
++ - | [Just|Only] that my top and my bottom are [different sizes|two different sizes].
++ - | I [take|wear] a smaller size on top than on the bottom.
++ - | One size [never fits all of me|doesn't do it for me], I'm [bigger|larger] on the bottom.
++ t | [between sizes|two sizes], [bigger on the bottom|smaller on top]
++ b | I'm two sizes. [Smaller on top|Bigger below].
++ f | I [wear|require] a smaller size above than below, [so sets seldom fit|which makes sets difficult].
++ f | You may [note|record] that I fall between two sizes [and need some stretch|and do best with a looser cut].
++ e | I am [between two sizes|not one size], [on the bottom I need bigger|on top I need smaller].
++ e | My size is on top and on the bottom [different|not the same], [this is important|please write it].
+~+ - | I'm [one size|the same size] all over now, [I lost weight|I've lost some weight].
+~+ - | I'm not between sizes anymore, [so that can go|you can take that out].
+~+ f | I [now wear|have come to wear] a single size [above and below|throughout], having lost weight.
+~+ f | You may [note|record] that I no longer fall between two sizes.
+~+ e | Now I have [only one size|one size for all], [before it was two|not more two].
+~+ e | I am not more between the sizes, [I lost weight|I am thinner now].
+# small_hands
++ - | My hands are [small|very small], so [small gloves and thin grips|nothing with a big grip].
++ - | [Just|Only] that I've got small hands, [big handles don't work for me|big things are hard for me to hold].
++ - | I need [small gloves|the smallest gloves] and [narrow handles|slim handles], my hands are tiny.
++ - | [Small hands|Yes, small hands|Very small hands], [that's about it|please].
++ t | [small hands|very small hands], [small grips|no big handles]
++ b | [Small hands|I've got small hands]. [No thick handles|Big grips don't work].
++ f | My hands are [small|very small], and [large handles do not suit me|I require small sizes in gloves].
++ f | You may [note|record] small hands; [thick grips are difficult for me|a full-size grip is too large].
++ e | I have [small|very small] hands, [the thick handles are too big for me|I need the small gloves].
++ e | My hands are small, please [no big handles|nothing with big grip].
+# big_head
++ - | My head's [big|very big], so I need [the largest hats|the biggest size] in anything for it.
++ - | [Just|Only] that I've got a large head, [one-size hats don't fit|one size doesn't fit].
++ - | I need [extra large|XXL] in hats and helmets, my head's [big|large].
++ - | [Big head|Large head|Yes, a big head], [about 25 inches|25 inches around].
++ t | [big head|large head], [xxl hats|no one-size hats]
++ b | Big head. [One size doesn't fit|Largest size only].
++ f | My head is [large|unusually large], and [one-size hats do not fit|I require the largest size].
++ f | You may [note|record] a large head; [standard hats are too small|I need the largest hats and helmets].
++ e | I have a [big|very big] head, [the normal hats are too small|I need the biggest size].
++ e | For my head I need [the biggest size|always XXL], it is [big|very big].
+# fragrance_sensitive
++ - | I need [everything unscented|things without scent|fragrance-free things], [scent makes me sick|I can't take scent].
++ - | [Just|Only] that I'm sensitive to [scent|fragrance|perfume], [so unscented, please|so nothing scented].
++ - | [Unscented only|Fragrance free only|No scented products], [I react to it|I get sick from it].
++ - | I can't [have|use] anything with [perfume|fragrance] in it.
++ t | [unscented only|fragrance free only], [always|please]
++ b | [No scent|No perfume|Nothing scented]. It [makes me sick|gives me headaches].
++ f | I [require|need] unscented products, [as fragrance makes me ill|since I do not tolerate fragrance].
++ f | You may [note|record] a sensitivity to [fragrance|perfume and scented products].
++ e | I need all [without perfume|without smell], [from perfume I get sick|I do not support perfume].
++ e | Please [no perfume|nothing with perfume] in the things, I am [very sensitive|sensitive to it].
+# wool_itch
++ - | I [can't wear|don't wear] wool, it [itches|makes my skin itch].
++ - | [Just|Only] that wool [makes me itch|gives me a rash], [any kind|merino too].
++ - | [No wool|Nothing with wool in it|Nothing in wool], [my skin can't take it|it itches].
++ - | I need things [without wool|with no wool in them], [I itch from it|I get a rash from it].
++ t | [no wool|nothing in wool], [i itch|skin can't take it]
++ b | [No wool|Wool's out]. It [itches|makes me itch].
++ f | I [cannot wear|do not wear] wool, [as it irritates my skin|since it causes itching].
++ f | You may [note|record] that wool [irritates my skin|makes me itch].
++ e | Please [no wool|nothing from wool], my skin [is itching|gets red] from it.
++ e | I [can not wear|do not support] wool, it [itches|scratches] me.
+# nickel_allergy
++ - | I'm allergic to nickel, [so nothing with nickel in it|so no nickel, please].
++ - | [Just|Only] the nickel allergy, [I get a rash|it gives me a rash].
++ - | I need [nickel-free|nickel-free metal|jewelry without nickel], [I'm allergic|I have an allergy].
++ - | I [can't wear|can't have] nickel, [I'm allergic|it gives me a rash].
++ t | [nickel allergy|allergic to nickel], [nickel free only|no nickel]
++ b | [No nickel|Nothing with nickel]. [I'm allergic|Allergy].
++ f | I am allergic to nickel and [require nickel-free metals|cannot wear it].
++ f | I have [a nickel allergy|an allergy to nickel], [which may be worth noting|which I should like recorded].
++ e | I am allergic to nickel, [please nothing with nickel|I can not wear it].
++ e | Please [without nickel|no nickel], I have [allergy|an allergy].
+# latex_allergy
++ - | I'm allergic to latex, [so nothing with latex in it|so no latex, please].
++ - | [Just|Only] the latex allergy, [no latex of any kind|natural rubber counts, too].
++ - | I need [latex-free things|everything latex free], [I'm allergic|I have an allergy].
++ - | I [can't touch|can't have] latex, [I'm allergic|I get hives].
++ t | [latex allergy|latex free only], [important|please|always]
++ b | [No latex|Nothing with latex]. [I'm allergic|Allergy].
++ f | I am allergic to latex and [require latex-free products|cannot use it].
++ f | I have [a latex allergy|an allergy to latex], [which may be worth noting|which I should like recorded].
++ e | I am allergic to latex, [please nothing with latex|I can not touch it].
++ e | Please [without latex|no latex], I have [allergy|an allergy].
+# sleeps_hot
++ - | I [sleep hot|get hot at night], so [light bedding|nothing too warm for the bed].
++ - | [Just|Only] that I'm [always hot|too hot] at night, [I need cool sheets|warm bedding's no good for me].
++ - | I [overheat|sweat] when I sleep, so [thin blankets|light covers|cool fabrics].
++ - | [Hot sleeper|I'm a hot sleeper], [light bedding only|nothing heavy on the bed].
++ t | [hot sleeper|too hot at night], [light bedding|cool sheets]
++ b | I [sleep hot|sweat at night]. [Nothing warm for the bed|Light bedding only].
++ f | I am [often|usually] too warm at night and [require light bedding|prefer cool fabrics].
++ f | You may [note|record] that I sleep hot; [heavy bedding does not suit me|warm bedding is of no use to me].
++ e | In the night I am [too hot|always hot], I need [thin blankets|light things for the bed].
++ e | I sweat [much|a lot] when I sleep, please [nothing warm|nothing thick] for the bed.
+~+ - | I don't [sleep hot|overheat at night] anymore, [so warm bedding's fine|so that can go].
+~+ - | [The hot nights are over|No more hot nights], I [like it warm now|can use a warm blanket].
+~+ f | I no longer sleep hot, [so warm bedding is welcome|and warm bedding suits me now].
+~+ f | You may [note|record] that I am no longer too warm at night.
+~+ e | I am not more hot in the night, [warm blankets are good now|now I need it warm].
+~+ e | Before I was too hot at night, [now not more|now it is over].
+~+ e | The note that I am hot in the night, [this is old|this is not right anymore].
+# noise_sensitive
++ - | I'm [sensitive|very sensitive] to noise, so [quiet machines only|nothing loud].
++ - | [Just|Only] that [loud noise hurts me|I can't take loud noise], [so I need quiet things|quiet models, please].
++ - | I need [quiet appliances|the quiet models], [noise bothers me a lot|loud ones hurt my ears].
++ - | [Nothing loud|Quiet things only|No loud machines], [I'm sensitive to noise|my ears can't take it].
++ t | [sensitive to noise|noise hurts], [quiet stuff only|nothing loud]
++ b | [Nothing loud|Quiet only]. Noise [hurts|gets to me].
++ f | I am [sensitive|very sensitive] to noise and [require quiet appliances|prefer the quietest model].
++ f | You may [note|record] that loud [machines|appliances] are [painful for me|more than I can bear].
++ e | I am [sensitive|very sensitive] for noise, please [only quiet machines|nothing loud].
++ e | Loud machines [hurt me|are bad for me], I need [quiet ones|the quiet ones].
+# gluten_free
++ - | I [can't eat|can't have] gluten, [I have celiac|I've got celiac disease].
++ - | [Just|Only] the celiac, [so gluten free only|so no gluten].
++ - | I need [gluten-free food|everything gluten free], [it's celiac|I have celiac].
++ - | [Gluten free only|No gluten|Nothing with gluten in it], I get [sick|very sick] from it.
++ t | [gluten free only|no gluten], [celiac|i have celiac]
++ b | [No gluten|Gluten free only]. [Celiac|I have celiac].
++ f | I have celiac disease and [require gluten-free food|cannot eat gluten].
++ f | You may [note|record] that my food must be [gluten free|free of gluten].
++ e | I have celiac, please [no gluten|all without gluten].
++ e | I [must eat|need] gluten free, [I am sick from wheat|the wheat makes me sick].
+# no_caffeine
++ - | I [can't have|have to avoid] caffeine, [doctor's orders|because of my heart].
++ - | [Just|Only] that I'm off caffeine, [so decaf only|so decaf, please].
++ - | I [only drink|only buy] decaf, [I'm not allowed caffeine|my doctor said no caffeine].
++ - | [No caffeine|Decaf only|Nothing with caffeine in it], [my doctor says so|it's for my heart].
++ t | [decaf only|no caffeine], [heart|doctor says so]
++ b | [No caffeine|Decaf only]. [Doctor's orders|It's my heart].
++ f | I [must avoid|may not have] caffeine, [on my doctor's orders|for the sake of my heart].
++ f | You may [note|record] that I drink [only decaffeinated coffee|nothing with caffeine].
++ e | I may not have caffeine, [the doctor says it|because of the heart].
++ e | Please [without caffeine|only decaf], I am [not allowed|not allowed to drink it].
+~+ - | I can have caffeine again, [my doctor said so|my doctor says it's fine].
+~+ - | [Regular coffee's fine now|I'm back on regular coffee], [no more decaf|I don't need decaf anymore].
+~+ f | I am [permitted|allowed] caffeine again, [on my doctor's word|according to my doctor].
+~+ f | You may [note|record] that I no longer need to avoid caffeine.
+~+ e | I may drink [coffee with caffeine|normal coffee] again, the doctor [said yes|allows it].
+~+ e | Caffeine is [good|allowed] for me again, [the old note is wrong|not only decaf].
+~+ e | The doctor says I can have caffeine [again|now].
+# low_sugar
++ - | [I'm diabetic|I have diabetes], so [low sugar|nothing sugary|sugar free where you have it].
++ - | [Just|Only] the diabetes, [I have to watch sugar|so I need low sugar].
++ - | I need [low-sugar things|sugar-free things], [I'm diabetic|it's diabetes].
++ - | I have to [watch|limit] sugar, [I'm diabetic|because of my diabetes].
++ t | [diabetic|i have diabetes], [low sugar only|sugar free pls]
++ b | [I'm diabetic|Diabetes]. [No sugary stuff|Low sugar only].
++ f | I have diabetes and [require food low in sugar|must limit sugar].
++ f | You may [note|record] diabetes; [I buy only what is low in sugar|sugar must be kept low].
++ e | I have diabetes, please [with little sugar|without sugar].
++ e | I must [look at|be careful with] the sugar, I am diabetic.
+# vegan
++ - | I'm vegan, [so nothing from animals|so no animal products].
++ - | [Just|Only] that I'm vegan, [leather and wool, too|food and clothes both].
++ - | I [don't buy|don't use] anything [made from animals|that comes from an animal].
++ - | [Vegan only|Everything vegan], [no leather|no leather, no wool], please.
++ t | [vegan|i'm vegan], [no leather no wool|no animal stuff]
++ b | I'm vegan. [No leather|No animal products].
++ f | I am vegan and [buy no animal products|use nothing made from animals].
++ f | You may [note|record] that I live vegan, [which includes leather and wool|in food and in clothing].
++ e | I am vegan, please [nothing from animals|no leather and no wool].
++ e | I [eat and wear|buy] nothing from animals, [I live vegan|I am vegan].
+# induction_hob
++ - | I [have|cook on] an induction stove, so [pans have to work on that|I need pans for induction].
++ - | [Just|Only] that our stove's induction, [regular pans don't work on it|so induction pans only].
++ - | [Induction stove|We've got induction], [pots have to be magnetic|only induction pans work].
++ - | I need [pots and pans|pans] that work on induction, [that's what we have|that's our stove].
++ t | [induction cooktop|we have induction], [induction pans only|pans must be magnetic]
++ b | [Induction stove|We cook on induction]. [Other pans don't work|Pans have to fit that].
++ f | We [cook on|have] an induction cooktop, [so pans must be suitable for it|and require suitable pans].
++ f | You may [note|record] an induction cooktop; [not every pan works on it|pans must be suited to it].
++ e | We have induction, the pans must [be good for this|work with it].
++ e | My stove is induction, [other pans do not go|I need the pans for that].
+~+ - | We [cook on gas|have a gas stove] now, [no more induction|not induction].
+~+ - | The induction stove's gone, [any pan works now|we can use any pan].
+~+ f | We no longer have an induction cooktop, [but a gas stove|and now cook on gas].
+~+ f | You may [note|record] that our stove is now gas [and not induction|instead of induction].
+~+ e | We have now gas, [not more induction|the induction is gone].
+~+ e | In the new kitchen is no induction, [all pans are good|it is gas].
+# narrow_stairs
++ - | Our stairs are [narrow|very narrow] and there's no elevator, [so nothing bulky|so big boxes don't fit].
++ - | [Just|Only] the stairs, they're narrow, and there's no elevator.
++ - | [Big furniture|Anything big] has to come in parts, [the stairs are too narrow|our staircase is narrow].
++ - | [Narrow staircase|Narrow stairs], no elevator, [so small boxes|so nothing wide].
++ t | [narrow staircase|tight stairs], no elevator, [no big boxes|nothing bulky]
++ b | [Narrow stairs|Tight staircase]. No elevator. [Nothing big fits|Big stuff won't fit].
++ f | The staircase is [narrow|very narrow] and there is no elevator, [so large boxes do not fit|so furniture must come in parts].
++ f | You may [note|record] that bulky articles do not fit up our [narrow stairs|narrow staircase].
++ e | The stairs are [narrow|very narrow] and we have no lift, big things [do not go up|do not fit].
++ e | Please [nothing big in one piece|no big boxes], my stairs are narrow and there is no lift.
+~+ - | We've moved, [no more narrow stairs|the stairs aren't a problem anymore], [big things fit now|big boxes are fine].
+~+ - | There's [an elevator|a wide door] now, so forget the narrow stairs.
+~+ f | We have moved, and [the narrow stairs no longer apply|large boxes now fit].
+~+ f | You may [note|record] that access is [no longer narrow|now wide enough for large furniture].
+~+ e | We moved, the stairs are not more narrow, [big things are good|big boxes go now].
+~+ e | The narrow stairs were in the old house, [now it is good|here is place].
+# small_apartment
++ - | My apartment's [tiny|very small], so [small furniture only|nothing big].
++ - | [Just|Only] that I live in [one small room|a tiny studio], [there's no space|big things don't fit].
++ - | I need [small things|things that fold|compact things], I've got [one small room|a tiny apartment].
++ - | [Tiny apartment|Very small apartment], [no room for big things|nothing large, please].
++ t | [tiny apartment|one small room], [no space|nothing big]
++ b | [Tiny place|Small apartment]. [No room for big stuff|Nothing big].
++ f | My apartment is [very small|a single small room], [so large furniture does not fit|so I need compact furniture].
++ f | You may [note|record] that I have [very little space|very little living space] and only one room.
++ e | My flat is [very small|only one room], big things [do not fit|have no place].
++ e | I have [little place|no place] at home, it is one small room.
+~+ - | I've got [a bigger place|a house] now, [space isn't a problem|there's plenty of room].
+~+ - | I'm not in the tiny apartment anymore, [big furniture's fine|big things fit now].
+~+ f | I have moved to a larger home, [so space is no longer a concern|and large furniture now fits].
+~+ f | You may [note|record] that I no longer live in a very small apartment.
+~+ e | I have now a [big flat|bigger flat], [there is place|big things are good].
+~+ e | The small room is [the old flat|before], now I have [much|enough] place.
+~+ e | I moved, [my home is not more small|the new home is big].
+# tiny_counter
++ - | I've got [very little|hardly any] counter space, so [small appliances only|nothing wide].
++ - | [Just|Only] that my kitchen counter's [tiny|very small], [big machines don't fit|there's no room for big machines].
++ - | I need [compact|small|narrow] kitchen appliances, [there's no counter space|my counter's tiny].
++ - | [Tiny counter|No counter space], [so slim models|nothing big for the kitchen].
++ t | [no counter space|tiny counter], [small appliances only|nothing wide]
++ b | [No counter space|Tiny counter]. [Small machines only|Nothing big].
++ f | My kitchen has [little|hardly any] counter space, [so appliances must be compact|and I require small appliances].
++ f | You may [note|record] that wide appliances do not fit [on my counter|on my small counter].
++ e | My counter is [very small|too small], I need [small machines|little machines].
++ e | In the kitchen I have [no place on the counter|almost no counter], please nothing big.
+~+ - | I've got [plenty of|a lot of] counter space now, [we redid the kitchen|it's a new kitchen].
+~+ - | The tiny counter's [history|not a problem anymore], big appliances [fit|are fine] now.
+~+ f | I now have [ample|sufficient] counter space, [so size is no concern|following a renovation].
+~+ f | You may [note|record] that my counter is no longer too small for large appliances.
+~+ e | I have now a [big|long] counter, [big machines are good|before it was small].
+~+ e | The kitchen is new, on the counter is [enough|much] place now.
+~+ e | The small counter is [gone|not more there], now I have a long one.
+# no_drilling
++ - | I [can't drill|can't make holes] in the walls, [I rent|it's a rental].
++ - | [Just|Only] that I'm not allowed to drill, [so nothing with screws|so stick-on things or things that stand].
++ - | I need things that [go up without drilling|don't need screws], [I rent|my landlord doesn't allow holes].
++ - | [No drilling|No holes in the walls], [it's a rental|it's in my lease].
++ t | [no drilling|can't drill], [renting|rental]
++ b | I [can't drill|rent]. [Nothing with screws|No holes in the walls].
++ f | I am not permitted to drill, [as I rent|under my lease], [so articles must hold without screws|so nothing may be screwed on].
++ f | You may [note|record] that my walls must stay [without holes|free of holes], as I rent.
++ e | I [may not drill|am not allowed to drill], [the flat is rented|it is not my house].
++ e | Please nothing with screws for the wall, the owner [allows no holes|does not allow it].
+~+ - | I [can drill|can put holes in the walls] now, [it's my own place|we own the place].
+~+ - | The no-drilling rule's [gone|over], [we bought a house|I don't rent anymore].
+~+ f | I may [now drill|drill now], [as the home is our own|since we no longer rent].
+~+ f | You may [note|record] that screws in the wall are [no longer a problem|now permitted].
+~+ e | I may drill now, [it is my house|we have bought the house].
+~+ e | Holes in the wall are [allowed|good] now, [I do not rent anymore|the house is ours].
+# no_outdoor_space
++ - | I [don't have|have no] yard or balcony, so [nothing for outside|indoor things only].
++ - | [Just|Only] that there's no outdoor space here, [no yard, no balcony|not even a balcony].
++ - | [Garden things|Outdoor things] are no use to me, I've got no [yard or balcony|yard, no balcony].
++ - | [No yard|No garden], no balcony, [so indoor only|so nothing for outdoors].
++ t | [no yard no balcony|no outdoor space], [indoor stuff only|nothing for outside]
++ b | No yard. No balcony. [Indoor stuff only|Skip the garden stuff].
++ f | I have [no garden and no balcony|no outdoor space], [so articles for outdoors are of no use|and need things for indoors].
++ f | You may [note|record] that my home has [no outdoor space of any kind|neither yard nor balcony].
++ e | I have no garden and no balcony, [only things for inside|I can use nothing for outside].
++ e | Here is [nothing outside|no place outside], no garden, no balcony.
+~+ - | I've got [a yard|a garden] now, [so outdoor things are fine|so I can use things for outside].
+~+ - | We [moved|have a new place], and there's [a yard|outdoor space] now.
+~+ f | We [now have|have acquired] a yard, [so outdoor articles are welcome|which we did not have before].
+~+ f | You may [note|record] that I am no longer without outdoor space.
+~+ e | I have now a garden, [before there was nothing outside|things for outside are good now].
+~+ e | We moved, now there is [a garden|place outside].
+~+ e | The new home has a garden, [the old note is wrong|before I had none].
+# old_wiring
++ - | The wiring here's old, so [low watts only|nothing that draws a lot of power].
++ - | [Just|Only] the old wiring, the breaker [trips|goes] with [strong appliances|anything strong].
++ - | I need [low-watt appliances|things with low watts], [our wiring's old|the breaker trips].
++ - | [Old wiring|Old wiring in the house], [no strong appliances|nothing over about a thousand watts].
++ t | [old wiring|breaker trips a lot], [low watts|low power only]
++ b | [Old wiring|The wiring's old]. [Strong appliances trip the breaker|Low watts only].
++ f | The wiring in my home is old, [so I need appliances of low wattage|and strong appliances trip the breaker].
++ f | You may [note|record] old wiring; [high wattage trips the breaker|the breaker trips easily].
++ e | The [electric|electricity] here is old, I need [low watts|machines with little power].
++ e | With strong machines the fuse [goes out|jumps out], the cables are old.
+~+ - | The wiring's new now, [so strong appliances are fine|the breaker doesn't trip anymore].
+~+ - | We had the [old wiring|wiring] redone, [so watts don't matter|any appliance is okay now].
+~+ f | The wiring has been renewed, [so high wattage is no longer a problem|and strong appliances may be used].
+~+ f | You may [note|record] that our wiring is no longer old, [and the breaker holds|and carries any appliance].
+~+ e | The cables in the house are new, [strong machines are good|the fuse is good now].
+~+ e | The old electric is [gone|changed], now I can use [all machines|strong machines].
+# weak_wifi
++ - | My Wi-Fi's [weak|very weak], so [nothing that depends on it|things that work without it].
++ - | [Just|Only] that our Wi-Fi's bad and [only 2.4|it's only 2.4 GHz].
++ - | I need things that [work without Wi-Fi|run on 2.4 GHz], [the signal's weak here|our Wi-Fi's poor].
++ - | [Weak Wi-Fi|Bad Wi-Fi], [2.4 only|2.4 GHz only], that's all [I've got|there is here].
++ t | [weak wifi|poor wifi], [2.4 ghz|nothing online]
++ b | [Bad Wi-Fi|Weak Wi-Fi]. [2.4 only|Nothing that needs it].
++ f | My wireless connection is [weak|poor], [and only 2.4 GHz|so articles should work without it].
++ f | You may [note|record] a weak Wi-Fi signal; [5 GHz is not available here|only 2.4 GHz is available].
++ e | The Wi-Fi by me is [weak|bad], [only 2.4|it is only 2.4].
++ e | My internet is [slow and weak|weak], please things that [work without|need it not].
+~+ - | Our Wi-Fi's [good|strong] now, [so smart things are fine|5 GHz and all].
+~+ - | The weak Wi-Fi's [fixed|not a problem anymore], we've got [a new provider|faster internet].
+~+ f | Our wireless connection is now [strong|reliable], [so connected devices are no problem|as we have changed provider].
+~+ f | You may [note|record] that the Wi-Fi is no longer weak.
+~+ e | The Wi-Fi is [good|strong] now, [before it was weak|we have new internet].
+~+ e | I have now [fast internet|good Wi-Fi], the old note is [not right|wrong].
+~+ e | The internet is not more weak, [all works|it is a new company].
+# iphone_home
++ - | I [have|use] an iPhone, so [things have to work with that|it has to be made for iPhone].
++ - | [Just|Only] that we use iPhones, [all of us|everybody at home].
++ - | [iPhone, not Android|iPhones only|iPhones here], [for cases and chargers|for anything with a phone].
++ - | I need things that work with [an iPhone|iPhones], [that's all we have|that's what we've got].
++ t | [iphone|iphone user], [not android|everyone here]
++ b | [iPhone|We use iPhones]. [Not Android|Has to work with that].
++ f | We [use|own] only iPhones, [so accessories must fit them|so articles must be compatible].
++ f | You may [note|record] an iPhone; [Android accessories are of no use to me|I have no Android device].
++ e | I have [an iPhone|iPhone], the things must [go with it|be good for this].
++ e | We use at home [only iPhone|the iPhone], [not Android|nobody has Android].
+~+ - | I [have|use] an Android now, [no more iPhone|not an iPhone].
+~+ - | We [switched|changed] from iPhone to Android, [so things have to work with Android|so Android from now on].
+~+ f | I now use an Android telephone [and no longer an iPhone|instead of an iPhone].
+~+ f | You may [note|record] Android; [the iPhone is gone|I have given up the iPhone].
+~+ e | I changed the phone, [before iPhone, now Android|from iPhone to Android].
+~+ e | Now I use Android, the iPhone is [not more here|gone].
+# android_home
++ - | I [have|use] an Android phone, so [things have to work with that|it has to work with Android].
++ - | [Just|Only] that we use Android, [all of us|everybody at home].
++ - | [Android, not iPhone|Android only|Android phones here], [for cases and chargers|for anything with a phone].
++ - | I need things that work with Android, [that's all we have|that's what we've got].
++ t | [android|android user], [not iphone|everyone here]
++ b | [Android|We use Android]. [Not iPhone|Has to work with that].
++ f | We [use|own] only Android telephones, [so accessories must fit them|so articles must be compatible].
++ f | You may [note|record] Android; [iPhone accessories are of no use to me|I have no iPhone].
++ e | I have Android, the things must [go with it|be good for this].
++ e | We use at home [only Android|the Android], [not iPhone|nobody has iPhone].
+~+ - | I [have|use] an iPhone now, [no more Android|not an Android].
+~+ - | We [switched|changed] from Android to iPhone, [so things have to work with an iPhone|so iPhone from now on].
+~+ f | I now use an iPhone [and no longer an Android telephone|instead of an Android telephone].
+~+ f | You may [note|record] an iPhone; [the Android telephone is gone|I have given up Android].
+~+ e | I changed the phone, [before Android, now iPhone|from Android to iPhone].
+~+ e | Now I use iPhone, the Android is [not more here|gone].
+~+ e | My new phone is an iPhone, [no Android anymore|the old was Android].
+# old_tv
++ - | My TV's [old|an older one], it has no ARC and [it's not smart|no smart functions].
++ - | [Just|Only] the old TV, [no HDMI ARC|no ARC, nothing smart], so [check the plugs|the plugs have to fit].
++ - | I need things that [plug into an old TV|work with an old TV], [mine has no ARC|there's no ARC on mine].
++ - | [Old TV|Older TV], no ARC, [not a smart one|no internet on it].
++ t | [older tv|old tv], [no arc|not smart, no arc]
++ b | [Old TV|My TV's old]. No ARC, [not smart|no apps on it].
++ f | My television is [old|an older set] and has [no ARC connection|neither ARC nor smart functions].
++ f | You may [note|record] an older television [without ARC|without HDMI ARC]; [new devices often do not connect|connections must be checked].
++ e | I have an old TV, [without ARC|no ARC and no internet], the plug must [fit|be right].
++ e | My TV is [old|very old], new things [do not fit in it|have the wrong plug], it has no ARC.
+~+ - | I've got [a new TV|a new smart TV], [so new things connect fine|with ARC and everything].
+~+ - | The old TV's [gone|been replaced], the new one [is smart|has ARC].
+~+ f | I have [replaced|given up] my old television, [and the new one has ARC|and the new one is a smart one].
+~+ f | You may [note|record] a new television with [ARC|all current connections].
+~+ e | I have [a new TV|now a new television], [with ARC|with internet], the old is gone.
+~+ e | The TV is not more old, [it is a smart one now|the new one has all the plugs].
+# no_apps
++ - | I [don't use|don't want] apps, so [nothing that needs one|things with buttons].
++ - | [Just|Only] that I don't do apps, [and no accounts either|or accounts].
++ - | I need things that work [without an app|without an app or an account], [I don't use them|I don't want any].
++ - | [No apps|Nothing with an app], [no accounts|and no accounts], please.
++ t | [no apps|don't use apps], [no accounts|buttons only]
++ b | [No apps|I don't use apps]. [Buttons only|Nothing that needs one].
++ f | I [do not use|do not wish to use] apps, [so articles must work without one|and buy nothing that requires one].
++ f | You may [note|record] that devices must work [without an app or an account|without an application].
++ e | I use [no apps|not any app], please things that [work without|have buttons].
++ e | I want [no app and no account|nothing with app], [only a button|simple things].
+# mouthing_toddler
++ - | We have a toddler who puts things in his mouth, [so no small parts|small parts are a danger].
++ - | [Just|Only] that there's a toddler in the house, [everything goes in his mouth|he eats everything], so no small parts.
++ - | [No small parts|Nothing with small parts], [our toddler puts everything in his mouth|we've got a toddler who eats everything].
++ - | I need things without [small parts|loose pieces], [our toddler swallows them|there's a toddler who chews on everything].
++ t | [toddler at home|toddler in the house], [puts everything in his mouth|eats everything], no small parts
++ b | Toddler. [Everything goes in his mouth|Eats everything]. No small parts.
++ f | Our toddler puts [everything|all things] into his mouth, [so small parts are not safe here|so I must avoid small parts].
++ f | You may [note|record] a toddler at home; [small parts are a danger|small parts would be swallowed].
++ e | We have a small child, he takes [all|everything] in the mouth, [no little parts please|little parts are dangerous].
++ e | Please [without small parts|no small parts], our toddler [eats all|puts all in the mouth].
+~+ - | Our little one doesn't [put things in his mouth|eat everything] anymore, [so small parts are fine|small parts are okay now].
+~+ - | Small parts are [okay|fine] now, [he's outgrown the mouth thing|he's too old to eat them].
+~+ f | Our child no longer puts things into his mouth, [so small parts are acceptable|and small parts are no danger now].
+~+ f | You may [note|record] that small parts are no longer a danger here, [as the child is older|the child having grown].
+~+ e | The child is bigger, he puts [nothing|not more all] in the mouth, [small parts are good|small pieces are okay].
+~+ e | Small parts are [good|allowed] now, he [does not eat them anymore|is not more a baby].
+~+ e | Before he took all in the mouth, [now not more|now he is big].
+# sleeping_baby
++ - | We have a baby who [wakes up easily|wakes at every noise], so [quiet things only|nothing loud].
++ - | [Just|Only] the baby, [any noise wakes her|she wakes from any noise], so [quiet, please|nothing noisy].
++ - | I need [quiet things|quiet machines], [the baby wakes from everything|the baby's a light sleeper].
++ - | [Nothing loud|Quiet things only], [there's a baby sleeping here|the baby wakes up from noise].
++ t | [baby sleeps light|light sleeping baby], [quiet stuff only|nothing loud]
++ b | [Baby in the house|We've got a baby]. [Noise wakes her|She wakes from noise]. [Quiet only|Nothing loud].
++ f | We have a baby who wakes [easily|at any noise], [so I require quiet appliances|so nothing loud is of use].
++ f | You may [note|record] a baby who sleeps lightly; [noise is a problem here|things must be quiet].
++ e | We have a baby, she wakes up [from all|from every noise], please [quiet things|nothing loud].
++ e | The baby sleeps [light|very light], loud machines are [not good|no good] for us.
+~+ - | The baby [sleeps through noise|doesn't wake up from noise] now, [so loud is okay|noise isn't a problem anymore].
+~+ - | Noise is [fine|okay] now, the baby's [bigger|older] and sleeps [well|through it].
+~+ f | Our baby no longer wakes at every noise, [so quiet appliances are not required|and noise is no longer a concern].
+~+ f | You may [note|record] that we no longer need to keep quiet for the baby.
+~+ e | The baby sleeps good now, [noise is okay|also with noise].
+~+ e | Loud things are [okay|good] now, the baby does not wake up [anymore|from it].
+# heavy_chewer
++ - | My dog [destroys|chews up] everything, so [tough things only|nothing soft].
++ - | [Just|Only] that my dog's a heavy chewer, [soft toys don't last|soft things don't last].
++ - | I need [chew-proof things|the toughest you have] for my dog, he [tears everything up|shreds everything].
++ - | [Heavy chewer|My dog's a heavy chewer], [no plush, no stuffing|nothing soft for him].
++ t | [heavy chewer|dog chews everything], [tough toys only|no soft toys]
++ b | [My dog chews everything|Heavy chewer]. [Nothing soft|Only tough stuff].
++ f | My dog [chews up|destroys] his things, [so they must be very sturdy|so soft articles are of no use].
++ f | You may [note|record] a dog who is a heavy chewer; [plush toys do not last|soft beds do not last].
++ e | My dog [bites all kaputt|breaks everything], I need [strong things|hard toys] for him.
++ e | Please [nothing soft|no soft toys] for the dog, he [eats it|makes all kaputt].
+~+ - | My dog doesn't [chew things up|destroy things] anymore, [so soft things are fine|soft toys are okay now].
+~+ - | [Soft beds|Soft toys] are fine now, my dog's [stopped chewing|done with chewing].
+~+ f | My dog no longer chews up his things, [so soft articles are fine|and soft toys now last].
+~+ f | You may [note|record] that my dog is no longer a heavy chewer.
+~+ e | The dog does not break his things [anymore|now], [soft is good|soft toys are okay].
+~+ e | My dog is [old|calm] now, he bites [nothing|not more all] kaputt.
+~+ e | Soft things are good now for my dog, [he stopped to chew|before he broke all].
+# big_dog
++ - | My dog's [very big|huge], so [the largest size|extra large and up].
++ - | [Just|Only] that I've got a [very big|giant] dog, [regular large is too small|he needs the biggest size].
++ - | I need [the biggest size|XXL] in dog things, he's [well over a hundred pounds|over 110 pounds].
++ - | [Very big dog|Giant dog], [over a hundred pounds|over 110 pounds], [largest size only|always the largest size].
++ t | [huge dog|very big dog], [xxl only|largest size]
++ b | [Big dog|Huge dog]. [Over a hundred pounds|Largest size only].
++ f | My dog is [very large|of a giant breed], [and requires the largest size|so a regular large is too small].
++ f | You may [note|record] a very large dog; [only the largest size fits him|he weighs over a hundred pounds].
++ e | I have a [very big|giant] dog, he needs [the biggest size|always the biggest].
++ e | For my dog the size L is [too small|much too small], he is [very big|very heavy].
+~+ - | I don't have the big dog anymore, [I've got a small one|the new one's small].
+~+ - | [Small sizes now|Small dog sizes from now on], the big dog [passed away|died].
+~+ f | My large dog has died, [and I now have a small one|and the new one is small].
+~+ f | You may [note|record] a small dog now; [the large one is no longer with us|the large one has died].
+~+ e | The big dog [died|is not more here], now I have a [small|little] dog.
+~+ e | I need now the small size, [the new dog is little|the big dog has died].
+~+ e | Not more the big size for the dog, [he is dead|he died], the new one is small.
+# picky_cat
++ - | My cat's [very picky|very fussy], she won't [take|accept] anything new.
++ - | [Just|Only] that my cat's picky, [she only takes what she knows|new things don't work with her].
++ - | [New food|Anything new] doesn't work, my cat [won't touch it|refuses it].
++ - | [Picky cat|Fussy cat], [always the same food|she only takes what she knows].
++ t | [picky cat|fussy cat], [nothing new|same things always]
++ b | [Picky cat|My cat's picky]. [Won't touch anything new|Same stuff every time].
++ f | My cat is [very particular|very fussy] and [refuses anything new|takes only what she knows].
++ f | You may [note|record] a cat who [accepts nothing new|refuses unfamiliar food].
++ e | My cat takes [nothing new|only what she knows], she is [difficult|very picky].
++ e | New things my cat does [not want|not take], [always the same please|only the same].
+~+ - | I don't have the picky cat anymore, [the new one eats anything|the new one's easy].
+~+ - | [New things are fine now|Any cat food's fine now], the fussy one [died|passed away].
+~+ f | My fussy cat has died, [and the new one accepts everything|and the present one is not particular].
+~+ f | You may [note|record] that my present cat is not picky, [unlike the last|as the former one was].
+~+ e | The difficult cat [died|is dead], the new one [eats all|takes everything].
+~+ e | Now I have another cat, she [is not picky|likes new things].
+~+ e | My cat now eats [all|everything], the picky one [has died|is not more here].
+# helps_parent
++ - | I [shop|buy] for my mother, she has arthritis, [so easy to open|so easy to hold].
++ - | [Just|Only] that a lot of it's for my mother, [her hands have arthritis|she has arthritis in her hands].
++ - | I need things that are [easy to open and close|easy on the hands], my mother has arthritis.
++ - | My mother has arthritis, and I [do her shopping|buy her things], [no buttons, no tight lids|so nothing stiff].
++ t | [buying for my mother|shopping for my mother], [arthritis|she has arthritis], [easy to open|nothing stiff]
++ b | [I buy for my mother|It's for my mother]. Arthritis. [No buttons|Easy to open].
++ f | I [shop|buy] for my mother, who has arthritis, [so things must be easy to handle|and small fasteners are difficult for her].
++ f | You may [note|record] that my mother, for whom I buy, has [arthritic hands|arthritis in her hands].
++ e | I buy [things|much] for my mother, she has arthritis, [it must be easy to open|the hands are weak].
++ e | My mother has arthritis in the hands, I [shop for her|buy for her], please [nothing stiff|easy things].
+~+ - | I don't [shop|buy] for my mother anymore, [so the arthritis note can go|so it doesn't have to be easy to open].
+~+ - | [It's only for me now|I only shop for myself now], not for my mother and her arthritis.
+~+ f | I no longer [shop|buy] for my mother, [so her arthritis need not be considered|and the note on her arthritis may go].
+~+ f | You may [note|record] that I now buy only for myself, [and not for my mother with her arthritis|no longer for my mother's arthritis].
+~+ e | I buy not more for my mother with the arthritis, [only for me|now only for myself].
+~+ e | The things are not more for my mother, [the arthritis you can take away|so not for sick hands].
+# low_vision
++ - | I [can't read|have trouble with] small print, [so large print, please|my eyes are bad].
++ - | [Just|Only] that my eyesight's [poor|bad], [so large print and big numbers|I need things in large print].
++ - | I need [large print|big letters|big displays], [I don't see well|my eyes are poor].
++ - | [Poor eyesight|Bad eyes], [large print where you have it|big numbers, big buttons].
++ t | [poor eyesight|can't see well], [large print|big numbers]
++ b | [Bad eyes|I don't see well]. [Large print|No small print].
++ f | My eyesight is [poor|weak], [so I require large print|and small print is of no use to me].
++ f | You may [note|record] poor eyesight; [I need large print and large displays|small print I cannot read].
++ e | I [see bad|do not see good], I need [big letters|large letters and numbers].
++ e | Small letters I [can not see|can not read], my eyes are [bad|weak].
+~+ - | I [can read|see] small print again, [I had my eyes done|my eyes are fixed].
+~+ - | My eyes are [good|fine] again, [so no large print|I don't need large print anymore].
+~+ f | My eyesight is restored, [so large print is not required|and I can read small print].
+~+ f | You may [note|record] that I no longer need large print, [following eye surgery|since my operation].
+~+ e | My eyes are [good|better] now, [I can read small letters|the operation was good].
+~+ e | I need [no big letters|not the big letters] anymore, I see [good|good again].
+~+ e | The eyes were operated, [now I read all|now also small letters go].
+# back_injury
++ - | I hurt my back, so [nothing heavy|I can't lift], [and no bending|and I can't bend].
++ - | [Just|Only] the back injury, [I can't lift anything heavy|no lifting for me].
++ - | I need [light things|things that aren't heavy], my back's [hurt|injured].
++ - | [Bad back at the moment|Back injury], [so light things only|no lifting, no bending].
++ t | [back injury|bad back], [can't lift|nothing heavy]
++ b | [My back's hurt|Back injury]. [I can't lift|Nothing heavy].
++ f | I have [injured my back|a back injury] and [cannot lift|must not lift anything heavy].
++ f | You may [note|record] a back injury; [heavy articles are not possible for me|lifting and bending are not possible].
++ e | My back is [hurt|injured], I can not [lift|carry heavy things].
++ e | Please [nothing heavy|only light things], I have [a bad back|the back injured].
+~+ - | My back's [better|fine] again, [so heavy things are okay|I can lift again].
+~+ - | I can [lift|carry things] again, the back injury's [healed|over].
+~+ f | My back has healed, [and I may lift again|so weight is no longer a concern].
+~+ f | You may [note|record] that the back injury is [healed|over].
+~+ e | The back is [good|healthy] now, [heavy is okay|I can carry].
+~+ e | I can lift again, the back is [not more hurt|healed].
+# wrist_injury
++ - | My wrist's [hurt|injured], [I've only got one hand to use|I can only use one hand].
++ - | [Just|Only] the wrist, it's in a splint, so [things have to work one-handed|I need things for one hand].
++ - | I need things that work with one hand, [my wrist's in a splint|I hurt my wrist].
++ - | [Hurt wrist|Wrist injury], [one hand only for now|I can't use both hands].
++ t | [wrist injury|hurt wrist], [one hand only|only one hand works]
++ b | [Wrist's hurt|My wrist's in a splint]. [One hand only|I've got one hand].
++ f | My wrist is [injured|in a splint], [and I can use only one hand|so things must work with one hand].
++ f | You may [note|record] an injured wrist; [two-handed articles are not possible for me|I have only one hand free].
++ e | My [wrist|hand] is in a splint, I can use [only one hand|only the other].
++ e | I need things for one hand, [the other is hurt|the wrist is injured].
+~+ - | My wrist's [healed|fine again], [I can use both hands|both hands work].
+~+ - | I can use both hands again, [the splint's off|the wrist's better].
+~+ f | My wrist is healed, [and I have the use of both hands|so both hands are free again].
+~+ f | You may [note|record] that the injury to my wrist is [healed|over].
+~+ e | The wrist is good again, [I have two hands|the splint is gone].
+~+ e | I can use [both hands|the two hands] again, [no splint anymore|the wrist is healed].
+~+ e | The splint is [away|gone], the hand is [good|healthy] now.
+# hates_assembly
++ - | I [don't|won't] put things together, so [it has to come assembled|only things that come assembled].
++ - | [Just|Only] that I don't assemble [furniture|anything], [it has to be ready to use|so assembled only].
++ - | I need things that come [fully assembled|in one piece|ready to use], [I don't build furniture|I don't do assembly].
++ - | [No assembly|Nothing to assemble|No flat boxes], please, [I don't do it|I won't build it].
++ t | [fully assembled only|no assembly], [always|please]
++ b | [No assembly|I don't assemble]. [Has to come finished|Assembled or not at all].
++ f | I [do not assemble|will not assemble] furniture, [so it must arrive ready to use|and buy only finished pieces].
++ f | You may [note|record] that I buy only [fully assembled furniture|what needs no assembly].
++ e | I do not [put things together|assemble], it must come [ready|finished].
++ e | Please [no furniture to build|nothing to build], I want it [ready|complete].
+# hates_synthetics
++ - | I [don't wear|can't wear] synthetics, [only cotton and linen|only natural fabrics].
++ - | [Just|Only] that I can't stand polyester, [so natural fabrics only|cotton or linen, please].
++ - | I need [natural fabrics|cotton or linen], [synthetics feel awful to me|I can't stand synthetics].
++ - | [No polyester|No synthetics], [natural fabrics only|cotton's what I wear].
++ t | [no polyester|no synthetics], [cotton only|cotton or linen]
++ b | [No polyester|No synthetics]. [Can't stand it on me|Cotton or linen only].
++ f | I [wear only|buy only] natural fabrics, [as I dislike synthetics|and no polyester].
++ f | You may [note|record] that I do not wear [synthetic fabrics|polyester or other synthetics].
++ e | I wear only [cotton|cotton and linen], [no polyester|the plastic clothes I do not like].
++ e | Please no [polyester|synthetic clothes], I want [natural material|only cotton].
+# no_plastic_food
++ - | I don't want plastic [near my food|touching my food], [glass or steel instead|so glass or steel].
++ - | [Just|Only] that I don't use plastic for food, [I use glass|glass and steel are fine].
++ - | I need kitchen things [without plastic|in glass or steel], [at least where the food goes|for anything that touches food].
++ - | [No plastic for food|No plastic in the kitchen], [glass or steel|steel, glass or wood].
++ t | [no plastic with food|no plastic kitchen stuff], [glass or steel|glass pls]
++ b | [No plastic on my food|No plastic for food]. [Glass or steel|Steel's fine].
++ f | I use no plastic for food, [only glass or steel|and buy glass or steel instead].
++ f | You may [note|record] that nothing made of plastic should touch [my food|food in my house].
++ e | I want [no plastic|not plastic] with the food, [glass is good|only glass or steel].
++ e | For kitchen please [without plastic|not from plastic], the food must not [touch it|come on it].
+# partner_vetoes
++ - | My partner and I decide on [big things|expensive things] together, [so I'll have to ask first|so I can't just order them].
++ - | [Just|Only] that [big purchases|expensive things for the house] go past my partner first.
++ - | If it's expensive and for the house, [my partner has to like it|we both have to like it], or it goes back.
++ - | My partner has [a say|a vote] in [anything big|anything expensive] for the house.
++ t | [expensive stuff for the house|big buys], [partner decides too|we decide together]
++ b | [Big purchases|Expensive things]: my partner has [a say|to agree]. [Otherwise they go back|Or it goes back].
++ f | [Costly|Large] purchases for the house I [discuss with|must agree with] my partner first.
++ f | You may [note|record] that my partner must agree to [costly purchases|anything expensive for the house].
++ e | For [expensive|big] things in the house my partner must [say yes|also like it].
++ e | We decide the expensive things [together|in two], if my partner [does not like it|says no] it goes back.
+~+ - | I decide on [everything|the big things] by myself now, [there's no partner to ask|we split up].
+~+ - | My partner and I [split up|separated], so [it's only my say now|I don't have to ask anybody].
+~+ f | I now decide alone, [as my partner and I have separated|there being no partner to consult].
+~+ f | You may [note|record] that I no longer consult a partner [about purchases|about large purchases].
+~+ e | We are separated, I decide [alone|all alone] what I buy.
+~+ e | I have [no partner now|not more a partner], [nobody must say yes|I buy what I want].
+# orders_to_compare
++ - | I [usually|always] order [a few|several] and keep one, [so expect returns|the rest comes back].
++ - | [Just|Only] that I order several to compare and [send the rest back|keep one].
++ - | When I order [three or four|a few] of something, it's to compare, [I keep one|only one stays].
++ - | [I compare at home|I like to compare at home], so [most of what I order comes back|I keep one and return the others].
++ t | [order several, keep one|i order a few to compare], [rest comes back|others go back]
++ b | I [order a few|order several] and keep one. [The rest comes back|Rest goes back].
++ f | I [regularly|usually] order several articles to compare, [and return all but one|and keep only one].
++ f | You may [note|record] that I order more than I keep, [in order to compare|as I like to compare at home].
++ e | I order [some|three or four] and keep only one, the others [I send back|come back].
++ e | I like to compare at home, so I order [many|more], and [one stays|I keep one].
+# one_event
++ - | [Party clothes|Dressy clothes] I [only wear once|wear one time], [for the one event|for one evening].
++ - | [Just|Only] that when I buy something for a party, [it's for that one night|I won't wear it again].
++ - | I [only need|only buy] dressy things for [one evening|one occasion] at a time, [then I'm done with them|after that I've got no use for them].
++ - | If it's [formal|for a party], I need it for [one evening|one day], [not for longer|and that's it].
++ t | [party stuff|formal stuff], [need it one night only|worn once, that's it]
++ b | [Party clothes|Formal clothes]? [One evening|One night], then I'm done with them.
++ f | Formal clothes I [need|wear] for one occasion only, [and not afterward|and then no more].
++ f | You may [note|record] that I buy [festive clothing|formal clothing] for a single evening.
++ e | Clothes for a party I need [only one time|for one evening], after [I do not wear them|not more].
++ e | When I buy [for a feast|for a party], it is for [one day|one evening] only.
+# near
+wide_feet + - | [My sister|My aunt] needs wide shoes, [I don't|mine are regular].
+wide_feet + e | My cousin has wide feet, [I take the normal|for me is the normal width good].
+wide_feet + f | Wide shoes [I order|are] for {friend}; my own width is [standard|regular].
+narrow_feet + - | [My brother|My cousin] needs a narrow width, [I don't|I'm a regular].
+narrow_feet + e | {friend} has narrow feet, [I not|for me is normal good].
+narrow_feet + f | My aunt requires a narrow width; [I do not|my own feet are of regular width].
+tall + - | [My cousin|My uncle] needs tall sizes, [I wear regular|not me].
+tall + e | My brother is very tall, [I am normal|I take the normal length].
+tall + f | Tall sizes [I order|are] for a colleague; I wear [regular lengths|the regular length].
+petite + - | [My cousin|My aunt] wears petites, [I wear regular|not me].
+petite + e | My sister is very small, [I am normal|I need the normal length].
+petite + t | petite = [my aunt|my niece], [i'm regular|not me]
+between_sizes + - | [My cousin|My aunt] is between sizes, [I'm not|I'm one size].
+between_sizes + f | {friend} wears two sizes; [I wear one|I do not].
+between_sizes + t | [my cousin|my sister] is two sizes, [i'm just one|not me]
+small_hands + - | [My aunt|My cousin] has small hands, [mine are regular|I don't].
+small_hands + e | {friend} has little hands, [mine are normal|I not].
+small_hands + f | The small gloves were for my niece; my own hands are [of ordinary size|not small].
+big_head + - | [My cousin|My uncle] needs the big hats, [a regular one fits me|I don't].
+big_head + e | My brother has a big head, [mine is normal|I need the normal size].
+big_head + f | The large hats were for {friend}; I take [a medium|the ordinary size].
+fragrance_sensitive + - | [My cousin|My sister] can't take scent, [I can|it doesn't bother me].
+fragrance_sensitive + e | {friend} gets sick from perfume, [I not|for me it is good].
+fragrance_sensitive + f | My aunt requires unscented products; [I do not|scent does not trouble me].
+wool_itch + - | [My cousin|My brother] itches from wool, [I don't|I wear it].
+wool_itch + e | My aunt can not wear wool, [I can|for me it is good].
+wool_itch + f | {friend} does not tolerate wool; [I do|I wear it gladly].
+nickel_allergy + - | [My sister|My cousin] is allergic to nickel, [I'm not|it's not me].
+nickel_allergy + e | My aunt has allergy to nickel, [I not|I can wear all].
+nickel_allergy + t | nickel allergy = [my sister|my cousin], [not me|i'm fine]
+latex_allergy + - | [My aunt|My brother] has a latex allergy, [I don't|it's not me].
+latex_allergy + e | {friend} is allergic to latex, [I not|for me it is no problem].
+latex_allergy + f | A colleague is allergic to latex; [I am not|I have no such allergy].
+sleeps_hot + - | [My cousin|My aunt] sleeps hot, [I don't|I get cold at night].
+sleeps_hot + f | {friend} is always too warm at night; [I am not|I prefer warm bedding].
+sleeps_hot + t | hot sleeper is [my brother|my sister], [not me|i'm always cold]
+noise_sensitive + - | [My sister|My cousin] is sensitive to noise, [I'm not|I don't mind it].
+noise_sensitive + e | {friend} can not hear loud things, [for me it is okay|me it does not disturb].
+noise_sensitive + f | My uncle does not tolerate noise; [I do|it does not trouble me].
+gluten_free + - | [My cousin|My aunt] has celiac, [I don't|I can eat anything].
+gluten_free + e | {friend} can not eat gluten, [I can|I eat all].
+gluten_free + f | The gluten-free food is for a colleague; [I eat everything|I have no such restriction].
+no_caffeine + - | [My uncle|My sister] can't have caffeine, [I can|I drink regular].
+no_caffeine + e | My cousin may not drink caffeine, [I can|I drink it every day].
+no_caffeine + t | decaf is for [my aunt|my brother], [i drink regular|not me]
+low_sugar + - | [My cousin|My brother] is diabetic, [I'm not|I eat sugar].
+low_sugar + b | [My uncle's|My aunt's] the diabetic. [Not me|I'm not].
+low_sugar + f | {friend} has diabetes; [I do not|I am not diabetic].
+vegan + - | [My cousin|My brother] is vegan, [I'm not|I eat everything].
+vegan + e | {friend} is vegan, [I not|I eat meat].
+vegan + f | A colleague is vegan; [I am not|I am not one myself].
+induction_hob + - | [My aunt|My brother] has an induction stove, [ours is gas|we don't].
+induction_hob + e | My sister has induction, [I have gas|we have a normal stove].
+induction_hob + f | {friend} cooks on induction; [we do not|our own stove is gas].
+narrow_stairs + - | [My sister|My aunt] has narrow stairs, [we don't|we've got an elevator].
+narrow_stairs + e | By {friend} the stairs are narrow, [by us not|here is a lift].
+narrow_stairs + f | There is no difficulty with stairs here; [we live on the ground floor|the elevator is large].
+small_apartment + - | [My cousin|My sister] has a tiny apartment, [mine's big enough|I've got plenty of space].
+small_apartment + e | {friend} lives in one room, [I have a big flat|I have place].
+small_apartment + f | My brother has a very small apartment; [I have a house|I have ample space].
+tiny_counter + - | [My cousin|My aunt] has no counter space, [I've got plenty|mine's fine].
+tiny_counter + e | {friend} has a very small counter, [mine is big|I have enough place].
+tiny_counter + t | [my brother's|my sister's] counter is tiny, [mine's big|not mine]
+no_drilling + - | [My sister|My brother] can't drill, [I can|I own my place].
+no_drilling + e | My cousin may not make holes, [I may|I can drill].
+no_drilling + f | {friend} is not permitted to drill; [I am|I own my home].
+no_outdoor_space + - | [My cousin|My aunt] has no yard, [we do|we've got one].
+no_outdoor_space + e | {friend} has no garden, [I have one|we have a garden].
+no_outdoor_space + f | My brother has neither yard nor balcony; [we have a yard|we have both].
+old_wiring + - | [My sister|My cousin] has old wiring, [ours is new|ours is fine].
+old_wiring + a | It's [my aunt's|my brother's] house with the old wiring, [not mine|ours was redone].
+old_wiring + f | The wiring at {friend}'s house is old; [ours is new|ours is in good order].
+weak_wifi + - | [My cousin|My sister] has bad Wi-Fi, [ours is fine|mine's good].
+weak_wifi + e | By my uncle is the Wi-Fi weak, [by me it is good|by me it is fast].
+weak_wifi + f | {friend} has a weak connection; [ours is strong|we do not].
+iphone_home + - | [My brother|My cousin] has an iPhone, [I don't|not me].
+iphone_home + e | The iPhone things are for {friend}, [I have no iPhone|not for me].
+iphone_home + f | My niece uses an iPhone; [I do not|I have another telephone].
+android_home + - | [My sister|My cousin] has an Android, [I don't|not me].
+android_home + e | The Android things are for {friend}, [I have no Android|not for me].
+android_home + p | The Android charger was for [my nephew|my niece]. I don't have an Android.
+old_tv + - | [My uncle|My brother] has an old TV, [mine's new|ours is a smart one].
+old_tv + e | {friend} has an old TV, [mine is new|I have a new one].
+old_tv + f | The old television is at my aunt's; [ours is new|our own is a smart one].
+no_apps + - | [My aunt|My brother] won't use apps, [I do|I like them].
+no_apps + b | [My cousin|My uncle] hates apps. [I don't|I use them all day].
+no_apps + f | {friend} uses no apps; [I do|I have no objection to them].
+mouthing_toddler + - | [My sister|My cousin] has a toddler who eats everything, [we don't|there are no small kids here].
+mouthing_toddler + e | {friend} has a small child that takes all in the mouth, [I not|we have not].
+mouthing_toddler + f | No small parts is for my brother's toddler; [in our house it does not matter|we have none].
+sleeping_baby + - | [My sister|My cousin] has a baby who wakes up easily, [we don't|there's no baby here].
+sleeping_baby + e | {friend} has a baby that wakes up from all, [we not|here is no baby].
+sleeping_baby + f | The baby who sleeps so lightly is my niece; [there is no baby in our house|we may be as loud as we like].
+heavy_chewer + - | [My sister's|My cousin's] dog chews everything, [I don't have one like that|not mine to worry about].
+heavy_chewer + e | The dog of {friend} breaks all toys, [it is not my dog|I have not such a dog].
+heavy_chewer + f | The dog who chews everything belongs to [my brother|a neighbor], [not to me|and not to us].
+big_dog + - | [My brother|My cousin] has the giant dog, [I don't|not me].
+big_dog + e | {friend} has a very big dog, [I not|it is not mine].
+big_dog + f | The very large dog belongs to [a neighbor|my aunt], [not to me|and not to us].
+picky_cat + - | [My brother|My aunt] has a picky cat, [I don't|it's not mine].
+picky_cat + e | The cat of {friend} takes nothing new, [it is not my cat|I have not such a cat].
+picky_cat + t | picky cat is [my cousin's|my sister's], not mine
+helps_parent + - | [My cousin|{friend}] shops for her mother, she has arthritis, [I just shop for myself|I don't have to].
+helps_parent + e | {friend} buys for her mother with arthritis, [I buy for me|I buy only for myself].
+helps_parent + f | The arthritis is my neighbor's; [I buy for myself|my own family is well].
+low_vision + - | [My aunt|My brother] needs large print, [I don't|I can read small print].
+low_vision + b | [My sister's|My cousin's] the one with bad eyes. [Mine are fine|I see fine].
+low_vision + f | {friend} requires large print; [I do not|my own eyes are good].
+back_injury + - | [My cousin|My sister] hurt her back, [mine's fine|I can lift].
+back_injury + e | {friend} has the back injured, [mine is good|I can lift].
+back_injury + f | My uncle must not lift; [I may|my own back is well].
+wrist_injury + - | [My cousin|My aunt] hurt her wrist, [I didn't|mine are fine].
+wrist_injury + e | {friend} has the hand in a splint, [I not|my hands are good].
+wrist_injury + f | The splint is my brother's; [I have both hands|my own wrists are well].
+hates_assembly + - | [My brother|My aunt] won't assemble anything, [I don't mind|I like doing it].
+hates_assembly + e | {friend} does not build furniture, [I like it|for me it is no problem].
+hates_assembly + f | My cousin buys only assembled furniture; [I do not mind assembly|I assemble it myself].
+hates_synthetics + - | [My sister|My aunt] won't wear polyester, [I do|I don't mind it].
+hates_synthetics + e | {friend} wears only cotton, [I wear all|for me polyester is okay].
+hates_synthetics + f | My brother avoids synthetics; [I do not|I wear them myself].
+no_plastic_food + - | [My sister|My cousin] won't use plastic for food, [I do|I don't mind it].
+no_plastic_food + e | {friend} wants no plastic with the food, [for me it is okay|I use it].
+no_plastic_food + t | no plastic is for [my aunt|my sister], [i don't care|i use it]
+partner_vetoes + - | [My cousin|My brother] has to ask before buying anything big, [I don't|not me].
+partner_vetoes + b | [My sister|{friend}] has to ask at home first. I [decide myself|don't].
+partner_vetoes + f | {friend} must agree on every large purchase at home; [I need not|I decide for myself].
+orders_to_compare + - | [My cousin|My aunt] orders five and keeps one, [I don't|I keep what I order].
+orders_to_compare + e | {friend} orders many and sends back, [I order one|I not].
+orders_to_compare + f | My cousin orders several to compare; [I do not|I order only what I need].
+one_event + - | [My sister|My cousin] buys things for one party, [I don't|I wear mine for years].
+one_event + e | {friend} wears a dress one time, [I wear all long|I not].
+one_event + f | The evening clothes were for my niece's one occasion; [I buy to keep|I myself buy for years].
+# plain
++ - | [Nothing|No, nothing] I can think of, [thanks|thank you].
++ - | [Email's best|Email is best] if you need to [reach me|get hold of me].
++ - | [Please don't call|No calls], [text or email's fine|email's fine].
++ - | [No promotional emails|Fewer emails], [please|if you can].
++ - | My [phone number|number] changed, [the new one's on this order|it's the one on this order].
++ - | I [moved|moved this year], [the new address is on the account|please use the new address].
++ - | [Mornings|Evenings|Afternoons] are best [for a call|to reach me].
++ - | [No paper receipt|No packing slip], please, [email's enough|I don't need it].
++ - | [Ship things together|One box is better], [if you can|please].
++ - | [Please spell my name right|My name gets misspelled a lot], [that's all|nothing else].
++ - | I [work nights|work late], so [no calls before noon|please don't call early].
++ - | [No, that's everything|I think you've got everything].
++ p | [I prefer email|Email is easier for me].
++ p | [Leave a message|Please leave a message] if I don't answer.
++ p | I'd like [order updates by text|updates by email].
++ p | [Nothing for the notes|No notes needed], thank you.
++ t | [email only|email's better]
++ t | [no|nope|nothing]
++ t | [no calls pls|text me, don't call]
++ t | [new phone number|new address], [it's on the order|use that one]
++ c | [Nothing comes to mind|I can't think of a thing], and I'll [remember it at midnight|think of it in the car].
++ c | [Just|Only] that I [call at lunch|call on my break], so [it's noisy behind me|I'm always in a hurry].
++ c | You can put down that [I'm a repeat customer|I've been ordering for years], [if there's a box for that|for what it's worth].
++ f | [There is nothing|I have nothing] to add, [thank you|I thank you].
++ f | I [prefer|would prefer] correspondence by [email|letter].
++ f | Please [send|address] invoices to [my email address|the address on the account].
++ f | I am [best reached|usually available] in the [morning|afternoon].
++ f | Kindly [refrain from telephone calls|send me no advertising].
++ b | [No|Nothing]. [We're done|That's it].
++ b | [Don't call|Stop calling]. [Email me|Write instead].
++ b | [No more ads|No advertising].
++ a | [I don't think so|I can't think of anything], [is there something I should say|do people usually say something]?
++ a | [Please email me|Could somebody email me] if [anything changes|something goes wrong], I [worry|check my mail a lot].
++ w | [No, dear|No, thank you], you've [been very helpful|taken care of it all].
++ w | [Just|Only] that I like [a phone call|a real person], [if there's a question|I'm not much for typing].
++ w | [Nothing at all|Not a thing], [you've been so kind|have a good day].
++ e | [Nothing|No, nothing more], [thank you|all is good].
++ e | Please [write me|send me email], [on the phone I do not understand all|I read better than I hear].
++ e | [My address is new|I have a new number], please [use it|take the new one].
++ e | In the [morning|evening] it is [good|better] to call me.
++ e | No [advertising|emails with offers], please.

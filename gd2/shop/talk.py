@@ -203,7 +203,6 @@ ASKS = {topic: frozenset(names.split()) | {"told"} for topic, names in ASKS.item
 MANAGER = re.compile(r"supervisor|manager|somebody who can", re.IGNORECASE)
 AFTERWARDS = frozenset({"later", "charged", "return", "place", "sure"})  # questions about a parcel that make sense once they know what is done about it
 ROUTES = {"matter": 72, "side": 13, "note": 15}  # how a fact comes up, where there is a choice
-SMALL_TALK_ROUTES = {"matter": 13, "side": 46, "note": 41}  # what that comes to for facts, so that the way it is told says nothing
 MATTERS = {"misfit_small", "misfit_large", "exchange", "clash", "regret", "gift", "advice", "not_as_described"}  # where a fact about the person can bear on the item
 ASKED = ("side", "note")
 EITHER_OR = re.compile(r"\bor\b[^.?!]*\?\s*$", re.IGNORECASE)
@@ -229,9 +228,10 @@ QUICK = {"Books & Hobbies", "Grocery & Household", "Beauty & Health"}  # things 
 TROUBLE = {"defect", "not_as_described", "late", "delivery", "refund_dispute", "misfit_small", "misfit_large"}  # somebody or something let them down
 PAIRED = {"advice", "delivery"}  # whose lines come in small exchanges, see "Tags, version 2" in docs/spec.md
 KNOWN = {"used": "used", "sealed": "used", "when": "noticed", "instead": "swap", "want": "want", "cheaper_where": "cheaper", "gift_role": "gift", "box": "outside", "neighbors": "asked_around"}
+CONDITION = {"used", "worn", "like_new", "state", "sealed", "tags"}  # one question in other words
 TELLING = {"reason", "wrong", "where", "kind", "hoped", "suits", "used", "use", "now", "who", "before"}  # questions that invite a circumstance
 INVITES = re.compile(r"\b(what|how) (can|may|do|are)\b|\?|ask away|go ahead|tell me|what's|take your time|I'm listening", re.IGNORECASE)
-CHEERFUL = re.compile(r"glad|enjoy|all set|sorted|happy|great|some water|earned it|awesome|wonderful|good to go|should do it|covers it|gives you|literally|calling the shots|rate this|survey|a million|for shopping", re.IGNORECASE)
+CHEERFUL = re.compile(r"glad|enjoy|all set|sorted|happy|great|some water|earned it|awesome|wonderful|good to go|should do it|covers it|gives you|literally|calling the shots|rate this|survey|a million|for shopping|nice to yourself", re.IGNORECASE)
 LATER = re.compile(r"send|model number|for you\?$", re.IGNORECASE)
 GONE = "photo"  # a tell that only the picture makes
 BLAME = re.compile(r"our (fault|mistake|error)|shouldn't have (happened|left)|let you down|on us\b|that's on me|we got it wrong|that isn't right", re.IGNORECASE)
@@ -482,11 +482,12 @@ class _Conversation:
                 place = "open" if b.denial else rng.choices(("open", "asked"), (45, 55))[0]
                 asides.append({"kind": kind, "how": how, "main": True, "place": place} if main else self._place(kind, how, {a["place"] for a in asides}))
         # Red herrings do not know whether there is something to tell. The furious do not chat.
-        if rng.random() < .16 + .22 * b.person.detail and self.mood != "angry":
+        if rng.random() < .16 + .22 * b.person.detail and self.mood != "angry" and len(asides) < 2:
             asides.append(self._place(None, "", {a["place"] for a in asides}))
         rng.shuffle(asides)
         self.asides = asides
         facts = self.facts
+        facts["own_doing"] = "yes" if b.denial in ("customer_damage", "incomplete") else "no"  # then nothing was missing from the start
         self.want = "swap" if topic == "exchange" else "refund"
         if topic in ("misfit_small", "misfit_large", "defect", "not_as_described") and rng.random() < (.25 if topic == "not_as_described" else .32):
             self.want = "swap"
@@ -680,10 +681,13 @@ class _Conversation:
     def _place(self, kind: str | None, how: str, taken: Collection[str] = ()) -> dict[str, Any]:
         """The way in which something is told that did not cause the return, drawn alike for facts and for small talk."""
         can = self._routes(kind, how)
+        if kind is None:  # as if there were some fact to tell, so that the way says nothing
+            like = self._routes(self.rng.choice(list(load_circumstances())), "now")
+            can = {route: yes and like[route] for route, yes in can.items()} if any(yes and like[route] for route, yes in can.items()) else can
         can["note"] &= not self.denial  # nobody asks what else to write down after a no
         if any(can[route] and route not in taken for route in can):  # not two of a sort in one talk
             can = {route: yes and route not in taken for route, yes in can.items()}
-        weights = [w * can[route] for route, w in (ROUTES if kind else SMALL_TALK_ROUTES).items()]
+        weights = [w * can[route] for route, w in ROUTES.items()]
         route = self.rng.choices(list(ROUTES), weights)[0] if any(weights) else ""
         place = self.rng.choices(("open", "asked"), (55, 45))[0] if route == "matter" else route or self.rng.choice(("open", "late"))
         return {"kind": kind, "how": how, "main": False, "place": place, "side": can["side"]}
@@ -801,10 +805,15 @@ class _Conversation:
             self.news = None
             if self.stage == "talk" and rng.random() < b.agent.listening * (.2 if off else .4):
                 q.append(("empathise", {"topics": ["heard/aside" if off else "heard"], "may": True}))
+        asked_first = self.policy and "ask_policy" in self.heard and not any(a.startswith("give_") for a in self.heard[:self.heard.index("ask_policy")])
+        if asked_first:
+            q.append(("explain_policy", {}))
         for about, goods in self.elsewhere:
             q.append(("advise", {"topics": [about], "where": lambda l, goods=goods: not l.goods or not goods or bool(l.goods & goods)}))
         self.elsewhere = []
-        if self.policy:
+        if asked_first:
+            pass
+        elif self.policy:
             q.append(("explain_policy", {}))
         elif self.open and self.stage != "talk":
             q += [("explain_policy", {})] * len(self.open)
@@ -829,6 +838,8 @@ class _Conversation:
             return None
         if self.denial and self.stage == "refused" and self._soften(heard):
             return None
+        if "send_by" in self.asked:  # said already
+            self.later = [x for x in self.later if not str(x[1].get("topics", [""])[0]).startswith("outcome/send_by")]
         if self.later and "goodbye" not in heard:
             q.append(self.later.pop(0))
             return None
@@ -1249,7 +1260,8 @@ class _Conversation:
                 extra = rng.random()
                 if extra < .10 and act != "greet" and (lead := self._pick(act, ["any"], ("lead",))) and not text.startswith(("Okay", "Alright")):
                     text = attach(s.say(lead), text)
-                elif extra > .88 and act not in ("greet", "ask_photo", "close") and (tail := self._pick(act, ["any"], ("tail",))) and not (act == "ask_order" and ("number" not in text or "email" in text)) and not (tail.text.endswith("?") and text.endswith("?")):
+                elif extra > .88 and act not in ("greet", "ask_photo", "close") and (tail := self._pick(act, ["any"], ("tail",))) and not (act == "ask_order" and ("number" not in text or "email" in text)) and not (tail.text.endswith("?") and text.endswith("?")) \
+                        and ("guess" not in tail.text or re.search(r"\b(when|how (long|much|many))\b", text, re.IGNORECASE)):
                     text = attach(close_sentence(text), s.say(tail))
         if line is not None and line.slots & {"order_id", "item", "order_date"} and act != "ask_order":
             self.ask_order = False
@@ -1374,7 +1386,7 @@ class _Conversation:
             self.count["asked"] = self.count.get("asked", 0) + 1
         elif act == "ask_detail":
             asks = line.asks if line else ("reason",)
-            self.asked |= set(asks)
+            self.asked |= set(asks) | (CONDITION if CONDITION & set(asks) else set())
             self.due = ("question", asks)
             self.count["asked"] = self.count.get("asked", 0) + 1
         elif act == "ask_order":

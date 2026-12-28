@@ -1,0 +1,95 @@
+# pair ids | beginnings of titles that the pair's question must not be asked about (accessories, refills, cases, spare parts, things
+# without the part in question). `fit:` in advice/*.txt only sees words of the title and would let them in.
+audio/battery | Bookshelf Speakers; Open-Back Studio Headphones; Wired In-Ear Headphones
+cam/beginner | Camera Sling Bag; 50 mm
+cam/screen | Camera Sling Bag
+cam/film | Instant Film,
+pc/ports pc/work pc/offline pc/setup pc/storage | Laptop Backpack Sleeve
+game/screen | Console Charging Dock; Wireless Game Controller
+game/online | Console Charging Dock; Wireless Game Controller; Gaming Headset
+phone/box | Tempered Glass; Lightning; USB-C; 3-in-1; Universal Phone Grip
+phone/power | Tempered Glass; Universal Phone Grip
+phone/stick | Lightning; USB-C; Magnetic Battery Pack; Leather Wallet Case
+home/install | Robot Vacuum; Bluetooth; Color LED; Smart Plugs; Smart Speaker; Plug-In Timer; Home Hub
+home/power | Color LED; Bluetooth Smart Lamp
+home/voice | Learning Thermostat; Wireless Doorbell
+home/picture | Wireless Doorbell
+home/offline | Plug-In Timer; Wireless Doorbell; Bluetooth
+tv/ports | Dialogue Speaker; Full-Motion TV Wall Mount; Indoor HDTV Antenna; TV Fitness Camera; Under-TV Speaker; Smart TV Karaoke; Gaming Soundbar
+tv/apps | TV Fitness Camera; Smart TV Karaoke; Gaming Soundbar
+tv/monthly | Gaming Soundbar; Wireless Screen Mirroring
+tv/remote | Full-Motion TV Wall Mount; Indoor HDTV Antenna; Large Button; TV Fitness Camera; Smart TV Karaoke
+skin/inside skin/order skin/much | LED Light Therapy
+skin/pack skin/smell | LED Light Therapy; Acne Patches
+make/shade make/lasts make/feel | Brush Set with Case; Lighted Vanity Mirror
+make/mirror | Brush Set with Case
+oral/long oral/inside | Cordless Water Flosser; Sonic Electric Toothbrush
+shave/fits | Disposable Razors
+shave/count | Badger-Style; Rotary Electric; Women's Cordless Bikini; Beard Trimmer; Shaving Gel
+shave/smell | Badger-Style
+aid/hold | Compression Knee-High; Elastic Bandage; Hinged Knee Brace; Incontinence; Latex Exam; Massage Cushion; Reading Glasses; Rechargeable Hearing; Reusable Gel; Talking Blood; Upper Arm; Weekly Pill
+aid/fold | Weekly Pill; Massage Cushion
+brew/stove | Variable Temperature
+cook/stove cook/oven cook/weight cook/stain | Plastic Food Container
+cook/grip | Chef's Knife; Forged Knife
+dec/hang | Arc Floor Lamp; Cordless Rechargeable Table Lamp; LED Desk Lamp
+dec/rent | Arc Floor Lamp; Cordless Rechargeable Table Lamp; LED Desk Lamp; Hand-Knotted; Washable Area Rug; Digital Photo Frame
+furn/build furn/load | Floor Futon
+app/feeds app/recipes | Electric Can Opener; One-Touch Electric Jar; Compact Refrigerator; Countertop Ice Maker; Electric Kettle
+party/break | Adult Pirate; Padded Prayer Rug; Balloon Garland
+party/outside | Adult Pirate; Padded Prayer Rug
+vac/weight vac/loud vac/run | Air Purifier Replacement
+vac/parts | Air Purifier Replacement; HEPA Replacement; Lint Roller; Broom and Dustpan; Spray Mop
+toy/loud toy/build | Silicone Teething; Cloth Crinkle; Large Soft Blocks; Foam Bath; Chunky Wooden; Soft Stacking; Washable Finger; Mosaic Sticker
+feed/clean | Folding High Chair; Nursing Support
+feed/age | Double Electric Breast; Bottle Sterilizer
+feed/inside | Nursing Support; Silicone Suction; Anti-Colic; Spill-Proof
+feed/worry | Double Electric Breast
+nurs/age | Glider Rocking; Video Baby; White Noise
+school/age | Folding Study Desk; Student Desk; LED Strip; Twin Loft
+school/exam | Folding Study Desk; Student Desk; LED Strip; Washable Markers
+str/limit str/wash str/ready | Diaper Backpack
+gp/long gp/hard | Jigsaw Sorting
+mus/wood | 61-Key; Digital Piano
+mus/tune | Light Gauge
+mus/begin mus/quiet | Clip-On Chromatic
+off/build off/jam | Printer Paper
+off/ink | Bold Marker; Dual Tip
+car/smell | All-Weather Floor; Microfiber
+car/fits | Car Air Fresheners; Car Wash; Emergency Roadside; Leather Conditioner; Microfiber
+gar/cuts | Garden Hand Tool
+gar/where gar/yellow | Clip-On Grow; Ceramic Planters
+gar/start | Clip-On Grow
+gril/fuel gril/move gril/build gril/size | Grill Tool Set
+gril/heat | Grill Tool Set; Wireless Meat
+lawn/yard | Tube Bird; Window Bird; Snow Shovel
+tool/power | Carbon Monoxide
+tool/holds | Digital Combination; Assorted Screws
+tool/safe | Digital Combination; Multi-Position
+tool/paint | Furnace Filters; Assorted Screws; Picture Hanging
+tool/stuck | Manual Staple
+bird/safe | Parakeet Seed
+pet/switch pet/amount | Covered Litter; Low-Rim; Open Litter; Self-Cleaning; Top-Entry
+cat/up | Feather Wand; Cardboard
+fish/size | Driftwood; Freshwater Test; Tropical Flakes
+fish/heavy | Driftwood
+fish/start | Driftwood; Freshwater Test; Submersible
+fish/food | Filter Cartridges
+cyc/click | Smart Indoor
+swim/fog | Latex Swim
+swim/set | Kickboard; Latex Swim
+run/pocket | Big-Head; Under-Desk
+str2/weight | Doorway Pull-Up; Lifting Belt; Magnetic Rowing; Under-Desk; Fabric Resistance; Resistance Bands
+str2/build | Neoprene Dumbbells
+team/handle | Backyard Volleyball; Portable Basketball
+team/air | Portable Basketball; Backyard Volleyball; Carbon Fiber; Pickleball
+yoga/size yoga/weight yoga/set | Women's Seamless Sports
+pants/inseam | Compression Work Socks; Cushioned Crew; Merino Hiking; High-Visibility; Hooded Plush; Tall Cotton Bathrobe; Slip-On Kitchen; Steel Toe; Silk Tie; Wool Felt; Women's Cotton Briefs; Women's Seamless Briefs; Women's Wireless; Women's Full Coverage; Men's Boxer; Men's Woven; Women's Long Cotton Night; Lace Evening; Beaded Flapper; Maternity and Nursing T
+cloth/fit | Silk Tie; Slip-On Kitchen; Steel Toe
+cloth/stretch | Silk Tie; Slip-On Kitchen; Steel Toe; High-Visibility
+cloth/wash | Slip-On Kitchen; Steel Toe
+under/warm | Cushioned Crew
+under/close | Cushioned Crew; Merino Hiking; Women's Cotton Briefs; Women's Seamless Briefs
+suit/press | Wool Felt
+jew/clasp | Moissanite; Platinum Wedding; Stacking Rings; Brass Cuff
+jew/water | Reversible Belt
