@@ -70,6 +70,40 @@ denials, where one standard error is about 5 points. Rounds with 6,000 people ha
 The plan was 12,000 people. At the rates of round 5 that gives about 2,700 everyday and 5,800 past orders, below the floors of 3,000 and 6,000 in spec.md, so the shop has 16,000.
 This was decided from the counts of orders, before the final shop was built.
 
+**2026-12-28, more everyday orders (proposed, not built yet).** The power analysis asks for about 10,100 everyday orders, one per customer, to find a difference of 0.01 in ranking score
+4 times in 5 between two contestants that agree at 0.80. One per customer would take about 39,000 people. The everyday set is therefore a plain draw of order lines, and a customer can have
+several. Measured on a trial of 16,000 people (seed 123, 13,322 lines of 3,782 customers), with invented rivals and customers redrawn:
+
+| Everyday lines | Customers | Smallest difference found 4 times in 5, agreement 0.80 / 0.85 / 0.90 |
+|---|---|---|
+| 3,782, one each | 3,782 | 0.0163 / 0.0147 / 0.0125 |
+| 5,000 | 2,540 | 0.0154 / 0.0137 / 0.0114 |
+| 10,500 | 3,512 | 0.0119 / 0.0106 / 0.0088 |
+| 13,322 | 3,782 | 0.0108 / 0.0096 / 0.0080 |
+
+Here 15% of what makes a rival differ is shared by all orders of a customer, an assumption. Between our own trained models it was 0.04 to 0.09, against the product's rate 0.22. At 0.30
+the last line reads 0.0114 / 0.0102 / 0.0086. About 15,500 lines reach 0.01 at an agreement of 0.80: 17,000 people, with 57% of them for everyday orders, 16.5% for twins and 26.5% for past orders.
+
+## Twins after the leak review
+
+Pairs are matched on photos and refusals exactly, on orders and conversations within a factor of 2, and as closely as possible on the amount of text, the time since the last order, lines
+bought and what was bought or asked about in the same subcategory. Shares are how often the side with the clash has more; 0.50 is guessing. v1: 1,362 pairs. Trial, seed 123: 1,500 pairs.
+
+| | v1 | Trial |
+|---|---|---|
+| Rule "more refusals and photos", all pairs | 0.575 | 0.50 |
+| Told by photo alone: more photos | 0.865 | 0.486, 97% ties |
+| Told in a denied return: more refusals | 0.945 | 0.521, 96% ties |
+| Tables, fitted | 0.596 | 0.515 |
+| Tables and counts of the text, fitted | 0.632 | 0.528 |
+| Kind of circumstance alone, hard pairs (AUROC) | 0.732 | 0.513 |
+| Hard pairs, share | 59% | 80% |
+| Partner with nothing but old news or somebody else's problem | 78 | 634 |
+| Clash told by a photo alone | 144 | 73 |
+
+The last row is the price of leaving everyday orders alone: customers who told something by photo alone are no longer steered from there to the twins. In pairs whose partner said nothing on
+the subject, the overlap of the text with the listing still tells the sides apart in 0.62, as it should: there, noticing the subject is enough. They are not among the hard pairs.
+
 ## The first full shop (v1)
 
 Seed 1, 16,000 people, built once with the values of round 5 and reported as it came out. A second build with round 6 and reworked conversations will replace it, for the realism of the

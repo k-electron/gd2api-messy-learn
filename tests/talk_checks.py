@@ -6,7 +6,7 @@ from datetime import datetime
 from gd2.shop.phrases import product_tags
 
 I = re.IGNORECASE
-UNUSED = re.compile(r"\b(never|not|n't|hasn't been|haven't) (even )?(used?|worn|wore|opened)\b(?! to)|\bunused\b|\bunworn\b|still (sealed|closed)|never used|stayed in the box$", I)
+UNUSED = re.compile(r"(\bnever|\bnot|(?<!wo)(?<!ca)(?<!do)n't)( been| even)? ((?<!will not )use|used|worn|wore|opened)\b(?! to)|\bunused\b|\bunworn\b|still (sealed|closed)|stayed in the box$", I)
 USED = re.compile(r"\b(I|we|he|she)('ve| have)? (used|wore|washed|worn|cooked|slept|rode) (it|them|this|these)\b(?! to)|\bafter (two|three|a few|a couple of|\d+) (uses|washes|wears)|\bused (once|twice)\b|pan's full", I)
 FIRST = re.compile(r"right out of the box|on arrival|came (like that|broken|damaged|cracked)|the day it came|hadn't even|\bthe first (night|time|day|use|wash|wear)", I)
 LATER = re.compile(r"worked fine (at first|for)|after (about )?(a|one|two|three|\d+) (week|month)s?\b|\bstopped (working )?after", I)
@@ -101,6 +101,12 @@ def breaks(brief, talk):
     taken = next((i for who, act, i in acts if brief.denial and who == "customer" and act == "accept"), None)
     if taken is not None and (late := next((t for i, t in theirs if i > taken and BITTER.search(t)), None)):
         found.append(("bitter after a credit accepted", late[:80]))
+
+    for i, text in theirs[:-1]:
+        after = own(talk.messages[i + 1]) if i + 1 < len(talk.messages) and talk.messages[i + 1].who == "agent" else ""
+        if re.match(r"(no|nope|nothing at all|not a thing|nothing)\b(,? (dear|thanks?|thank you|like|really|all good|i can think of|you've been.*|for the notes|notes needed|we're done|that's .*))*[.!]?$", text, I) \
+                and re.search(r"^[^.?]*\b(saved|written|wrote|added|noted|in your notes|on file|in there)\b[^?]*$", after.split("?")[0] if "?" not in after.split(". ")[0] else "?", I):
+            found.append(("wrote down nothing", text, after[:60]))
 
     # days
     if brief.order.get("ordered_at"):

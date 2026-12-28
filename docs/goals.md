@@ -108,3 +108,12 @@ had been sent. The shop is rebuilt once with these changes:
   They are compared with the twin orders of customers who told nothing on the subject, at equal true odds.
 - **What M1 can show is limited, and will be said with the result:** in the first dataset 2.2% of everyday orders clashed with something the customer had told. Knowing all of these perfectly raises the
   ranking score by about 0.013. M1 mostly compares how well the contestants read tables. We did not raise that share, because it follows from how people in this shop talk and buy.
+
+**2026-12-28, how many orders.** The power analysis on the first dataset ([docs/models.md](models.md)) says that about 10,500 everyday orders are needed to find a true difference of 0.01 in ranking score 4 times
+in 5, if two contestants agree at 0.80. The first dataset had 3,612. No test order had been sent. So the shop is rebuilt larger:
+
+- **17,000 customers and about 15,500 everyday order lines, now several per customer:** a plain draw of the order lines of the everyday customers. Lines of one customer resemble each other, which is why
+  it takes 15,500 of them for what 10,500 independent ones would show. All intervals redraw whole customers.
+- **Question 5 needs no weights any more.** The draw already has the shop's own mix. This replaces the note above.
+- 1,500 pairs of twins, and about 8,250 past orders to learn how far to trust Google.
+- This makes the live run about 5 to 6 days long instead of 2 to 3. The final counts are added here once the shop is built and before the first test order is sent.

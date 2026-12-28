@@ -1513,7 +1513,7 @@
 {"who": "customer", "act": "answer", "topic": "to/ask_detail/like_new", "part": "whole", "detail": 2, "voices": ["formal"], "channels": null, "moods": null, "text": "[it is in new condition|the condition is as new], [and it has not been used|it was merely unpacked]", "sets": {"used": "no"}}
 {"who": "agent", "act": "greet", "topic": "reply", "part": "whole", "detail": 2, "voices": null, "channels": null, "moods": null, "text": "[Thanks for getting back to me|Good to have your answer], {name}."}
 {"who": "agent", "act": "greet", "topic": "reply", "part": "whole", "detail": 1, "voices": null, "channels": null, "moods": null, "text": "[Thanks for the quick answer|Thanks, that helps], {name}."}
-{"who": "agent", "act": "greet", "topic": "reply", "part": "whole", "detail": 2, "voices": ["expert"], "channels": null, "moods": null, "text": "[Okay, {name}, next step|Right, {name}, back to your {item}]."}
+{"who": "agent", "act": "greet", "topic": "reply", "part": "whole", "detail": 2, "voices": ["expert"], "channels": null, "moods": null, "text": "[Okay, {name}, next step|Right, {name}, here's where we are]."}
 {"who": "agent", "act": "greet", "topic": "reply", "part": "whole", "detail": 1, "voices": ["warm"], "channels": null, "moods": null, "text": "[Hi {name}, me again|Thanks for writing back, {name}]."}
 {"who": "agent", "act": "greet", "topic": "reply", "part": "whole", "detail": 2, "voices": ["weary"], "channels": null, "moods": null, "text": "[Hi {name}, still {agent}|{name}, I'm back at my desk]."}
 {"who": "agent", "act": "greet", "topic": "reply", "part": "whole", "detail": 2, "voices": ["formal"], "channels": null, "moods": null, "text": "[Dear {name}, thank you for your reply|Dear {name}, I have read your answer]."}

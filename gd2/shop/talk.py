@@ -228,6 +228,7 @@ QUICK = {"Books & Hobbies", "Grocery & Household", "Beauty & Health"}  # things 
 TROUBLE = {"defect", "not_as_described", "late", "delivery", "refund_dispute", "misfit_small", "misfit_large"}  # somebody or something let them down
 PAIRED = {"advice", "delivery"}  # whose lines come in small exchanges, see "Tags, version 2" in docs/spec.md
 KNOWN = {"used": "used", "sealed": "used", "when": "noticed", "instead": "swap", "want": "want", "cheaper_where": "cheaper", "gift_role": "gift", "box": "outside", "neighbors": "asked_around"}
+NOTHING = re.compile(r"^\[?(no|nope|nothing|not a thing)\b(?!.*(calls|emails|receipt|slip|ads\b|advertis|address|morning|stairs))|^leave it", re.IGNORECASE)  # to "anything for your notes?"
 CONDITION = {"used", "worn", "like_new", "state", "sealed", "tags"}  # one question in other words
 TELLING = {"reason", "wrong", "where", "kind", "hoped", "suits", "used", "use", "now", "who", "before"}  # questions that invite a circumstance
 INVITES = re.compile(r"\b(what|how) (can|may|do|are)\b|\?|ask away|go ahead|tell me|what's|take your time|I'm listening", re.IGNORECASE)
@@ -979,7 +980,7 @@ class _Conversation:
         elif self.topic == "delivery":
             if not self.seen:
                 self.seen = True
-                at = next((i for i, (act, _) in enumerate(self.queue) if act == "explain_policy"), len(self.queue))
+                at = next((i for i, (act, _) in enumerate(self.queue) if act == "explain_policy" and "call" not in (self.policy or ())), len(self.queue))
                 self.queue.insert(at, ("confirm", {"say": "seen"}))
             self.goal, self.goal_with = "advise", {"say": "do", "settles": "closed"}
         else:
@@ -1183,7 +1184,7 @@ class _Conversation:
             where = lambda l: (invites or not INVITES.search(l.text)) and (self.problem or not l.slots & {"item", "order_id"}) and (not self.ask_order or not l.slots & {"item", "order_id", "order_date"}) and (topic in RETURNS or not LISTING.search(l.text)) \
                 and not (topic == "advice" and self.problem and re.search(r"\border\b(?! it)|did to you", l.text) and "before you order" not in l.text)
         elif act == "greet":
-            where = lambda l: not (with_.get("again") and re.search(r"back|reply", l.text))
+            where = lambda l: not (with_.get("again") and re.search(r"back|reply|answer|[Tt]hanks", l.text))
         elif act == "ask_detail":
             topics = [f"{topic}/{sub}", topic, "any"] if topic != "exchange" else ["exchange"]
             fits = lambda l: l.asks and not set(l.asks) & self.asked and not any(KNOWN.get(a, a) in self.known for a in l.asks) and all(self._answerable(a) for a in l.asks)
@@ -1199,7 +1200,7 @@ class _Conversation:
             topics = [topic, "any"]
         elif act == "explain_policy" and self.policy and self.queue and self.queue[0][0] == act:
             intents = self.policy
-            topics = [f"policy/{i}" if i == "refund_time" else "any" if i == "window" else f"to/ask_policy/{i}" for i in intents]
+            topics = [f"policy/{i}" if i == "refund_time" else "any" if i == "window" else "policy/bulky" if i in ("label", "box") and self.bulky else f"to/ask_policy/{i}" for i in intents]
             if "window" in intents:
                 where = lambda l: "hirty" in l.text or "30" in l.text or l.topic != "any"
         elif act == "explain_policy":
@@ -1353,6 +1354,8 @@ class _Conversation:
             return self.topic == "clash" or not self.explained and not (self.topic == "regret" and self.first_problem and words(self.first_problem.text) > 5) and not self.count.get("give_detail") and not (self.first_problem and "/" in self.first_problem.topic)
         fault = self.first_problem.defect if self.first_problem else None
         if ask == "part" and (fault in UNBROKEN or self.first_problem is None or words(self.first_problem.text) > 6 or fault is None and not HARM.search(self.first_problem.text)) or ask in ("every_time", "tried") and fault not in (None, "dead", "leak", "loose_part"):
+            return False
+        if ask == "every_time" and "powered" not in self.customer.holds:
             return False
         if ask in ("where", "now", "use", "before", "every_time", "tried") and (self.b.product["category"] in QUICK or "hard" not in self.customer.holds or ask == "where" and self.facts.get("used") == "no"):
             return False
@@ -1691,8 +1694,6 @@ class _Conversation:
         if answering:
             self.just = answering[0]
         side, note = aside["place"] == "side", aside["place"] == "note"
-        if note:
-            self.receipt = ("hold", "noted")
         if kind is None:
             suits = (lambda l: l.link == aside["place"]) if side or note else lambda l: l.link not in ASKED and self._bears(l)
             line = self._pick(act, ["red_herring"], ("core", "whole"), suits)
@@ -1730,6 +1731,8 @@ class _Conversation:
                 self.news = (kind, not aside["main"])
                 self.agent.told.add(kind)
                 self.customer.told.add(kind)
+        if note and not (kind is None and not line.near and NOTHING.search(line.text)):
+            self.receipt = ("hold", "noted")
         if side:
             self.elsewhere.append((f"side/{kind or 'red_herring'}" + ("/ended" if how == "ended" else ""), line.goods))
         text = s.say(line)

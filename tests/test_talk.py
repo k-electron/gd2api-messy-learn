@@ -291,7 +291,9 @@ def test_an_approval_holds_whether_or_not_the_item_is_sent():
     for brief, talk in approved:
         for m in talk.messages:
             if m.who == "agent" and "ask_detail" not in m.act or "thank" in m.act or "goodbye" in m.act:
-                assert not TOO_EARLY.search(AFTER_ALL.sub("", m.text)), (brief.conversation_id, m.act, m.text)
+                # a customer's "when would I see the money?" asks about later and claims nothing; what they state is still checked
+                said = m.text if m.who == "agent" else re.sub(r"[^.!?\n]*\?", "", m.text)
+                assert not TOO_EARLY.search(AFTER_ALL.sub("", said)), (brief.conversation_id, m.act, m.text)
             seen["deadline"] += m.who == "agent" and bool(re.search(r"(30|thirty) days?\b.*(send|mail|label|drop|today|approval)|(send|ship|label|drop|mail|pickup|approval).*(30|thirty)", m.text))
             if m.who == "agent" and re.search(r"label.*(30|thirty)", m.text):
                 styles.add(brief.agent.style)

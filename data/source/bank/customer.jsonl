@@ -142,7 +142,7 @@
 {"who": "customer", "act": "greet", "topic": "subject/defect", "part": "whole", "detail": 1, "voices": ["terse"], "channels": ["email"], "moods": null, "text": "broken"}
 {"who": "customer", "act": "greet", "topic": "subject/defect", "part": "whole", "detail": 1, "voices": ["plain", "terse"], "channels": ["email"], "moods": null, "text": "Defective {item}"}
 {"who": "customer", "act": "greet", "topic": "subject/not_as_described", "part": "whole", "detail": 2, "voices": ["plain"], "channels": ["email"], "moods": null, "text": "Doesn't look like the picture"}
-{"who": "customer", "act": "greet", "topic": "subject/not_as_described", "part": "whole", "detail": 2, "voices": ["plain"], "channels": ["email"], "moods": null, "text": "Color is off on the {item}"}
+{"who": "customer", "act": "greet", "topic": "subject/not_as_described", "part": "whole", "detail": 2, "voices": ["plain"], "channels": ["email"], "moods": null, "text": "The {item} isn't what the page shows"}
 {"who": "customer", "act": "greet", "topic": "subject/not_as_described", "part": "whole", "detail": 2, "voices": ["blunt"], "channels": ["email"], "moods": ["annoyed"], "text": "that is NOT {colour}"}
 {"who": "customer", "act": "greet", "topic": "subject/regret", "part": "whole", "detail": 1, "voices": null, "channels": ["email"], "moods": null, "text": "Changed my mind"}
 {"who": "customer", "act": "greet", "topic": "subject/regret", "part": "whole", "detail": 2, "voices": ["plain"], "channels": ["email"], "moods": null, "text": "No longer need the {item}"}
