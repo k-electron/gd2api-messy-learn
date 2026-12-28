@@ -132,3 +132,6 @@ We leave the marks and the shop's share of told clashes as they are. The figure 
 
 **2026-12-28, the final shop.** Built once from seed 1 (commit 7c54a4e), before any test order was sent: 17,000 customers, 15,626 everyday order lines of 4,516 customers, 1,295 pairs of twins (1,036 hard, 322 told by
 photo only, 442 with nothing but old news or other people's problems, 80 told in a refused return) and 9,406 past orders. All 22 rates are in band ([calibration.md](calibration.md)).
+
+**2026-12-28, that shop is rejected.** The shop of commit 7c54a4e failed two checks fixed beforehand: the blind clue test (22 of 30 found, 6 of 30 false alarms) and the realism bar (3.38, needed 3.5). No test order had been
+sent to Google. It is rebuilt after repairs, so the sizes above will change; the pass marks do not. See [reviews/blind-v2.md](reviews/blind-v2.md) and [reviews/realism-v5.md](reviews/realism-v5.md).
