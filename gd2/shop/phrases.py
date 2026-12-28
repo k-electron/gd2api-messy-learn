@@ -446,6 +446,8 @@ class Setting:
             return False
         if line.near and line.near in self.circumstances or line.defect and self.defect and line.defect != self.defect:
             return False
+        if self.defect and not (drawn(line) if line.defect else not line.topic.startswith("not_as_described/")):  # the picture shows one thing, and these words are about another
+            return False
         if line.fits and not any(word in self.title for word in line.fits) or line.on and self.on not in line.on:
             return False
         if line.takes > self.owned:
@@ -639,7 +641,7 @@ class Bank:
     def defects(self, product: dict[str, Any], cause: str = "defect") -> list[str]:
         """Which kinds of defect the customers can put into words for this product (`Scene.subject` when a photo shows a defect)."""
         title, lines = product["title"].lower(), self.index.get(("customer", "state_problem", f"{cause}/{product['subcategory']}", "core"), ())
-        return sorted({line.defect for line in lines if line.defect and (not line.fits or any(word in title for word in line.fits))
+        return sorted({line.defect for line in lines if line.defect and drawn(line) and (not line.fits or any(word in title for word in line.fits))
                        and not (line.unless and line.unless.search(title))})
 
     def has(self, who: str, act: str, topic: str) -> bool:
@@ -682,6 +684,19 @@ _TIMES = [  # (words of a customer, days that they must have had the thing)
 
 def time_needed(who: str, text: str) -> int:
     return next((days for pattern, days in _TIMES if re.search(pattern, text, re.IGNORECASE)), 0) if who == "customer" else 0
+
+
+_TOO_BIG = re.compile(  # said of the thing itself, not of its picture ("it looked a lot bigger online")
+    r"it's (a lot |way |twice as )?(bigger|big as) |way bigger|cut a lot wider|it's (wider|longer) than|(two|four|three|five) (inches )?more than|(inches|a third) longer than|higher than the page|it's fifteen|hangs past"
+    r"|says 11\b|it's 31 inches|^54, with|tub's huge|bottle's huge|\d and a bit, I laid|standing next to it|over a sweater", re.IGNORECASE)
+_QUITE_ANOTHER = re.compile(  # "it's another shade" would be the same thing once more
+    r"(isn't|not) (the (one|book)|what) I ordered(?!.*\b(model|type|name)\b)|something else|different one from the one I ordered|another product|isn't what's written|inside is wrong|what's inside is another|what's in it isn't"
+    r"|label says one thing, and there's another|garden pond|contents aren't(?!.*model)", re.IGNORECASE)
+
+
+def drawn(line: Line) -> bool:
+    """Whether a photo of this defect can show what the line says: `size_off` is always drawn too small, `wrong_item` as another thing altogether."""
+    return not (line.defect == "size_off" and _TOO_BIG.search(line.text) or line.defect == "wrong_item" and not _QUITE_ANOTHER.search(line.text))
 
 
 _FOREIGN = frozenset({"second_language"})

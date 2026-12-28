@@ -160,7 +160,9 @@ def test_the_answer_depends_on_the_page_and_not_on_whose_need_it_is():
     rule = {k for k in load_circumstances() if setup()[0].has("agent", "advise", f"verdict/rule/{k}")} | {"partner_vetoes"}
     out = judgements(lambda kind: (([(kind, "now")], None), ([], kind)))
     same = [(out["now"][at], out["near_miss"][at]) for at in out["now"].keys() & out["near_miss"].keys() if at[1] not in rule]
-    assert len(same) > 25 and all(own == other for own, other in same), same
+    said_before = {"unclear", "open"}  # an unclear entry is not read out twice, and who had read it out by then is chance
+    assert len(same) > 25 and all(own == other or {own, other} == said_before for own, other in same), same
+    assert sum(own != other for own, other in same) < .05 * len(same), same
     silent = {how: sum(v == "open" for (_, kind), v in found.items() if kind not in rule) / max(1, len(found)) for how, found in out.items()}
     assert abs(silent["now"] - silent["near_miss"]) < .04, silent
 
@@ -172,3 +174,25 @@ def test_who_changed_phones_is_advised_for_the_new_one():
     for (sku, kind), verdict in out["ended"].items():
         new = OPPOSITE[kind]
         assert verdict == ("clash" if new in clashes(sku) else "safe" if new in safe_for(sku) else "unclear" if new in unclear_for(sku) else "open"), (sku, kind, verdict)
+
+
+def test_words_about_a_fault_agree_with_the_photo_of_it(monkeypatch):
+    """`size_off` is always drawn too small, `wrong_item` as another thing altogether. Words of another fault, or of a bigger item, must not go with such a picture."""
+    bank, rng, said, shown = setup()[0], random.Random(8), defaultdict(set), Counter()
+    heard = talk_module._Conversation._heard
+    monkeypatch.setattr(talk_module._Conversation, "_heard", lambda self, line: (said[self.b.conversation_id].add(line), heard(self, line))[1])
+    people = [person(rng, i) for i in range(30)]
+    for i in range(400):
+        brief = make_brief(rng, i, people, topic=rng.choice(("defect", "not_as_described")))
+        if not brief.photo or brief.photo.shows != "defect":
+            continue
+        subject = brief.photo.subject
+        converse(brief, bank, rng)
+        told = [line for line in said[brief.conversation_id] if line.act in ("state_problem", "give_detail")]
+        assert {line.defect for line in told} <= {None, subject}, (subject, [line.text for line in told])
+        words = " ".join(line.text for line in told)
+        assert subject != "size_off" or not re.search(r"a lot bigger than|more than that|wider than the", words), words
+        assert subject != "wrong_item" or not re.search(r"another (shade|size|scent|flavor|style)|two (left|different)", words), words
+        assert subject == "colour_off" or not re.search(r"not the color", words), words
+        shown[subject] += 1
+    assert shown["size_off"] and shown["wrong_item"] and shown.total() > 60, shown

@@ -473,9 +473,9 @@ def test_lengths():
         words[brief.channel].append(sum(len(m.text.split()) for m in talk.messages))
         turns[brief.channel].append(len(talk.messages))
     middle = {c: sorted(x)[len(x) // 2] for c, x in turns.items()}
-    assert 14 <= middle["chat"] <= 26 and 14 <= middle["phone"] <= 30 and 3 <= middle["email"] <= 8
+    assert 16 <= middle["chat"] <= 26 and 16 <= middle["phone"] <= 30 and 3 <= middle["email"] <= 8
     together = sorted(w for x in words.values() for w in x)
-    assert 160 <= together[len(together) // 2] <= 290 and together[-1] <= 700
+    assert 180 <= together[len(together) // 2] <= 290 and together[-1] <= 700
 
 
 # --- noise ---------------------------------------------------------------------------------------------------------------

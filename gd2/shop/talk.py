@@ -211,7 +211,8 @@ ASKED = ("side", "note")
 KEEP = {"matter": 1.0, "side": .2, "note": .3}  # and how often it then comes up at all: few customers ask about something else, or are asked what to write down
 PHOTO_FROM = 75  # dollars: for a fault in anything dearer the shop asks for a picture, except on the phone
 WISH = re.compile(r"\b(return(ing)?|refund|send(ing)? (it|them|this|that|one|these|those|the [\w' -]{2,30}?) back|sending|(go|goes|going) back|give .{0,20}back|take .{0,20} back|exchange|swap|replace(d|ment)?|money back|label"
-                  r"|(?<!into )(a|the) (new|smaller|bigger|larger|different) (one|size)|another (one|size)|next size|size (up|down)|get rid|instead|(?<!for )(smaller|bigger) ones|(where|how) (do|can|should)? ?I (bring|send|ship|mail)|drop it off)", re.IGNORECASE)  # they have said what they want
+                  r"|(?<!into )(a|the) (new|smaller|bigger|larger|different) (one|size)(?! from| than)|(?<!there's )(?<!it's )(?<!it is )another (one|size)(?! than| in)|next size|size (up|down)|get rid|instead|(?<!for )(smaller|bigger) ones|(where|how) (do|can|should)? ?I (bring|send|ship|mail)|drop it off)", re.IGNORECASE)  # they have said what they want
+WISHED_BACK = re.compile(r"\b(return(ing)?|refund|exchange|replacement|replace (it|them)|money back|send(ing)? (it|them|this|these|the [\w' -]{2,30}?) back|(goes|going) back(?! to| on)|take (it|them) back|get rid|send me (a )?new)\b", re.IGNORECASE)  # in a complaint, "the label says" and "it's another one" are no wish
 CARRIER = re.compile(r"\b(called|phoned|asked|talked to|tried) (the carrier|their number|them)|carrier (says?|said|sent)|from the carrier", re.IGNORECASE)
 NO_USE = re.compile(r"(cannot|can't|can not) (use|wear|afford)|no use to me|useless", re.IGNORECASE)  # not after "I changed my mind"
 QUICKLY = re.compile(r"\b(one|a single) (email|message|reply)\b|that was (quick|fast)", re.IGNORECASE)
@@ -256,6 +257,12 @@ EITHER = re.compile(r"^me$|\bboth\b", re.IGNORECASE)  # makes sense only after "
 DAYTIME = re.compile(r"\bgood (morning|afternoon|evening)", re.IGNORECASE)
 HABIT_ODD = re.compile(r"plug it in, or")
 ARGUED = re.compile(r"\b(fair case|your point|you've got a point|fair point)\b", re.IGNORECASE)  # only once they have made one
+TELLS_OF = (  # general words that still name a kind of fault, and the pictures they go with
+    (re.compile(r"\bcolou?r\b|\{colour\} (at all|I ordered)|(if this|photo it's|sad) \{?", re.IGNORECASE), {"colour_off"}),
+    (re.compile(r"measurements|dimensions", re.IGNORECASE), {"size_off"}),
+    (re.compile(r"\bmaterial\b|\bfinish\b|\bthinner\b|flims|look cheap|it looks cheap|cheap version", re.IGNORECASE), set()),
+    (re.compile(r"\bstopped\b|\bstop\b|\bquits?\b|\bworking\b|doesn't work|worked fine|retire|\bdead on|\bfailed\b|\blasted\b|acting up|same thing|the manual|instructions|off and on|click\?|go for a minute|cannot be used|couldn't use", re.IGNORECASE), {"dead"}),
+    (re.compile(r"(fell|falling|came|coming) apart|a piece of it|gave out", re.IGNORECASE), {"loose_part", "tear", "frayed", "peeling"}))
 NEVER_RIGHT = {"wrong_item", "missing_part", "size_off", "colour_off"}
 UNBROKEN = {"size_off", "wrong_item", "colour_off", "missing_part", "dead", "leak", "broken_zip", "crushed_box", "mold", "peeling"}
 QUICK = {"Books & Hobbies", "Grocery & Household", "Beauty & Health"}  # things nobody sets up somewhere or replaces an old one with
@@ -488,7 +495,7 @@ class _Conversation:
         family = {"advice": "advice", "delivery": "delivery", "refund_dispute": "refund", "exchange": "exchange"}.get(self.topic, "refused" if b.denial else "return")
         common = dict(channel=b.channel, mood=self.mood, month=day.month, circumstances=ever, title=b.product["title"].lower(), plural=is_plural(name), sub=self.sub, on=family,
                       listing=tuple(listing), rng=rng, holds=holds, owned=max(0, self.late) if order.get("order_id") else 99)
-        self.held = self.late  # days since the delivery, by now
+        self.days_had = self.late  # days since the delivery, by now
         self.bulky = "bulky" in tags
         level = 1 + 2 * p.detail + {"email": .4, "chat": -.5, "phone": 0}[b.channel]
         theirs = {k: v for k, v in slots.items() if k != "agent"}  # nobody knows a name before it is given
@@ -751,15 +758,15 @@ class _Conversation:
         if not (self.b.order.get("order_id") and self.email):
             return
         waited = (self.now.date() - self.b.started_at.date()).days
-        self.held = self.late + waited
-        self.agent.slots["days"] = str(self.held)
-        if self.held < 2:
+        self.days_had = self.late + waited
+        self.agent.slots["days"] = str(self.days_had)
+        if self.days_had < 2:
             del self.agent.slots["days"]
         if self.counted is not None and self.counted + waited > 1:
             self.customer.slots["days"] = str(self.counted + waited)
         if self.overdue and self.path in ("late", "stuck", "holiday"):
             self.customer.slots["days_late"] = self.agent.slots["days_late"] = str(self.overdue + waited)
-        self.customer.owned = max(0, self.held)
+        self.customer.owned = max(0, self.days_had)
 
     def _may_yield(self) -> bool:
         if not self.turn or self.queue or self.goal:
@@ -1330,6 +1337,11 @@ class _Conversation:
             self._after_agent(act, with_, line)
         return True
 
+    def _fits_picture(self, line: Line) -> bool:
+        """What they say of a fault is what their picture shows, also in words that name no fault."""
+        shown = self.customer.defect
+        return not shown or line.defect is not None or line.topic not in ("defect", "not_as_described") or not any(says.search(line.text) and shown not in fits for says, fits in TELLS_OF)
+
     def _unsaid(self, text: str) -> str:
         """Without a first or last sentence that this speaker has used before, if anything is left. "I hear you. No." once is enough."""
         said, parts = self.said[self.speaker], re.split(r"(?<=[.!?]) ", text)
@@ -1375,7 +1387,7 @@ class _Conversation:
             others, own_mind, late_reply = where, topic_changes(self.topic), sum(m.who == "agent" for m in self.messages) > 1
             sound = self.customer.defect in ("wrong_item", "size_off", "colour_off", "missing_part") and act in ("state_problem", "give_detail")  # then nothing is broken
             has_other = own_mind or self.topic == "late"
-            where = lambda l: not (own_mind and NO_USE.search(l.text)) and not (has_other and "buy another" in l.text) and not (sound and l.defect is None and HARM.search(l.text)) and not (late_reply and QUICKLY.search(l.text)) and (others is None or others(l))
+            where = lambda l: not (own_mind and NO_USE.search(l.text)) and not (has_other and "buy another" in l.text) and not (sound and l.defect is None and HARM.search(l.text)) and self._fits_picture(l) and not (late_reply and QUICKLY.search(l.text)) and (others is None or others(l))
         hour, base = self.now.hour, where
         now = "morning" if hour < 12 else "afternoon" if hour < 18 else "evening"
         where = lambda l: (not (m := DAYTIME.search(l.text)) or m[1].lower() == now) and (base is None or base(l))
@@ -1498,8 +1510,8 @@ class _Conversation:
     def _check(self) -> tuple[str, Line] | None:
         """Date and condition against the policy, aloud."""
         known, topic = self.known, self.topic
-        waited_out = self.held > 30 >= self.late  # they wrote in time, and that counts, however long the answer took
-        suits = lambda l: not (self.held > 20 and ONLY.search(l.text)) and not (waited_out and "{days}" in l.text)
+        waited_out = self.days_had > 30 >= self.late  # they wrote in time, and that counts, however long the answer took
+        suits = lambda l: not (self.days_had > 20 and ONLY.search(l.text)) and not (waited_out and "{days}" in l.text)
         date = self._pick("confirm", ["check/date/wrote" if waited_out else "check/date"], ("core",), suits, 1 if waited_out else 4)
         state = {"defect": "fault", "not_as_described": "wrong"}.get(topic) or ("" if "used" not in known else "tried" if topic.startswith("misfit") or topic == "exchange" else "unused")
         if topic == "defect" and "noticed" in known:
@@ -1813,7 +1825,7 @@ class _Conversation:
             self.just = ""
         slots = s.slots
         if self.denial and line.topic.startswith(("denied/", "to/refuse")):
-            s.slots = slots | {"days": str(self.held)}  # since it was delivered, whatever else the talk is about
+            s.slots = slots | {"days": str(self.days_had)}  # since it was delivered, whatever else the talk is about
         text = s.say(line)
         s.slots = slots
         self._heard(line)
@@ -2046,7 +2058,7 @@ class _Conversation:
         self.texts += parts
         if customer:
             self.heard_text = " ".join(parts)
-            self.wished = self.wished or bool(WISH.search(self.heard_text))
+            self.wished = self.wished or any((WISHED_BACK if self.topic in FAULTS and act in ("state_problem", "give_detail") else WISH).search(part) for act, part in self.turn)
         acts, groups = [act for act, _ in self.turn], [list(range(len(parts)))]
         if self.chat and len(parts) > 1 and rng.random() < (.75 if customer else .5):
             groups = [[i] for i in groups[0]]
@@ -2137,8 +2149,9 @@ class _Conversation:
                 paragraphs.append(name)
         text = "\n\n".join(paragraphs)
         if customer and not self.messages:
-            text = f"Subject: {self._subject()}\n\n{text}"
-            self.wished = self.wished or bool(WISH.search(text))
+            subject = self._subject()
+            text = f"Subject: {subject}\n\n{text}"
+            self.wished = self.wished or bool(WISH.search(subject))
             self.texts.append(text)
         elif customer and self.home_quotes and (before := next((m for m in reversed(self.messages) if m.who == "agent"), None)):
             quoted = " ".join(line for line in before.text.split("\n")[:-2] if line)

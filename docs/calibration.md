@@ -215,6 +215,31 @@ v2 failed the blind clue test and is replaced ([leaks-v2.md](reviews/leaks-v2.md
 - **Refused because a part is missing** now happens only with goods that have parts, and never when the thing is faulty, late or not as described. The rates per category were raised by 2.7 so that the expected number stays the
   same (about 99 of 2,331 refusals in v2).
 
+**The trial of these changes** (seed 142, 17,000 people, with the engine of 28 December, 10:35 UTC). All 22 rates are in band: returns 13.7% by line and 17.4% by value, attempts 15.3%, denied 4.9% (too late 36.4,
+cannot go back 30.2, condition 33.5%), never sent 5.7%, photos 23.8%. All 14 chains pass, widest gap 0.014 (shopping).
+
+| | v2 | Trial |
+|---|---|---|
+| Everyday lines / past orders | 15,626 / 9,406 | 15,625 / 9,606 |
+| Pairs, of them hard | 1,295, 1,036 | 1,208, 967 |
+| Partner whose fact is over and who said so | 54 | 148 |
+| ... over, and nobody said so | 226 | 0 |
+| Partner with somebody else's problem only | 162 | 191 |
+| "It is over": asked of the engine, and said | 1,937, 373 | 1,995, 1,125 |
+| Clash told by a photo alone, of them hard | 322, 195 | 287, 190 |
+| ... hard, and both sides have sent a photo of a circumstance | about 90 | 169 |
+| "Has any photo of a circumstance" picks the right side: hard photo pairs / all hard pairs | 77% / 56% | 55.5% / 51.7% |
+| Clash told in a denied return | 80 | 78 |
+| Photos / refusals tie | 98.1% / 99.5% | 98% / 99% |
+| Tables, fitted (linear / trees) | 0.561 / 0.541 | 0.508 / 0.500 |
+| Kind of circumstance alone, clash against false lead (AUROC) | 0.539 [0.515, 0.562] | 0.560 [0.536, 0.584] |
+| Everyday orders that clash with something told | 1.8% | 1.7% |
+
+Of the 1,556 told facts that were over by mid-October, 449 (29%) were taken back, against 120 of 1,449 in v2. In 566 cases the customer never wrote again, and in 541 they wrote about something else or did not
+mention it. The aim of 200 partners who said so was therefore missed, and we did not push the chance further. In the check of the products asked about
+(`a10.py`), the same two rows as in v2 are above chance, both without a fact told: 4.7% against 2.6% [1.6, 3.6] for partners and 4.0% against 2.6% [1.7, 3.6] on the side with the clash. Everyday orders, where
+nothing is matched, show the same (5.0% against 2.3%), so it looks like plain interest: people ask about what they like to buy. As a clue to the side it is worth 0.510 [0.496, 0.525].
+
 **Known and left as it is:** past customers who told something by a photo alone still move to the twins, which need them more than ever. In v2, 0.9% of past conversations hold a photo that tells something, against 2.3% of
 everyday ones. How far to trust Google is therefore learned from fewer such photos than it meets in the test.
 

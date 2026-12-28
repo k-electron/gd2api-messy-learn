@@ -139,6 +139,8 @@ There are also conversations without a return: advice, delivery, exchange, and *
   that date. How many days somebody has had the item is counted on the day a message is written, so it grows in a slow email talk. There is no longer return period around the holidays, and nobody speaks of one.
 - **One state.** Whether it was opened, used, complete, what is wrong with it (`off`) and where it does not fit (`fit`: too short, too tight, all of it) is one stored fact per talk. A line that says otherwise is barred.
   A complaint fits what the thing is made of: nothing liquid crumbles, nothing without a plug hums.
+  It also fits the photo sent with it (`drawn` in `phrases.py`, `TELLS_OF` in `talk.py`): `size_off` is always drawn too small and `wrong_item` as another thing altogether, so nobody who sends such a picture speaks of a bigger item or of
+  another shade, and a product without fitting words never gets such a photo.
 - **A complaint is answered, also in a no.** Somebody who sends back something faulty, wrongly described, late or now cheaper, and is refused for another reason, hears what becomes of that complaint (maker's warranty, the page is
   reported, no price matching, the clock starts at delivery).
 - **What the customer asks.** Nothing that the agent has just said (`SAID` in `talk.py`): no question about the label after "you'll get a label". A wish for the driver gets an answer, whatever it is worth.
