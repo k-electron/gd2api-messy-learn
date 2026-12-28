@@ -5,8 +5,9 @@
 Three questions:
 
 1. **Everyday orders.** How many until a true difference of 0.01 in ranking score is found 4 times in 5? The standard error of a difference between
-   two contestants is taken from redrawn customers, once for the pairs we have (the GBM against the one that is told the facts, and so on) and once for
-   invented rivals that agree with the GBM to a chosen degree and rank exactly 0.01 better. The more two contestants agree, the fewer orders it takes.
+   two contestants is taken from redrawn customers, for invented rivals that agree with the GBM to a chosen degree and rank exactly 0.01 better. The more
+   two contestants agree, the fewer orders it takes. No estimate of a trained model for a test order is used: a stand-in that ranks everyday orders as well
+   as the GBM ranks past ones takes its place. The pairs of models that we have are compared on past orders.
 2. **Past orders.** How many until GBM + Google, with weights learned on them, ranks nearly as well as with the best weights there are? Google's answers
    are invented here too, and what happened is drawn anew from the true odds each time.
 3. **Twins.** How large must a share of right pairs be to show, with the pairs there are? No contestant's score is needed: the least certain case is taken.
@@ -119,17 +120,42 @@ def _fast(p: Array, target: Array, counts: Array) -> Array:
     return (counts * x * target).sum(axis=1) / np.sqrt((counts * x * x).sum(axis=1) * (counts * target * target).sum(axis=1))
 
 
+def numbers(names: Array) -> Array:
+    return np.unique(names, return_inverse=True)[1]
+
+
+def stand_in(truth: Path, which: str, past: Orders, seed: int = models.SEED) -> Orders:
+    """The orders of a test set with invented estimates in place of the GBM's, which are not to be scored before the end. They rank as well as the GBM
+    ranks past orders, and misjudge customers as much as orders."""
+    odds = {k: v for k, v in models.true_odds(truth).items() if v["set"] == which}
+    keys = sorted(odds)
+    true, customers = np.array([odds[k]["p_return"] for k in keys]), np.array([odds[k]["person_id"] for k in keys])
+    close = 2 * np.sin(np.pi / 6 * spearman(past.p["gbm"], past.odds))  # the correlation on a normal scale that belongs to this rank correlation
+    made = close * normal(true) + np.sqrt(1 - close**2) * Shared(np.random.default_rng((seed, 99)), numbers(customers)).standard_normal(len(keys))
+    return Orders(keys, customers, true, {"gbm": models.sigmoid(made)})
+
+
+def model_pairs(past: Orders, n_boot: int = N_BOOT, seed: int = models.SEED) -> list[dict[str, Any]]:
+    counts = resamples(past.customers, n_boot, seed, whole=False)
+    target, n = centred(past.odds, counts), len(past.keys)
+    return [{"pair": f"{a} - {b}"} | _row(spearman(past.p[a], past.p[b]), errors(past, past.p[a], past.p[b], counts, target), n) for a, b in PAIRS if a in past.p and b in past.p]
+
+
+def _row(agreement: float, error: float, orders: int) -> dict[str, Any]:
+    return {"agreement": round(agreement, 3), "standard_error": round(error, 5), "found": round(REACH * error, 4), "orders_needed": needed(error, orders)}
+
+
 def everyday(pool: Orders, n_boot: int = N_BOOT, seed: int = models.SEED) -> dict[str, Any]:
-    counts = resamples(pool.customers, n_boot, seed, whole=False)
-    target, n, ours = centred(pool.odds, counts), len(pool.keys), pool.p["gbm"]
-    row = lambda agreement, error: {"agreement": round(agreement, 3), "standard_error": round(error, 5), "orders_needed": needed(error, n)}  # noqa: E731
-    pairs = [{"pair": f"{a} - {b}"} | row(spearman(pool.p[a], pool.p[b]), errors(pool, pool.p[a], pool.p[b], counts, target)) for a, b in PAIRS if a in pool.p and b in pool.p]
-    rivals = []
+    """For each agreement: the difference found with these orders, and the orders needed with as many for each customer as here, and with one for each."""
+    counts, single = (resamples(who, n_boot, seed, whole=False) for who in (pool.customers, np.arange(len(pool.keys))))
+    target, alone = centred(pool.odds, counts), centred(pool.odds, single)
+    n, ours, whose, rivals = len(pool.keys), pool.p["gbm"], numbers(pool.customers), []
     for agreement in AGREEMENT:
-        found = [errors(pool, made, ours, counts, target) for k in range(5) if (made := rival(ours, pool.odds, agreement, EFFECT, np.random.default_rng((seed, k)))) is not None]
-        if found:
-            rivals.append(row(agreement, float(np.mean(found))))
-    return {"orders": n, "pairs": pairs, "rivals": rivals}
+        made = [rival(ours, pool.odds, agreement, EFFECT, Shared(np.random.default_rng((seed, k)), whose)) for k in range(5)]
+        if made := [m for m in made if m is not None]:
+            one_each = needed(float(np.mean([errors(pool, m, ours, single, alone) for m in made])), n)
+            rivals.append(_row(agreement, float(np.mean([errors(pool, m, ours, counts, target) for m in made])), n) | {"needed_one_each": one_each})
+    return {"orders": n, "customers": len(set(pool.customers)), "rivals": rivals}
 
 
 def alike(pool: Orders, a: Array, b: Array) -> float:
@@ -151,32 +177,35 @@ def clustered(single: int, correlation: float, most: int = 4) -> dict[str, int]:
 
 def by_customer(past: Orders, rivals: Sequence[Mapping[str, float]], agreements: Sequence[float] = (0.8, 0.9), draws: int = 8, seed: int = models.SEED) -> list[dict[str, Any]]:
     """Orders needed with 1 to 4 for each customer. How alike the orders of one customer are is taken from past orders, since the everyday set has one each."""
-    whose, out = np.unique(past.customers, return_inverse=True)[1], []
+    whose, out = numbers(past.customers), []
     for agreement in agreements:
         made = [rival(past.p["gbm"], past.odds, agreement, EFFECT, Shared(np.random.default_rng((seed, k)), whose)) for k in range(draws)]
         found = [alike(past, r, past.p["gbm"]) for r in made if r is not None]
         if found and np.bincount(whose).max() > 1:
-            out.append({"agreement": agreement, "alike": round(float(np.mean(found)), 3), "orders_needed": clustered(at_agreement(rivals, agreement), float(np.mean(found)))})
+            out.append({"agreement": agreement, "alike": round(float(np.mean(found)), 3), "orders_needed": clustered(at_agreement(rivals, agreement, "needed_one_each"), float(np.mean(found)))})
     return out
 
 
-def at_agreement(rivals: Sequence[Mapping[str, float]], agreement: float) -> int:
+def at_agreement(rivals: Sequence[Mapping[str, float]], agreement: float, what: str = "orders_needed") -> int:
     """Orders needed at this agreement, read between the neighbours in the table."""
-    known = sorted((r["agreement"], r["orders_needed"]) for r in rivals)
+    known = sorted((r["agreement"], r[what]) for r in rivals)
     return int(np.ceil(np.interp(agreement, *zip(*known))))
 
 
 def found_share(pool: Orders, size: int, agreement: float, tries: int = 200, n_boot: int = 300, seed: int = models.SEED) -> float:
-    """The check: play the experiment out. So many orders are drawn, a rival that is truly 0.01 better answers them, and customers are redrawn as in the
+    """The check: play the experiment out. Customers are drawn until there are so many orders, a rival that is truly 0.01 better answers them, and customers are redrawn as in the
     report. How often does the 95% interval exclude zero, on the right side?"""
-    hits = 0
+    hits, whose = 0, numbers(pool.customers)
+    of, lines = np.split(np.argsort(whose, kind="stable"), np.cumsum(np.bincount(whose))[:-1]), np.bincount(whose)
     for k in range(tries):
         rng = np.random.default_rng((seed, k, size))
-        made = rival(pool.p["gbm"], pool.odds, agreement, EFFECT, rng)
+        made = rival(pool.p["gbm"], pool.odds, agreement, EFFECT, Shared(rng, whose))
         if made is None:
             return float("nan")
-        at = rng.integers(0, len(pool.keys), size)
-        counts = resamples(np.arange(size), n_boot, seed + k, whole=False)
+        drawn = rng.integers(0, len(of), 1 + int(2 * size / lines.mean()) + 20)
+        drawn = drawn[: 1 + int(np.searchsorted(np.cumsum(lines[drawn]), size))]
+        at = np.concatenate([of[i] for i in drawn])
+        counts = resamples(np.repeat(np.arange(len(drawn)), lines[drawn]), n_boot, seed + k, whole=False)
         target = centred(pool.odds[at], counts)
         hits += np.quantile(_fast(made[at], target, counts) - _fast(pool.p["gbm"][at], target, counts), 0.025) > 0
     return hits / tries
@@ -244,7 +273,8 @@ def twins(truth: Path) -> list[dict[str, Any]]:
 
 
 def build(estimates: Mapping[str, Any], truth: Path = models.TRUTH, which: str = "everyday", tries: int = 200, past_sizes: Sequence[int] = PAST, redraws: int = 60) -> dict[str, Any]:
-    pool, past = orders(estimates, truth, which), orders(estimates, truth, "past")
+    past = orders(estimates, truth, "past")
+    pool = past if which == "past" else stand_in(truth, which, past)
     wanted = everyday(pool)
     by_question = {q: at_agreement(wanted["rivals"], a) for q, a in EXPECTED.items()}
     size = max(FLOORS["everyday"], int(np.ceil(max(by_question.values()) / 500) * 500))
@@ -253,20 +283,21 @@ def build(estimates: Mapping[str, Any], truth: Path = models.TRUTH, which: str =
     m1 = next(r for r in wanted["rivals"] if r["agreement"] == EXPECTED["M1"])
     smallest = lambda n: round(REACH * m1["standard_error"] * (wanted["orders"] / n) ** 0.5, 4)  # noqa: E731
     return {
-        "effect": EFFECT, "power": POWER, "drawn_from": which, "everyday": wanted, "expected_agreement": EXPECTED, "needed_by_question": by_question,
+        "effect": EFFECT, "power": POWER, "drawn_from": which, "past_orders": len(past.keys), "pairs": model_pairs(past), "everyday": wanted, "expected_agreement": EXPECTED, "needed_by_question": by_question,
         "found_when_played_out": {"orders": size, "agreement": EXPECTED["M1"], "share": found_share(pool, size, EXPECTED["M1"], tries)},
-        "smallest_difference_found": {str(n): smallest(n) for n in sorted({1_000, 2_000, 3_000, 4_000, 6_000, 8_000, 12_000, size})},
+        "smallest_difference_found": {str(n): smallest(n) for n in sorted({1_000, 2_000, 4_000, 8_000, 12_000, 16_000, len(pool.keys), size})},
         "by_customer": by_customer(past, wanted["rivals"]), "past": stability, "twins": twins(truth), "recommendation": {"everyday": size, "past": None if stable is None else max(FLOORS["past"], stable)},
     }  # fmt: skip
 
 
 def show(made: Mapping[str, Any]) -> str:
     e = made["everyday"]
-    lines = [f"Standard errors from {e['orders']:,} orders ({made['drawn_from']}), customers redrawn. Needed: orders to find a true difference of {made['effect']} 4 times in 5.", "",
-             f"{'compared':<22}{'agreement':>10}{'std. error':>12}{'needed':>9}"]  # fmt: skip
-    row = lambda name, r: f"{name:<22}{r['agreement']:>10.3f}{r['standard_error']:>12.4f}{r['orders_needed']:>9,}"  # noqa: E731
-    lines += [row(r["pair"], r) for r in e["pairs"]] + [row("invented rival - gbm", r) for r in e["rivals"]]
-    lines += ["", "Smallest difference found 4 times in 5, by number of everyday orders: " + ", ".join(f"{int(n):,}: {d:.3f}" for n, d in made["smallest_difference_found"].items())]
+    head = f"{'compared':<22}{'agreement':>10}{'std. error':>12}{'found':>8}{'needed':>9}"
+    row = lambda name, r: f"{name:<22}{r['agreement']:>10.3f}{r['standard_error']:>12.4f}{r['found']:>8.4f}{r['orders_needed']:>9,}"  # noqa: E731
+    lines = [f"{e['orders']:,} orders ({made['drawn_from']}) of {e['customers']:,} customers, customers redrawn. Found: the true difference that these orders show 4 times in 5.",
+             f"Needed: orders to find {made['effect']} as often, with as many for each customer.", "", head, *(row("invented rival - gbm", r) for r in e["rivals"]), "",
+             f"The models we have, on {made['past_orders']:,} past orders:", head, *(row(r["pair"], r) for r in made["pairs"])]  # fmt: skip
+    lines += ["", f"Smallest difference found 4 times in 5, by number of everyday orders, at agreement {made['expected_agreement']['M1']}: " + ", ".join(f"{int(n):,}: {d:.3f}" for n, d in made["smallest_difference_found"].items())]
     lines += [f"With 1, 2, 3, 4 orders per customer, agreement {r['agreement']}: " + ", ".join(f"{n:,}" for n in r["orders_needed"].values()) for r in made["by_customer"]]
     p = made["found_when_played_out"]
     lines += [f"Played out with {p['orders']:,} orders at agreement {p['agreement']}: found in {p['share']:.0%} of the tries.", "",
@@ -284,7 +315,7 @@ def main() -> None:
     parser.add_argument("--store", type=Path, default=STORE_DIR)
     parser.add_argument("--truth", type=Path, default=models.TRUTH)
     parser.add_argument("--estimates", type=Path, default=ESTIMATES)
-    parser.add_argument("--set", choices=("everyday", "past"), default="everyday", help="the orders that errors are taken from")
+    parser.add_argument("--set", choices=("everyday", "past"), default="everyday", help="the orders that errors are taken from; everyday ones with invented estimates")
     parser.add_argument("--out", type=Path, default=MODELS_DIR / "power.json")
     args = parser.parse_args()
     made = build(load(args.estimates, args.store), args.truth, args.set)

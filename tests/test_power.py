@@ -31,7 +31,7 @@ def test_standard_error_and_orders_needed():
     from scipy.stats import spearmanr
 
     p = pool(400)
-    got = next(r for r in power.everyday(p, 400)["pairs"])
+    got = power.model_pairs(p, 400)[0]
     r, names = np.random.default_rng(5), np.unique(p.customers)
     diffs = []
     for _ in range(400):
@@ -77,12 +77,27 @@ def test_recommends_and_says_nothing_about_single_orders(tmp_path):
     truth = tmp_path / "truth.jsonl"
     truth.write_text("".join(json.dumps(r) + "\n" for r in rows))
     side = lambda p: {name: dict(zip(p.keys, v.tolist())) for name, v in p.p.items()}  # noqa: E731
-    made = power.build({"test": side(every), "past": side(past)}, truth, tries=5, past_sizes=(300, 1200), redraws=5)
+    made = power.build({"test": {}, "past": side(past)}, truth, tries=5, past_sizes=(300, 1200), redraws=5)
     assert [r["agreement"] for r in made["by_customer"]] == [0.8, 0.9]
     assert made["recommendation"]["everyday"] >= power.FLOORS["everyday"]
     text = power.show(made) + json.dumps(made)
     assert made["twins"] == []
     assert "Recommendation" in text and "everyday1" not in text and "past1" not in text and "p_return" not in text
+
+
+def test_the_stand_in_ranks_as_well_as_the_gbm_on_past_orders(tmp_path):
+    past, every = pool(3000, 2, "past"), pool(3000)
+    truth = tmp_path / "truth.jsonl"
+    truth.write_text("".join(json.dumps({"id": k, "set": "everyday", "person_id": c, "p_return": float(o), "returned": False}) + "\n" for k, c, o in zip(every.keys, every.customers, every.odds)))
+    made = power.stand_in(truth, "everyday", past)
+    assert len(made.keys) == 3000 and power.spearman(made.p["gbm"], made.odds) == pytest.approx(power.spearman(past.p["gbm"], past.odds), abs=0.03)
+
+
+def test_many_orders_of_a_customer_need_more_orders():
+    p = pool(1600)
+    crowded = power.Orders(p.keys, np.repeat(np.arange(200), 8), p.odds, p.p)
+    of = lambda q: next(r for r in power.everyday(q, 300)["rivals"] if r["agreement"] == 0.8)  # noqa: E731
+    assert of(crowded)["orders_needed"] > 1.2 * of(crowded)["needed_one_each"] and of(crowded)["orders_needed"] > of(p)["orders_needed"]
 
 
 def test_leads_that_show_with_so_many_pairs(tmp_path):

@@ -39,7 +39,11 @@ def shop(tmp_path_factory):
 
 @pytest.fixture(scope="module")
 def made(shop):
-    return models.build(shop[0], GRID, (30.0, 300.0), bag=1)
+    folder = shop[0].parents[1] / "cache"
+    first = models.build(shop[0], GRID, (30.0, 300.0), bag=1, cache=folder)
+    next(folder.rglob("copy-3.pickle")).unlink()
+    assert models.build(shop[0], GRID, (30.0, 300.0), bag=1, cache=folder) == first
+    return first
 
 
 def test_build_needs_no_hidden_side_and_repeats(shop, made):
@@ -93,6 +97,13 @@ def test_what_the_file_holds(shop, made, tmp_path):
     assert estimates.load(path, shop[0])["test"] == full["test"]
     with pytest.raises(ValueError, match="another version"):
         estimates.load(path, ROOT / "tests" / "fixtures" / "ministore")
+
+
+def test_a_stopped_run_goes_on_after_the_last_stage(tmp_path):
+    seen = []
+    make = lambda: seen.append(1) or {"a": np.arange(3)}  # noqa: E731
+    first, again = (models.kept(tmp_path / "x", "stage", make) for _ in range(2))
+    assert len(seen) == 1 and np.array_equal(first["a"], again["a"]) and models.kept(None, "stage", make) and len(seen) == 2
 
 
 def test_models_rank(shop, made):

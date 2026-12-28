@@ -149,3 +149,6 @@ without the shop being told has no right answer and is left out of questions 4 a
 
 **2026-12-28, training runs beside Google's run** (the owner's idea, no test order sent yet). The live run doesn't wait for the trained models. What must be committed before the first test order: `said.py`, the training code and the way
 it chooses its settings, on past orders only. From then on both are frozen, and training is a matter of computing time. GBM + Google comes last, since it learns from Google's answers on past orders. Everything is scored once, at the end.
+
+**2026-12-28, training code frozen**, before any test order was sent. Files in `gd2/shop/` (first 12 digits of their sha256): store 1becb70a449a, listing 2f86cad91df9, table f2fc2db84db7, words bdcf15f16279, said 87a03d82dc57, models b32ae4227ec1, curve f82683484f2d.
+The power analysis was corrected at the same time: it had assumed one everyday order per customer, but there are up to 41, and it would have claimed too much.

@@ -11,7 +11,7 @@
 
 ## Run
 
-    python -m gd2.shop.models              # data/models/estimates.json
+    python -m gd2.shop.models              # data/models/estimates.json; goes on where it stopped (.gd2/models), --workers 1 for one core
     python -m gd2.shop.models --columns    # past orders only: what do the conversation columns add?
     python -m gd2.shop.power               # how many orders are needed
     python -m gd2.shop.curve               # learning curve, goes on where it stopped
@@ -25,7 +25,8 @@
   says (`listing.py`: its 200 most frequent words and pairs, common values of the catalogue fields, the largest amount for each of 25 units, and how alike listings are).
 - **Words** (`words.py`): TF-IDF reduced to 40 topics; how well the text matches the new listing; terms that went with more returns than the tables explain, per subcategory,
   category and common word of the listing; a penalised pairing of text and listing. What learns from outcomes gives each customer a value from a copy that never saw them.
-- **Facts by rule** (`said.py`, 138 columns): written in a clean room after `docs/said-brief.md`.
+- **Facts by rule** (`said.py`, 59 columns): 43 facts about a customer or household, written in a clean room after `docs/said-brief.md`. Most columns pool them: how many facts are known, how many the
+  listing runs into or suits, when and how often that was said, sums for groups such as skin, fit or home. One column per fact says whether the product fits it.
 
 Every figure uses only what the shop knew **before** the order's moment. An approved return that is not here yet looks open, whatever becomes of it. The learned rows are order lines at least
 45 days older than the first test order, so that their outcome is known. Refused and never sent requests count as kept.
@@ -39,7 +40,10 @@ Every figure uses only what the shop knew **before** the order's moment. An appr
 - For past orders, which GBM + Google learns from, each estimate comes from a copy that never saw the customer (5 groups).
 - Nothing was chosen on test orders or on Google's answers.
 
-## How many orders (dataset v1, for planning; to be repeated on the final dataset)
+## How many orders (planned on the first dataset, since thrown away)
+
+These figures set the size of the final shop. Its own are added once its models are trained. `power.py` never compares a trained model's estimates for test orders with the truth: invented estimates that
+rank as well as the GBM ranks past orders take their place.
 
 | Two contestants agree (rank correlation) | Orders needed at 1, 2, 3, 4 per customer |
 |---|---|
@@ -51,7 +55,7 @@ Every figure uses only what the shop knew **before** the order's moment. An appr
   kind. If none is, 4 per customer need 12,400 orders at 0.80; if all is, 22,300.
 - Past orders: 8,000. Imperfect weights then cost 0.0016 on average, 0.006 in the worst twentieth. The first rule, at most 0.002 in 19 samples of 20, cannot be met even with 16,000, so
   on 2026-12-28, before any answer of Google, it became 0.002 on average. A simpler formula is not worth it: averaging Google and GBM is better only if both rank equally well.
-- What is left to read is little. Ranking scores on dataset v1, past / everyday orders: `gbm_tables` 0.818 / 0.833, `gbm` 0.820 / 0.835, `gbm_tables` with the true effect of every told
+- What is left to read is little. Ranking scores on the first dataset, with an earlier `said.py`, past / everyday orders: `gbm_tables` 0.818 / 0.833, `gbm` 0.820 / 0.835, `gbm_tables` with the true effect of every told
   clash 0.822 / 0.840. So a perfect reader could beat `gbm` by 0.002 to 0.004 through told clashes. At an agreement of 0.8 to 0.9, no affordable test shows that.
 
 ## Limits
@@ -63,6 +67,6 @@ Every figure uses only what the shop knew **before** the order's moment. An appr
 - The shop's sentences come from a bank of phrases, so the same wording returns more often than in real life. That helps the word columns.
 - The vocabulary and topics are taken from all text before the test period, without outcomes. For a past order they reflect some text that is later than the order.
 - `gbm_facts` learns the worth of the facts on the past orders in `truth.jsonl` only, like GBM + Google. It is a good reader's bonus, not a strict upper limit.
-- Test orders have one line, so there are no columns about the rest of the basket.
+- Every test order is one line, so there are no columns about the rest of the basket.
 - Halving can drop a setting that would only pay off with all the data. Keeping 6 and then 3 makes that unlikely, not impossible.
 - LightGBM runs with one thread per booster and several side by side: results repeat, and on a busy machine it is faster.

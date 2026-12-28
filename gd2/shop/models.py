@@ -16,8 +16,10 @@ Importing this file needs no ML library; everything but `answers` needs the extr
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
+import pickle
 import time
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from concurrent.futures import ThreadPoolExecutor
@@ -30,7 +32,7 @@ from threading import Lock
 from typing import TYPE_CHECKING, Any
 
 from ..run import answered, load_run, write_atomic
-from ..schema import DATA_DIR
+from ..schema import DATA_DIR, ROOT
 from .estimates import ESTIMATES, code_hash, load, store_hash
 from .store import STORE_DIR, load_store
 
@@ -50,6 +52,7 @@ FOLDS = 5  # for estimates of past lines from copies that never saw the customer
 BAG = 3  # boosters that share the final settings and are averaged
 WINDOWS = 4  # stretches of the last year on which settings are judged
 WINDOW_DAYS = 90
+CACHE = ROOT / ".gd2" / "models"  # finished stages of a training run
 RUNGS = ((1 / 8, 6), (1 / 3, 3))  # share of the customers that settings are first tried on, and how many go on
 MOST_TREES, PATIENCE = 3000, 100
 CLIP = 0.001  # chances are moved this far from 0 and 1 before taking the logit
@@ -379,9 +382,22 @@ def one_thread_each(function: Callable[..., Any]) -> Callable[..., Any]:
     return inside
 
 
+def kept(folder: Path | None, name: str, make: Callable[[], Any]) -> Any:
+    """What `make` gives, from the folder if it is there already."""
+    if folder is None:
+        return make()
+    path = folder / f"{name}.pickle"
+    if not path.exists():
+        folder.mkdir(parents=True, exist_ok=True)
+        half = path.with_suffix(".tmp")
+        half.write_bytes(pickle.dumps(make()))
+        half.replace(path)
+    return pickle.loads(path.read_bytes())  # noqa: S301  (written by this function)
+
+
 @one_thread_each
-def build(store_dir: Path = STORE_DIR, grid: Sequence[Settings] = GRID, ridges: Sequence[float] = RIDGES, bag: int = BAG, workers: int = 0, say=lambda *a: None) -> dict[str, Any]:  # noqa: ANN001
-    """Everything in estimates.json but `gbm_facts`. Reads the store only."""
+def build(store_dir: Path = STORE_DIR, grid: Sequence[Settings] = GRID, ridges: Sequence[float] = RIDGES, bag: int = BAG, workers: int = 0, say=lambda *a: None, cache: Path | None = None) -> dict[str, Any]:  # noqa: ANN001
+    """Everything in estimates.json but `gbm_facts`. Reads the store only. With `cache`, a run that was stopped goes on after the last finished stage."""
     from . import table as tables
     from .words import Words, customer_folds
 
@@ -402,17 +418,18 @@ def build(store_dir: Path = STORE_DIR, grid: Sequence[Settings] = GRID, ridges: 
 
     parts = windows(table)
     truth = np.concatenate([w.truth for w in parts])
-    ridge, ridges_tried, by_line = choose_ridge(frame, parts, ridges, workers)
+    folder = cache and Path(cache) / hashlib.sha256(repr((store_hash(store_dir), code_hash(), grid, ridges, bag)).encode()).hexdigest()[:16]
+    ridge, ridges_tried, by_line = kept(folder, "regression", lambda: choose_ridge(frame, parts, ridges, workers))
     tell(f"regression: penalty {ridge:g}")
-    plain, plain_tried, by_tables = choose_by_halving(lambda some: [frame] * len(some), parts, table.customers, grid, workers)
+    plain, plain_tried, by_tables = kept(folder, "gbm_tables", lambda: choose_by_halving(lambda some: [frame] * len(some), parts, table.customers, grid, workers))
     tell(f"gbm_tables: {plain}")
-    settings, tried, by_gbm = choose_by_halving(lambda some: with_conversations(frame, words, some), parts, table.customers, grid, workers)
+    settings, tried, by_gbm = kept(folder, "gbm", lambda: choose_by_halving(lambda some: with_conversations(frame, words, some), parts, table.customers, grid, workers))
     tell(f"gbm: {settings}")
     judged = {"regression": by_line, "gbm": by_gbm, "gbm_tables": by_tables}
     fixes = {name: calibrate(p, truth) for name, p in judged.items()}
 
-    def fit(rows: Array, hit: Array, asked: Array) -> dict[str, Array]:
-        """All three, learned from `rows`, for `asked`. One after the other, to save memory."""
+    def fit(rows: Array, hit: Array, asked: Array) -> tuple[dict[str, Array], dict[str, float]]:
+        """All three, learned from `rows`, for `asked`, and what the GBM gained from each column. One after the other, to save memory."""
         bags = lambda data, s: side_by_side(lambda i: boosted(data, s, seed=SEED + i), range(bag), workers=workers)  # noqa: E731
         out = {"regression": regression(frame, rows, hit, asked, ridge)}
         joined, w = _with_words(frame, words, rows, hit, asked)
@@ -421,13 +438,12 @@ def build(store_dir: Path = STORE_DIR, grid: Sequence[Settings] = GRID, ridges: 
         del joined
         trees = bags(data, settings)
         del data
-        gain.append(_importance(trees, names))
+        gain = _importance(trees, names)
         out["gbm"] = average(trees, wanted, settings)
         out["gbm_tables"] = estimate(bags(dataset(frame, rows, hit, plain.codes), plain), frame, asked, plain)
-        return out
+        return out, gain
 
-    gain: list[dict[str, float]] = []
-    final = fit(rows, hit, test)
+    final, gain = kept(folder, "final", lambda: fit(rows, hit, test))
     tell("final models")
     held_out = {name: np.zeros(len(past)) for name in final}
     fold = dict(zip(table.customers, customer_folds(table.customers, FOLDS)))
@@ -435,7 +451,8 @@ def build(store_dir: Path = STORE_DIR, grid: Sequence[Settings] = GRID, ridges: 
     for k in range(FOLDS):
         mine = fold_of_past == k
         if mine.any():
-            for name, p in fit(rows[fold_of_rows != k], hit[fold_of_rows != k], past[mine]).items():
+            others = fold_of_rows != k
+            for name, p in kept(folder, f"copy-{k + 1}", lambda: fit(rows[others], hit[others], past[mine]))[0].items():  # noqa: B023
                 held_out[name][mine] = p
         tell(f"copy {k + 1} of {FOLDS}")
     came_back = dict(zip(rows, hit))
@@ -453,7 +470,7 @@ def build(store_dir: Path = STORE_DIR, grid: Sequence[Settings] = GRID, ridges: 
                 | {"product_rate": {"log_loss": round(log_loss(np.concatenate([rate[w.asked] for w in parts]), truth), 6), "auroc": round(auroc(np.concatenate([rate[w.asked] for w in parts]), truth), 5)}},
                 "tried": {"regression": ridges_tried, "gbm": tried, "gbm_tables": plain_tried},
             },
-            "calibration": {name: asdict(c) for name, c in fixes.items()}, "importance": gain[0],
+            "calibration": {name: asdict(c) for name, c in fixes.items()}, "importance": gain,
         },
         "test": {name: keys(test, fixes[name](p)) for name, p in final.items()} | {"product_rate": keys(test, rate[test])},
         "past": {name: keys(past, fixes[name](p)) for name, p in held_out.items()} | {"product_rate": keys(past, rate[past])},
@@ -649,9 +666,10 @@ def main() -> None:
     parser.add_argument("--out", type=Path, default=ESTIMATES)
     parser.add_argument("--look", choices=("past", "everyday", "twin"), help="only compare saved estimates with the truth")
     parser.add_argument("--columns", action="store_true", help="only try, on past orders, what the columns made from conversations add")
+    parser.add_argument("--workers", type=int, default=0, help="how many models learn side by side, one core each (all cores)")
     args = parser.parse_args()
     if args.columns:
-        made = what_columns_add(args.store)
+        made = what_columns_add(args.store, workers=args.workers)
         print(f"{made['orders']:,} past orders, {made['with_conversation']:,} of them after a conversation. Difference in log loss to the tables alone, below zero is better.")
         for name, m in made["models"].items():
             versus = "".join(f"  {who}: {m[who]['difference']:+.5f} [{m[who]['low']:+.5f}, {m[who]['high']:+.5f}]" for who in ("all", "with_conversation") if who in m)
@@ -663,7 +681,7 @@ def main() -> None:
         for name, scores in evaluate(load(args.out, args.store), args.look, args.truth).items():
             print(f"{name:<13}", *(f"{k} {v:.4f}" for k, v in scores.items()), sep="  ")
         return
-    made = add_facts(build(args.store, say=lambda text: print(text, flush=True)), args.truth)
+    made = add_facts(build(args.store, workers=args.workers, say=lambda text: print(text, flush=True), cache=CACHE), args.truth)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     write_atomic(args.out, json.dumps(made, indent=1) + "\n")
     meta = made["meta"]
