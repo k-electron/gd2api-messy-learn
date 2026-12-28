@@ -152,3 +152,14 @@ it chooses its settings, on past orders only. From then on both are frozen, and 
 
 **2026-12-28, training code frozen**, before any test order was sent. Files in `gd2/shop/` (first 12 digits of their sha256): store 1becb70a449a, listing 2f86cad91df9, table f2fc2db84db7, words bdcf15f16279, said 87a03d82dc57, models b32ae4227ec1, curve f82683484f2d.
 The power analysis was corrected at the same time: it had assumed one everyday order per customer, but there are up to 41, and it would have claimed too much.
+
+**2026-12-28, after the leak review of the final shop** ([reviews/leaks-v3.md](reviews/leaks-v3.md)), before any request was sent to Google. It found nothing that stops the run. What changes:
+
+- **Question 6 gets a stricter mark.** The difference between Google with and without photos can be large although nothing was understood, because without photos only the harmless partner seems to have said something on the subject.
+  So the verdict now rests on the 179 hard photo-only pairs in which both customers sent a photo of some circumstance. It holds if, on these pairs, Google with photos is clearly above 50% **and** clearly better than without photos.
+  Both shares are shown, never the difference alone, and how often the photos move Google from the wrong side to the right one. Two outward signs (a short message with the photo, and a talk in the same category as the order) are right in 70% of
+  these pairs for somebody who knows them. We say that Google understood the pictures only if it is clearly above 70%. The figure for all hard photo-only pairs is reported too.
+- **Question 4** is shown separately for the 707 hard pairs with a harmless partner, next to the total. There, simple word lists are at 50%. Pairs with a partner who said that it is over are shown with and without an agent's answer such as "that
+  doesn't stand in the way". The mark stays on all hard pairs.
+- **Two requests are left out.** In 17 of 30,831 talks about an order, all about delivery, the talk begins minutes or hours before the order: a mistake in our generator. Two of them reach a request: the everyday order `K93G7SVV8E4`, which shows
+  a talk about itself, and the past line `OD8ZVJFGA95/L1`. Both are neither sent nor scored, so 15,696 everyday lines and 9,410 past lines remain. The talks say nothing about a return. The store stays as it is.
