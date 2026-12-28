@@ -6,7 +6,7 @@ requires-python = ">=3.11"
 dependencies = ["httpx>=0.27", "pillow>=11", "numpy>=1.26,<3"]
 
 [project.optional-dependencies]
-ml = ["lightgbm>=4.5,<5", "numpy>=1.26,<3", "scikit-learn>=1.5", "scipy>=1.13"]
+ml = ["lightgbm>=4.5,<5", "numpy>=1.26,<3", "pandas>=2.2", "scikit-learn>=1.5", "scipy>=1.13", "threadpoolctl>=3"]
 dev = ["pytest>=8", "pytest-xdist>=3", "gd2-messy[ml]"]
 
 [project.scripts]
