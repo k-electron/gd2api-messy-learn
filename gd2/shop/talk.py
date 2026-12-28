@@ -854,8 +854,7 @@ class _Conversation:
 
     def _paired(self, act: str) -> bool:
         """Does the bank have such a line of the agent's for this question or parcel?"""
-        key = "pair" if self.topic == "advice" else "path"
-        return any(getattr(l, key) == getattr(self, key) and self.agent.allows(l) for l in self.bank.index.get(("agent", act, self.topic, "core"), ()))
+        return any(self.agent.allows(l) for l in self.bank.pairs.get(("agent", act, self.pair or self.path), ()))
 
     def _gates(self) -> dict[str, float]:
         """Which steps of the case are open now, and how pressing."""
@@ -1102,14 +1101,14 @@ class _Conversation:
         """A line of advice.jsonl or delivery.jsonl: from the same pair or path, and an answer to what was asked."""
         s, me, open_ = self.agent if self.speaker == "agent" else self.customer, self.speaker, self.policy
         advice, asks = self.topic == "advice", open_ if self.speaker == "agent" else None
-        key, value = ("pair", self.pair) if advice else ("path", self.path)
 
         def fits(l: Line) -> bool:
-            return getattr(l, key) == value and (advice or act not in ("do", "seen") or (l.answers in asks if asks else l.answers is None))
+            return advice or act not in ("do", "seen") or (l.answers in asks if asks else l.answers is None)
         for a in ("do", "seen") if asks and not advice else (act,):
+            among = self.bank.pairs.get((me, a, self.pair or self.path), ())
             replied = (lambda l: fits(l) and any(f == "reply" for f, _ in l.wants)) if "reply" in s.facts else None  # what they just said matters most
             for where in filter(None, (replied, fits)):
-                if line := self.bank.pick(self.rng, self._set(s), me, a, [self.topic], ("core", "whole"), where, 1):
+                if line := self.bank.pick(self.rng, self._set(s), me, a, [self.topic], where=where, thin=1, among=among):
                     return s.say(line), line
         return None
 
@@ -1356,22 +1355,17 @@ class _Conversation:
         s, advice = self._set(self.customer), self.topic == "advice"
         say, where = {"state_problem": "ask" if advice else "tell", "ask_policy": "ask", "answer": "reply", "ack": "react"}[act], None
         if advice and act == "state_problem":
-            where = lambda l: l.starts
+            where = lambda l: l.starts and self._has_answer(l)
         elif advice and act == "ask_policy":
             where = lambda l: l.pair != self.pair and self._has_answer(l)
-        elif advice:
-            where = lambda l: l.pair == self.pair
-        else:
-            where = lambda l: l.path == self.path and (act != "ask_policy" or bool(l.asks) and not set(l.asks) & self.asked and self._has_answer(l))
-        if act == "state_problem" and advice:
-            fits = where
-            where = lambda l: fits(l) and self._has_answer(l)
+        elif not advice:
+            where = lambda l: (act != "ask_policy" or bool(l.asks) and not set(l.asks) & self.asked and self._has_answer(l))
         if act == "ask_policy":
             self.left["ask_policy"] -= 1
-        line = None
+        among, line = None if advice and say == "ask" else self.bank.pairs.get(("customer", say, self.pair or self.path), ()), None
         if advice and act == "ask_policy":
-            line = self.bank.pick(self.rng, s, "customer", say, [self.topic], ("core", "whole"), lambda l: where(l) and not l.starts, 1)
-        line = line or self.bank.pick(self.rng, s, "customer", say, [self.topic], ("core", "whole"), where, 1)
+            line = self.bank.pick(self.rng, s, "customer", say, [self.topic], where=lambda l: not l.starts and where(l), thin=1)
+        line = line or self.bank.pick(self.rng, s, "customer", say, [self.topic], where=where, thin=1, among=among)
         if line is None:
             return None
         if act == "state_problem":
@@ -1394,9 +1388,9 @@ class _Conversation:
         return text, line
 
     def _has_answer(self, line: Line) -> bool:
-        acts, key = (("answer",), "pair") if self.topic == "advice" else (("do", "seen"), "path")
-        return any(getattr(l, key) == getattr(line, key) and (key == "pair" or l.answers in line.asks) and self._could(l)
-                   for a in acts for l in self.bank.index.get(("agent", a, self.topic, "core"), ()))
+        advice = self.topic == "advice"
+        return any((advice or l.answers in line.asks) and self._could(l) for a in (("answer",) if advice else ("do", "seen"))
+                   for l in self.bank.pairs.get(("agent", a, line.pair or line.path or ""), ()))
 
     def _could(self, line: Line) -> bool:
         """Can the agent say it, now or once the question back is answered?"""

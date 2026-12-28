@@ -427,7 +427,7 @@ class Setting:
     home: Random = field(default_factory=Random)
 
     def allows(self, line: Line) -> bool:
-        if line.number in self.used or line.detail > self.most or not line.needs <= self.holds or line.bars & self.holds:
+        if line.subs and self.sub not in line.subs or line.number in self.used or line.detail > self.most or not line.needs <= self.holds or line.bars & self.holds:
             return False
         if line.channels and self.channel not in line.channels or line.months and self.month not in line.months:
             return False
@@ -435,7 +435,7 @@ class Setting:
             return False
         if line.near and line.near in self.circumstances or line.defect and self.defect and line.defect != self.defect:
             return False
-        if line.fits and not any(word in self.title for word in line.fits) or line.subs and self.sub not in line.subs or line.on and self.on not in line.on:
+        if line.fits and not any(word in self.title for word in line.fits) or line.on and self.on not in line.on:
             return False
         if line.kin and line.kin != self.slots.get("relative", line.kin):
             return False
@@ -591,6 +591,7 @@ class Bank:
     def __init__(self, lines: Iterable[dict[str, Any]]) -> None:
         self.lines: list[Line] = []
         self.index: dict[tuple[str, str, str, str], list[Line]] = {}
+        self.pairs: dict[tuple[str, str, str], list[Line]] = {}  # the lines of advice and deliveries by who, act and pair or path
         self.heard: dict[str, set[int]] = {}
         self.bent: Counter[tuple[str, ...]] = Counter()  # where no line in the speaker's own register was left
         rows = list(lines)
@@ -601,6 +602,8 @@ class Bank:
             if line.who == "agent" and (AGENT_NEVER.search(line.text) or line.act == "ask_detail" and line.part == "core" and not line.asks):
                 continue
             self.index.setdefault((line.who, line.act, line.topic, line.part), []).append(line)
+            if key := line.pair or line.path:
+                self.pairs.setdefault((line.who, line.act, key), []).append(line)
         self.topics = {(who, act, topic) for who, act, topic, _ in self.index}
 
     @classmethod
@@ -619,14 +622,14 @@ class Bank:
         return (who, act, topic) in self.topics
 
     def pick(self, rng: Random, setting: Setting, who: str, act: str, topics: Sequence[str], parts: Sequence[str] = ("core", "whole"),
-             where: Callable[[Line], bool] | None = None, thin: int = 4) -> Line | None:
+             where: Callable[[Line], bool] | None = None, thin: int = 4, among: Sequence[Line] | None = None) -> Line | None:
         """The most specific topic wins; a topic with fewer than `thin` fitting lines is mixed with the next one. First the register must
         fit, then another register is let in, which `bent` counts. What cannot be bent: product, channel, mood, facts, and that a line is used once."""
         found: list[tuple[Line, float, bool]] = []
         for topic in topics:
             before = len(found)
             for part in parts:
-                for line in self.index.get((who, act, topic, part), ()):
+                for line in self.index.get((who, act, topic, part), ()) if among is None else [x for x in among if x.part == part]:
                     if setting.allows(line) and (where is None or where(line)):
                         found.append((line, *setting.weight(line)))
             if sum(fits for _, _, fits in found[before:]) >= thin:
