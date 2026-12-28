@@ -11,4 +11,7 @@ if done_with runs/live-test && done_with runs/live-past; then echo "run: finishe
 begin run "gd2 run --all --pilot" gd2 run --all --pilot runs/live-pilot --wait
 begin waves "tools/waves.sh runs/live-test" tools/waves.sh runs/live-test runs/live-past
 [ -f runs/live-test/meta.json ] && begin watch "gd2 watch --run-dir runs/live-test" gd2 watch --run-dir runs/live-test --past-run runs/live-past --every 1h --to docs/site
+# The learning curve needs up to 7.5 GB; if memory runs short it is stopped first
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+grep -qs "all trained" .gd2/curve-v3.log .gd2/logs/curve-v3.log || begin curve-v3 "tools/learn_curve.py" nice -n 10 python tools/learn_curve.py --workers 2
 exit 0
