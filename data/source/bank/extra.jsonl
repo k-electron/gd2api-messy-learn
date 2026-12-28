@@ -14,7 +14,6 @@
 {"who": "customer", "act": "ack", "topic": "to/hold", "part": "whole", "detail": 2, "voices": ["chatty"], "channels": ["phone"], "moods": null, "text": "Go ahead, I've got you on speaker anyway."}
 {"who": "customer", "act": "ack", "topic": "to/hold", "part": "whole", "detail": 1, "voices": ["formal"], "channels": null, "moods": null, "text": "of course"}
 {"who": "customer", "act": "ack", "topic": "to/hold", "part": "whole", "detail": 1, "voices": ["formal"], "channels": null, "moods": null, "text": "please do"}
-{"who": "customer", "act": "ack", "topic": "to/hold", "part": "whole", "detail": 2, "voices": ["anxious"], "channels": null, "moods": null, "text": "okay, I'll stay right here"}
 {"who": "customer", "act": "ack", "topic": "to/hold", "part": "whole", "detail": 1, "voices": ["anxious"], "channels": ["chat"], "moods": null, "text": "ok not going anywhere"}
 {"who": "customer", "act": "ack", "topic": "to/hold", "part": "whole", "detail": 2, "voices": ["warm"], "channels": null, "moods": null, "text": "you take all the time you need"}
 {"who": "customer", "act": "ack", "topic": "to/hold", "part": "whole", "detail": 2, "voices": ["warm"], "channels": ["phone"], "moods": null, "text": "Oh, you're fine, take your time."}
@@ -853,6 +852,15 @@
 {"who": "agent", "act": "greet", "topic": "reply", "part": "whole", "detail": 2, "voices": ["warm"], "channels": ["email"], "moods": null, "text": "Hi {name}, it's {agent} again."}
 {"who": "agent", "act": "greet", "topic": "reply", "part": "whole", "detail": 1, "voices": ["brisk"], "channels": ["email"], "moods": null, "text": "{name},"}
 {"who": "agent", "act": "greet", "topic": "reply", "part": "whole", "detail": 2, "voices": ["scripted"], "channels": ["email"], "moods": null, "text": "Dear {name}, thank you for your reply."}
+{"who": "agent", "act": "greet", "topic": "reply", "part": "whole", "detail": 1, "voices": null, "channels": ["email"], "moods": null, "text": "{name}, {agent} here again."}
+{"who": "agent", "act": "greet", "topic": "reply", "part": "whole", "detail": 1, "voices": null, "channels": ["email"], "moods": null, "text": "Hello again, {name}."}
+{"who": "agent", "act": "greet", "topic": "reply", "part": "whole", "detail": 2, "voices": ["warm"], "channels": ["email"], "moods": null, "text": "Hi {name}, good to hear back from you."}
+{"who": "agent", "act": "greet", "topic": "reply", "part": "whole", "detail": 1, "voices": ["brisk"], "channels": ["email"], "moods": null, "text": "{name}, short answer below."}
+{"who": "agent", "act": "greet", "topic": "reply", "part": "whole", "detail": 1, "voices": ["weary", "brisk"], "channels": ["email"], "moods": null, "text": "{name}. Got your message."}
+{"who": "agent", "act": "greet", "topic": "reply", "part": "whole", "detail": 2, "voices": ["formal", "scripted"], "channels": ["email"], "moods": null, "text": "Dear {name}, I have received your further message."}
+{"who": "agent", "act": "greet", "topic": "reply", "part": "whole", "detail": 2, "voices": ["formal"], "channels": ["email"], "moods": null, "text": "Dear {name}, I write in answer to your message."}
+{"who": "agent", "act": "greet", "topic": "reply", "part": "whole", "detail": 2, "voices": ["expert"], "channels": ["email"], "moods": null, "text": "Hi {name}, coming back to your message."}
+{"who": "agent", "act": "greet", "topic": "reply", "part": "whole", "detail": 2, "voices": ["scripted"], "channels": ["email"], "moods": null, "text": "Hello {name}, thank you for contacting us again."}
 {"who": "agent", "act": "greet", "topic": "reply", "part": "whole", "detail": 1, "voices": ["formal"], "channels": ["email"], "moods": null, "text": "Dear {name},"}
 {"who": "customer", "act": "greet", "topic": "reply", "part": "whole", "detail": 1, "voices": null, "channels": ["email"], "moods": null, "text": "Hi {agent},"}
 {"who": "customer", "act": "greet", "topic": "reply", "part": "whole", "detail": 1, "voices": null, "channels": ["email"], "moods": null, "text": "Hello,"}

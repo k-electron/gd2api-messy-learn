@@ -59,11 +59,11 @@ leave out). `--condition messy` picks one.
 
 ## Staying free
 
-| | Google's free limit | Our cap (80%) |
+| | Google's free limit | Our cap (95%) |
 |---|---|---|
-| Requests/minute | 200 | 160 |
-| Input tokens/minute | 50,000 | 40,000 |
-| Requests/day (Pacific) | 10,000 | 8,000 |
+| Requests/minute | 200 | 190 |
+| Input tokens/minute | 50,000 | 47,500 |
+| Requests/day (Pacific) | 10,000 | 9,500 |
 
 The number of orders follows from what the questions need, not from these limits, so a full run may take days. Each answer is saved as it arrives,
 and a stopped run continues without asking again for what it has.

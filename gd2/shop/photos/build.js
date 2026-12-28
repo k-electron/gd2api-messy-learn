@@ -2,6 +2,7 @@
 import { THREE, V, group, put, rng, lum } from './util.js';
 import { wear } from './wear.js';
 import { kitchen, furniture, packs } from './home.js';
+import { kindOf } from './kinds.js';
 import { electronics, play, play2, pets, yard, care } from './misc.js';
 
 export const FAMILIES = { ...wear, ...kitchen, ...furniture, ...packs, ...electronics, ...play, ...play2, ...pets, ...yard, ...care };
@@ -26,11 +27,11 @@ export const HANGS = new Set(['top', 'dress', 'coat', 'pants', 'towel']);
 
 /** The product as a group on y = 0, plus what the builder said about its loose parts. */
 export function build({ family, hex, title = '', colour = '', params = {} }, R, opts = {}) {
-  const make = FAMILIES[family] ?? FAMILIES.other, parts = [];
+  const make = kindOf(family, `${title} ${params.hint ?? ''}`) ?? FAMILIES[family] ?? FAMILIES.other, parts = [];
   const words = title.trim() || family.replace(/_/g, ' ');
   const c = { R: R.sub('build'), hex, title: `${title} ${params.hint ?? ''}`, label: words, colour, p: params, part: (obj, o = {}) => parts.push({ obj, ...o }), ...opts };
   const g = group(make(c)); g.updateWorldMatrix(true, true);
   const b = new THREE.Box3().setFromObject(g, true); g.position.y -= b.min.y; if (!opts.hang) { g.position.x -= (b.min.x + b.max.x) / 2; g.position.z -= (b.min.z + b.max.z) / 2; }
-  const out = group(g); out.updateWorldMatrix(true, true); out.userData = { parts, family, wire: c.wire, inner: g };
+  const out = group(g); out.updateWorldMatrix(true, true); out.userData = { parts, family, wire: c.wire, sole: c.sole, inner: g };
   return out;
 }

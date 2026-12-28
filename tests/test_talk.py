@@ -3,6 +3,7 @@
 import random
 import re
 from collections import Counter
+from dataclasses import replace
 from datetime import date, datetime, timedelta
 from functools import cache
 
@@ -67,7 +68,8 @@ def pick_denial(rng, topic, product):
 def make_brief(rng, number, people, topic=None, channel=None, deny=False):
     bank, products, clashing, agents = setup()
     kinds = load_circumstances()
-    p, topic, channel, tells, photo = rng.choice(people), topic or rng.choice(TOPICS), channel or rng.choice(CHANNELS), {}, None
+    p, topic, channel, tells, photo = rng.choice(people), topic or rng.choice(TOPICS[:10] if deny else TOPICS), channel or rng.choice(CHANNELS), {}, None
+    p = replace(p, circumstances=list(p.circumstances))
     sized = [x for x in products if (x.store.get("attributes") or {}).get("sizes")]
     product = rng.choice(sized if topic in ("misfit_small", "misfit_large", "exchange") else products)
     if topic == "clash":
@@ -122,12 +124,17 @@ def small_bank():
     c, a = "customer", "agent"
     lines = [
         line(c, "greet", "any", "hello there", part="whole"), line(c, "state_problem", "regret", "I changed my mind about the {item}"), line(c, "give_detail", "any", "it came last week"),
+        line(c, "give_detail", "any", "I only opened it"), line(c, "give_detail", "regret", "it was a whim"), line(c, "give_detail", "regret", "I have one like it"),
         line(c, "answer", "to/ask_order", "it's {order_id}", part="whole"), line(c, "answer", "to/ask_detail", "nothing is wrong with it", part="whole"),
         line(c, "answer", "to/yes", "yes, that's right", part="whole"), line(c, "answer", "no_more", "no, that's everything", part="whole"),
         line(c, "answer", "nophoto", "I can't take one now", part="whole"), line(c, "vent", "any", "this is no fun"), line(c, "ack", "any", "okay", part="whole"),
+        line(c, "ack", "any", "I see", part="whole"), line(c, "ack", "any", "good to know", part="whole"), line(c, "ack", "any", "all right", part="whole"),
         line(c, "ack", "to/hold", "I'll wait", part="whole"), line(c, "ack", "to/refuse", "that's a pity", part="whole"), line(c, "push_back", "any", "please look once more", part="whole"),
-        line(c, "accept", "any", "yes, do that", part="whole"), line(c, "decline", "any", "no, not that", part="whole"), line(c, "thank", "any", "thank you", part="whole"),
-        line(c, "goodbye", "any", "bye", part="whole"), line(c, "red_herring", "red_herring", "it rained all week"),
+        line(c, "accept", "any", "yes, do that", part="whole"), line(c, "decline", "any", "no, not that", part="whole"), line(c, "decline", "to/offer_credit", "no credit, please", part="whole"), line(c, "thank", "any", "thank you", part="whole"),
+        line(c, "goodbye", "any", "bye", part="whole"),
+        line(c, "ask_policy", "any", "How many days do I have?"), line(c, "ask_policy", "any", "Is there a warranty on it?"), line(a, "explain_policy", "to/ask_policy/warranty", "One year."),
+        line(a, "explain_policy", "any", "It is thirty days."), line(a, "explain_policy", "any", "Thirty days from delivery."),
+        line(c, "give_detail", "red_herring", "it rained all week"), line(c, "give_detail", "red_herring", "the bus was late"), line(c, "give_detail", "red_herring", "my team lost"),
         line(a, "greet", "any", "Hello {name}, {agent} here."), line(a, "ask_order", "any", "What is the order number?"), line(a, "ask_detail", "any", "What's wrong with it?"),
         line(a, "ask_detail", "any", "Has it been used yet?"), line(a, "ask_photo", "any", "Can you send a photo?"), line(a, "hold", "any", "One moment."),
         line(a, "hold", "found", "I found it."), line(a, "hold", "back", "I'm back."), line(a, "hold", "nophoto", "Never mind the photo."), line(a, "empathise", "any", "I'm sorry to hear it."),
@@ -136,9 +143,11 @@ def small_bank():
         line(a, "refuse", "any", "I can't take it back."), line(a, "refuse", "again", "It's still no."), line(a, "refuse", "above", "My lead says no too."),
         line(a, "escalate", "any", "I'll ask my lead."), line(a, "confirm", "outcome/refund", "The refund is on its way."), line(a, "confirm", "outcome/exchange", "The new one is on its way."),
         line(a, "confirm", "outcome/label", "The label is in your email."), line(a, "confirm", "outcome/escalated", "My lead will write to you."), line(a, "confirm", "found", "Got the order."),
-        line(a, "confirm", "else", "Anything else?"), line(a, "close", "any", "Take care."),
+        line(a, "confirm", "else", "Anything else?"),
+        line(a, "offer_credit", "any", "Shall I give you store credit?"), line(a, "offer_credit", "after_decline", "Store credit, then?"),
+        line(a, "confirm", "outcome/credit", "The credit is in your account."), line(a, "advise", "regret", "Sleep on it next time."), line(a, "close", "any", "Take care."),
     ]
-    return [x for x in lines if x["act"] != "red_herring"]
+    return lines
 
 
 def small_brief(rng, number=0, **more):
@@ -151,7 +160,7 @@ def small_brief(rng, number=0, **more):
 
 def test_a_small_bank_is_enough_for_a_conversation():
     texts = Counter()
-    for i in range(60):
+    for i in range(200):
         rng = random.Random(i)
         talk = converse(small_brief(rng, i), Bank(small_bank()), rng)
         assert talk.outcome in ("refunded", "replaced") and talk.states[-1] == "closed"
@@ -197,8 +206,8 @@ def test_the_same_seed_gives_the_same_conversation():
 def test_everything_to_be_told_is_told():
     places = Counter()
     for brief, talk in many()[0]:
-        told = [(kind, how) for kind, how, _ in talk.told if how != "near_miss"]
-        assert sorted(told) == sorted(brief.tells), brief.conversation_id
+        told = {(kind, how) for kind, how, _ in talk.told if how != "near_miss"}  # when pleading, they may come back to it
+        assert told == set(brief.tells), brief.conversation_id
         own = {c.kind for c in brief.person.circumstances}
         assert not own & {kind for kind, how, _ in talk.told if how == "near_miss"}
         for kind, how, at in talk.told:
@@ -242,15 +251,108 @@ def test_conversations_make_sense():
         assert talk.states[0] == "opened" and talk.states[-1] == ("escalated" if talk.outcome == "escalated" else "closed") and set(talk.states) <= set(CASE_STATES) | set(CASE.states)
         assert all(a.at <= b.at for a, b in zip(talk.messages, talk.messages[1:], strict=False))
         assert "close" in acts and acts.count("state_problem") == 1 and 0 <= talk.satisfaction <= 1
-        if not brief.refundable:
-            assert settlement(talk) in ("refused", None) and not {"accept", "offer_refund", "offer_exchange", "offer_credit"} & set(acts)
+        if brief.denial:
+            assert talk.outcome in ("refused", "escalated") and settlement(talk) in ("refused", None)
+            assert "refuse" in acts and not {"offer_refund", "offer_exchange"} & set(acts) and not {"approved", "refunded", "replaced"} & set(talk.states)
         if "refuse" in acts and talk.outcome == "refunded":
-            assert "escalate" in acts[acts.index("refuse"):] or acts.index("refuse") > acts.index("offer_refund")
+            assert "escalate" in acts[acts.index("refuse"):]
         if talk.outcome in ("refunded", "replaced") and brief.topic != "refund_dispute" and brief.channel != "email":
             assert "accept" in acts and acts.index("accept") < len(acts) - 1 - acts[::-1].index("confirm")
         for before, after in zip(talk.messages, talk.messages[1:], strict=False):
             if before.who == "agent" and "ask_order" in before.act.split("+")[-1:]:
                 assert after.who == "customer" and "answer" in after.act, (brief.conversation_id, before.text, after.text)
+
+
+# --- denied returns ------------------------------------------------------------------------------------------------------
+
+HOPES = (  # what an agent must not say if the answer is going to be no, or while nobody knows which order it is
+    "that's what the return window's for", "no harm done", "no need to explain yourself", "no problem at all", "i think it's an easy one", "let's get it fixed", "let's fix it",
+    "we'll sort it", "on us to sort out", "would like to make it right", "we'll keep it simple", "happy to take it back", "you're fine", "we're good", "you don't need a reason",
+    "you get your money", "you are entitled to", "no quiz at the end", "good news is", "get you fixed up", "the label's prepaid", "i email you a label", "same card you used")
+
+
+@cache
+def denied():
+    return list(talks(700, 21, Bank.load(), deny=True))
+
+
+def spoken(wanted):
+    """Texts of the bank by the last part of their topic, as they appear in a message, and only where nothing has to be filled in."""
+    texts = {}
+    for item in Bank.load().lines:
+        if wanted(item) and not item.slots:
+            texts.setdefault(item.topic.split("/")[-1], set()).add(item.text.rstrip(".").lower())
+    return texts
+
+
+def before_no(talk):
+    """What the agent said before the first refusal."""
+    first = next(i for i, m in enumerate(talk.messages) if "refuse" in m.act.split("+"))
+    return [m.text.lower() for m in talk.messages[:first + 1] if m.who == "agent"]
+
+
+def test_no_false_hopes():
+    for brief, talk in denied():
+        for text in before_no(talk):
+            assert not [h for h in HOPES if h in text], (brief.conversation_id, brief.denial, text)
+    for _, talk in many()[0]:
+        acts = [m.act.split("+") for m in talk.messages]
+        if (asked := next((i for i, a in enumerate(acts) if "ask_order" in a), None)) is not None:
+            for m, act in zip(talk.messages[:asked], acts, strict=False):
+                assert m.who == "customer" or "explain_policy" in act or not [h for h in HOPES if h in m.text.lower()], m.text
+
+
+def test_the_rule_that_is_named_fits_the_reason():
+    rules, named = spoken(lambda x: x.who == "agent" and x.act in ("explain_policy", "refuse") and x.topic.startswith("policy/")), Counter()
+    for brief, talk in denied():
+        if brief.channel == "phone":  # the transcript is not exact
+            continue
+        said = [m.text.lower() for m in talk.messages if m.who == "agent"]
+        for reason in DENIALS:
+            hit = any(rule in text for text in said for rule in rules[reason])
+            named[reason == brief.denial] += hit
+            assert not hit or reason == brief.denial, (brief.conversation_id, brief.denial, reason)
+        if brief.denial == "worn" and brief.product["category"] in ("Home & Kitchen", "Garden, DIY & Car"):
+            assert not [text for text in said if re.search(r"\b(unworn|unwashed|living room|toe)\b", text)]
+    assert named[True] > 200
+
+
+def test_the_agent_finds_out_what_the_rule_turns_on():
+    known = spoken(lambda x: x.act in ("ask_detail", "answer", "give_detail") and x.topic.startswith("denied/"))
+    checked = 0
+    for brief, talk in denied():
+        if brief.channel == "phone" or brief.denial in ("window", "final_sale") or brief.person.typing > .15:
+            continue
+        text = " ".join(m.text.lower() for m in talk.messages)
+        checked += 1
+        assert any(t in text for t in known[brief.denial]), brief.conversation_id
+    assert checked > 25
+
+
+def test_the_dates_of_a_late_request_agree():
+    for brief, talk in denied():
+        if brief.denial == "window":
+            ordered = datetime.fromisoformat(str(brief.order["ordered_at"])).date()
+            days = {int(n) for m in talk.messages for n in re.findall(r"\b(\d\d) days", m.text) if int(n) > 30}
+            assert len(days) <= 1 and all(n < (brief.started_at.date() - ordered).days for n in days), days
+
+
+def test_people_take_a_no_in_different_ways():
+    n, seen = len(denied()), Counter()
+    for _, talk in denied():
+        seen.update({act for m in talk.messages for act in m.act.split("+")})
+        seen["told again"] += len(talk.told) > len({(kind, how) for kind, how, _ in talk.told})
+    for act, low, high in (("push_back", .3, .7), ("escalate", .08, .35), ("offer_credit", .06, .3), ("advise", .15, .5), ("told again", .008, .15)):
+        assert low < seen[act] / n < high, (act, seen[act] / n)
+
+
+def test_a_denial_must_fit_the_brief():
+    rng, bank = random.Random(1), Bank.load()
+    brief = make_brief(rng, 1, [person(rng, 1)], topic="regret", deny="worn")
+    for refundable, denial in ((True, "worn"), (False, None), (False, "bad mood"), (False, "window")):  # ordered too recently for the last
+        brief.refundable, brief.denial = refundable, denial
+        with pytest.raises(ValueError, match="denia|denied"):
+            converse(brief, bank, rng)
 
 
 HIDDEN = re.compile(r"[{}]|\w_\w|\b(red herring|misfit|near miss|clash)\b|\bNone\b| [,.;](?!\.)|(?<!\.)\.\.(?!\.)|  ")

@@ -70,7 +70,7 @@ const drawStain = (R, hex) => canvas(512, 512, (g) => {
   const part = (cx, cy, r) => { const p = jag(R, 26, r, 0.34).map(([x, y]) => [x - 256 + cx, y - 256 + cy]); g.beginPath(); for (let i = 0; i <= p.length; i++) { const a = p[i % 26], b = p[(i + 1) % 26], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; if (i) g.quadraticCurveTo(...a, ...m); else g.moveTo(...m); } g.closePath(); g.globalAlpha = dark ? 0.72 : 0.78; g.fillStyle = core; g.fill(); g.globalAlpha = 0.9; g.strokeStyle = ring0; g.lineWidth = Math.max(3, r * 0.05); g.stroke(); };
   part(256, 256, 165); for (let i = 0; i < 7; i++) { const a = R.u(0, 6.28), d = R.u(195, 235); part(256 + Math.cos(a) * d, 256 + Math.sin(a) * d, R.u(5, 18)); }
 });
-const drawTear = (R, hex, fabric) => canvas(512, 256, (g) => {
+export const drawTear = (R, hex, fabric) => canvas(512, 256, (g) => {
   const top = [], low = []; for (let i = 0; i <= 26; i++) { const t = i / 26, open = Math.sin(t * Math.PI) ** 0.7 * 78; top.push([24 + 464 * t, 128 - open + R.n() * 7]); low.push([24 + 464 * t, 128 + open + R.n() * 7]); }
   const edge = lum(hex) > 0.4 ? darker(hex, 0.35) : lighter(hex, 0.45); poly(g, [...top, ...low.reverse()]); g.fillStyle = '#0d0a09'; g.fill(); g.strokeStyle = edge; g.lineWidth = 12; g.stroke(); low.reverse();
   g.lineWidth = 2.6; for (let i = 1; i < 26; i++) for (const [side, s] of [[top, 1], [low, -1]]) if (R.chance(0.85)) { const [x, y] = side[i], l = R.u(14, fabric ? 58 : 24); g.strokeStyle = R.chance(0.5) ? lighter(hex, 0.55) : '#ece6d8'; g.beginPath(); g.moveTo(x, y - s * 8); g.quadraticCurveTo(x + R.u(-14, 14), y + s * l * 0.5, x + R.u(-20, 20), y + s * l); g.stroke(); }
@@ -84,9 +84,14 @@ function drawDent(R, hex) {
 }
 
 // ---------- papers and gauges ----------
+/** Several of the same thing side by side. */
+export function many(spec, R, count) {
+  const out = group(); for (let i = 0; i < count; i++) { const p = build(spec, R), d = size(p), step = FLAT.has(spec.family) && d.x > d.z * 1.3 ? [0, d.z * 1.12] : [d.x * 1.14, d.z * 0.06]; p.position.x += (i - (count - 1) / 2) * step[0]; p.position.z += (i - (count - 1) / 2) * step[1]; out.add(p); }
+  out.userData = { parts: [] }; return out;
+}
 /** A small clean studio picture of a product, as printed in a shop. */
-export function productShot(spec, R, px = 360) {
-  const s = new THREE.Scene(), p = build(spec, R), b = new THREE.Box3().setFromObject(p, true), c = b.getCenter(V()), rad = b.getSize(V()).length() / 2; s.background = new THREE.Color('#ffffff');
+export function productShot(spec, R, count = 1, px = 360) {
+  const s = new THREE.Scene(), p = many(spec, R, count), b = new THREE.Box3().setFromObject(p, true), c = b.getCenter(V()), rad = b.getSize(V()).length() / 2; s.background = new THREE.Color('#ffffff');
   const cam = new THREE.PerspectiveCamera(28, 1, 0.5, rad * 30); cam.position.copy(c).addScaledVector((FLAT.has(spec.family) ? V(0.12, 1, 0.45) : V(0.45, 0.62, 1)).normalize(), rad / Math.sin(0.244) * 0.86); cam.lookAt(c);
   const l = new THREE.DirectionalLight('#ffffff', 2.4); l.position.set(-2, 4, 3); s.add(p, l, new THREE.HemisphereLight('#ffffff', '#cfcac2', 2));
   const g = renderer(), rt = new THREE.WebGLRenderTarget(px, px, { samples: 4 }), data = new Uint8Array(px * px * 4); rt.texture.colorSpace = THREE.SRGBColorSpace; const was = g.shadowMap.enabled; g.shadowMap.enabled = false; g.setClearColor('#ffffff', 1); g.setRenderTarget(rt); g.clear(); g.render(s, cam); g.readRenderTargetPixels(rt, 0, 0, px, px, data); g.setRenderTarget(null); g.shadowMap.enabled = was; rt.dispose();
@@ -94,8 +99,8 @@ export function productShot(spec, R, px = 360) {
   return canvas(px, px, (q) => q.putImageData(new ImageData(out, px, px), 0, 0));
 }
 /** The printed order page: picture of what was ordered, name, and the facts that matter. */
-export function orderPage(spec, R, facts) {
-  const pic = productShot(spec, R);
+export function orderPage(spec, R, facts, count = 1) {
+  const pic = productShot(spec, R, count);
   return canvas(720, 960, (g, w, h) => {
     g.fillStyle = '#fbfaf6'; g.fillRect(0, 0, w, h); g.fillStyle = '#23262b'; words(g, 'YOUR ORDER', 48, 40, 620, 50); g.fillRect(48, 104, w - 96, 4);
     g.drawImage(pic, 130, 118, 460, 460); g.strokeStyle = '#c9c6be'; g.lineWidth = 3; g.strokeRect(130, 118, 460, 460);
@@ -160,7 +165,7 @@ function bend(p, R) {
   deform(p, (v) => { v.applyMatrix4(inv); const t = v[along] - at; if (t > -w) { const k = clamp((t + w) / (2 * w)), a = ang * k * s, u = v[up] - base; v[along] = at + (t < 0 ? t : t * Math.cos(a)) - u * Math.sin(a) * k; v[up] = base + u * Math.cos(a) + Math.max(0, t) * Math.sin(a); } v.applyMatrix4(back); });
   ground(p);
 }
-function strands(p, h, R, hex, wire) {
+export function strands(p, h, R, hex, wire) {
   const g = group(), r = wire ?? h.reach * 0.05;
   if (wire) { // copper shows where the jacket is gone
     const { tangent, point } = h, copper = mat('metal', '#d07a3a', { roughness: 0.3 }), a = V(0, 1, 0).cross(tangent).normalize();
@@ -176,7 +181,7 @@ export function applyDefect(st, p, kind, R) {
   const spec = st.spec, soft = SOFT.has(spec.family), big = Math.max(...size(p).toArray());
   const mark = (el, k, ratio = 1, o = {}) => { const h = spot(st, p, R, { size: k * 1.1, ...o }); if (!h) throw new Error(`no visible place for ${kind} on ${spec.family}`); const w = h.reach * 2.1; st.behind(stick(p, h, w, w * ratio, typeof el === 'function' ? el(h) : el, o)); if (!st.lastMark) { st.lastMark = h.point.clone(); st.markSize = h.reach; } return h; };
   switch (kind) {
-    case 'crack': { const glassy = ['screen', 'gadget', 'aquarium', 'watch'].includes(spec.family), h = mark((q) => drawCrack(R, glassy ? '#101010' : under(q, spec), glassy), 0.62, 1, { roll: R.u(-0.8, 0.8), kind: 'matte' }); if (!glassy) for (let i = 0; i < 3; i++) { const r = h.reach * R.u(0.07, 0.17), s = blob([{ box: [0, 0, 0], s: [r, r * 0.3, r * 0.8], r: r * 0.08, rot: [0, R.u(0, 3), R.u(-0.2, 0.2)] }], mat('ceramic', under(h, spec)), { res: 14 }), b = new THREE.Box3().setFromObject(p, true); st.add(put(s, [h.point.x + R.u(-0.8, 0.8) * h.reach, r * 0.35, b.max.z + h.reach * R.u(0.15, 0.6)])); } break; }
+    case 'crack': { const e = new THREE.Box3().setFromObject(p, true), rail = spec.family === 'crib' ? V((e.min.x + e.max.x) / 2, e.max.y - 3, e.max.z) : null, glassy = ['screen', 'gadget', 'aquarium', 'watch'].includes(spec.family), h = mark((q) => drawCrack(R, glassy ? '#101010' : under(q, spec), glassy), rail ? 0.24 : 0.62, 1, { roll: R.u(-0.8, 0.8), kind: 'matte', want: rail }); if (!glassy && !rail) for (let i = 0; i < 3; i++) { const r = h.reach * R.u(0.07, 0.17), s = blob([{ box: [0, 0, 0], s: [r, r * 0.3, r * 0.8], r: r * 0.08, rot: [0, R.u(0, 3), R.u(-0.2, 0.2)] }], mat('ceramic', under(h, spec)), { res: 14 }), b = new THREE.Box3().setFromObject(p, true); st.add(put(s, [h.point.x + R.u(-0.8, 0.8) * h.reach, r * 0.35, b.max.z + h.reach * R.u(0.15, 0.6)])); } break; }
     case 'scratch': mark((q) => drawScratch(R, under(q, spec)), 0.62, 1, { roll: R.u(-0.7, 0.7) }); break;
     case 'stain': mark((q) => drawStain(R, under(q, spec)), 0.6, 1, { roll: R.u(0, 6), kind: soft ? 'fabric' : 'gloss' }); break;
     case 'tear': { const h = mark((q) => drawTear(R, under(q, spec), soft), 0.6, 0.5, { roll: R.u(-0.6, 0.6) }); if (soft) st.behind(strands(p, { ...h, reach: h.reach * 0.6 }, R, spec.hex)); break; }
@@ -188,7 +193,7 @@ export function applyDefect(st, p, kind, R) {
     }
     case 'broken_zip': {
       const el = canvas(900, 300, (g) => { const hex = spec.hex, top = [], low = []; for (let i = 0; i <= 60; i++) { const t = i / 60, o = 16 + 74 * Math.sin(clamp((t - 0.14) / 0.72) * Math.PI) ** 0.8; top.push([t * 900, 150 - o]); low.push([t * 900, 150 + o]); } const tape0 = lum(hex) > 0.3 ? darker(hex, 0.45) : lighter(hex, 0.35); poly(g, [...top.map(([x, y]) => [x, y - 46]), ...low.map(([x, y]) => [x, y + 46]).reverse()]); g.fillStyle = tape0; g.fill(); poly(g, [...top, ...[...low].reverse()]); g.fillStyle = '#0a0807'; g.fill(); for (const [side, s] of [[top, 1], [low, -1]]) for (let i = 0; i < 60; i += 1) { if (i > 24 && i < 33 && s > 0) continue; const [x, y] = side[i]; g.fillStyle = '#e2ded2'; g.fillRect(x + (s > 0 ? 0 : 7), y - 9, 8, 18); g.fillStyle = '#55524a'; g.fillRect(x + (s > 0 ? 8 : 15), y - 7, 2, 14); } });
-      const h = mark(el, 0.72, 1 / 3, { roll: spec.family === 'coat' ? HALF + p.rotation.y : spec.family === 'boot' ? HALF : R.u(-0.2, 0.2), want: ['coat', 'boot', 'tent', 'backpack', 'suitcase'].includes(spec.family) ? zipAt(p, spec.family) : null }), k = h.reach * 0.13, pull = group(box(k * 1.5, k * 0.5, k * 1.9, mat('metal', '#cfcac0'), null, k * 0.15), ring(k * 0.55, k * 0.13, mat('metal', '#cfcac0'), [0, 0.1 * k, k * 1.6], [HALF, 0, 0]), box(k * 0.8, k * 0.18, k * 2.6, mat('metal', '#cfcac0'), [0, 0.1 * k, k * 3.2], k * 0.08)); const b = new THREE.Box3().setFromObject(p, true); st.add(put(pull, [h.point.x + h.reach * 0.6, FLAT_Y(h, b) + k * 0.4, FLAT_Y(h, b) > 0.5 ? h.point.z + h.reach * 0.85 : b.max.z + k * 5], [0, R.u(-1, 1), 0])); break;
+      const h = mark(el, 0.72, 1 / 3, { roll: ['coat', 'pants', 'dress', 'top'].includes(spec.family) ? HALF + p.rotation.y : spec.family === 'boot' ? HALF : R.u(-0.2, 0.2), want: ['coat', 'boot', 'tent', 'backpack', 'suitcase', 'pants', 'dress', 'top'].includes(spec.family) ? zipAt(p, spec.family) : null }), k = h.reach * 0.13, pull = group(box(k * 1.5, k * 0.5, k * 1.9, mat('metal', '#cfcac0'), null, k * 0.15), ring(k * 0.55, k * 0.13, mat('metal', '#cfcac0'), [0, 0.1 * k, k * 1.6], [HALF, 0, 0]), box(k * 0.8, k * 0.18, k * 2.6, mat('metal', '#cfcac0'), [0, 0.1 * k, k * 3.2], k * 0.08)); const b = new THREE.Box3().setFromObject(p, true); st.add(put(pull, [h.point.x + h.reach * 0.6, FLAT_Y(h, b) + k * 0.4, FLAT_Y(h, b) > 0.5 ? h.point.z + h.reach * 0.85 : b.max.z + k * 5], [0, R.u(-1, 1), 0])); break;
     }
     case 'frayed': {
       const w = ['cable', 'headphones', 'leash', 'hose', 'kettle', 'lamp', 'speaker', 'coffee_machine', 'blender', 'appliance_box', 'screen'].includes(spec.family) ? wireOf(p) : null;
@@ -199,13 +204,13 @@ export function applyDefect(st, p, kind, R) {
     case 'missing_part': comeOff(st, p, R, true); break;
     case 'bent': bend(p, R); break;
     case 'leak': {
-      const pack = ['bottle', 'jar', 'tube', 'can', 'pouch', 'paint_craft', 'baby_bottle'].includes(spec.family), col = pack ? (spec.family === 'baby_bottle' ? '#f2efe4' : blend(spec.hex, '#c98f3a', 0.35)) : '#6f8794', d = size(p), b = new THREE.Box3().setFromObject(p, true), w = Math.max(d.x, d.z);
+      const pack = ['bottle', 'jar', 'tube', 'can', 'pouch', 'paint_craft', 'baby_bottle', 'box_pack'].includes(spec.family), col = pack ? (spec.family === 'baby_bottle' ? '#f2efe4' : blend(spec.hex, '#c98f3a', 0.35)) : '#6f8794', d = size(p), b = new THREE.Box3().setFromObject(p, true), w = Math.max(d.x, d.z);
       const h = spot(st, p, R, { size: 0.5, want: V(b.max.x * 0.2, b.min.y + d.y * 0.35, b.max.z) }); if (pack && h && Math.abs(h.normal.y) < 0.7) st.behind(stick(p, { ...h }, h.reach * 1.5, Math.min(d.y * 0.7, h.reach * 2.4), canvas(300, 512, (g) => { for (const [x, w0, y0, l] of [[95, 34, 10, 470], [165, 48, 0, 505], [225, 26, 60, 380]]) { const s = g.createLinearGradient(x - w0 / 2, 0, x + w0 / 2, 0); const c = hexRgb(pack ? darker(col, 0.1) : '#8fa9b6'); s.addColorStop(0, `rgba(${c.map((v) => v * 0.5)},0.9)`); s.addColorStop(0.35, `rgba(${c},0.85)`); s.addColorStop(0.6, 'rgba(255,255,255,0.85)'); s.addColorStop(1, `rgba(${c.map((v) => v * 0.5)},0.9)`); g.fillStyle = s; roundRect(g, x - w0 / 2, y0, w0, l, w0 / 2); g.fill(); g.beginPath(); g.arc(x, y0 + l - w0 * 0.6, w0 * 0.75, 0, 7); g.fill(); } }), { kind: 'gloss', extra: { roughness: 0.05 } }));
       st.behind(put(puddle(R, w * 1.55 + 7, Math.max(d.z, w * 0.5) * 1.3 + 7, col, pack ? 0.86 : 0.6), [w * 0.12, 0, d.z * 0.42 + 1.5])); for (let i = 0; i < 6; i++) st.behind(put(puddle(R, w * R.u(0.05, 0.14) + 0.4, w * R.u(0.05, 0.12) + 0.4, col, pack ? 0.86 : 0.6), [w * R.u(-0.9, 1), 0, d.z * 0.6 + w * R.u(0.6, 1)])); break;
     }
     default: throw new Error(`unknown defect ${kind}`);
   }
 }
-const zipAt = (p, family) => { const b = new THREE.Box3().setFromObject(p, true), c = b.getCenter(V()); return family === 'coat' ? c.setY(b.max.y) : family === 'boot' ? V(b.min.x + (b.max.x - b.min.x) * 0.3, mix(b.min.y, b.max.y, 0.68), b.max.z) : V(c.x, mix(b.min.y, b.max.y, 0.62), b.max.z); };
+const zipAt = (p, family) => { const b = new THREE.Box3().setFromObject(p, true), c = b.getCenter(V()); return ['coat', 'top'].includes(family) ? c.setY(b.max.y) : ['pants', 'dress'].includes(family) ? V(c.x, b.max.y, mix(b.min.z, b.max.z, family === 'pants' ? 0.1 : 0.2)) : family === 'boot' ? V(b.min.x + (b.max.x - b.min.x) * 0.3, mix(b.min.y, b.max.y, 0.68), b.max.z) : V(c.x, mix(b.min.y, b.max.y, 0.62), b.max.z); };
 const FLAT_Y = (h, b) => (Math.abs(h.normal.y) > 0.75 ? h.point.y : b.min.y);
 export { other, carton, packArt };

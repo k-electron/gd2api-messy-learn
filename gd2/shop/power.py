@@ -156,17 +156,20 @@ def invented_answers(pool: Orders, told: Array, agreement: float, rng: np.random
 
 
 def weights(past: Orders, facts: Mapping[str, Sequence[float]], sizes: Sequence[int] = PAST, tries: int = 60, agreement: float = 0.85, seed: int = models.SEED) -> list[dict[str, Any]]:
-    """Learn on so many past orders, judge on all of them against weights learned from the odds themselves. Customers are drawn with replacement."""
+    """Learn on so many past orders, judge on all of them against the best weights, learned from the odds themselves. Customers are drawn with replacement.
+    Single weights are not shown: two of Google's answers say nearly the same, so their weights trade places without any harm."""
     told = np.array([facts[k][0] > 0 for k in past.keys])
     names, whose = np.unique(past.customers, return_inverse=True)
     of = [np.flatnonzero(whose == i) for i in range(len(names))]
     lines = np.array([len(r) for r in of])
     x = invented_answers(past, told, agreement, np.random.default_rng(seed))
-    best = spearman(fit_logistic(x, past.odds, 1.0).predict(x), past.odds)
+    limits = [fit_logistic(x, past.odds, ridge) for ridge in models.STACK_RIDGES]
+    ranked = [spearman(m.predict(x), past.odds) for m in limits]
+    best, limit = max(ranked), logit(limits[int(np.argmax(ranked))].predict(x))
     alone = spearman(past.p["gbm"], past.odds)
     out = []
     for size in sizes:
-        lost, slopes = [], []
+        lost, moved = [], []
         for k in range(tries):
             rng = np.random.default_rng((seed, k, size))
             order = rng.integers(0, len(names), 1 + int(1.5 * size / lines.mean()) + 20)
@@ -175,10 +178,9 @@ def weights(past: Orders, facts: Mapping[str, Sequence[float]], sizes: Sequence[
             who = np.repeat(np.arange(len(order)), lines[order]).astype(str)
             model, _ = stack(x[rows], rng.random(len(rows)) < past.odds[rows], who)
             lost.append(best - spearman(model.predict(x), past.odds))
-            slopes.append(model.weights[1:] / model.sd)
-        spread = np.std(slopes, axis=0, ddof=1) * x.std(axis=0)
+            moved.append(np.sqrt(np.mean((logit(model.predict(x)) - limit) ** 2)))
         out.append({"past_orders": size, "lost_on_average": round(float(np.mean(lost)), 5), "lost_19_of_20": round(float(np.quantile(lost, 0.95)), 5),
-                    "weight_spread": round(float(spread.max()), 4), "worse_than_gbm_alone": round(float(np.mean(np.array(lost) > best - alone)), 3)})  # fmt: skip
+                    "estimates_move": round(float(np.mean(moved)), 4), "worse_than_gbm_alone": round(float(np.mean(np.array(lost) > best - alone)), 3)})  # fmt: skip
     return out
 
 
@@ -211,8 +213,8 @@ def show(made: Mapping[str, Any]) -> str:
     lines += ["", "Smallest difference found 4 times in 5, by number of everyday orders: " + ", ".join(f"{int(n):,}: {d:.3f}" for n, d in made["smallest_difference_found"].items())]
     p = made["found_when_played_out"]
     lines += [f"Played out with {p['orders']:,} orders at agreement {p['agreement']}: found in {p['share']:.0%} of the tries.", "",
-              f"{'past orders':<14}{'lost, mean':>11}{'19 of 20':>10}{'weights move by':>17}{'worse than GBM':>16}"]  # fmt: skip
-    lines += [f"{r['past_orders']:<14,}{r['lost_on_average']:>11.4f}{r['lost_19_of_20']:>10.4f}{r['weight_spread']:>17.3f}{r['worse_than_gbm_alone']:>16.0%}" for r in made["past"]]
+              f"{'past orders':<14}{'lost, mean':>11}{'19 of 20':>10}{'log-odds move by':>18}{'worse than GBM':>16}"]  # fmt: skip
+    lines += [f"{r['past_orders']:<14,}{r['lost_on_average']:>11.4f}{r['lost_19_of_20']:>10.4f}{r['estimates_move']:>18.3f}{r['worse_than_gbm_alone']:>16.0%}" for r in made["past"]]
     want = made["recommendation"]
     past = f"{want['past']:,}" if want["past"] else f"more than {made['past'][-1]['past_orders']:,}"
     return "\n".join([*lines, "", f"Recommendation: {want['everyday']:,} everyday orders and {past} past orders."])

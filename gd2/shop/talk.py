@@ -190,7 +190,16 @@ ASKS = {  # what an agent may ask, by topic
     "delivery": "neighbors address delivery_photo", "refund_dispute": "amount dropoff pending", "advice": "use now who"}
 ASKS = {topic: frozenset(names.split()) | {"told"} for topic, names in ASKS.items()}
 MANAGER = re.compile(r"supervisor|manager|somebody who can", re.IGNORECASE)
-MISLEADING = {"opened", "try", "judged_used", "how", "box", "can_swap", "swap_first", "swap_stock"}  # the shop's usual answer to these would promise too much
+MISLEADING = {"opened", "try", "judged_used", "how", "box", "can_swap", "swap_first", "swap_stock", "label", "pickup", "shipping", "method", "refund_time", "two_boxes",
+              "papers", "gift_quiet", "broken_ship"}  # the shop's usual answer to these takes it for granted that the return will work
+PROMISES = re.compile(  # said before the agent has looked, these would promise a return
+    r"window's for|no harm done|explain yourself|easy one|no problem at all|no apology needed|keep it simple|don't worry|good news is|fix(ed| it|\?)|sort it\b|to sort out"
+    r"|make (it|this) right|done right|less thing on your list|wasn't so bad|have kept that either|see to it|percent on us|(need|have) a reason|justify it|have to prove"
+    r"|giving a reason|not give a reason|for any reason|no quiz|no trick|get your money|we're good|you're fine|entitled|take it back|we take it|happy to|changes things"
+    r"|actually do something|off you\b", re.IGNORECASE)
+NOT_THEIR_FAULT = re.compile(  # out of place when the customer has broken it
+    r"something you caused|everything right|doing anything wrong|caught (it )?before|already broken|one that works|came like that|left the building|supposed to work|deserved better"
+    r"|what you paid for|duds|good faith|should(n't| not) (have )?happen", re.IGNORECASE)
 EITHER = re.compile(r"^me$|\bboth\b", re.IGNORECASE)  # makes sense only after "this or that?"
 UNBROKEN = {"size_off", "wrong_item", "colour_off", "missing_part", "dead", "leak"}
 QUICK = {"Books & Hobbies", "Grocery & Household", "Beauty & Health"}  # things nobody sets up somewhere or replaces an old one with
@@ -244,6 +253,8 @@ class _Conversation:
     def __init__(self, b: Brief, bank: Bank, rng: Random, tally: Mapping[str, Tally]) -> None:
         if b.refundable != (b.denial is None) or b.denial and b.denial not in DENIALS:
             raise ValueError(f"{b.conversation_id}: refundable is {b.refundable}, but the denial is {b.denial!r}")
+        if b.denial and b.topic not in RETURNS:
+            raise ValueError(f"{b.conversation_id}: denied {b.denial!r}, but {b.topic!r} asks for no return")
         self.b, self.bank, self.rng, self.tally = b, bank, rng, tally
         self.email, self.chat, self.phone = (b.channel == c for c in ("email", "chat", "phone"))
         self.topic, self.sub, self.mood, self.case, self.states = b.topic, b.product["subcategory"], b.mood, "opened", ["opened"]
@@ -426,6 +437,8 @@ class _Conversation:
                         break
                     continue
             if not own:
+                if self.closed and self.speaker == "customer":
+                    break  # all is said, and the last mail stays without an answer
                 self._fail("anything", (self.topic, self.stage, self.act))
             while own:
                 act = self._step({self._name(a): f for a, f in own.items()}, self.tally.get("dialogue")) if self.act else self._name(next(iter(own)))
@@ -545,7 +558,7 @@ class _Conversation:
             o.setdefault("give_detail", 6.0)
             left["give_detail"] = max(1, left["give_detail"])
         if left["ask_policy"] and not self.policy and "goodbye" not in said and "ask_policy" not in said and last not in ("close", "hold", "escalate"):
-            o["ask_policy"] = .5 if opening else 1.0
+            o["ask_policy"] = .5 if opening or self.stage == "refused" else 1.0
         if left["vent"] and "vent" not in said and (bad or opening and self.rng.random() < .1) and not (self.stage == "settled" and last != "refuse") and last != "close":
             o["vent"] = 1.0
         if last == "refuse" and left["push_back"] and not said:
@@ -695,7 +708,8 @@ class _Conversation:
             if topic == "refund_dispute":
                 self.goal_with = {"topics": ["again"] if again else ["case/refund_dispute"]}
             else:
-                self.goal_with = {"topics": [f"denied/again/{self.why}", "denied/again", "again"] if again else [f"policy/{self.why}", "any"]}
+                self.goal_with = {"topics": [f"denied/again/{self.why}", "denied/again", "again"] if again
+                                  else [f"policy/{self.why}"] + ["any"] * (not self.left["explain"])}  # the rule must be named once
             self.goal = "refuse"
         elif decision == "approved":
             if topic == "refund_dispute":
@@ -789,7 +803,7 @@ class _Conversation:
         q.append(("confirm", {"topics": ["outcome/credit" if credit else "outcome/exchange" if outcome == "replaced" else "outcome/refund"]}))
         more: list[tuple[str, dict[str, Any]]] = []
         if self.bulky:
-            more.append(("confirm", {"topics": ["policy/bulky"]}))
+            more.append(("confirm", {"topics": ["policy/bulky", "outcome/label"]}))
         elif rng.random() < .6 and not credit:
             more.append(("confirm", {"topics": ["outcome/label"]}))
         if self.left["tip"] and outcome == "refunded" and self.topic not in ("defect", "exchange", "gift"):
@@ -865,7 +879,14 @@ class _Conversation:
             self._after_agent(act, with_, line)
         return True
 
+    def _sober(self, text: str) -> bool:
+        """No word of a return that works out, as long as nobody has looked, or if it will not."""
+        return not PROMISES.search(text) and not (self.denial == "customer_damage" and NOT_THEIR_FAULT.search(text))
+
     def _pick(self, act: str, topics: Sequence[str], parts: Sequence[str] = ("core", "whole"), where: Any = None, thin: int = 4) -> Line | None:
+        if self.speaker == "agent" and act not in ("refuse", "escalate") and (self.denial or self.stage == "talk" and self.ask_order and act != "explain_policy"):
+            fits = where
+            where = lambda l: self._sober(l.text) and (fits is None or fits(l))
         self.tried = topics
         setting = self.customer if self.speaker == "customer" else self.agent
         setting.mood = self.mood
@@ -881,7 +902,7 @@ class _Conversation:
         if act == "greet" and not topics:
             topics = [topic, "any"] if topic in ("advice", "delivery", "exchange", "refund_dispute") and self.problem else ["any"]
             invites = not self.problem
-            where = lambda l: (invites or not INVITES.search(l.text)) and (self.problem or not l.slots & {"item", "order_id"}) and (not self.ask_order or "item" not in l.slots) and (topic in RETURNS or not LISTING.search(l.text))
+            where = lambda l: (invites or not INVITES.search(l.text)) and (self.problem or not l.slots & {"item", "order_id"}) and (not self.ask_order or not l.slots & {"item", "order_id", "order_date"}) and (topic in RETURNS or not LISTING.search(l.text))
         elif act == "greet":
             where = lambda l: not (with_.get("again") and re.search(r"back|reply", l.text))
         elif act == "ask_detail":
@@ -976,6 +997,8 @@ class _Conversation:
             if h.get("subcats") and self.sub not in h["subcats"] or h.get("topics") and not {self.topic, f"policy/{self.why}"} & set(h["topics"]):
                 continue
             if act == "refuse" and not h.get("topics") and "wear" in text or plants(text) or "{" in text:
+                continue
+            if (self.denial or self.ask_order) and not self._sober(text):
                 continue
             if "long one" in text and self.spoken < 90:
                 continue
@@ -1129,9 +1152,10 @@ class _Conversation:
             line = line or self._pick(act, ["to/ask_photo", "any"] if due else ["any"], thin=8)
             self._photo()
         elif act == "ask_policy":
-            line = self._pick(act, [topic, "any"], where=lambda l: l.asks and not set(l.asks) & self.asked and not (self.outcome and set(l.asks) & {"window", "try", "opened", "how"})
-                              and not (self.denial and set(l.asks) & MISLEADING)
-                              and (self.outcome in ("", "refunded") or "refund_time" not in l.asks) and (self.outcome not in ("refused", "escalated") or set(l.asks) & {"fine_print", "warranty"}) and (topic in RETURNS or l.topic == topic))
+            said_no = self.outcome in ("refused", "escalated")
+            line = self._pick(act, ["denied"] if self.denial and said_no and rng.random() < .85 else [topic, "any"], where=lambda l: l.asks and not set(l.asks) & self.asked and (self.ask_order or "gift_number" not in l.asks) and not (self.outcome and set(l.asks) & {"window", "try", "opened", "how"})
+                              and not (self.denial and (set(l.asks) & MISLEADING or "window" in l.asks and self.denial != "window"))
+                              and (self.outcome in ("", "refunded") or "refund_time" not in l.asks) and (said_no and set(l.asks) <= {"fine_print", "warranty", "appeal"} or not said_no and "fine_print" not in l.asks) and (topic in RETURNS or l.topic == topic))
             if line:
                 self.policy = line.asks
                 self.asked |= set(line.asks)

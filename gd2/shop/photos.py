@@ -30,45 +30,13 @@ HERE = Path(__file__).with_suffix("")
 MAX_BYTES = 120_000
 SHOWS = ("defect", "circumstance", "fine", "useless")
 
-SOFT = ("top", "pants", "dress", "coat", "hat", "glove", "towel", "bed_linen", "pillow", "rug")
-ZIPPED = ("coat", "boot", "bag", "suitcase", "backpack", "tent")
-PRINTED = ("box_pack", "pouch", "bag_of_food", "book", "board_game", "building_set", "stationery", "diaper", "other")
 FAMILIES = tuple("""shoe boot top pants dress coat hat glove jewelry watch bag suitcase bed_linen pillow towel pan pot baking_tin kettle
     coffee_machine blender appliance_box vacuum chair table shelf sofa lamp decor rug storage_box phone_case cable headphones speaker screen
     camera controller keyboard gadget toy plush building_set board_game book stationery instrument paint_craft bottle jar tube box_pack
     pouch can bag_of_food dog_bed dog_toy leash cat_tree cat_litter aquarium cage tool power_tool hose planter grill tent backpack bike_part
     ball racket dumbbell mat swim fishing_rod golf stroller car_seat crib baby_bottle diaper mobility_aid other""".split())
-_ANY = ("wrong_item", "colour_off", "size_off", "crushed_box")
-_LOOSE = ("appliance_box", "backpack", "bag", "bike_part", "blender", "cage", "camera", "car_seat", "cat_tree", "chair", "controller", "crib",
-          "fishing_rod", "gadget", "golf", "grill", "headphones", "hose", "instrument", "jewelry", "kettle", "keyboard", "lamp", "leash",
-          "mobility_aid", "pan", "plush", "pot", "screen", "shelf", "sofa", "speaker", "stroller", "suitcase", "swim", "table", "tool", "toy",
-          "vacuum", "watch")
-_MISSING = _LOOSE + ("shoe", "boot", "glove", "coffee_machine", "storage_box", "board_game", "stationery", "paint_craft", "bottle", "jar", "tube",
-                     "cat_litter", "power_tool", "dumbbell", "baby_bottle")
-DEFECTS: dict[str, tuple[str, ...]] = {
-    "crack": tuple("""suitcase pan pot kettle coffee_machine blender appliance_box chair table shelf decor storage_box phone_case speaker screen
-        camera controller keyboard gadget toy instrument bottle jar aquarium cat_litter power_tool planter grill lamp watch
-        baby_bottle""".split()),
-    "dent": tuple("suitcase pan pot kettle coffee_machine blender appliance_box can grill speaker shelf power_tool".split()),
-    "scratch": tuple("""suitcase pan pot kettle coffee_machine appliance_box chair table shelf storage_box phone_case speaker screen camera
-        controller gadget toy instrument watch bag grill power_tool headphones""".split()),
-    "stain": (*SOFT, *PRINTED, *"sofa bag backpack plush dog_bed stroller car_seat mat shoe tent".split()),
-    "tear": (*SOFT, *PRINTED, *"sofa bag backpack plush dog_bed stroller car_seat tent".split()),
-    "loose_part": _LOOSE,
-    "missing_part": _MISSING,
-    "leak": tuple("bottle jar tube can pouch kettle coffee_machine blender aquarium planter baby_bottle paint_craft".split()),
-    "dead": tuple("lamp coffee_machine appliance_box speaker screen controller gadget".split()),
-    "bent": tuple("""baking_tin pan shelf racket golf tool fishing_rod cage bike_part mobility_aid keyboard phone_case suitcase stroller
-        chair""".split()),
-    "wrong_item": FAMILIES,
-    "peeling": tuple("pan bag chair table shelf sofa baking_tin suitcase storage_box phone_case toy watch ball boot grill headphones".split()),
-    "broken_zip": ZIPPED,
-    "frayed": tuple("cable leash hose lamp speaker towel rug pillow bed_linen top coat hat glove dog_bed backpack plush".split()),
-    "crushed_box": FAMILIES,
-    "mold": tuple("box_pack pouch bag_of_food planter jar bed_linen pillow towel shoe boot bag book storage_box rug backpack tent".split()),
-    "colour_off": FAMILIES,
-    "size_off": FAMILIES,
-}
+DEFECTS = tuple("""crack dent scratch stain tear loose_part missing_part leak dead bent wrong_item peeling broken_zip frayed crushed_box mold
+    colour_off size_off""".split())
 CIRCUMSTANCES = tuple("""foot_bulge heel_gap short_sleeve hem_drag hand_scale red_arm red_wrist hob_symbol tape_door crowded_room full_counter
     bare_wall outlet_strip router_far tv_ports chewed_corner shredded_toy dog_too_big cat_turned_away stiff_hands back_brace wrist_splint
     loose_parts two_boxes tag_tucked""".split())
@@ -76,11 +44,6 @@ USELESS = ("", "parcel", "blur", "floor", "finger")
 PARAMS = {"family": str, "hex": str, "title": str, "hint": str, "skin": int, "actual_hex": str, "got_family": str, "got_hex": str, "got_title": str,
           "listed": int, "measured": int, "inches": int, "sizes": list, "price": (int, float), "sleeve": (int, float)}
 _HEX = re.compile(r"#[0-9a-fA-F]{6}")
-
-
-def defects_for(family: str) -> tuple[str, ...]:
-    """The defect subjects that can be shown on a product of this family."""
-    return tuple(kind for kind, families in DEFECTS.items() if family in families)
 
 
 def validate(scene: Scene) -> None:
@@ -106,7 +69,6 @@ def validate(scene: Scene) -> None:
     need(len(p.get("sizes", "12")) in (2, 3), "sizes needs two or three entries")
     if scene.shows == "defect":
         need(scene.subject in DEFECTS, f"unknown defect {scene.subject!r}")
-        need(p["family"] in DEFECTS[scene.subject], f"{scene.subject} cannot be shown on {p['family']}: {defects_for(p['family'])}")
     elif scene.shows == "circumstance":
         need(scene.subject in CIRCUMSTANCES, f"unknown circumstance picture {scene.subject!r}")
     else:
@@ -224,16 +186,20 @@ _FITS = {"foot_bulge": "shoe", "heel_gap": "shoe", "short_sleeve": "top", "hem_d
          "loose_parts": "shelf", "two_boxes": "shoe", "tag_tucked": "dress"}
 
 
+_BREAKS = """crack decor screen,dent pot suitcase,scratch table headphones,stain top sofa,tear coat backpack,loose_part pan top book,missing_part toy
+    can book,leak bottle coat boot,dead lamp speaker,bent shelf racket,wrong_item pan jewelry,peeling bag shoe,broken_zip coat boot,frayed cable towel,
+    crushed_box building_set lamp,mold box_pack planter,colour_off top sofa,size_off rug pants"""
+
+
 def demo_scenes(seed: int = 1) -> list[Scene]:
-    """Every family, every defect on two families, every circumstance, every useless kind."""
+    """Every family, every defect on two or three families, every circumstance, every useless kind."""
     def scene(name: str, family: str, shows: str, subject: str, i: int, quality: float = 0.8) -> Scene:
         params = {"family": family, "hex": _PALETTE[(i * 7 + seed) % len(_PALETTE)]}
         return Scene(name, f"demo-{i}", "", "", shows, subject, seed * 1000 + i, quality, params)
 
     out = [scene(f"fine-{f}", f, "fine", "", i) for i, f in enumerate(FAMILIES)]
-    for i, (kind, families) in enumerate(DEFECTS.items()):
-        for f in {families[(i * 5 + seed) % len(families)]: 0, families[(i * 11 + seed + 3) % len(families)]: 0}:
-            out.append(scene(f"defect-{kind}-{f}", f, "defect", kind, len(out)))
+    for kind, *families in map(str.split, _BREAKS.split(",")):
+        out += [scene(f"defect-{kind}-{f}", f, "defect", kind, 100 + len(out)) for f in families]
     out += [scene(f"life-{s}", _FITS[s], "circumstance", s, 300 + i) for i, s in enumerate(CIRCUMSTANCES)]
     return out + [scene(f"useless-{k}", "kettle", "useless", k, 400 + i, 0.5) for i, k in enumerate(USELESS[1:])]
 

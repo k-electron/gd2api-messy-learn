@@ -18,11 +18,11 @@ export function heather(g, w, h, R, k = 0.05) { g.save(); g.globalCompositeOpera
 // ---------- shoes ----------
 /** One shoe, toe towards +x, 28 cm long. */
 export function shoe(c, { boot = false, style = null, flip = 1, bulge = 0, shaft = null } = {}) {
-  const R = c.R.sub('shoe'), hex = c.hex, look = style ?? (boot ? 'boot' : has(c, 'sandal', 'flip') ? 'sandal' : has(c, 'loafer', 'oxford', 'dress', 'heel', 'flat', 'pump') ? 'loafer' : has(c, 'slipper') ? 'slipper' : 'sneaker');
+  const R = c.R.sub('shoe'), hex = c.hex, look = style ?? (boot ? 'boot' : has(c, 'sandal', 'flip') ? 'sandal' : has(c, 'loafer', 'oxford', 'derby', 'clog', 'dress', 'heel', 'flat', 'pump') ? 'loafer' : has(c, 'slipper') ? 'slipper' : 'sneaker');
   const g = group(), sole = look === 'loafer' ? '#2b211b' : boot ? '#2a2522' : lum(hex) > 0.8 ? '#cfc7b8' : '#f1efe9';
   const outline = [[-13.6, 0], [-12.6, 3.3], [-7, 3.9], [0, 3.6], [6, 4.9], [11, 4.2], [14.2, 1.2], [13.6, -2.2], [9, -4.6], [2, -4.2], [-4, -3.3], [-10, -3.7], [-13, -2.4]].map(([x, z]) => [x * 1.02, z * 1.06 * flip]);
   const h = look === 'sneaker' ? 2.6 : 1.5;
-  g.add(extrude(outline, h - 0.8, mat(look === 'sneaker' ? 'matte' : 'rubber', sole), { bevel: 0.4, smooth: true, pos: [0, h / 2, 0], rot: [Math.PI / 2, 0, 0] }));
+  const under = extrude(outline, h - 0.8, mat(look === 'sneaker' ? 'matte' : 'rubber', sole), { bevel: 0.4, smooth: true, pos: [0, h / 2, 0], rot: [Math.PI / 2, 0, 0] }); g.add(under);
   const kind = look === 'sneaker' ? (R.chance(0.5) ? 'fabric' : 'leather') : look === 'slipper' ? 'fleece' : 'leather';
   if (look === 'sandal') {
     for (const [x, w, y] of [[5.5, 9.6, 5], [-1, 8.4, 6.4]]) g.add(tube([[x, h - 0.4, -w / 2], [x + 0.4, y - 0.6, -w / 2 + 1.2], [x + 0.6, y, 0], [x + 0.4, y - 0.6, w / 2 - 1.2], [x, h - 0.4, w / 2]], 0.9, mat('leather', hex)));
@@ -53,7 +53,7 @@ export function shoe(c, { boot = false, style = null, flip = 1, bulge = 0, shaft
   }
   if (boot) g.add(box(0.5, tall * 0.62, 1.1, mat('metal', '#b8b4ac'), [-7.6, y0 + tall * 0.6, 5.55 * flip], 0.2));
   if (look === 'loafer') g.add(blob([{ ell: [1.6, y0 + 6, 0], s: [1.1, 0.8, 3.4] }], mat('leather', darker(hex, 0.2)), { res: 22 }));
-  g.userData.upper = upper; return g;
+  g.userData.upper = upper; c.sole ??= { sole: under, shoe: g, h }; return g;
 }
 const pair = (c, opts) => { const a = put(shoe(c, opts), [0, 0, 6.4], [0, -0.12, 0]), b = put(shoe(c, { ...opts, flip: -1 }), [-2, 0, -6.4], [0, 0.1, 0]); c.part(b, { gone: true }); return group(a, b); };
 
@@ -95,7 +95,7 @@ export const wear = {
     return garment(c, 130, 72, (g) => paintTop(g, c.hex, { sleeve, neck: shirt ? 'collar' : has(c, 'v-neck') ? 'v' : 'round', R: c.R.sub('dye'), pocket: shirt, open: has(c, 'cardigan'), hood: has(c, 'hood') }), { kind: sweater ? 'knit' : 'fabric', thick: sweater ? 2.3 : 1.2 });
   },
   pants: (c) => garment(c, 58, 104, (g) => {
-    const hex = c.hex, d = darker(hex, 0.3), len = has(c, 'short') && !has(c, 'shorts sleeve') ? 48 : 102;
+    const hex = c.hex, d = darker(hex, 0.3), len = has(c, 'brief', 'boxer') ? 40 : has(c, 'short', 'trunk', 'jammer') ? 48 : 102;
     fill(g, [[-20, 0], [-25, 26], [-26, len], [-8, len + 1], [0, 33], [8, len + 1], [26, len], [25, 26], [20, 0]], hex);
     g.save(); g.globalCompositeOperation = 'source-atop'; g.fillStyle = darker(hex, 0.1); g.fillRect(-30, 0, 60, 4); line(g, [[-30, 4], [30, 4]], d, 0.35); line(g, [[0, 4], [0, 33]], d, 0.4); line(g, [[2.8, 4], [3, 16], [0, 20]], d, 0.3, [0.8, 0.5]);
     for (const m of [1, -1]) { line(g, [[m * 9, 4], [m * 12, 13, m * 23, 13]], d, 0.45); line(g, [[m * 30, len - 2.4], [m * 5, len - 1.8]], d, 0.3, [0.9, 0.5]); g.fillStyle = darker(hex, 0.16); g.fillRect(m * 12 - 0.7, -0.4, 1.4, 5.4); }

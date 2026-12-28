@@ -169,7 +169,7 @@ One test order per customer. Test period: September to December 2026. No test cu
 
 Each earlier conversation is a tagged block: conversation ID, date, channel, order ID, product ID and title, outcome, then the messages in
 order, with photos where they were sent. **All** earlier conversations and all order lines of the customer are sent. Nothing is left out to
-save tokens; only a request above 38,000 tokens drops its oldest order lines, never a conversation, and says how many. The same lines are then
+save tokens; only a request above 45,000 tokens drops its oldest order lines, never a conversation, and says how many. The same lines are then
 left out in every condition of that order. Photos go at
 `resolution: "medium"` (up to 560 tokens each). The run saves every answer and can be continued at any time.
 

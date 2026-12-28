@@ -2,9 +2,10 @@
 import { THREE, V, rng, group, put, clamp, mix, box, mat, words, deform, fbm, canvas, print, lum, hexRgb, rgbHex, blend } from './util.js';
 import { Stage } from './stage.js';
 import { build, placeFor, FLAT, HANGS } from './build.js';
-import { applyDefect, orderPage, showPaper, tape, tapeCase, powerStrip, other, size, stick, spot } from './defects.js';
+import { applyDefect, orderPage, showPaper, many, tape, tapeCase, powerStrip, other, size, stick, spot } from './defects.js';
 import { carton, packArt } from './home.js';
 import { LIFE } from './life.js';
+import { special } from './cases.js';
 
 export function phone(R, family, room, more = {}) {
   const flat = FLAT.has(family), big = ['floor', 'driveway', 'deck'].includes(room) && !flat;
@@ -53,15 +54,28 @@ function crushed(spec, R) {
   const corner = V(w * 0.2, h * 0.7, d / 2).applyMatrix4(c.matrixWorld), hh = spot(st, c, R, { size: 0.4, want: corner, prints: false }); if (hh) st.behind(stick(c, hh, s * 0.34, s * 0.13, canvas(512, 200, (g) => { g.fillStyle = '#15100b'; g.beginPath(); g.moveTo(10, 90); for (let i = 1; i < 14; i++) g.lineTo(i * 37, 92 - R.u(10, 60) * Math.sin((i / 14) * 3.14)); g.lineTo(500, 100); for (let i = 13; i > 0; i--) g.lineTo(i * 37, 108 + R.u(10, 60) * Math.sin((i / 14) * 3.14)); g.fill(); g.strokeStyle = '#e2cda4'; g.lineWidth = 12; g.stroke(); }), { kind: 'cardboard' })); return st;
 }
 
+const besidePaper = (st, view, R, el) => { const side = R.sign(); st.aim({ ...view, portrait: false, fill: 0.66, fov: 60, roll: R.n() * 2.5, shift: [side * 0.42, 0] }); showPaper(st, el, side); return st; };
+/** Turns the camera to the mark: close enough to see it, far enough to see what it is on. */
+function closeUp(st, p, view, R) {
+  const c = new THREE.Box3().setFromObject(p, true).getCenter(V()), n = st.near, big = extent(p), at = n ? c.lerp(n.point, 0.75) : st.lastMark ? c.lerp(st.lastMark, 0.7) : c;
+  st.aim({ ...view, target: at, size: n ? n.size * 1.5 : st.markSize ? clamp(st.markSize * 2 * R.u(1.9, 2.7), 0, big * 1.15) : big, fill: 1 }); return st;
+}
+
 function defect(spec, R) {
   const kind = spec.subject; if (kind === 'crushed_box') return crushed(spec, R);
-  if (papers[kind]) { const [st, facts] = papers[kind](spec, R), side = R.sign(), flat = FLAT.has(spec.family), portrait = false; st.aim(phone(R, spec.family, st.room, { az: st.level ? R.u(-8, 8) : R.u(-24, 24), el: st.level ? R.u(38, 56) : flat ? R.u(48, 66) : R.u(20, 36), portrait, fill: 0.66, fov: 60, roll: R.n() * 2.5, shift: [side * 0.42, 0] })); showPaper(st, orderPage(spec, R, facts), side); return st; }
-  const st = stageFor(spec, R), p = build(spec, R, { dead: kind === 'dead' }), before = ['bent', 'loose_part', 'missing_part'].includes(kind); p.rotation.y = R.u(-0.3, 0.3); st.add(p); if (kind === 'bent') { const e = size(p); p.rotation.y = e.z > e.x && e.y < e.x * 1.25 ? HALF : 0; } const lost = kind === 'missing_part' && needsPage(p); if (before) applyDefect(st, p, kind, R);
-  if (kind === 'dead') { const s = powerStrip(), e = size(p), k = clamp(extent(p) / 34, 0.55, 2.2); s.scale.setScalar(k); st.add(put(s, [e.x * 0.1, 0, e.z / 2 + 7 * k], [0, R.u(-0.2, 0.2), 0])); }
-  const view = phone(R, spec.family, st.room, before ? { fill: R.u(0.95, 1.1), shift: [0, 0] } : { shift: [0, 0] }); if (kind === 'bent') { view.el = FLAT.has(spec.family) ? R.u(18, 32) : R.u(8, 22); view.az = R.u(-20, 20); } if (kind === 'missing_part' || kind === 'loose_part') { const s = p.userData.parts.find((q) => q.sock); if (s?.dir && Math.abs(s.dir[0]) > 0.5) view.az = Math.sign(s.dir[0]) * R.u(24, 48); }
-  if (lost) { const side = R.sign(); Object.assign(view, { portrait: false, fill: 0.66, fov: 60, roll: R.n() * 2.5, shift: [side * 0.42, 0] }); st.aim(view); showPaper(st, orderPage(spec, R, [['Set', 'as pictured'], ['Qty', '1']]), side); return st; }
-  st.aim(view); if (before || kind === 'dead') return st; applyDefect(st, p, kind, R);
-  if (kind !== 'leak') { const c = new THREE.Box3().setFromObject(p, true).getCenter(V()), n = st.near, at = n ? c.lerp(n.point, 0.75) : st.lastMark ? c.lerp(st.lastMark, 0.7) : c; st.aim({ ...view, target: at, size: n ? n.size * 1.5 : st.markSize ? clamp(st.markSize * 2 * R.u(1.9, 2.7), 0, extent(p) * 1.15) : extent(p), fill: 1 }); } return st;
+  if (papers[kind]) { const [st, facts] = papers[kind](spec, R), flat = FLAT.has(spec.family); return besidePaper(st, phone(R, spec.family, st.room, { az: st.level ? R.u(-8, 8) : R.u(-24, 24), el: st.level ? R.u(38, 56) : flat ? R.u(48, 66) : R.u(20, 36) }), R, orderPage(spec, R, facts)); }
+  const st = stageFor(spec, R); let p = build(spec, R, { dead: kind === 'dead' }); const how = special(spec, p, R), early = ['bent', 'loose_part', 'missing_part', 'dead'].includes(kind) || how?.before;
+  if (how?.short) { p = many(spec, R, 2); p.rotation.y = R.u(-0.2, 0.2); st.add(p); return besidePaper(st, phone(R, spec.family, st.room), R, orderPage(spec, R, [['Set', '3 pieces'], ['Qty', '1']], 3)); }
+  if (how?.swap) { p = group(how.swap()); p.rotation.y = R.u(-0.3, 0.3); st.add(p); st.aim(phone(R, 'book', st.room, { shift: [0, 0], el: R.u(42, 62) })); return st; }
+  p.rotation.y = R.u(-0.3, 0.3); st.add(p); const view = phone(R, spec.family, st.room, early ? { fill: R.u(0.95, 1.1), shift: [0, 0], ...how?.view } : { shift: [0, 0] });
+  if (how?.before) { how.before(st); return st.aim(view); }
+  if (how?.near) { st.aim(view); st.near = how.near(st); return closeUp(st, p, view, R); }
+  if (kind === 'bent') { const e = size(p); p.rotation.y = e.z > e.x && e.y < e.x * 1.25 ? HALF : 0; view.el = FLAT.has(spec.family) ? R.u(18, 32) : R.u(8, 22); view.az = R.u(-20, 20); }
+  if (kind === 'dead') { const s = powerStrip(), e = size(p), k = clamp(extent(p) / 34, 0.55, 2.2); s.scale.setScalar(k); st.add(put(s, [e.x * 0.1, 0, e.z / 2 + 7 * k], [0, R.u(-0.2, 0.2), 0])); return st.aim(view); }
+  const lost = kind === 'missing_part' && needsPage(p); if (early) { const s = p.userData.parts.find((q) => q.sock); if (kind !== 'bent' && s?.dir && Math.abs(s.dir[0]) > 0.5) view.az = Math.sign(s.dir[0]) * R.u(24, 48); st.aim(view); applyDefect(st, p, kind, R); }
+  if (lost) return besidePaper(st, view, R, orderPage(spec, R, [['Set', 'as pictured'], ['Qty', '1']]));
+  st.aim(view); if (early) return st;
+  applyDefect(st, p, kind, R); return kind === 'leak' ? st : closeUp(st, p, view, R);
 }
 
 function useless(spec, R) {

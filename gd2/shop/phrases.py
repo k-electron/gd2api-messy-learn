@@ -29,14 +29,14 @@ class BankError(LookupError):
 # (topic pattern, fact, value, text pattern). The first value of a fact that matches counts. Customers' lines set a fact, agents' lines need it.
 
 _FACTS = [(re.compile(topic), fact, value, re.compile(text, re.IGNORECASE)) for topic, fact, value, text in (
-    (r".", "used", "no", r"never (used|opened)|\bunused|\bunopened|not used|haven't (touched|used)|hasn't been (opened|used)|still sealed|did not use it"
+    (r".", "used", "no", r"never (used|opened)|\bunused|\bunopened|not used|haven't (touched|used)|hasn't been (opened|used)|\bsealed\b|(not|never|haven't|hasn't) opened|did not use it"
                          r"|tags are still on|haven't even broken the seal|put it right back|still closed|never cooked in it|as good as new|only opened the box|still in the box"),
     (r".", "used", "yes", r"used once|\bused it\b|I've used|lasted|stopped working after|ordinary use|stopped day|couple of times|wore (it|them)"),
     (r"defect|any|to/", "noticed", "first", r"day one|from the start|right out of the box|first (day|use|time)|before I even|(came|arrived) (damaged|broken|defective)"
                                             r"|with a (crack|flaw|defect)|on arrival|pre-broken|opened the package|the whole time|from the beginning"),
     (r"defect|any|to/", "noticed", "later", r"after about a week|\{days\} days|worked fine at first|acting up|day \{days\}|worse every day|first it was"),
     (r".", "box", "no", r"box is gone|threw out the box|breaks? down a box|no box"),
-    (r".", "box", "yes", r"still have (the|all the) (box|packaging)|kept the (receipt and the )?box|back in the box|have the original packaging|have the box|still in the box|in the box by"),
+    (r".", "box", "yes", r"still have (the|all the) (box|packaging)|kept the (receipt and the )?box|back in the box|(?<!no longer )have the original packaging|in its original packaging|good I've been about this box|silica packets|have the box|still in the box|in the box by"),
     (r"defect", "outside", "bad", r"\b(box|package|parcel|packaging)\b[^.]*\b(dent|crush|squash|split|wreck|boot print|open|torn|ripped|wet|stood on)|dent in one corner"
                              r"|bottom of the truck"),
     (r"defect", "outside", "fine", r"(box|package|packaging) (was|is|looked|showed) (just |perfectly )?(fine|good|okay|gorgeous|no damage|perfect)|I think the box was okay"),
@@ -187,7 +187,8 @@ _QUESTIONS = {act: [(name, re.compile(text, re.IGNORECASE)) for name, text in ta
         ("opened", r"opened the box|opened items|been opened|after I've tried"),
         ("papers", r"what papers"),
         ("pickup", r"miss the pickup"),
-        ("fine_print", r"where exactly"),
+        ("appeal", r"\bfinal\b|appeal|last word|no no|the same answer|do I write to|else I could write"),
+        ("fine_print", r"where exactly|where (does|do|was|would|is|these|this|I can|it says|that)|(?<!t )written|which page|one of the emails"),
         ("how", r"my options|how returns work|right way to do|how y'all do|policy on something|break any rules|normal words|actual rule"),
         ("window", r"how many days|how long do I have|return window|inside the window|too late|thirty days|time limit|window start|yes or no, can I send"),
         ("gift_quiet", r"being told"),
@@ -446,7 +447,7 @@ def is_plural(name: str) -> bool:
 
 _VERBS = {"is": "are", "was": "were", "has": "have", "isn't": "aren't", "wasn't": "weren't", "hasn't": "haven't", "doesn't": "don't",
           "does": "do", "looks": "look", "fits": "fit", "feels": "feel", "smells": "smell", "comes": "come", "needs": "need", "runs": "run",
-          "works": "work", "arrives": "arrive", "seems": "seem", "goes": "go", "sits": "sit", "keeps": "keep", "makes": "make",
+          "works": "work", "arrives": "arrive", "seems": "seem", "goes": "go", "reaches": "reach", "pulls": "pull", "proves": "prove", "sits": "sit", "keeps": "keep", "makes": "make",
           "weighs": "weigh", "takes": "take", "says": "say", "stays": "stay", "wants": "want"}
 _AGREE = re.compile(r"\{(item|subcat)\}(( (?:just|still|really|only|never|also|already|itself))? )(" + "|".join(sorted(_VERBS, key=len, reverse=True)) + r")(?![\w'])")
 _CONTRACT = re.compile(r"\{(item|subcat)\}'s (?=(?:a|an|the|not|too|so|just|been|never|still|way|really|only|already|gone|got|in|on)\b)")

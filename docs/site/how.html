@@ -115,7 +115,7 @@
 
   <section id="facts"><div class="with">
     <h2>The facts that matter</h2>
-    <p>At the center are lasting facts about people that make certain products a bad buy for them. There are 44 kinds, from wide feet and a wool allergy to a third-floor walk-up, old wiring and a dog that destroys anything soft. None has a field in the shop's tables.</p>
+    <p>At the center are lasting facts about people that make certain products a bad buy for them. There are <span data-count="kinds">44</span> kinds, from wide feet and a wool allergy to a third-floor walk-up, old wiring and a dog that destroys anything soft. None has a field in the shop's tables.</p>
     <p>Whether a product clashes with such a fact is decided by its listing alone. A hair dryer that draws 1,875 watts is trouble for old wiring, and the listing says 1,875 watts. So whoever has read both the conversation and the listing has all it takes to see the problem. A clash raises the chance of a return a lot but not to 100%, because some people keep things anyway.</p>
     <p>Facts have a history. Most people discover one through a bad buy and then avoid such products, though not always. Many mention it to an agent at some point, and many never do, in which case no contestant can know. And facts end: people move, a wrist heals, a child grows up. An old complaint is then a false lead, and a later message may or may not say so.</p>
     <figure class="dia" id="circumstance"><div class="stage" data-diagram="circumstance"><img src="../architecture/circumstance.svg" width="320" height="660" loading="lazy" alt="A customer&#x27;s home has old wiring, which is true but has no field in the shop&#x27;s records. An air fryer trips it, so they notice and buy fewer such things. Some never tell the shop, and then no one can know. Others tell it, in words or by photo, and the fact is on file, in a conversation and in no table. If it is still true, a big hair dryer is a riskier order, and the old message is a real clue. If they have moved since, the message is a false lead."></div></figure>
@@ -125,14 +125,14 @@
 
   <section id="agents">
     <h2>The people who answer</h2>
-    <p>The shop has 60 service agents, and each was written as a person. Denise ran the returns desk of a department store for nineteen years and waits until people settle down. Tyler types fast and misses about a third of what he is told. How patient, strict and attentive an agent is changes what they say, whether they refuse, and whether they pick up a remark about somebody's stove.</p>
+    <p>The shop has <span data-count="agents">60</span> service agents, and each was written as a person. Denise ran the returns desk of a department store for nineteen years and waits until people settle down. Tyler types fast and misses about a third of what he is told. How patient, strict and attentive an agent is changes what they say, whether they refuse, and whether they pick up a remark about somebody's stove.</p>
     <p>It also changes the shop's records. After a return, the agent or the customer ticks a reason such as “changed mind”. It is coarse and sometimes wrong, and the trained models have to work with it. <a href="data.html#agents">Meet the agents</a>.</p>
   </section>
 
   <section id="talk"><div class="with">
     <h2>How a conversation is made</h2>
     <p>About 40% of the returns are planned to lead to a conversation, and the others go through a form with a reason to tick. People also write or call for advice before they buy, about parcels, to exchange something, or because a return was refused.</p>
-    <p>First both sides get a goal and an agenda. Then the chains take turns: the case decides what the agent sets out to do, the dialogue chain draws the next move, and the mood shifts. The words for each move come from a bank of 8,971 phrases, chosen to match the topic, the product, the channel and the person's way of talking. At the end the text is roughened. Chats get typos, emails get quoted text and signatures, and phone calls are written down by a machine that mishears.</p>
+    <p>First both sides get a goal and an agenda. Then the chains take turns: the case decides what the agent sets out to do, the dialogue chain draws the next move, and the mood shifts. The words for each move come from a bank of <span data-count="phrases">9,617</span> phrases, chosen to match the topic, the product, the channel and the person's way of talking. At the end the text is roughened. Chats get typos, emails get quoted text and signatures, and phone calls are written down by a machine that mishears.</p>
     <p>How much somebody tells depends on the person, not on whether it matters. A talkative customer goes on about the neighbor's driveway, and a terse one writes “too small”. The facts that count turn up in the middle of this, often as an aside.</p>
     <p>No language model takes part while the conversations are made. Each one is assembled by a program that knows what was said and why. That is how we know for sure what a customer has told the shop, without a model's opinion.</p>
     <h3 id="denied">When the answer is no</h3>
@@ -152,7 +152,7 @@
 
   <section id="odds">
     <h2>How likely each order is to come back</h2>
-    <p>Each order line has true odds, added up from its causes: the kind of product, how easily this person returns things, how often the product is faulty, how far its listing oversells it, a size that doesn't fit, a price beyond what the person usually pays, a gift, an impulse, a clash with one of the 44 facts, and to a small degree what the customer thinks of the shop.</p>
+    <p>Each order line has true odds, added up from its causes: the kind of product, how easily this person returns things, how often the product is faulty, how far its listing oversells it, a size that doesn't fit, a price beyond what the person usually pays, a gift, an impulse, a clash with one of these facts, and to a small degree what the customer thinks of the shop.</p>
     <p>Then the outcome is drawn at random with those odds. If a rule decided instead, the right answer would always be 0% or 100%, and a likelihood of 30% could never be right.</p>
     <h3 id="real">Does it behave like a real store?</h3>
     <p>In an ordinary general store, we would expect 13 to 17% of all order lines to come back. By value it should be 16 to 20%, because expensive things come back more often. For 2025, US retailers expected 19.3% of their online sales to be returned. We have such a range for the refusals, the reasons and the kinds of products too.</p>
@@ -206,8 +206,8 @@
 
   <section id="run"><div class="with">
     <h2>A run that takes as long as it needs</h2>
-    <p>Google lets everybody use the model for free within limits. We stay at 80% of them, and the key belongs to a project without a billing account, so there is nothing that could be charged.</p>
-    <div class="scroll"><table><thead><tr><th>Limit</th><th>Google allows</th><th>We use at most</th></tr></thead><tbody><tr><td>Requests a minute</td><td>200</td><td>160</td></tr><tr><td>Input tokens a minute</td><td>50,000</td><td>40,000</td></tr><tr><td>Requests a day</td><td>10,000</td><td>8,000</td></tr></tbody></table></div>
+    <p>Google lets everybody use the model for free within limits. We stay at 95% of them, and the key belongs to a project without a billing account, so there is nothing that could be charged.</p>
+    <div class="scroll"><table><thead><tr><th>Limit</th><th>Google allows</th><th>We use at most</th></tr></thead><tbody><tr><td>Requests a minute</td><td>200</td><td>190</td></tr><tr><td>Input tokens a minute</td><td>50,000</td><td>47,500</td></tr><tr><td>Requests a day</td><td>10,000</td><td>9,500</td></tr></tbody></table></div>
     <p>A token is a piece of a word, and a photo counts as up to 560 of them. Conversations are long, so the tokens a minute will set the pace more than the number of requests.</p>
     <p>Orders go out in a random order that was fixed beforehand, so that a half-finished run is already a fair sample. Every answer is saved as it arrives. If the run stops, it goes on later and asks only for what is missing. The results page follows along and calls everything provisional until the last answer is in.</p>
     <figure class="dia"><div class="stage" data-diagram="run"><img src="../architecture/run.svg" width="320" height="640" loading="lazy" alt="All requests stand in a fixed random order. If an answer is already saved, the request is skipped. If the free quota has no room for this minute or day, the run waits and then goes on. A failed request waits and is asked again. Each answer is saved at once, so a stop loses nothing. Only when all are answered does the scoring begin."></div></figure>

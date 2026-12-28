@@ -10,18 +10,19 @@ and the shares by age in the same census file (`Life tables` below), so that Jul
 from __future__ import annotations
 
 import gzip
+import itertools
 import json
 import math
 import os
 from bisect import bisect_right
 from collections import defaultdict
+from collections.abc import Iterable, Mapping
 from concurrent.futures import ProcessPoolExecutor
-from dataclasses import dataclass
 from datetime import date, timedelta
 from functools import lru_cache
 from pathlib import Path
 from random import Random
-from typing import Any, Iterable, Mapping
+from typing import Any
 
 from . import names
 from .markov import Chain, Comparison, Tally, lognormal, table
@@ -38,14 +39,8 @@ UNION = ("single", "partnered", "married", "divorced", "widowed")
 PLACES = ("with_family", "sharing", "renting", "owning")
 HEALTH = ("well", "ill", "injured", "limited", "disabled")
 FAMILY = ("no_children", "expecting", "small_children", "school_children", "grown_children_home", "empty_nest")
-EVENTS = ("birth moved_home bought_home married separated divorced widowed bereavement moved_in_together new_job job_loss retired started_school graduated "
-          "stopped_work back_to_work partner_job_loss partner_new_job partner_retired child_left_home child_returned grandchild became_carer relative_moved_in "
-          "illness injury limitation recovered new_pet pet_died new_hobby dropped_hobby income_up income_down expecting "
-          "new_provider new_tv switched_phone weight_change doctor_cleared operation faded").split()
-TAGS = ("cooking baking coffee tea barbecue snacks gardening diy home_decor furniture bedding cleaning kitchen_appliances audio gaming computing phone "
-        "smart_home photography tv running cycling yoga strength hiking swimming team_sports fishing golf skincare makeup haircare shaving fragrance "
-        "vitamins mobility womenswear menswear formalwear outerwear workwear jewellery fiction nonfiction business_books crafts painting music_making "
-        "board_games puzzles stationery home_office travel car dog cat fish_tank bird party religious_festive").split()
+EVENTS = ["birth", "moved_home", "bought_home", "married", "separated", "divorced", "widowed", "bereavement", "moved_in_together", "new_job", "job_loss", "retired", "started_school", "graduated", "stopped_work", "back_to_work", "partner_job_loss", "partner_new_job", "partner_retired", "child_left_home", "child_returned", "grandchild", "became_carer", "relative_moved_in", "illness", "injury", "limitation", "recovered", "new_pet", "pet_died", "new_hobby", "dropped_hobby", "income_up", "income_down", "expecting", "new_provider", "new_tv", "switched_phone", "weight_change", "doctor_cleared", "operation", "faded"]
+TAGS = ["cooking", "baking", "coffee", "tea", "barbecue", "snacks", "gardening", "diy", "home_decor", "furniture", "bedding", "cleaning", "kitchen_appliances", "audio", "gaming", "computing", "phone", "smart_home", "photography", "tv", "running", "cycling", "yoga", "strength", "hiking", "swimming", "team_sports", "fishing", "golf", "skincare", "makeup", "haircare", "shaving", "fragrance", "vitamins", "mobility", "womenswear", "menswear", "formalwear", "outerwear", "workwear", "jewellery", "fiction", "nonfiction", "business_books", "crafts", "painting", "music_making", "board_games", "puzzles", "stationery", "home_office", "travel", "car", "dog", "cat", "fish_tank", "bird", "party", "religious_festive"]
 TRAITS = ("return_habit", "impulsive", "thrift", "status", "brand_loyal", "novelty", "indecisive", "bulk", "burst", "patience", "openness", "gift_giver")
 
 
@@ -198,7 +193,7 @@ def _union_chain(head: dict[str, Any]) -> Chain:
         # A couple that parts goes back to what each was before.
         "before": {"single": {"partnered": {"divorced": -20.0, "single": math.log(2)}}, "divorced": {"partnered": {"single": -20.0, "divorced": math.log(2)}}},
         # Few start again within a year of parting, and next to nobody marries.
-        "fresh": {"yes": dict.fromkeys(("single", "divorced", "widowed"), {"partnered": -1.2, "married": -3.0})},
+        "fresh": {"yes": {key: {"partnered": -1.2, "married": -3.0} for key in ("single", "divorced", "widowed")}},
         "strain": {"job_loss": {"married": {"divorced": 0.3}, "partnered": {"single": 0.3, "divorced": 0.3}}}})
 
 
@@ -307,7 +302,7 @@ def _fertility_chain(head: dict[str, Any]) -> Chain:
             chance = yearly / (12 - 19 * yearly)  # nobody conceives during the 19 months of `expecting` and `resting`
             tables[f"{couple}|{b}"] = {"open": {"expecting": chance, "open": 1 - chance}, "expecting": {"resting": 1.0}, "resting": {"open": 1.0}}
     rows, by = _by_band(tables)
-    parity = {0: -0.1, 1: 0.4, 2: -0.5, 3: -0.8}
+    parity = {0: 0.05, 1: 0.55, 2: -0.35, 3: -0.65}
     return Chain("fertility", ("open", "expecting", "resting"), rows,
                  by={"couple_band": by, "children": {k: {"open": {"expecting": v}} for k, v in parity.items()}},
                  durations={"expecting": table({7: 1}), "resting": table({m: 1 for m in range(9, 16)})})
@@ -499,6 +494,17 @@ class Life:
             self.partner = self._member("partner", sex, years_before(today, max(18, age + rng.gauss(0, 4))), self.since) | {"work": "full_time", "work_left": 0, "apart": True}
         self._parents(age)
         self._grown_children(age)
+        self._space_births()
+
+    def _space_births(self) -> None:
+        """Birthdays were drawn one by one. Two of the same age are twins; others lie at least ten months apart."""
+        oldest = date(self.born.year + 16, self.born.month, 15)
+        children = sorted((m for m in (*self.household, *self.kin) if m["relation"] == "child"), key=lambda m: m["born"], reverse=True)
+        for younger, older in itertools.pairwise(children):
+            gap = (younger["born"] - older["born"]).days
+            if gap < 300:
+                apart = younger["born"] - timedelta(days=300 + self.rng.randrange(200))
+                older["born"] = older["from"] = younger["born"] if gap < 90 or apart < oldest else apart
 
     def _parents(self, age: int) -> None:
         rng = self.rng
@@ -1118,11 +1124,10 @@ class Life:
         home = "shared" if self.place == "sharing" else "house" if self.homes[-1]["home_type"] in HOUSES else "small"
         new = self._step("pet", "none", has="both" if {"dog", "cat"} <= have else "dog" if "dog" in have else "cat" if "cat" in have else None, home=home,
                          age="old" if self.age >= 70 else "kids" if self._children(16) else None)
-        if new != "none":
-            if count < 4:
-                day = self._day()
-                pet = self._get_pet(new, day)
-                self._happens(day, "new_pet", f"{pet['kind']} {pet['name'] or ''}".strip())
+        if new != "none" and count < 4:
+            day = self._day()
+            pet = self._get_pet(new, day)
+            self._happens(day, "new_pet", f"{pet['kind']} {pet['name'] or ''}".strip())
 
 
 # --- temperament, tastes, body ---------------------------------------------------------------------------------------
@@ -1136,7 +1141,7 @@ class Life:
 # the voice of a few, and here and there a circumstance (hates_assembly leans on patience, orders_to_compare on indecisive) with the event that ends it.
 TEMPERAMENT: dict[str, tuple[float, float, float]] = {
     #                middle spread per_year
-    "return_habit": (-1.00, 1.25, -0.006),  # sends back what others would keep
+    "return_habit": (-0.84, 1.25, -0.006),  # sends back what others would keep
     "indecisive":   (-0.80, 1.20, 0.0),     # orders two to compare, asks, changes the mind
     "impulsive":    (-0.45, 1.20, 0.0),     # buys on a whim
     "patience":     (0.20, 1.20, 0.008),    # with the shop and its agents
@@ -1260,7 +1265,7 @@ def _body(rng: Random, life: Life) -> dict[str, Any]:
     letters = ("XS", "S", "M", "L", "XL", "XXL")
     top = 2.5 + girth * 1.15 + rng.gauss(0, 0.35)
     bottom = top + rng.gauss(0.15 if woman else 0.0, 0.6)
-    letter = lambda x: letters[min(5, max(0, round(x)))]  # noqa: E731
+    letter = lambda x: letters[min(5, max(0, round(x)))]
     shoe = rng.gauss(39.3 + (height - 161.5) * 0.11, 1.0) if woman else rng.gauss(43.6 + (height - 175.5) * 0.12, 1.1)
     low, high = (35, 43) if woman else (39, 48)
     return {"top": letter(top), "bottom": letter(bottom), "shoe": str(min(high, max(low, round(shoe)))), "height_cm": round(height), "weight_lb": round(bmi * (height / 100) ** 2 * 2.2046)}
@@ -1473,7 +1478,7 @@ def _leaning(person: Person, kind: str) -> float:
     likes = {tag for _, weights in person.interests for tag in weights}
     complaints = {c["kind"] for c in person.demography["complaints"]}
     height = (sizes["height_cm"] - (161.5 if woman else 175.5)) / 7
-    letters = "XS S M L XL XXL".split()
+    letters = ["XS", "S", "M", "L", "XL", "XXL"]
     if kind == "tall":
         return math.exp(1.0 * height) if height > 0.4 else 0.0
     if kind == "petite":

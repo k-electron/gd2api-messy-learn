@@ -25,7 +25,7 @@ from .store import (
 )  # fmt: skip
 
 CONDITIONS = ("tables", "messy", "no_photos")
-TOKEN_LIMIT = 38_000  # by our own estimate. Above it the oldest order lines are left out, never a conversation
+TOKEN_LIMIT = 45_000  # by our own estimate. Above it the oldest order lines are left out, never a conversation
 RESOLUTION = "medium"
 MIN_RATED_UNITS = 30  # a track record below this shows counts and no rate
 MIN_RATED_PRODUCTS = 5  # percentiles across fewer products than this would be made up

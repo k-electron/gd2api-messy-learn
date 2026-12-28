@@ -2,7 +2,7 @@
 
     python tools/build_site_data.py                    # from data/store and data/hidden, after a full build
     python tools/build_site_data.py --sample           # from a trial shop of 720 other people, marked as a sample on the page
-    python tools/build_site_data.py --chain-only       # only dialogue.json, which needs no shop
+    python tools/build_site_data.py --chain-only       # only what needs no shop
 
 The page shows hidden facts, so only customers who are in no test and no past set can appear on it. The script checks that at the end.
 """
@@ -27,6 +27,7 @@ OUT = ROOT / "docs" / "site" / "data"
 SHOWN = 12
 SAMPLE_PEOPLE, SAMPLE_SEED = 720, 77  # another seed than the shop's, so that nobody in the sample can turn up in the test
 CENSUS_FIELDS = ("ages", "region", "place", "partnership", "work", "home", "income", "disability", "young", "alone")
+VAGUE = {"orders_to_compare", "one_event", "partner_vetoes"}  # no single sentence gives these away, so they make a poor example
 Record = dict[str, Any]
 
 
@@ -299,7 +300,7 @@ def request(shop: Shop, chosen: list[str], sample: bool) -> Record | None:
                     first[kind] = min(first.get(kind, "9"), t["ended_at"])
         for o in shop.orders[c]:
             for x in o["lines"]:
-                kinds = [k for k in shop.lines[o["order_id"], x["line_id"]]["clash"] if first.get(k, "9") < o["ordered_at"]]
+                kinds = [k for k in shop.lines[o["order_id"], x["line_id"]]["clash"] if first.get(k, "9") < o["ordered_at"] and k not in VAGUE]
                 if kinds and (best is None or o["ordered_at"] > best[0]):
                     best = (o["ordered_at"], o["order_id"], x["line_id"], c, kinds)
     if best is None:
@@ -317,12 +318,27 @@ def request(shop: Shop, chosen: list[str], sample: bool) -> Record | None:
     return {"customer": f"customers/{chosen.index(best[3]) + 1:02}.json", "kinds": best[4], "tokens": size, "text": text}
 
 
+def source(name: str) -> list[Record]:
+    return [json.loads(x) for x in (ROOT / "data" / "source" / name).read_text(encoding="utf-8").splitlines() if x]
+
+
+def meanings() -> dict[str, str]:
+    return {k["id"]: k["meaning"] for k in source("circumstances.jsonl")}
+
+
+def counts() -> dict[str, int]:
+    """How much went into the shop. The pages show these wherever they say `data-count`."""
+    bank = (ROOT / "data/source/bank").glob("*.jsonl")
+    return {"kinds": len(source("circumstances.jsonl")), "agents": len(source("agents.jsonl")), "products": len(source("catalogue.jsonl")),
+            "phrases": sum(len(source(f"bank/{p.name}")) for p in bank)}
+
+
 # --- all of it ---------------------------------------------------------------------------------------------------------------------------
 
 
 def make(folder: Path, sample: bool) -> None:
     shop = Shop(folder)
-    meaning = {k["id"]: k["meaning"] for k in map(json.loads, (ROOT / "data/source/circumstances.jsonl").read_text(encoding="utf-8").splitlines())}
+    meaning = meanings()
     chosen = choose(shop, SHOWN)
     assert not {c for c in chosen if c in shop.barred or shop.person_of[c] in shop.barred_people}, "a customer of the test must not be shown"
     for old in ("customers", "photos"):
@@ -342,7 +358,7 @@ def make(folder: Path, sample: bool) -> None:
     write("population.json", population(shop))
     write("chains.json", chains(shop))
     measured = shop.hidden / "benchmarks.json"  # return and denial rates beside the bands of docs/spec.md, "Calibration"
-    write("benchmarks.json", json.loads(measured.read_text(encoding="utf-8")) if measured.exists() else None)
+    write("benchmarks.json", {"sample": sample} | json.loads(measured.read_text(encoding="utf-8")) if measured.exists() else None)
     if one := request(shop, chosen, sample):
         write("request.json", {"sample": sample} | one)
     print(f"{len(shown)} customers: " + ", ".join(f"{c['name']} ({len(c['conversations'])})" for c in shown))
@@ -355,6 +371,8 @@ def main() -> None:
     args.add_argument("--chain-only", action="store_true")
     a = args.parse_args()
     write("dialogue.json", dialogue())
+    write("kinds.json", meanings())
+    write("counts.json", counts())
     if a.chain_only:
         return
     if a.sample:

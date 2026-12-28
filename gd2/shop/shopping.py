@@ -55,7 +55,7 @@ RETURN_ODDS = {  # log-odds that the customer wants to send an order line back. 
     "relationship": 1.0,  # times MOOD_OF_STATE. Kept small, or the state would become the answer (research 6b)
 }
 CATEGORY_ODDS = {  # facts about goods, set once from docs/research.md: apparel 22-28%, electronics 12, home 10, accessories 10, beauty 5, pets, toys, food 3-8
-    "Clothing & Shoes": 0.15, "Electronics": -0.25, "Sports & Outdoors": -0.20, "Home & Kitchen": -0.28, "Baby & Kids": -0.15,
+    "Clothing & Shoes": 0.06, "Electronics": -0.42, "Sports & Outdoors": -0.20, "Home & Kitchen": -0.42, "Baby & Kids": -0.15,
     "Jewelry & Watches": -0.45, "Bags & Luggage": -0.45, "Beauty & Health": -0.60, "Garden, DIY & Car": -0.10, "Books & Hobbies": -0.55, "Pets": -0.45, "Grocery & Household": -0.75,
 }  # fmt: skip
 STATE_ODDS = {"wary": 0.15, "annoyed": 0.35, "loyal": -0.10}
@@ -88,7 +88,7 @@ def chance(terms: Mapping[str, float]) -> float:
 
 
 # What a return would be due to if nothing special happened to the order.
-ORDINARY = {"defect": 0.34, "not_as_described": 0.18, "regret": 0.38, "late": 0.10}
+ORDINARY = {"defect": 0.36, "not_as_described": 0.17, "regret": 0.35, "late": 0.12}
 CAUSE_OF_TERM = {"defect": "defect", "listing": "not_as_described", "price": "price", "gift": "gift", "impulse": "regret", "spare": "spare",
                  "clash": "clash"}  # fmt: skip
 
@@ -108,15 +108,15 @@ def cause_weights(terms: Mapping[str, float], off: float) -> dict[str, float]:
 # Chances that a wish to return ends in a no, given why the thing should go back. Our judgement, set so that 4-6% of all attempts are denied, about a
 # third each for being late, for goods that cannot go back, and for the condition they are in (docs/research.md). `final_sale` never happens: neither listing nor order has a place to say it.
 OUR_FAULT = {"defect", "not_as_described", "late"}  # then it does not matter that it was opened or used
-TOO_LATE = {"base": 0.003, "burst": 0.016, "indecisive": 0.010}  # those who buy in bursts or cannot decide sit on things past the 30 days
+TOO_LATE = {"base": 0.004, "burst": 0.018, "indecisive": 0.011}  # those who buy in bursts or cannot decide sit on things past the 30 days
 HOLIDAYS = 1.7  # times that for what was ordered from Black Friday to Christmas
-WORN = {"Clothing & Shoes": 0.015, "Sports & Outdoors": 0.015, "Garden, DIY & Car": 0.012, "Home & Kitchen": 0.010, "Baby & Kids": 0.012, "Electronics": 0.008,
+WORN = {"Clothing & Shoes": 0.021, "Sports & Outdoors": 0.021, "Garden, DIY & Car": 0.016, "Home & Kitchen": 0.013, "Baby & Kids": 0.012, "Electronics": 0.008,
         "Books & Hobbies": 0.008, "Pets": 0.012}  # fmt: skip
 FOUND_IN_USE = 2.0  # times that where the thing clashes with the person, which often shows only in use
 HYGIENE = {"Skincare", "Makeup", "Underwear & Sleepwear", "Personal & Oral Care", "Fragrance", "Haircare", "Shaving & Grooming", "Swimming"}
-OPENED = 0.36  # of personal care and food that is not wanted, the part that was opened
+OPENED = 0.34  # of personal care and food that is not wanted, the part that was opened
 FOOD = {"Pantry", "Snacks & Sweets", "Coffee & Tea", "Vitamins & Supplements"}
-OWN_DAMAGE = {"defect": 0.018, "not_as_described": 0.004}  # they say it is broken; it looks dropped
+OWN_DAMAGE = {"defect": 0.022, "not_as_described": 0.005}  # they say it is broken; it looks dropped
 PARTS = {"Electronics": 0.010, "Books & Hobbies": 0.010, "Baby & Kids": 0.010, "Home & Kitchen": 0.006}  # box, cable or pieces are gone
 LESSONS = {"sooner": 0.35, "silent": 0.22}  # after a denial: asks sooner from then on, or often does not ask any more. The rest shrug
 SOONER, SILENT = 0.3, 0.35  # those who ask sooner are late this much as often; those who gave up asking do not ask in this share of cases
@@ -275,7 +275,7 @@ PHOTO_ROLE = {"repeats": 0.35, "only": 0.35, "off": 0.30}  # off: looks fine, co
 BASKET = (0.08, 0.50)  # chance of one more line in an order: base, plus this times `bulk`
 WHIM = (0.01, 0.09)  # chance of a whim: base, plus this times `impulsive`
 GIFTS = (0.03, 0.18)  # share of orders that are presents, over the year: base, plus this times `gift_giver`
-SPARE = (0.50, 0.08)  # chance to add a second size, or a similar thing, times `indecisive` ** 1.5
+SPARE = (0.70, 0.10)  # chance to add a second size, or a similar thing, times `indecisive` ** 1.5
 COMPARES = 0.40  # chance that someone who orders to compare does so with clothes, shoes and bedding
 SLIP, CHILD_SLIP, GIFT_SLIP = 0.19, 0.25, 0.32  # chance to order one size off
 DISCOUNT = (0.02, 0.60)

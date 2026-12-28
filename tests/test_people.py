@@ -3,6 +3,7 @@ with the data. Needs data/source/population.jsonl.gz and circumstances.jsonl, no
 
 from __future__ import annotations
 
+import itertools
 import re
 from collections import Counter
 from datetime import date, timedelta
@@ -109,11 +110,11 @@ def test_dead_pets_stay_dead_and_pets_do_not_outlive_their_kind():
 def test_births_fit_the_mother():
     births = 0
     for p in crowd():
-        mine = sorted({m["born"] for m in (*p.household, *p.demography["family"]) if m["relation"] == "child" and not m.get("step") and m["born"] >= date(2021, 10, 1)})
-        births += len(mine)
-        assert all((b - a).days > 270 for a, b in zip(mine, mine[1:])), p.person_id
+        mine = sorted({m["born"] for m in (*p.household, *p.demography["family"]) if m["relation"] == "child" and not m.get("step")})
+        births += sum(b >= date(2021, 1, 1) for b in mine)
+        assert all((b - a).days > 270 for a, b in itertools.pairwise(mine)), p.person_id
         if p.demography["sex"] == "woman":
-            assert all(years(p.born, b) < 51 for b in mine)
+            assert all(years(p.born, b) < 51 for b in mine if b >= date(2021, 1, 1))
     assert births > 100
 
 
@@ -141,8 +142,7 @@ def test_july_2024_looks_like_the_census():
 def test_cells_hold_nothing_that_could_name_a_place_or_a_record():
     head, cells = people.census()
     assert 38_000 < len(cells) < 42_000
-    allowed = set("age sex region group language english foreign years_here edu enrolled work occupation self_employed partnership apart married_years place home tenure "
-                  "bedrooms built land years_in_home vehicles income own_income difficulties sight walking internet smartphone household w".split())
+    allowed = {"age", "sex", "region", "group", "language", "english", "foreign", "years_here", "edu", "enrolled", "work", "occupation", "self_employed", "partnership", "apart", "married_years", "place", "home", "tenure", "bedrooms", "built", "land", "years_in_home", "vehicles", "income", "own_income", "difficulties", "sight", "walking", "internet", "smartphone", "household", "w"}
     assert set().union(*cells[:5000]) <= allowed
     assert {c["region"] for c in cells} == {"Northeast", "Midwest", "Southeast", "Southwest", "West"}
     assert "Census Bureau" in head["source"]
@@ -310,18 +310,12 @@ def test_every_way_to_end_occurs_and_is_backed_by_an_event():
 
 # --- backstories -----------------------------------------------------------------------------------------------------
 
-ORDINARY = set(  # capitalised words that are not somebody's name
-    "The There They She He It Its At In On Her His Their Nothing Nobody Something Everything If Once Every Ask Choosing Orders Presents Sundays Mornings Weekends Friday From Half "
-    "Returning Hunting Paying Sales Store New Small Scented Perfume Wool Cheap Loud Everybody Anything Church Picking Retirement Walking Tagalog Spanish Chinese Vietnamese "
-    "Korean Japanese Arabic Haitian Creole Portuguese After Since Home Hardly Online Sunday Saturday Thursday Christmas February September May October April March January June July August "
-    "November December Northeast Northeastern Midwest Midwestern Southern South Southeast Southwest Southwestern West Western Northwest Coast Texas Florida California Oklahoma "
-    "Carolinas New England Great Lakes Mountain Plains Appalachian Deep Tennessee Gulf Northwestern US TV Wi-Fi Wi Fi GHz EMT HVAC Army Navy Y iPhone Android A An No Nice Pneumonia Gallbladder Heart Kidney "
-    "Cancer And For To Of With Besides Near Down Out Close By Off".split())
+ORDINARY = {"The", "There", "They", "She", "He", "It", "Its", "At", "In", "On", "Her", "His", "Their", "Nothing", "Nobody", "Something", "Everything", "If", "Once", "Every", "Ask", "Choosing", "Orders", "Presents", "Sundays", "Mornings", "Weekends", "Friday", "From", "Half", "Returning", "Hunting", "Paying", "Sales", "Store", "New", "Small", "Scented", "Perfume", "Wool", "Cheap", "Loud", "Everybody", "Anything", "Church", "Picking", "Retirement", "Walking", "Tagalog", "Spanish", "Chinese", "Vietnamese", "Korean", "Japanese", "Arabic", "Haitian", "Creole", "Portuguese", "After", "Since", "Home", "Hardly", "Online", "Sunday", "Saturday", "Thursday", "Christmas", "February", "September", "May", "October", "April", "March", "January", "June", "July", "August", "November", "December", "Northeast", "Northeastern", "Midwest", "Midwestern", "Southern", "South", "Southeast", "Southwest", "Southwestern", "West", "Western", "Northwest", "Coast", "Texas", "Florida", "California", "Oklahoma", "Carolinas", "England", "Great", "Lakes", "Mountain", "Plains", "Appalachian", "Deep", "Tennessee", "Gulf", "Northwestern", "US", "TV", "Wi-Fi", "Wi", "Fi", "GHz", "EMT", "HVAC", "Army", "Navy", "Y", "iPhone", "Android", "A", "An", "No", "Nice", "Pneumonia", "Gallbladder", "Heart", "Kidney", "Cancer", "And", "For", "To", "Of", "With", "Besides", "Near", "Down", "Out", "Close", "By", "Off"}
 
 
 def _words_about(p) -> set[str]:
     known = {p.name, *(m["name"] for m in (*p.household, *p.demography["family"])), *(x["name"] for x in p.pets if x["name"])}
-    return known | {e.note.split(" ", 1)[-1] for e in p.life if e.event in ("pet_died", "new_pet")} | {e.note for e in p.life if e.event == "grandchild"}
+    return known | {e.note.split(" ", 1)[-1] for e in p.life if e.event in ("pet_died", "new_pet")} | {e.note for e in p.life if e.event in ("grandchild", "divorced", "widowed")}
 
 
 def test_backstories_name_only_people_who_exist():
@@ -340,7 +334,7 @@ def test_backstories_agree_with_the_data():
         partner = next((m for m in there if m["relation"] == "partner"), None)
         events = {e.event for e in p.life}
         for word, sex in (("husband", "man"), ("wife", "woman")):
-            if re.search(rf"\b(?:her|his|their) {word}\b", text, re.I):
+            if re.search(rf"\b(?:her|his|their) {word}\b", text, re.IGNORECASE):
                 assert (partner and partner["sex"] == sex and status[-1] == "married") or "widowed" in events, text
         if re.search(r"\b(alone|to (?:him|her|them)self)\b", text):
             assert not there, text

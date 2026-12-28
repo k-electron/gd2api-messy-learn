@@ -62,8 +62,8 @@ SHARPNESS = 1.8  # demand goes with fit to this power
 PRICE_TILT = {"wealth": 1.0, "status": 1.8, "thrift": -1.6}  # demand goes with (price level) ** (sum of these)
 SPREAD = 0.5  # of popularity, log
 CATEGORY_DEMAND = {  # so that the baskets look like those of a general shop: clothes and home first, then groceries, beauty, electronics
-    "Clothing & Shoes": 1.25, "Home & Kitchen": 1.3, "Electronics": 1.2, "Grocery & Household": 1.0, "Beauty & Health": 1.0, "Books & Hobbies": 1.0,
-    "Baby & Kids": 0.8, "Garden, DIY & Car": 1.1, "Sports & Outdoors": 1.1, "Pets": 0.8,
+    "Clothing & Shoes": 1.6, "Home & Kitchen": 1.3, "Electronics": 1.2, "Grocery & Household": 0.95, "Beauty & Health": 1.0, "Books & Hobbies": 1.0,
+    "Baby & Kids": 0.8, "Garden, DIY & Car": 1.1, "Sports & Outdoors": 1.1, "Pets": 0.7,
 }  # fmt: skip
 LOYALTY, KNOWN_BRAND = 3.2, 0.3
 OWNED = 0.03  # demand for a thing that the household has and that still serves

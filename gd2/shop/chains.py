@@ -21,7 +21,7 @@ from .markov import Chain, Comparison, Tally, order_test
 from .shopping import CHANNEL_CHAIN, RELATIONSHIP_CHAIN
 
 ENOUGH, WIDEST = 1000, 0.02  # the pass mark of docs/research.md
-LIVES = 6000  # people walked afresh for the life chains
+LIVES = 24_000  # people walked afresh for the life chains
 SURE = 0.01  # p-value, divided by the number of chains
 
 

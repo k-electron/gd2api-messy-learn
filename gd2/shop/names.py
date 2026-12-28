@@ -7,9 +7,10 @@ frequency; the weights are ours. No surnames anywhere, and nobody real is meant.
 from __future__ import annotations
 
 import re
+from collections.abc import Mapping
 from datetime import date
 from random import Random
-from typing import Any, Mapping
+from typing import Any
 
 from .types import Person
 
@@ -89,29 +90,29 @@ MEN = {
 }
 # Names that are more common in one group than elsewhere: (women, men) for those born before and after 1975.
 SPECIAL: dict[str, tuple[tuple[str, str], tuple[str, str]]] = {
-    "black": (("Gloria Yvonne Vanessa Denise Jacqueline Angela Sheila Regina Wanda Yolanda Valerie Stephanie Cassandra Annette Darlene Bernice Ernestine "
-               "Bettye Loretta Earlene Rosa Felicia Charlene Tonya Sonya Beverly Mildred Hattie",
-               "Willie Reginald Tyrone Curtis Darryl Clarence Leroy Cedric Maurice Calvin Alvin Vernon Otis Nathaniel Dwight Jerome Marvin Clifton "
-               "Cornelius Roosevelt Lamont Terrence Melvin Isaac Percy Byron"),
-              ("Jasmine Ebony Latoya Keisha Tamika Kiara Aaliyah Imani Destiny Tiara Raven Jada Kierra Shanice Latasha Monique Candace Tanisha "
-               "Dominique Janelle Nia Precious Brianna Alexis Kenya Asia Diamond Deja Ciara Tasha Shante Zaria",
-               "Darius Terrence Andre Marcus Malik Jamal Tyrone Demetrius DeAndre Jalen Isaiah Xavier Terrell Marquis Trevon Antoine Maurice Lamar "
-               "Kendrick Desmond Tyree Malcolm Elijah Jermaine Devonte Corey Rashad Donte Quinton Darnell Khalil Jaylen")),
-    "hispanic": (("Maria Rosa Ana Carmen Gloria Martha Teresa Guadalupe Margarita Silvia Leticia Patricia Irma Elena Juana Alicia Blanca Yolanda "
-                  "Norma Esperanza Sonia Luz Rosario Josefina Norma Lourdes Mercedes Olga Raquel Graciela Socorro Dolores Consuelo Elsa",
-                  "Jose Juan Luis Carlos Jesus Manuel Francisco Jorge Antonio Miguel Roberto Pedro Raul Ramon Mario Ricardo Rafael Fernando Hector "
-                  "Javier Sergio Arturo Alfredo Ruben Enrique Armando Salvador Ernesto Gilberto Guillermo Julio Gerardo Rene Felipe Rodolfo"),
-                 ("Maria Vanessa Gabriela Daniela Karina Alejandra Diana Stephanie Andrea Mariana Valeria Jessica Veronica Yesenia Marisol Ana "
+    "black": ((("Gloria Yvonne Vanessa Denise Jacqueline Angela Sheila Regina Wanda Yolanda Valerie Stephanie Cassandra Annette Darlene Bernice Ernestine "
+               "Bettye Loretta Earlene Rosa Felicia Charlene Tonya Sonya Beverly Mildred Hattie"),
+               ("Willie Reginald Tyrone Curtis Darryl Clarence Leroy Cedric Maurice Calvin Alvin Vernon Otis Nathaniel Dwight Jerome Marvin Clifton "
+               "Cornelius Roosevelt Lamont Terrence Melvin Isaac Percy Byron")),
+              (("Jasmine Ebony Latoya Keisha Tamika Kiara Aaliyah Imani Destiny Tiara Raven Jada Kierra Shanice Latasha Monique Candace Tanisha "
+               "Dominique Janelle Nia Precious Brianna Alexis Kenya Asia Diamond Deja Ciara Tasha Shante Zaria"),
+               ("Darius Terrence Andre Marcus Malik Jamal Tyrone Demetrius DeAndre Jalen Isaiah Xavier Terrell Marquis Trevon Antoine Maurice Lamar "
+               "Kendrick Desmond Tyree Malcolm Elijah Jermaine Devonte Corey Rashad Donte Quinton Darnell Khalil Jaylen"))),
+    "hispanic": ((("Maria Rosa Ana Carmen Gloria Martha Teresa Guadalupe Margarita Silvia Leticia Patricia Irma Elena Juana Alicia Blanca Yolanda "
+                  "Norma Esperanza Sonia Luz Rosario Josefina Norma Lourdes Mercedes Olga Raquel Graciela Socorro Dolores Consuelo Elsa"),
+                  ("Jose Juan Luis Carlos Jesus Manuel Francisco Jorge Antonio Miguel Roberto Pedro Raul Ramon Mario Ricardo Rafael Fernando Hector "
+                  "Javier Sergio Arturo Alfredo Ruben Enrique Armando Salvador Ernesto Gilberto Guillermo Julio Gerardo Rene Felipe Rodolfo")),
+                 (("Maria Vanessa Gabriela Daniela Karina Alejandra Diana Stephanie Andrea Mariana Valeria Jessica Veronica Yesenia Marisol Ana "
                   "Leslie Karla Jasmine Natalia Ximena Camila Paola Fernanda Adriana Claudia Brenda Cynthia Laura Itzel Jocelyn Esmeralda Liliana "
-                  "Elizabeth Monica Sandra Erika Viviana Marisela Selena Yadira Lucia Nayeli",
-                  "Jose Luis Juan Carlos Jesus Miguel Jorge Alejandro Daniel Diego Victor Eduardo Angel Oscar Fernando Edgar Ivan Javier Cesar Marco "
+                  "Elizabeth Monica Sandra Erika Viviana Marisela Selena Yadira Lucia Nayeli"),
+                  ("Jose Luis Juan Carlos Jesus Miguel Jorge Alejandro Daniel Diego Victor Eduardo Angel Oscar Fernando Edgar Ivan Javier Cesar Marco "
                   "Adrian Ricardo Omar Hector Andres Mario Sergio Alexis Santiago Mateo Emilio Rafael Erick Gerardo Julio Christian Kevin David "
-                  "Ruben Hugo Alan Joel Saul Israel Abraham Gustavo Cristian")),
+                  "Ruben Hugo Alan Joel Saul Israel Abraham Gustavo Cristian"))),
     "south_asian": (("Sunita Anita Usha Rekha Meena Asha Nirmala Lata Shobha Kavita Geeta Sudha Rani Farida Nasreen Shanti Bharati Jaya",
                      "Rajesh Suresh Ramesh Anil Vijay Ashok Sanjay Ravi Mahesh Dinesh Mukesh Prakash Harish Arun Naveed Imran Tariq Gurpreet Mohan"),
                     ("Priya Neha Pooja Anjali Divya Shreya Swati Deepika Kavya Ayesha Sana Harpreet Nisha Aditi Riya Sneha Lakshmi Meera Fatima Ananya",
-                     "Amit Rahul Rohit Vikram Arjun Karthik Nikhil Sandeep Praveen Anand Ankit Varun Kiran Siddharth Bilal Usman Manpreet Rohan Aditya "
-                     "Srinivas Akash Neil")),
+                     ("Amit Rahul Rohit Vikram Arjun Karthik Nikhil Sandeep Praveen Anand Ankit Varun Kiran Siddharth Bilal Usman Manpreet Rohan Aditya "
+                     "Srinivas Akash Neil"))),
     "chinese": (("Mei Li Ying Xiu Hong Ping Lily Grace Helen Amy Susan Nancy Jenny Hua", "Wei Jian Ming David Peter Henry Guo Tony James Jun Kwok"),
                 ("Jing Yan Xin Emily Michelle Vivian Jessica Yi Tiffany Cindy Tina Angela Yuting Christine Xiaoyu",
                  "Wei Kevin Jason Eric Hao Andrew Lei Bo Raymond Jeffrey Yang Alex Albert Chen Zihao")),
@@ -134,14 +135,14 @@ SPECIAL: dict[str, tuple[tuple[str, str], tuple[str, str]]] = {
     "slavic": (("Irina Olga Tatiana Svetlana Galina Halina Ludmila Nina Vera Krystyna", "Vladimir Sergei Alexander Igor Boris Stanislaw Viktor Oleg Jan Andrzej"),
                ("Natalia Anna Olena Yulia Elena Oksana Katarzyna Marta Ekaterina Daria", "Dmitry Andrei Maksim Pavel Alex Piotr Roman Ivan Artem Tomasz")),
     "african": (("Ngozi Grace Abeba Amina Comfort Hiwot Esther Mercy Florence Abena", "Emmanuel Samuel Abdi Kwame Tesfaye Joseph Chukwuma Daniel Moses Yaw"),
-                ("Chioma Amina Blessing Hodan Tigist Adaeze Ifeoma Fatou Akosua Ruth Sagal", "Emeka Tunde Abdullahi Kofi Samuel Dawit Mamadou Chidi Ibrahim "
-                 "Daniel Mohamed Femi")),
+                ("Chioma Amina Blessing Hodan Tigist Adaeze Ifeoma Fatou Akosua Ruth Sagal", ("Emeka Tunde Abdullahi Kofi Samuel Dawit Mamadou Chidi Ibrahim "
+                 "Daniel Mohamed Femi"))),
     "haitian": (("Marie Rose Mireille Yolette Ghislaine Bernadette Carline Guerda", "Jean Pierre Jacques Wilner Joseph Frantz Emmanuel Serge"),
                 ("Marie Nadege Fabiola Widline Roseline Stephanie Daphne Guerline", "Jean Wilson Ricardo Stanley Jimmy Emmanuel Woodley Junior")),
     "portuguese": (("Maria Ana Fatima Rosa Lucia Teresa Helena", "Jose Joao Antonio Manuel Carlos Paulo Luis"),
                    ("Juliana Fernanda Camila Ana Patricia Bruna Larissa Aline", "Lucas Rafael Bruno Thiago Gustavo Felipe Andre Marcelo")),
-    "european": (("Maria Giulia Ingrid Monique Eleni Helga Francoise Rosa Christa Ursula Elena Dorina", "Hans Giuseppe Pierre Nikos Franz Mario Klaus Luca Arben "
-                  "Costas Marius"),
+    "european": (("Maria Giulia Ingrid Monique Eleni Helga Francoise Rosa Christa Ursula Elena Dorina", ("Hans Giuseppe Pierre Nikos Franz Mario Klaus Luca Arben "
+                  "Costas Marius")),
                  ("Elena Sophie Chiara Anna Lea Ioana Claire Eleni Katrin", "Marco Stefan Luca Thomas Andrei Matteo Felix Arben Nicolas")),
     "native": (("Mary Linda Rose Wilma Darlene Bernice Lorraine Marlene Verna", "Raymond Leroy Leonard Wilson Harold Ernest Melvin Alvin Kee"),
                ("Shania Tasha Kateri Cheyenne Dakota Sierra Autumn Savannah Marissa Alicia", "Dakota Cody Tyler Shawn Darrell Myron Wyatt Elijah Garrett")),
@@ -188,10 +189,7 @@ def first_name(rng: Random, sex: str, year: int, group: str = "white", language:
     return name
 
 
-PETS = ("Bella Max Luna Charlie Lucy Cooper Daisy Buddy Bailey Rocky Sadie Molly Tucker Duke Bear Maggie Oliver Jack Chloe Sophie Milo Stella Zoey Penny "
-        "Toby Lola Leo Ruby Gus Oreo Shadow Pepper Smokey Simba Kitty Tiger Ginger Angel Princess Cleo Mittens Biscuit Waffles Moose Hank Ollie Finn "
-        "Nala Willow Peanut Boots Ziggy Louie Dexter Murphy Rusty Scout Winnie Rosie Olive Marley Ace Zeus Thor Diesel Remi Koda Hazel Otis Pickles "
-        "Socks Midnight Patches Whiskers Sasha Coco Roxy Harley Loki Bandit Jasper Frankie Goose Clementine Beans Mochi Nacho Tilly").split()
+PETS = ["Bella", "Max", "Luna", "Charlie", "Lucy", "Cooper", "Daisy", "Buddy", "Bailey", "Rocky", "Sadie", "Molly", "Tucker", "Duke", "Bear", "Maggie", "Oliver", "Jack", "Chloe", "Sophie", "Milo", "Stella", "Zoey", "Penny", "Toby", "Lola", "Leo", "Ruby", "Gus", "Oreo", "Shadow", "Pepper", "Smokey", "Simba", "Kitty", "Tiger", "Ginger", "Angel", "Princess", "Cleo", "Mittens", "Biscuit", "Waffles", "Moose", "Hank", "Ollie", "Finn", "Nala", "Willow", "Peanut", "Boots", "Ziggy", "Louie", "Dexter", "Murphy", "Rusty", "Scout", "Winnie", "Rosie", "Olive", "Marley", "Ace", "Zeus", "Thor", "Diesel", "Remi", "Koda", "Hazel", "Otis", "Pickles", "Socks", "Midnight", "Patches", "Whiskers", "Sasha", "Coco", "Roxy", "Harley", "Loki", "Bandit", "Jasper", "Frankie", "Goose", "Clementine", "Beans", "Mochi", "Nacho", "Tilly"]
 ILLNESSES = {"pneumonia": 0.14, "gallbladder surgery": 0.13, "a bad infection": 0.14, "heart trouble": 0.14, "an operation": 0.16, "kidney stones": 0.1,
              "a hernia operation": 0.08, "a blood clot": 0.05, "cancer treatment": 0.06}
 DEGREES = {1: "high school", 2: "associate degree", 3: "bachelor's degree", 4: "master's degree"}
@@ -270,6 +268,7 @@ def job_title(person_id: str, code: str | None, schooling: int, age: int = 40) -
     rows = JOBS[code]
     if code == "MGR" and age < 28:
         schooling = min(schooling, 1)
+    schooling = min(schooling, 2 if age < 22 else 3 if age < 25 else 4)  # nobody is a pharmacist at 21
     level = max((k for k in rows if k <= schooling), default=min(rows))
     lower = [k for k in rows if k < level]
     rng = Random(f"{person_id}|{code}")
@@ -458,7 +457,7 @@ TROUBLES: dict[str, tuple[list[str], str]] = {  # what holds now, and a clause f
     "orders_to_compare": (["{X} order[s] a few versions, keep[s] one and send[s] back the rest"], ""),
     "one_event": (["{X} [has|have] been known to wear a dressy thing once and return it"], ""),
 }
-MONTHS = "January February March April May June July August September October November December".split()
+MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
 
 
 class Teller:
@@ -643,7 +642,7 @@ class Teller:
                 case "divorced":
                     weight, options = 3.0, [f"The divorce from {note} came through {w}", f"{{X}} and {note} divorced {w}", f"{{P}} marriage to {note} ended {w}"]
                 case "separated":
-                    weight, options = 1.6, [f"{{X}} and {note} split up {w}", f"{{X}} lived with {note} until {w[3:] if w.startswith('in ') else w[3:]}" if w.startswith("in ") else f"{{X}} and {note} split up {w}"]
+                    weight, options = 1.6, [f"{{X}} and {note} split up {w}", f"{{X}} lived with {note} until {w[3:]}" if w.startswith("in ") else f"{{X}} and {note} split up {w}"]
                 case "widowed":
                     spouse = next((m for m in p.household if m["name"] == note), None)
                     word = {"woman": "wife", "man": "husband"}[spouse["sex"]] if spouse else "spouse"
@@ -651,7 +650,7 @@ class Teller:
                 case "married" if final == "married":
                     weight, options = 2.2, [f"{{X}} and {note} got married {w}", f"{{X}} married {note} {w}", f"The wedding, {w}, was {_a(rng.choice(('small', 'big', 'courthouse', 'backyard')))} one"]
                 case "moved_in_together" if self.partner and self.partner["name"] == note and final == "partnered":
-                    weight, options = 1.8, [f"{{X}} and {note} moved in together {w}", f"{note} moved in {w}"]
+                    weight, options = 1.8, [f"{{X}} and {note} moved in together {w}", f"{{X}} [has|have] lived with {note} since {w[3:]}" if w.startswith("in ") else f"{{X}} and {note} moved in together {w}"]
                 case "birth" if any(c["name"] == note for c in self.children) and note not in babies:
                     weight, options = 2.5, [f"{note} was born {w}", f"{note} arrived {w} and rearranged everything"]
                 case "bought_home":
@@ -665,7 +664,7 @@ class Teller:
                 case "job_loss":
                     after = next((x.when for x in p.life if x.event == "new_job" and x.when > e.when), None)
                     again, slow = after is not None, after is None or (after - e.when).days > 150
-                    how = " and took a while to find the next one" if again and slow else " and had another within weeks" if again and (after - e.when).days < 60 else " and [is|are] still looking" if self.work == "unemployed" else ""
+                    how = " and took a while to find the next one" if again and slow else " and had another within weeks" if again and (after - e.when).days < 60 else " and found another a few months later" if again else " and [is|are] still looking" if self.work == "unemployed" else ""
                     weight, options = 2.0, [f"{{X}} lost {{p}} job {w}{how}", f"A layoff {w} " + ("cost {o} a few hard months" if again and slow else "changed the budget at home")]
                 case "new_job" if self.work in ("full_time", "part_time"):
                     title = self.title(note)
@@ -681,7 +680,7 @@ class Teller:
                 case "child_left_home":
                     weight, options = 1.3, [f"{{P}} {self.child_word(note)} {note} moved out {w}", f"{{P}} {self.child_word(note)} {note} left home {w}"]
                 case "child_returned" if any(c["name"] == note for c in self.children):
-                    weight, options = 1.8, [f"{note} moved back in {w}", f"{{P}} {self.child_word(note)} {note} is back in {{p}} old room since {w[3:]}" if w.startswith("in ") else f"{note} came back home {w}"]
+                    weight, options = 1.8, [f"{note} moved back home {w}", f"{{P}} {self.child_word(note)} {note} is back in {{p}} old room since {w[3:]}" if w.startswith("in ") else f"{note} came back home {w}"]
                 case "grandchild":
                     weight, options = 1.6, [f"{{X}} became a grandparent again {w}, to {note}" if sum(m["relation"] == "grandchild" for m in self.d["family"]) > 1 else f"{{P}} first grandchild, {note}, was born {w}"]
                 case "bereavement" if note in ("mother", "father"):
@@ -743,7 +742,7 @@ class Teller:
             some = "{P} other children" if self.children else "{P} children"
             return self.say(f"{some}, {_and([m['name'] for m in grown])}, {where}")
         if d["education"] in ("bachelor's degree", "graduate degree") and self.age > 26 and self.work in ("at_home", "part_time") and rng.random() < 0.5:
-            return self.say(f"{{X}} [has|have] a college degree that {{s}} [is|are] not using much right now")
+            return self.say("{X} [has|have] a college degree that {s} [is|are] not using much right now")
         return None
 
     def habits(self) -> list[str]:
@@ -801,7 +800,7 @@ class Teller:
         return self.say(self.rng.choice(TROUBLES[self.rng.choice(live).kind][0]), **more)
 
     def nouns(self) -> dict[str, str]:
-        first = lambda kind, sizes=None: next((x["name"] for x in self.pets if x["kind"] == kind and (not sizes or x["size"] in sizes)), "")  # noqa: E731
+        first = lambda kind, sizes=None: next((x["name"] for x in self.pets if x["kind"] == kind and (not sizes or x["size"] in sizes)), "")
         parents = [m for m in (*self.d["family"], *self.home) if m["relation"] == "parent" and (self.TODAY - m["born"]).days > 65 * 365.25]
         return {"dog": first("dog"), "bigdog": first("dog", ("large", "giant")), "cat": first("cat"), "partner": self.partner["name"] if self.partner else "",
                 "parent": {"woman": "mother", "man": "father"}[parents[0]["sex"]] if len(parents) == 1 else ""}
@@ -845,12 +844,12 @@ def _age(born: date, day: date) -> int:
 
 
 def _a(words: str) -> str:
-    sound = words[0].lower() in "aeio" or words.startswith(("8", "18-", "80", "HVAC", "hour")) or words.startswith("un")
+    sound = words[0].lower() in "aeio" or words.startswith(("8", "18-", "80", "HVAC", "hour", "un"))
     return ("an " if sound and not words.startswith(("one", "uni", "eu")) else "a ") + words
 
 
 def _number(n: int) -> str:
-    return "one two three four five six seven eight nine".split()[n - 1] if n < 10 else str(n)
+    return ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine"][n - 1] if n < 10 else str(n)
 
 
 def _and(items: list[str]) -> str:

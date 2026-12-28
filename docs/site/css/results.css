@@ -20,3 +20,49 @@
 .ticks span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
 .ticks span.l { transform: none; }
 .ticks span.r { transform: translateX(-100%); }
+
+/* once there are results */
+.banner { margin-top: 1.2rem; padding: .8rem 1.1rem .9rem; border-radius: .9rem; background: var(--warn-bg); line-height: 1.5; font-size: .97rem; }
+.banner b { color: var(--warn); letter-spacing: .02em; }
+.banner small { display: block; color: var(--soft); margin-top: .3rem; }
+.banner.is-mock { background: repeating-linear-gradient(135deg, var(--warn-bg) 0 14px, var(--sunk) 14px 28px); border: 2px dashed var(--warn); }
+.bar { display: block; height: .55rem; border-radius: 99px; background: var(--card); margin-top: .6rem; overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--warn); min-width: 4px; border-radius: 99px; }
+.mock .chart .plot, .mock .q .scale, .mock .one { background: repeating-linear-gradient(135deg, transparent 0 22px, var(--warn-bg) 22px 24px); }
+
+.now { font-weight: 600; max-width: 46rem; }
+.q .now { font-size: 1rem; }
+.q.holds_up { border-top: 4px solid var(--good); } .q.falls_short { border-top: 4px solid var(--bad); } .q.undecided, .q.waiting { border-top: 4px solid var(--rule); }
+.at { position: relative; height: 1.15rem; }
+.at em { position: absolute; left: 0; font: 400 .78rem/1.15rem Next, sans-serif; color: var(--soft); }
+.at .value { position: absolute; top: 50%; width: 15px; height: 15px; border-radius: 50%; background: var(--ink); border: 2.5px solid var(--card); transform: translate(-50%, -50%); z-index: 2; }
+.at .span { position: absolute; top: 50%; height: 5px; border-radius: 3px; background: var(--ink); transform: translateY(-50%); z-index: 1; }
+
+.chart { margin-top: 1.6rem; }
+.chart h2, #kinds h2, #examples h2, #use h2 { font-size: clamp(1.35rem, 1.2rem + .8vw, 1.7rem); }
+.chart .how { font-size: .95rem; line-height: 1.5; color: var(--soft); max-width: 46rem; margin-top: .6rem; }
+.chart details { margin-top: 1rem; border-bottom: 0 !important; } .chart details > :last-child { margin-bottom: 0; }
+.chart td, .chart tbody th, .kinds td { font-variant-numeric: tabular-nums; font-size: .9rem; min-width: 6.5rem; } .chart tbody th { font-weight: 600; }
+.plot { max-width: 56rem; margin-top: .9rem; min-height: 9rem; }
+.marks { list-style: none; display: flex; flex-wrap: wrap; gap: .3rem 1.2rem; padding: 0; margin: 1rem 0 0; font-size: .92rem; }
+.picks { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .8rem; }
+.picks button { border: 1px solid var(--line); background: var(--card); border-radius: 99px; padding: .25rem .85rem; min-height: 2.5rem; font-weight: 600; font-size: .9rem; line-height: 1.2; cursor: pointer; }
+.picks button[aria-pressed=true] { background: var(--ink); color: var(--page); border-color: var(--ink); }
+.fill { display: inline-block; width: 4rem; height: .5rem; background: var(--sunk); border-radius: 0 4px 4px 0; margin-right: .5rem; vertical-align: middle; overflow: hidden; }
+.fill i { display: block; height: 100%; background: var(--plain); border-radius: 0 4px 4px 0; }
+.kinds tbody th { font-weight: 600; min-width: 11rem; } .kinds tbody th::first-letter { text-transform: uppercase; }
+
+.choose { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; font-weight: 600; margin-top: 1rem; }
+select { background: var(--card); border: 2px solid var(--ink); border-radius: 99px; min-height: 2.75rem; padding: .3rem .9rem; max-width: 100%; }
+.one { margin-top: 1rem; }
+.example { display: grid; gap: 1.4rem; }
+@media (min-width: 52rem) { .example { grid-template-columns: 1fr 1fr; gap: 2rem; } }
+.example .talk { align-self: start; box-shadow: none; } .example .msg { white-space: pre-line; }
+.has-said { box-shadow: 0 0 0 3px var(--marker); } .email .has-said { box-shadow: inset 4px 0 0 var(--marker); }
+.phone .has-said { box-shadow: none; } .phone .has-said > span { text-decoration: underline; text-decoration-color: var(--marker); text-decoration-thickness: 3px; text-underline-offset: 3px; }
+.ratings { margin-top: 1rem; display: grid; gap: .35rem; font-size: .94rem; }
+.ratings > div { display: grid; grid-template-columns: 8.6rem 1fr 2.8rem; align-items: center; gap: .6rem; } .ratings b { text-align: right; font-variant-numeric: tabular-nums; }
+.ratings .fill { width: 100%; height: .7rem; margin: 0; }
+.ratings .google i { background: var(--google); } .ratings .gbm i { background: var(--gbm); } .ratings .regression i { background: var(--regression); } .ratings .truth i { background: var(--ink); }
+.ratings .gbm_google i { background: repeating-linear-gradient(90deg, var(--gbm) 0 6px, var(--google) 6px 12px); }
+.ratings .truth { border-top: 1px solid var(--line); padding-top: .4rem; } .true { font-weight: 700; }

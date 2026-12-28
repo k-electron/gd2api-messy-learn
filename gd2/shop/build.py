@@ -27,10 +27,12 @@ from typing import Any
 
 from ..schema import DATA_DIR
 from . import background, picks, shopping
+from . import photos as camera
 from .goods import load_catalogue, load_circumstances
 from .markov import Tally
 from .phrases import Bank
 from .shopping import History, Shopper, World
+from .store import load_store
 from .talk import converse
 from .types import Person, ServiceAgent
 from .wants import Shelf
@@ -52,9 +54,9 @@ def load_agents(path: Path | None = None) -> list[ServiceAgent]:
 
 def make_world() -> World:
     bank = Bank.load()
-    kinds = load_circumstances()
+    kinds, products = load_circumstances(), load_catalogue()
     can_end = {k for k in kinds if bank.has("customer", "give_circumstance", f"{k}/ended")}
-    world = World(Shelf(load_catalogue(), kinds), load_agents(), lambda b: converse(b, bank, Random(b.seed), world.tallies), bank.defects, can_end)
+    world = World(Shelf(products, kinds), load_agents(), lambda b: converse(b, bank, Random(b.seed), world.tallies), bank.defects, can_end)
     return world
 
 
@@ -202,11 +204,13 @@ def build(people: list[Person], out: Path, processes: int = 4, photos: bool = Fa
     write(hidden / "moves.jsonl", ({"chain": name, "from": a, "to": b, "n": tally.counts[a][b], "expected": round(e, 6)} for name, tally in tallies.items()
                                    for a, row in sorted(tally.expected.items()) for b, e in sorted(row.items())), pack=True)  # fmt: skip
     clocked("files written")
+    for scene in scenes:
+        camera.validate(scene)
     if photos:
-        from .photos import render_all
-
-        render_all(scenes, store / "photos")
+        camera.render(scenes, store / "photos")
         clocked(f"{len(scenes):,} photos")
+    load_store(store, photos=photos)
+    clocked("the store passes its checks")
     return {"histories": histories, "daily": daily, "pairs": pairs, "past": past, "tables": tables, "truth": truth, "scenes": scenes, "world": world}
 
 

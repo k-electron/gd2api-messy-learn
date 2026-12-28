@@ -1,5 +1,6 @@
 // The guide: diagrams turn interactive when they come near, the walk through a chain, and the real request.
 import { walk } from './chain.js';
+import { counts } from './counts.js';
 
 document.documentElement.classList.add('js');
 
@@ -29,6 +30,7 @@ addEventListener('message', (e) => {
 });
 addEventListener('keydown', (e) => { if (e.key === 'Escape') stages.get(document.querySelector('.stage.big'))?.contentWindow.postMessage('close', '*'); });
 
+counts('data/');
 walk(document.querySelector('.walk')).catch(() => {});
 
 const real = document.querySelector('.real');

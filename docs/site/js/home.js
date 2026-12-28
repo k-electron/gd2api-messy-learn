@@ -1,5 +1,8 @@
 // The front page: the two customers, the pile of quotes, and how far the experiment is.
+import { counts } from './counts.js';
+
 document.documentElement.classList.add('js');
+counts('site/data/');
 const $ = (s, root = document) => root.querySelector(s);
 
 document.querySelectorAll('.pick').forEach((b) => b.addEventListener('click', () => {

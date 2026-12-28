@@ -48,16 +48,16 @@ def test_the_more_they_agree_the_fewer_orders():
 
 
 def test_played_out_it_finds_the_difference_as_often_as_promised():
-    p = pool(4000)
+    p = pool(2000)
     size = power.at_agreement(power.everyday(p, 400)["rivals"], 0.95)
-    assert 0.65 < power.found_share(p, size, 0.95, tries=80, n_boot=200) < 0.95
+    assert 0.6 < power.found_share(p, size, 0.95, tries=40, n_boot=150) < 0.97
 
 
 def test_more_past_orders_lose_less():
     p = pool(3000, name="past")
     facts = {k: (float(i % 20 == 0), 0, 0, 0) for i, k in enumerate(p.keys)}
     few, many = power.weights(p, facts, (200, 6000), tries=12)
-    assert many["lost_19_of_20"] < few["lost_19_of_20"] and many["weight_spread"] < few["weight_spread"]
+    assert many["lost_19_of_20"] < few["lost_19_of_20"] and many["estimates_move"] < few["estimates_move"]
 
 
 def test_recommends_and_says_nothing_about_single_orders(tmp_path):

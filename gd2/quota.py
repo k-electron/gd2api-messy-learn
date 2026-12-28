@@ -49,11 +49,11 @@ class Stopped(Exception):
 
 @dataclass(frozen=True)
 class Limits:
-    """Our own caps: 80% of the published free tier, to absorb estimate and timing errors."""
+    """Our own caps: 95% of the published free tier (the owner's choice), to absorb estimate and timing errors."""
 
-    rpm: int = PUBLISHED_RPM * 8 // 10
-    tpm: int = PUBLISHED_TPM * 8 // 10
-    rpd: int = PUBLISHED_RPD * 8 // 10
+    rpm: int = PUBLISHED_RPM * 95 // 100
+    tpm: int = PUBLISHED_TPM * 95 // 100
+    rpd: int = PUBLISHED_RPD * 95 // 100
 
     def __post_init__(self) -> None:
         published = {"rpm": PUBLISHED_RPM, "tpm": PUBLISHED_TPM, "rpd": PUBLISHED_RPD}

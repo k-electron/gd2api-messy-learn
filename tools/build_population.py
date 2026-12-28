@@ -28,9 +28,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 OUT = Path(__file__).resolve().parents[1] / "data" / "source" / "population.jsonl.gz"
 CELLS = 40_000
 SEED = 20240701
-PERSON = ("SERIALNO SPORDER PWGTP STATE REGION ADJINC AGEP SEX MAR MARHM MARHD MARHW MARHYP MIG MIGSP FER ENG LANP LANX NATIVITY YOEP SCH SCHL ESR "
-          "COW WKHP WKL OCCP PINCP SSP RETP DIS DEAR DEYE DPHY DOUT DREM DDRS HISP RAC1P RELSHIPP SFN SFR").split()
-HOUSE = "SERIALNO WGTP HINCP TEN BLD BDSP ACR YRBLT MV NP VEH ACCESSINET SMARTPHONE HUPAC".split()
+PERSON = ["SERIALNO", "SPORDER", "PWGTP", "STATE", "REGION", "ADJINC", "AGEP", "SEX", "MAR", "MARHM", "MARHD", "MARHW", "MARHYP", "MIG", "MIGSP", "FER", "ENG", "LANP", "LANX", "NATIVITY", "YOEP", "SCH", "SCHL", "ESR", "COW", "WKHP", "WKL", "OCCP", "PINCP", "SSP", "RETP", "DIS", "DEAR", "DEYE", "DPHY", "DOUT", "DREM", "DDRS", "HISP", "RAC1P", "RELSHIPP", "SFN", "SFR"]
+HOUSE = ["SERIALNO", "WGTP", "HINCP", "TEN", "BLD", "BDSP", "ACR", "YRBLT", "MV", "NP", "VEH", "ACCESSINET", "SMARTPHONE", "HUPAC"]
 SOUTHWEST = {4, 35, 40, 48}  # AZ NM OK TX, as in the old project; the rest of the Census South is Southeast
 AGE_EDGES = [18, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 200]
 BANDS = [f"{a}" for a in AGE_EDGES[:-1]]
@@ -70,7 +69,7 @@ def load(work: Path) -> pd.DataFrame:
 # --- coarse fields ---------------------------------------------------------------------------------------------------
 
 def language(code: float) -> str:
-    if not code == code:
+    if code != code:
         return "english"
     c = int(code)
     for low, high, name in ((1200, 1200, "spanish"), (1055, 1055, "haitian"), (1000, 1069, "caribbean"), (1210, 1210, "portuguese"), (1250, 1283, "slavic"),
@@ -83,7 +82,7 @@ def language(code: float) -> str:
 
 
 def occupation(code: float) -> str | None:
-    if not code == code or code >= 9900:
+    if code != code or code >= 9900:
         return None
     return next(name for top, name in OCCUPATIONS if code < top)
 
@@ -320,13 +319,13 @@ def fit(cells: list[dict]) -> list[float]:
     base = np.array(people._age_weights(cells))
     base *= (len(cells) - len(young)) / base.sum()
     weight0 = np.concatenate([base, np.ones(len(young))]) * np.array([o is not None for o in after])
-    group = lambda a: str(max(x for x in (18, 25, 35, 45, 55, 65, 75) if x <= a))  # noqa: E731
-    before = [dict(ages=group(c["age"] + 4), sex=c["sex"], group=c["group"], foreign="yes" if c["foreign"] else "no", edu=str(c["edu"]),
-                   partnership=c["partnership"], place=c["place"], work=c["work"], alone="no" if c["household"] else "yes",
-                   young="yes" if any(m[1] < 18 for m in c["household"]) else "no", disability="yes" if c["difficulties"] else "no", income=str(max(x for x in (0, 25, 50, 75, 100, 150, 200) if x * 1000 <= c["income"])))
+    group = lambda a: str(max(x for x in (18, 25, 35, 45, 55, 65, 75) if x <= a))
+    before = [{"ages": group(c["age"] + 4), "sex": c["sex"], "group": c["group"], "foreign": "yes" if c["foreign"] else "no", "edu": str(c["edu"]),
+                   "partnership": c["partnership"], "place": c["place"], "work": c["work"], "alone": "no" if c["household"] else "yes",
+                   "young": "yes" if any(m[1] < 18 for m in c["household"]) else "no", "disability": "yes" if c["difficulties"] else "no", "income": str(max(x for x in (0, 25, 50, 75, 100, 150, 200) if x * 1000 <= c["income"]))}
               for c in cells]
     wanted = census_targets()
-    key = lambda who, f: f"{'all' if f in FITTED_WHOLE else who['ages']}|{who[f]}" if who else ""  # noqa: E731
+    key = lambda who, f: f"{'all' if f in FITTED_WHOLE else who['ages']}|{who[f]}" if who else ""
     end = {f: np.array([key(o, f) for o in after]) for f in wanted}
     start = {f: np.array([key(b, f) for b in before]) for f in wanted}
     masks = {(f, k): (start[f] == k, end[f] == k) for f in wanted for k in wanted[f]}

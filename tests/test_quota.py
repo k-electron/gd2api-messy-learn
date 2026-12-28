@@ -99,7 +99,7 @@ def test_daily_cap_holds_over_several_days_including_dst(tmp_path, clock):
 
 
 def test_limits_are_80_percent_and_capped():
-    assert Limits() == Limits(rpm=160, tpm=40_000, rpd=8_000)
+    assert Limits() == Limits(rpm=190, tpm=47_500, rpd=9_500)
     Limits(PUBLISHED_RPM, PUBLISHED_TPM, PUBLISHED_RPD)
     for bad in ({"rpm": 201}, {"tpm": 50_001}, {"rpd": 10_001}, {"rpm": 0}):
         with pytest.raises(ValueError):

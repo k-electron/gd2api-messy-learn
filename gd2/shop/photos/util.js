@@ -255,7 +255,9 @@ export function wrapLabel(r, h, arc, ppc, draw, pos, { r2 = r, alpha = false } =
   const g = new THREE.CylinderGeometry(r2 + 0.05, r + 0.05, h, 48, 1, true, -arc / 2, arc);
   const m = mesh(g, mat('paper', '#ffffff', { map: t, side: THREE.DoubleSide, ...(alpha ? { transparent: true, alphaTest: 0.3 } : {}) }), pos); m.castShadow = false; m.userData.print = true; return m;
 }
-export function group(...items) { const g = new THREE.Group(); for (const i of items.flat()) if (i) g.add(i); return g; }
+const plain = THREE.Object3D.prototype.add;
+THREE.Object3D.prototype.add = function add(...items) { for (const i of items.flat(Infinity)) if (i) plain.call(this, i); return this; }; // takes nested lists and gaps
+export function group(...items) { return new THREE.Group().add(items); }
 export function put(obj, pos, rot = null, scale = null) {
   if (pos) obj.position.set(...pos); if (rot) obj.rotation.set(...rot); if (scale) obj.scale.setScalar(scale); return obj;
 }
