@@ -94,7 +94,8 @@ because attempts now include these. No mark has changed, no test order had been 
 
 No test order had been sent, the final store was not built, and no contestant had been scored on it.
 
-**2026-12-28, after a hostile review of the first dataset** ([leaks-v1.md](reviews/leaks-v1.md)). It found nothing hidden or future in the requests, but flaws in the twin test. No test order
+**2026-12-28, after a hostile review of the first dataset** ([leaks-v1.md](reviews/leaks-v1.md)). It found no hidden truth in the requests and one
+thing from the future: 10 of 6,336 showed a region to which the customer moved only later (no effect on the odds; corrected). And it found flaws in the twin test. No test order
 had been sent. The shop is rebuilt once with these changes:
 
 - **The two sides of a pair are matched on more.** Pairs told by photo alone are matched on the number of photos, pairs told in a refused return on refusals. Before, counting photos picked the
