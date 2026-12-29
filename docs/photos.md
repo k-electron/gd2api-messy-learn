@@ -137,3 +137,6 @@ Text still helps: the reader noted that the lease clause, the joint gel label an
 - A defect the product cannot have in life is drawn anyway, as a mark on its surface: a leaking pack of diapers, for example. One exception:
   steel, aluminium and copper cookware is dented when a scene asks for `crack`. Whoever writes the scenes should ask for `dent` there, so that the
   words agree with the picture.
+- Hands could be more hand-like (the owner, 29 December 2026): the back of the hand is a flat slab, fingers join it without knuckles or webbing, and `red_arm`
+  cuts the fingers off at the edge of the picture. The blurred fingertip in front of the lens takes a skin tone of its own, not that of the arm in the scene.
+  All of this is in `gd2/shop/photos/life.js` and `stage.js`. The photos stay as they are while the run asks Google about them; for a next shop, change it there first.
