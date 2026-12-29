@@ -32,7 +32,7 @@ def main() -> None:
     parser.add_argument("--sizes", type=int, nargs="*", default=curve.SIZES, help="lines per sample; all lines are always added")
     parser.add_argument("--workers", type=int, default=2)
     args = parser.parse_args()
-    place = curve.CACHE.parent / "models" / "curve"
+    place = curve.ROOT / "data" / "models" / "curve"  # committed: hours of work that a new machine finds again
     link(place, curve.CACHE)
     Path("/proc/self/oom_score_adj").write_text("1000")  # if memory runs short this one is stopped, not the live run
     began = time.time()
