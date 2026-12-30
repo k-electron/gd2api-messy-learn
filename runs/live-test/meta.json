@@ -2,19 +2,19 @@
   "model": "gemini-decision-2",
   "mock": false,
   "started": 1798480354.6614075,
-  "updated": 1798595801.8200645,
+  "updated": 1798596352.8597522,
   "finished": null,
   "planned_items": 43868,
-  "answered": 12222,
+  "answered": 12286,
   "blocked": 0,
   "errors": 0,
   "stopped_early": null,
-  "requests_sent": 12223,
+  "requests_sent": 12287,
   "answers_from_cache": 0,
-  "input_tokens": 74688188,
+  "input_tokens": 75053199,
   "input_tokens_by_modality": {
-    "text": 73083308,
-    "image": 1604880
+    "text": 73444539,
+    "image": 1608660
   },
   "recipe": {
     "past": false,
