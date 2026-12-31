@@ -2,7 +2,7 @@
 
 > **PROVISIONAL: 8,831 of 18,398 test orders are answered in every condition compared, and only those count. PROVISIONAL: GBM + Google has learned from 4,549 of 9,410 past orders.**
 
-Made 2026-12-31 06:42 UTC from 8,831 test orders. Answers by `gemini-decision-2`.
+Made 2026-12-31 07:25 UTC from 8,831 test orders. Answers by `gemini-decision-2`.
 
 Brackets hold 95% intervals, with customers redrawn and twins kept together. The ranking score is the rank correlation with the true odds. "Few" marks fewer than 30 customers or pairs.
 
