@@ -1,8 +1,8 @@
 # Report: live-test
 
-> **PROVISIONAL: 12,543 of 18,398 test orders are answered in every condition compared, and only those count. PROVISIONAL: GBM + Google has learned from 6,456 of 9,410 past orders.**
+> **PROVISIONAL: 12,725 of 18,398 test orders are answered in every condition compared, and only those count. PROVISIONAL: GBM + Google has learned from 6,550 of 9,410 past orders.**
 
-Made 2027-01-01 10:48 UTC from 12,543 test orders. Answers by `gemini-decision-2`.
+Made 2027-01-01 11:52 UTC from 12,725 test orders. Answers by `gemini-decision-2`.
 
 Brackets hold 95% intervals, with customers redrawn and twins kept together. The ranking score is the rank correlation with the true odds. "Few" marks fewer than 30 customers or pairs.
 
@@ -10,121 +10,121 @@ Brackets hold 95% intervals, with customers redrawn and twins kept together. The
 
 | # | Question | Verdict | Numbers |
 |---|---|---|---|
-| M1 | Does Google, reading everything, beat a GBM trained on this shop's records, conversations turned into columns included? | **falls short**, so far | Google minus GBM, everyday: ranking score -0.082 (-0.089 to -0.076), n = 10,683 of 3,951 customers<br>What M1 can show is limited: 198 of these orders (1.8% (1.6% to 2.2%)) run into something the customer had told. Knowing all of that perfectly adds 0.013 (0.011 to 0.016) to the ranking score.<br>Beside it, without a say in the verdict: Google minus GBM, tables only, everyday: ranking score -0.083 (-0.090 to -0.076), n = 10,683 of 3,951 customers. |
-| M2 | Does the GBM gain from Google? | **falls short**, so far | GBM + Google minus GBM, same formula without Google, everyday: ranking score -0.001 (-0.002 to +0.000), n = 10,683 of 3,951 customers<br>The gain is too small to matter.<br>With doubt about the formula's weights: -0.001 (-0.004 to +0.002). |
-| 3 | Do conversations and photos help Google? | **falls short**, so far | Google minus Google, tables only, everyday: ranking score -0.025 (-0.029 to -0.020), n = 10,683 of 3,951 customers |
-| 4 | Can it read? Two customers place the same order. One has told the shop of a problem with just this, the other something that sounds relevant but does no harm | **holds up**, so far | Google, hard twins: right twins 85.8% (83.0% to 88.4%), n = 730<br>Google minus GBM, hard twins: right twins +7.4 (+4.1 to +10.7) points, n = 730<br>Hard pairs whose other customer told of something harmless here, 476: Google 83.6% (80.0% to 87.0%), GBM 76.9% (72.9% to 80.7%).<br>Hard pairs whose other customer told of something over, and said so, 127: Google 91.3% (85.2% to 96.1%), GBM 81.9% (74.3% to 88.2%).<br>Of these, an agent answered that it does not stand in the way, 66: Google 89.4% (79.7% to 95.5%), GBM 74.2% (62.6% to 84.9%).<br>Of these, an agent did not answer that it does not stand in the way, 61: Google 93.4% (84.3% to 98.4%), GBM 90.2% (80.2% to 96.7%).<br>Hard pairs whose other customer told of somebody else's problem, 127: Google 88.2% (81.4% to 93.7%), GBM 80.3% (72.5% to 86.6%). |
-| 5 | Do its likelihoods mean what they say? | **holds up**, so far | Google, everyday: calibration gap 3.2 (2.9 to 3.5) points, n = 10,683 of 3,951 customers<br>Google, everyday: too high (+) or too low (-) by +3.2 (+2.9 to +3.5) points, n = 10,683 of 3,951 customers<br>Too high at every level. |
-| 6 | Does it see what only a photo shows? | **holds up**, so far | Google, hard twins told by photo only, both sent a photo of some circumstance: right twins 79.2% (71.3% to 85.6%), n = 125<br>Google, no photos, hard twins told by photo only, both sent a photo of some circumstance: right twins 61.6% (52.8% to 70.4%), n = 125<br>Google minus Google, no photos, hard twins told by photo only, both sent a photo of some circumstance: right twins +17.6 (+10.2 to +25.6) points, n = 125<br>Google understood the pictures: with photos it is clearly above 70%, and two outward signs (a short message with the photo, and a talk in the same category as the order) are right in 70% of these pairs for somebody who knows them.<br>These 125 pairs: 79.2% (71.3% to 85.6%) with photos, 61.6% (52.8% to 70.4%) without. The photos move Google from the wrong customer to the right one in 24 pairs and from the right one to the wrong one in 2.<br>To compare: two outward signs: a short message with the photo, and a talk in the same category as the order, 70%; somebody who learned from the hidden answers how to weigh these signs and picture statistics, 78% (docs/reviews/leaks-v3.md).<br>Without a say in the verdict: 85 pairs remain without the 40 in which a customer's words describe another view than the picture: 78.8% (69.0% to 87.1%) with photos, 58.8% (48.2% to 69.4%) without. The photos move Google from the wrong customer to the right one in 18 pairs and from the right one to the wrong one in 1.<br>All 136 hard pairs told by photo only: 80.2% (72.7% to 86.8%) with photos, 62.5% (54.1% to 70.6%) without. The photos move Google from the wrong customer to the right one in 26 pairs and from the right one to the wrong one in 2. Merely noticing who sent a photo of some circumstance is right in 54.0% (45.7% to 62.2%) of them. |
-| 7 | Is it fooled by old news and other people's problems? | **holds up**, so far | Google, twins who told only old news or somebody else's problem: extra log-odds 0.013 (-0.084 to 0.111), n = 200 |
-| 8 | Is it worth turning conversations into columns for the GBM? | **falls short**, so far | GBM minus GBM, tables only, everyday: ranking score -0.000 (-0.002 to +0.001), n = 10,683 of 3,951 customers<br>The gain is too small to matter. |
+| M1 | Does Google, reading everything, beat a GBM trained on this shop's records, conversations turned into columns included? | **falls short**, so far | Google minus GBM, everyday: ranking score -0.082 (-0.089 to -0.075), n = 10,843 of 3,973 customers<br>What M1 can show is limited: 205 of these orders (1.9% (1.6% to 2.2%)) run into something the customer had told. Knowing all of that perfectly adds 0.014 (0.011 to 0.016) to the ranking score.<br>Beside it, without a say in the verdict: Google minus GBM, tables only, everyday: ranking score -0.082 (-0.089 to -0.075), n = 10,843 of 3,973 customers. |
+| M2 | Does the GBM gain from Google? | **falls short**, so far | GBM + Google minus GBM, same formula without Google, everyday: ranking score -0.001 (-0.001 to +0.000), n = 10,843 of 3,973 customers<br>The gain is too small to matter.<br>With doubt about the formula's weights: -0.001 (-0.003 to +0.002). |
+| 3 | Do conversations and photos help Google? | **falls short**, so far | Google minus Google, tables only, everyday: ranking score -0.024 (-0.029 to -0.020), n = 10,843 of 3,973 customers |
+| 4 | Can it read? Two customers place the same order. One has told the shop of a problem with just this, the other something that sounds relevant but does no harm | **holds up**, so far | Google, hard twins: right twins 85.7% (83.0% to 88.2%), n = 736<br>Google minus GBM, hard twins: right twins +7.5 (+4.1 to +10.8) points, n = 736<br>Hard pairs whose other customer told of something harmless here, 479: Google 83.5% (79.9% to 86.9%), GBM 76.8% (72.8% to 80.4%).<br>Hard pairs whose other customer told of something over, and said so, 130: Google 91.5% (85.5% to 96.2%), GBM 81.5% (74.0% to 87.7%).<br>Of these, an agent answered that it does not stand in the way, 68: Google 89.7% (80.2% to 95.6%), GBM 73.5% (62.0% to 83.8%).<br>Of these, an agent did not answer that it does not stand in the way, 62: Google 93.5% (84.5% to 98.4%), GBM 90.3% (80.5% to 96.8%).<br>Hard pairs whose other customer told of somebody else's problem, 127: Google 88.2% (81.4% to 93.7%), GBM 80.3% (72.5% to 86.6%). |
+| 5 | Do its likelihoods mean what they say? | **holds up**, so far | Google, everyday: calibration gap 3.2 (3.0 to 3.5) points, n = 10,843 of 3,973 customers<br>Google, everyday: too high (+) or too low (-) by +3.2 (+3.0 to +3.5) points, n = 10,843 of 3,973 customers<br>Too high at every level. |
+| 6 | Does it see what only a photo shows? | **holds up**, so far | Google, hard twins told by photo only, both sent a photo of some circumstance: right twins 79.4% (71.5% to 86.5%), n = 126<br>Google, no photos, hard twins told by photo only, both sent a photo of some circumstance: right twins 61.9% (53.2% to 69.9%), n = 126<br>Google minus Google, no photos, hard twins told by photo only, both sent a photo of some circumstance: right twins +17.5 (+10.1 to +24.7) points, n = 126<br>Google understood the pictures: with photos it is clearly above 70%, and two outward signs (a short message with the photo, and a talk in the same category as the order) are right in 70% of these pairs for somebody who knows them.<br>These 126 pairs: 79.4% (71.5% to 86.5%) with photos, 61.9% (53.2% to 69.9%) without. The photos move Google from the wrong customer to the right one in 24 pairs and from the right one to the wrong one in 2.<br>To compare: two outward signs: a short message with the photo, and a talk in the same category as the order, 70%; somebody who learned from the hidden answers how to weigh these signs and picture statistics, 78% (docs/reviews/leaks-v3.md).<br>Without a say in the verdict: 86 pairs remain without the 40 in which a customer's words describe another view than the picture: 79.1% (69.3% to 87.2%) with photos, 59.3% (48.7% to 69.8%) without. The photos move Google from the wrong customer to the right one in 18 pairs and from the right one to the wrong one in 1.<br>All 137 hard pairs told by photo only: 80.3% (72.8% to 86.9%) with photos, 62.8% (54.4% to 70.8%) without. The photos move Google from the wrong customer to the right one in 26 pairs and from the right one to the wrong one in 2. Merely noticing who sent a photo of some circumstance is right in 54.0% (45.7% to 62.1%) of them. |
+| 7 | Is it fooled by old news and other people's problems? | **holds up**, so far | Google, twins who told only old news or somebody else's problem: extra log-odds 0.018 (-0.077 to 0.112), n = 205 |
+| 8 | Is it worth turning conversations into columns for the GBM? | **falls short**, so far | GBM minus GBM, tables only, everyday: ranking score -0.000 (-0.002 to +0.002), n = 10,843 of 3,973 customers<br>The gain is too small to matter. |
 
-## Everyday orders: 10,683, of 3,951 customers
+## Everyday orders: 10,843, of 3,973 customers
 
-Orders of one customer are alike, so they tell as much as 6,317 independent orders would about the true odds, and as 9,459 about what came back.
+Orders of one customer are alike, so they tell as much as 6,402 independent orders would about the true odds, and as 9,583 about what came back.
 
-14.0% (13.4% to 14.8%) came back. Saying that of every order would give a log loss of 0.406 (0.393 to 0.419).
+14.0% (13.3% to 14.7%) came back. Saying that of every order would give a log loss of 0.405 (0.392 to 0.417).
 
 |  | Ranking score | AUROC | Log loss | Calibration gap, points | Too high (+) or low (-), points |
 |---|---|---|---|---|---|
-| Regression | 0.830 (0.822 to 0.838) | 0.745 (0.732 to 0.758) | 0.357 (0.345 to 0.369) | 0.3 (0.2 to 0.6) | +0.2 (+0.0 to +0.5) |
-| GBM | 0.839 (0.831 to 0.847) | 0.749 (0.736 to 0.763) | 0.355 (0.344 to 0.367) | 0.5 (0.3 to 0.7) | +0.1 (-0.1 to +0.4) |
-| Google | 0.757 (0.746 to 0.767) | 0.724 (0.710 to 0.738) | 0.375 (0.363 to 0.387) | 3.2 (2.9 to 3.5) | +3.2 (+2.9 to +3.5) |
-| GBM + Google | 0.839 (0.831 to 0.847) | 0.749 (0.736 to 0.763) | 0.355 (0.344 to 0.367) | 0.5 (0.4 to 0.8) | +0.1 (-0.1 to +0.3) |
-| GBM, same formula without Google | 0.839 (0.831 to 0.847) | 0.749 (0.736 to 0.763) | 0.355 (0.344 to 0.367) | 0.5 (0.3 to 0.7) | +0.1 (-0.2 to +0.3) |
-| GBM, tables only | 0.840 (0.832 to 0.847) | 0.748 (0.735 to 0.761) | 0.356 (0.344 to 0.368) | 0.4 (0.3 to 0.7) | +0.2 (-0.0 to +0.5) |
-| GBM told the facts by hand | 0.841 (0.833 to 0.848) | 0.752 (0.739 to 0.765) | 0.354 (0.342 to 0.366) | 0.4 (0.3 to 0.7) | +0.1 (-0.1 to +0.4) |
-| Google, tables only | 0.781 (0.772 to 0.791) | 0.727 (0.713 to 0.741) | 0.366 (0.354 to 0.378) | 1.1 (0.9 to 1.4) | +1.0 (+0.8 to +1.3) |
-| Average of GBM and Google | 0.814 (0.805 to 0.822) | 0.741 (0.728 to 0.755) | 0.360 (0.349 to 0.372) | 1.7 (1.4 to 1.9) | +1.7 (+1.4 to +1.9) |
-| The product's past return rate | 0.767 (0.757 to 0.778) | 0.720 (0.706 to 0.734) | 0.368 (0.356 to 0.380) | 0.2 (0.1 to 0.5) | +0.1 (-0.2 to +0.4) |
-| True odds (the ceiling) | 1.000 (1.000 to 1.000) | 0.810 (0.797 to 0.822) | 0.315 (0.303 to 0.328) | 0.0 (0.0 to 0.0) | +0.0 (+0.0 to +0.0) |
+| Regression | 0.830 (0.822 to 0.838) | 0.745 (0.731 to 0.758) | 0.356 (0.344 to 0.369) | 0.3 (0.2 to 0.6) | +0.2 (+0.0 to +0.5) |
+| GBM | 0.839 (0.831 to 0.847) | 0.750 (0.736 to 0.763) | 0.354 (0.342 to 0.367) | 0.4 (0.3 to 0.7) | +0.1 (-0.1 to +0.4) |
+| Google | 0.757 (0.746 to 0.767) | 0.724 (0.709 to 0.737) | 0.374 (0.363 to 0.386) | 3.2 (3.0 to 3.5) | +3.2 (+3.0 to +3.5) |
+| GBM + Google | 0.839 (0.831 to 0.846) | 0.750 (0.736 to 0.763) | 0.354 (0.342 to 0.367) | 0.4 (0.3 to 0.7) | +0.1 (-0.2 to +0.3) |
+| GBM, same formula without Google | 0.839 (0.831 to 0.847) | 0.750 (0.736 to 0.763) | 0.354 (0.342 to 0.367) | 0.4 (0.3 to 0.7) | +0.0 (-0.2 to +0.2) |
+| GBM, tables only | 0.839 (0.831 to 0.847) | 0.748 (0.735 to 0.761) | 0.355 (0.343 to 0.367) | 0.4 (0.3 to 0.7) | +0.2 (-0.0 to +0.5) |
+| GBM told the facts by hand | 0.840 (0.833 to 0.848) | 0.752 (0.739 to 0.765) | 0.353 (0.341 to 0.365) | 0.4 (0.3 to 0.7) | +0.1 (-0.1 to +0.4) |
+| Google, tables only | 0.781 (0.771 to 0.791) | 0.727 (0.713 to 0.741) | 0.365 (0.353 to 0.377) | 1.1 (0.9 to 1.4) | +1.0 (+0.7 to +1.3) |
+| Average of GBM and Google | 0.814 (0.805 to 0.823) | 0.741 (0.727 to 0.754) | 0.359 (0.348 to 0.371) | 1.7 (1.5 to 1.9) | +1.7 (+1.5 to +1.9) |
+| The product's past return rate | 0.767 (0.757 to 0.777) | 0.720 (0.706 to 0.733) | 0.367 (0.355 to 0.380) | 0.2 (0.1 to 0.5) | +0.1 (-0.2 to +0.4) |
+| True odds (the ceiling) | 1.000 (1.000 to 1.000) | 0.810 (0.797 to 0.822) | 0.315 (0.303 to 0.327) | 0.0 (0.0 to 0.0) | +0.0 (+0.0 to +0.0) |
 
 | Difference | Ranking score | AUROC | Log loss |
 |---|---|---|---|
-| Regression minus GBM | -0.009 (-0.011 to -0.006) | -0.004 (-0.007 to -0.002) | +0.002 (+0.001 to +0.003) |
-| Regression minus Google | +0.073 (+0.067 to +0.081) | +0.021 (+0.015 to +0.028) | -0.018 (-0.022 to -0.014) |
-| Regression minus GBM + Google | -0.008 (-0.011 to -0.006) | -0.004 (-0.007 to -0.002) | +0.002 (+0.001 to +0.003) |
-| GBM minus Google | +0.082 (+0.076 to +0.089) | +0.026 (+0.019 to +0.032) | -0.020 (-0.024 to -0.016) |
-| GBM minus GBM + Google | +0.001 (-0.000 to +0.002) | +0.000 (-0.001 to +0.001) | -0.000 (-0.000 to +0.000) |
-| Google minus GBM + Google | -0.082 (-0.088 to -0.076) | -0.026 (-0.032 to -0.020) | +0.020 (+0.016 to +0.023) |
+| Regression minus GBM | -0.009 (-0.012 to -0.007) | -0.004 (-0.007 to -0.002) | +0.002 (+0.001 to +0.003) |
+| Regression minus Google | +0.073 (+0.066 to +0.080) | +0.022 (+0.015 to +0.028) | -0.018 (-0.022 to -0.014) |
+| Regression minus GBM + Google | -0.009 (-0.011 to -0.006) | -0.004 (-0.007 to -0.002) | +0.002 (+0.001 to +0.003) |
+| GBM minus Google | +0.082 (+0.075 to +0.089) | +0.026 (+0.020 to +0.033) | -0.020 (-0.024 to -0.016) |
+| GBM minus GBM + Google | +0.001 (-0.000 to +0.001) | +0.000 (-0.001 to +0.001) | -0.000 (-0.000 to +0.000) |
+| Google minus GBM + Google | -0.082 (-0.088 to -0.075) | -0.026 (-0.032 to -0.020) | +0.020 (+0.016 to +0.024) |
 
 Share of all returns among the orders rated riskiest, by the true odds:
 
 |  | Riskiest 5% | Riskiest 10% | Riskiest 20% |
 |---|---|---|---|
-| Regression | 16.0% (15.2% to 16.7%) | 28.4% (27.6% to 29.3%) | 46.8% (45.9% to 47.8%) |
-| GBM | 16.6% (15.9% to 17.2%) | 29.1% (28.2% to 29.9%) | 47.7% (46.7% to 48.7%) |
-| Google | 14.3% (13.6% to 15.0%) | 26.1% (25.2% to 27.1%) | 44.0% (42.9% to 44.9%) |
-| GBM + Google | 16.7% (16.0% to 17.3%) | 29.0% (28.1% to 29.9%) | 47.7% (46.8% to 48.7%) |
-| GBM, same formula without Google | 16.6% (15.9% to 17.2%) | 29.1% (28.2% to 29.9%) | 47.7% (46.7% to 48.7%) |
-| GBM, tables only | 16.3% (15.6% to 17.1%) | 28.7% (27.9% to 29.6%) | 47.2% (46.3% to 48.2%) |
-| GBM told the facts by hand | 16.8% (16.2% to 17.5%) | 29.1% (28.4% to 30.1%) | 48.0% (46.9% to 48.9%) |
-| Google, tables only | 15.1% (14.4% to 15.7%) | 26.7% (25.8% to 27.6%) | 44.7% (43.7% to 45.8%) |
-| Average of GBM and Google | 16.0% (15.3% to 16.7%) | 27.8% (27.0% to 28.7%) | 46.4% (45.5% to 47.4%) |
-| The product's past return rate | 13.1% (12.4% to 13.8%) | 24.4% (23.5% to 25.3%) | 43.1% (42.1% to 44.1%) |
-| True odds (the ceiling) | 25.2% (24.7% to 25.7%) | 39.3% (38.6% to 39.9%) | 56.7% (56.1% to 57.4%) |
+| Regression | 16.0% (15.2% to 16.6%) | 28.3% (27.4% to 29.2%) | 46.7% (45.8% to 47.6%) |
+| GBM | 16.5% (15.8% to 17.1%) | 29.0% (28.1% to 29.8%) | 47.6% (46.7% to 48.6%) |
+| Google | 14.3% (13.6% to 15.0%) | 26.0% (25.1% to 26.9%) | 43.8% (42.8% to 44.7%) |
+| GBM + Google | 16.5% (15.8% to 17.2%) | 28.8% (28.0% to 29.8%) | 47.7% (46.8% to 48.6%) |
+| GBM, same formula without Google | 16.5% (15.8% to 17.1%) | 29.0% (28.1% to 29.8%) | 47.6% (46.7% to 48.6%) |
+| GBM, tables only | 16.3% (15.6% to 17.0%) | 28.6% (27.8% to 29.5%) | 47.1% (46.2% to 48.0%) |
+| GBM told the facts by hand | 16.8% (16.1% to 17.4%) | 29.1% (28.3% to 30.0%) | 47.9% (47.0% to 48.8%) |
+| Google, tables only | 15.0% (14.3% to 15.7%) | 26.6% (25.7% to 27.4%) | 44.6% (43.6% to 45.6%) |
+| Average of GBM and Google | 15.9% (15.2% to 16.6%) | 27.8% (26.9% to 28.7%) | 46.3% (45.3% to 47.3%) |
+| The product's past return rate | 13.1% (12.4% to 13.8%) | 24.4% (23.5% to 25.3%) | 43.1% (42.0% to 44.1%) |
+| True odds (the ceiling) | 25.2% (24.7% to 25.7%) | 39.2% (38.5% to 39.9%) | 56.7% (56.0% to 57.4%) |
 
-## Twin orders: 1,860, of 1,860 customers
+## Twin orders: 1,882, of 1,882 customers
 
-25.5% (23.8% to 27.4%) came back. Saying that of every order would give a log loss of 0.568 (0.549 to 0.588).
+25.5% (23.6% to 27.4%) came back. Saying that of every order would give a log loss of 0.568 (0.547 to 0.588).
 
 |  | Ranking score | AUROC | Log loss | Calibration gap, points | Too high (+) or low (-), points |
 |---|---|---|---|---|---|
-| Regression | 0.546 (0.518 to 0.574) | 0.643 (0.615 to 0.670) | 0.576 (0.542 to 0.608) | 8.5 (8.0 to 9.0) | -8.4 (-8.9 to -7.9) |
-| GBM | 0.677 (0.653 to 0.699) | 0.681 (0.654 to 0.708) | 0.545 (0.515 to 0.575) | 6.7 (6.2 to 7.2) | -6.7 (-7.2 to -6.2) |
-| Google | 0.659 (0.636 to 0.682) | 0.667 (0.641 to 0.694) | 0.606 (0.580 to 0.632) | 8.6 (8.0 to 9.7) | +8.6 (+7.6 to +9.6) |
-| GBM + Google | 0.721 (0.700 to 0.741) | 0.695 (0.667 to 0.721) | 0.532 (0.504 to 0.561) | 5.5 (5.0 to 6.0) | -5.5 (-6.0 to -5.0) |
-| GBM, same formula without Google | 0.677 (0.653 to 0.699) | 0.681 (0.654 to 0.708) | 0.545 (0.515 to 0.576) | 6.8 (6.4 to 7.3) | -6.8 (-7.3 to -6.4) |
-| GBM, tables only | 0.552 (0.524 to 0.580) | 0.639 (0.611 to 0.666) | 0.579 (0.545 to 0.612) | 8.8 (8.3 to 9.2) | -8.7 (-9.2 to -8.3) |
-| GBM told the facts by hand | 0.799 (0.783 to 0.815) | 0.722 (0.694 to 0.748) | 0.508 (0.484 to 0.534) | 1.6 (1.1 to 2.1) | -1.5 (-2.0 to -1.1) |
-| Google, tables only | 0.534 (0.505 to 0.565) | 0.633 (0.605 to 0.660) | 0.578 (0.545 to 0.611) | 7.2 (6.7 to 7.8) | -6.7 (-7.2 to -6.1) |
-| Average of GBM and Google | 0.711 (0.690 to 0.733) | 0.686 (0.659 to 0.713) | 0.529 (0.505 to 0.553) | 2.7 (2.2 to 3.4) | +0.9 (+0.3 to +1.6) |
-| The product's past return rate | 0.499 (0.470 to 0.527) | 0.624 (0.597 to 0.651) | 0.584 (0.550 to 0.617) | 8.8 (8.4 to 9.3) | -8.8 (-9.3 to -8.4) |
-| True odds (the ceiling) | 1.000 (1.000 to 1.000) | 0.781 (0.757 to 0.805) | 0.469 (0.443 to 0.495) | 0.0 (0.0 to 0.0) | +0.0 (+0.0 to +0.0) |
+| Regression | 0.545 (0.517 to 0.573) | 0.645 (0.619 to 0.672) | 0.575 (0.542 to 0.607) | 8.5 (8.1 to 9.1) | -8.5 (-9.0 to -8.0) |
+| GBM | 0.676 (0.652 to 0.698) | 0.682 (0.657 to 0.709) | 0.544 (0.514 to 0.573) | 6.8 (6.3 to 7.2) | -6.8 (-7.2 to -6.3) |
+| Google | 0.660 (0.636 to 0.684) | 0.666 (0.640 to 0.691) | 0.606 (0.579 to 0.634) | 8.7 (8.0 to 9.7) | +8.5 (+7.5 to +9.5) |
+| GBM + Google | 0.719 (0.697 to 0.738) | 0.695 (0.670 to 0.721) | 0.532 (0.504 to 0.559) | 5.7 (5.2 to 6.2) | -5.7 (-6.2 to -5.2) |
+| GBM, same formula without Google | 0.676 (0.652 to 0.698) | 0.682 (0.657 to 0.709) | 0.545 (0.515 to 0.574) | 6.9 (6.5 to 7.4) | -6.9 (-7.4 to -6.5) |
+| GBM, tables only | 0.552 (0.522 to 0.579) | 0.641 (0.615 to 0.669) | 0.578 (0.545 to 0.610) | 8.8 (8.4 to 9.4) | -8.8 (-9.3 to -8.3) |
+| GBM told the facts by hand | 0.799 (0.782 to 0.815) | 0.723 (0.696 to 0.749) | 0.507 (0.483 to 0.532) | 1.6 (1.2 to 2.2) | -1.6 (-2.1 to -1.1) |
+| Google, tables only | 0.533 (0.502 to 0.562) | 0.634 (0.608 to 0.662) | 0.577 (0.544 to 0.609) | 7.3 (6.8 to 7.9) | -6.7 (-7.3 to -6.2) |
+| Average of GBM and Google | 0.712 (0.691 to 0.733) | 0.686 (0.660 to 0.712) | 0.528 (0.506 to 0.551) | 2.7 (2.2 to 3.4) | +0.9 (+0.2 to +1.5) |
+| The product's past return rate | 0.497 (0.467 to 0.523) | 0.626 (0.600 to 0.651) | 0.583 (0.551 to 0.617) | 8.9 (8.4 to 9.4) | -8.9 (-9.4 to -8.4) |
+| True odds (the ceiling) | 1.000 (1.000 to 1.000) | 0.782 (0.757 to 0.804) | 0.468 (0.445 to 0.493) | 0.0 (0.0 to 0.0) | +0.0 (+0.0 to +0.0) |
 
 | Difference | Ranking score | AUROC | Log loss |
 |---|---|---|---|
-| Regression minus GBM | -0.131 (-0.145 to -0.116) | -0.038 (-0.050 to -0.026) | +0.031 (+0.024 to +0.038) |
-| Regression minus Google | -0.113 (-0.141 to -0.085) | -0.024 (-0.053 to +0.005) | -0.030 (-0.062 to +0.001) |
-| Regression minus GBM + Google | -0.175 (-0.192 to -0.159) | -0.052 (-0.066 to -0.038) | +0.043 (+0.035 to +0.052) |
-| GBM minus Google | +0.018 (-0.007 to +0.043) | +0.014 (-0.011 to +0.040) | -0.061 (-0.089 to -0.033) |
-| GBM minus GBM + Google | -0.045 (-0.050 to -0.040) | -0.014 (-0.019 to -0.009) | +0.013 (+0.010 to +0.016) |
-| Google minus GBM + Google | -0.062 (-0.085 to -0.041) | -0.028 (-0.050 to -0.006) | +0.074 (+0.049 to +0.099) |
+| Regression minus GBM | -0.131 (-0.145 to -0.117) | -0.037 (-0.049 to -0.025) | +0.031 (+0.024 to +0.037) |
+| Regression minus Google | -0.114 (-0.145 to -0.084) | -0.021 (-0.049 to +0.006) | -0.032 (-0.064 to -0.000) |
+| Regression minus GBM + Google | -0.173 (-0.190 to -0.158) | -0.050 (-0.064 to -0.036) | +0.042 (+0.034 to +0.051) |
+| GBM minus Google | +0.016 (-0.011 to +0.043) | +0.016 (-0.009 to +0.040) | -0.062 (-0.090 to -0.033) |
+| GBM minus GBM + Google | -0.043 (-0.047 to -0.038) | -0.013 (-0.017 to -0.009) | +0.012 (+0.009 to +0.015) |
+| Google minus GBM + Google | -0.059 (-0.083 to -0.035) | -0.029 (-0.050 to -0.007) | +0.074 (+0.048 to +0.100) |
 
 Share of all returns among the orders rated riskiest, by the true odds:
 
 |  | Riskiest 5% | Riskiest 10% | Riskiest 20% |
 |---|---|---|---|
-| Regression | 8.7% (8.0% to 9.8%) | 17.7% (16.5% to 18.8%) | 31.4% (30.1% to 33.0%) |
-| GBM | 10.2% (9.3% to 10.9%) | 19.9% (18.7% to 21.0%) | 36.3% (34.8% to 37.6%) |
-| Google | 8.3% (7.5% to 9.0%) | 17.3% (16.3% to 18.3%) | 32.1% (30.7% to 33.5%) |
-| GBM + Google | 10.9% (10.1% to 11.6%) | 20.3% (19.3% to 21.4%) | 37.2% (35.9% to 38.5%) |
-| GBM, same formula without Google | 10.2% (9.3% to 10.9%) | 19.9% (18.7% to 21.0%) | 36.3% (34.8% to 37.6%) |
-| GBM, tables only | 8.6% (7.8% to 9.5%) | 17.4% (16.2% to 18.5%) | 32.0% (30.6% to 33.5%) |
-| GBM told the facts by hand | 11.8% (11.2% to 12.5%) | 22.9% (21.9% to 23.8%) | 40.1% (38.8% to 41.2%) |
-| Google, tables only | 8.4% (7.6% to 9.4%) | 17.3% (16.1% to 18.4%) | 32.3% (30.7% to 33.5%) |
-| Average of GBM and Google | 11.1% (10.4% to 11.9%) | 19.7% (18.8% to 20.9%) | 34.5% (33.3% to 35.8%) |
-| The product's past return rate | 8.7% (8.2% to 9.3%) | 16.7% (16.0% to 17.5%) | 30.4% (29.4% to 31.6%) |
-| True odds (the ceiling) | 14.7% (14.3% to 15.2%) | 26.8% (26.1% to 27.4%) | 46.3% (45.4% to 47.2%) |
+| Regression | 8.7% (8.0% to 9.8%) | 17.7% (16.5% to 18.8%) | 31.4% (30.1% to 32.9%) |
+| GBM | 10.1% (9.3% to 10.9%) | 19.8% (18.6% to 20.9%) | 36.2% (34.8% to 37.4%) |
+| Google | 8.4% (7.6% to 9.1%) | 17.3% (16.3% to 18.3%) | 32.2% (30.8% to 33.4%) |
+| GBM + Google | 10.7% (10.0% to 11.5%) | 20.3% (19.3% to 21.3%) | 37.1% (35.9% to 38.4%) |
+| GBM, same formula without Google | 10.1% (9.3% to 10.9%) | 19.8% (18.6% to 20.9%) | 36.2% (34.8% to 37.4%) |
+| GBM, tables only | 8.6% (7.9% to 9.5%) | 17.3% (16.1% to 18.4%) | 31.9% (30.6% to 33.4%) |
+| GBM told the facts by hand | 11.9% (11.1% to 12.4%) | 22.9% (21.9% to 23.7%) | 40.1% (38.7% to 41.1%) |
+| Google, tables only | 8.4% (7.6% to 9.4%) | 17.2% (15.9% to 18.3%) | 32.2% (30.7% to 33.4%) |
+| Average of GBM and Google | 11.1% (10.4% to 11.9%) | 19.7% (18.7% to 20.9%) | 34.6% (33.3% to 35.8%) |
+| The product's past return rate | 8.7% (8.1% to 9.2%) | 16.7% (15.9% to 17.5%) | 30.2% (29.3% to 31.5%) |
+| True odds (the ceiling) | 14.7% (14.3% to 15.1%) | 26.7% (26.0% to 27.4%) | 46.3% (45.4% to 47.2%) |
 
-## Twins: 930 pairs, 730 of them hard
+## Twins: 941 pairs, 736 of them hard
 
 How often the customer who told the shop of the problem is rated riskier. In a hard pair the other customer, too, told something that sounds relevant. Only there does guessing give 50%: in the rest, it is enough to notice that the subject came up.
 
-|  | Hard pairs, 730 | All pairs, 930 | The other customer told something that is no problem with this product, 476 | The other customer told only of something that is over, and said so, 127 | The other customer told only of somebody else's problem, 127 | The other customer told nothing on the subject, 200 |
+|  | Hard pairs, 736 | All pairs, 941 | The other customer told something that is no problem with this product, 479 | The other customer told only of something that is over, and said so, 130 | The other customer told only of somebody else's problem, 127 | The other customer told nothing on the subject, 205 |
 |---|---|---|---|---|---|---|
-| Regression | 54.2% (50.5% to 58.0%) | 51.3% (48.1% to 54.5%) | 53.1% (48.7% to 57.8%) | 56.7% (48.0% to 65.3%) | 55.9% (47.2% to 64.6%) | 40.5% (33.9% to 47.5%) |
-| GBM | 78.4% (75.2% to 81.2%) | 74.5% (71.6% to 77.3%) | 76.9% (72.9% to 80.7%) | 81.9% (74.3% to 88.2%) | 80.3% (72.5% to 86.6%) | 60.5% (53.5% to 67.0%) |
-| Google | 85.8% (83.0% to 88.4%) | 85.7% (83.3% to 87.8%) | 83.6% (79.8% to 87.0%) | 91.3% (85.2% to 96.1%) | 88.2% (81.4% to 93.7%) | 85.5% (80.0% to 90.0%) |
-| GBM + Google | 86.3% (83.6% to 88.8%) | 84.2% (81.7% to 86.5%) | 85.3% (81.8% to 88.2%) | 86.6% (79.6% to 92.1%) | 89.8% (83.3% to 94.5%) | 76.5% (70.2% to 82.5%) |
-| GBM, same formula without Google | 78.4% (75.2% to 81.2%) | 74.5% (71.6% to 77.3%) | 76.9% (72.9% to 80.7%) | 81.9% (74.3% to 88.2%) | 80.3% (72.5% to 86.6%) | 60.5% (53.5% to 67.0%) |
-| GBM, tables only | 54.0% (50.3% to 57.7%) | 50.3% (47.1% to 53.7%) | 51.0% (46.4% to 55.5%) | 61.4% (52.7% to 70.1%) | 57.5% (48.8% to 66.1%) | 37.0% (30.5% to 43.9%) |
-| GBM told the facts by hand | 94.1% (92.2% to 95.8%) | 94.0% (92.3% to 95.4%) | 97.3% (95.4% to 98.5%) | 78.7% (70.8% to 85.8%) | 97.6% (93.3% to 100.0%) | 93.5% (89.2% to 96.5%) |
-| Google, tables only | 54.9% (51.3% to 58.5%) | 52.5% (49.3% to 55.7%) | 51.5% (47.0% to 55.9%) | 65.3% (56.7% to 73.2%) | 57.5% (48.8% to 66.9%) | 43.5% (36.5% to 50.5%) |
-| Average of GBM and Google | 87.5% (84.9% to 89.9%) | 86.8% (84.4% to 88.8%) | 85.7% (82.3% to 88.7%) | 92.1% (86.1% to 96.9%) | 89.8% (83.3% to 94.5%) | 84.0% (78.3% to 89.0%) |
-| The product's past return rate | 50.0% (46.4% to 53.6%) | 50.0% (46.8% to 53.2%) | 50.0% (45.5% to 54.5%) | 50.0% (41.4% to 58.6%) | 50.0% (41.4% to 58.6%) | 50.0% (43.1% to 56.9%) |
-| True odds (the ceiling) | 98.0% (96.6% to 98.9%) | 98.1% (97.0% to 98.9%) | 98.3% (96.7% to 99.4%) | 99.2% (95.7% to 100.0%) | 95.3% (90.1% to 98.4%) | 98.5% (95.7% to 100.0%) |
-| Google, no photos | 82.3% (79.4% to 85.1%) | 81.7% (79.1% to 84.1%) | 79.8% (76.0% to 83.4%) | 89.8% (83.3% to 94.5%) | 84.2% (76.9% to 90.5%) | 79.5% (73.4% to 85.0%) |
+| Regression | 54.2% (50.5% to 57.8%) | 51.3% (48.1% to 54.5%) | 53.2% (48.8% to 57.7%) | 56.1% (47.6% to 65.4%) | 55.9% (47.2% to 64.6%) | 41.0% (34.2% to 47.8%) |
+| GBM | 78.3% (75.1% to 81.2%) | 74.4% (71.5% to 77.1%) | 76.8% (72.7% to 80.6%) | 81.5% (74.0% to 88.5%) | 80.3% (72.5% to 86.6%) | 60.5% (53.7% to 67.3%) |
+| Google | 85.7% (83.0% to 88.2%) | 85.7% (83.3% to 88.0%) | 83.5% (79.9% to 86.9%) | 91.5% (85.5% to 96.2%) | 88.2% (81.4% to 93.7%) | 85.4% (79.9% to 90.2%) |
+| GBM + Google | 85.9% (83.2% to 88.2%) | 83.9% (81.4% to 86.3%) | 84.5% (81.0% to 87.7%) | 86.9% (80.0% to 92.3%) | 89.8% (83.3% to 94.5%) | 76.6% (70.3% to 82.4%) |
+| GBM, same formula without Google | 78.3% (75.1% to 81.2%) | 74.4% (71.5% to 77.1%) | 76.8% (72.7% to 80.6%) | 81.5% (74.0% to 88.5%) | 80.3% (72.5% to 86.6%) | 60.5% (53.7% to 67.3%) |
+| GBM, tables only | 53.9% (50.3% to 57.5%) | 50.4% (47.2% to 53.6%) | 51.1% (46.6% to 55.7%) | 60.8% (52.2% to 69.2%) | 57.5% (48.8% to 66.1%) | 37.6% (31.2% to 44.4%) |
+| GBM told the facts by hand | 94.0% (92.1% to 95.8%) | 93.9% (92.2% to 95.4%) | 97.3% (95.4% to 98.8%) | 78.5% (70.6% to 85.4%) | 97.6% (93.3% to 100.0%) | 93.7% (89.5% to 97.1%) |
+| Google, tables only | 54.8% (50.9% to 58.3%) | 52.4% (49.2% to 55.7%) | 51.6% (47.0% to 56.0%) | 63.8% (55.3% to 72.3%) | 57.5% (48.8% to 66.9%) | 43.9% (37.3% to 50.7%) |
+| Average of GBM and Google | 87.5% (84.9% to 90.0%) | 86.7% (84.4% to 88.8%) | 85.6% (82.2% to 88.7%) | 92.3% (86.4% to 96.2%) | 89.8% (83.3% to 94.5%) | 83.9% (78.3% to 88.8%) |
+| The product's past return rate | 50.0% (46.4% to 53.6%) | 50.0% (46.8% to 53.2%) | 50.0% (45.5% to 54.5%) | 50.0% (41.5% to 58.5%) | 50.0% (41.4% to 58.6%) | 50.0% (43.2% to 56.8%) |
+| True odds (the ceiling) | 98.0% (96.7% to 98.9%) | 98.1% (97.0% to 98.9%) | 98.3% (96.7% to 99.4%) | 99.2% (95.8% to 100.0%) | 95.3% (90.1% to 98.4%) | 98.5% (95.8% to 100.0%) |
+| Google, no photos | 82.3% (79.3% to 85.0%) | 81.7% (79.1% to 84.2%) | 79.8% (75.9% to 83.3%) | 90.0% (83.6% to 95.4%) | 84.2% (76.9% to 90.5%) | 79.5% (73.5% to 84.9%) |
 
 Rules that read nothing, for comparison: how often the customer with more of something is the one with the problem.
 
@@ -132,8 +132,8 @@ Rules that read nothing, for comparison: how often the customer with more of som
 |---|---|---|
 | More photos sent | 50.1% (46.5% to 53.7%) | 50.1% (46.9% to 53.3%) |
 | More returns refused | 49.9% (46.3% to 53.5%) | 50.0% (46.8% to 53.2%) |
-| More text by the customer | 50.5% (46.9% to 54.1%) | 50.4% (47.1% to 53.7%) |
-| More conversations | 50.1% (46.5% to 53.7%) | 50.0% (46.7% to 53.1%) |
+| More text by the customer | 50.3% (46.5% to 53.9%) | 50.3% (47.1% to 53.5%) |
+| More conversations | 50.1% (46.5% to 53.7%) | 50.0% (46.8% to 53.2%) |
 
 ## Groups of everyday orders
 
@@ -141,32 +141,32 @@ Ranking score. No verdicts here: with this many groups, some differences look cl
 
 |  | Orders | Regression | GBM | Google | GBM + Google |
 |---|---|---|---|---|---|
-| Runs into something the customer told | 198 | 0.70 (0.60 to 0.79) | 0.72 (0.62 to 0.80) | 0.35 (0.19 to 0.47) | 0.73 (0.64 to 0.81) |
-| Runs into something told in words only | 167 | 0.69 (0.57 to 0.79) | 0.70 (0.60 to 0.80) | 0.30 (0.13 to 0.45) | 0.71 (0.61 to 0.80) |
+| Runs into something the customer told | 205 | 0.70 (0.59 to 0.79) | 0.72 (0.62 to 0.80) | 0.35 (0.21 to 0.48) | 0.73 (0.63 to 0.81) |
+| Runs into something told in words only | 173 | 0.68 (0.57 to 0.78) | 0.70 (0.59 to 0.79) | 0.31 (0.15 to 0.46) | 0.70 (0.59 to 0.80) |
 | Runs into something told by photo only (few) | 4 | -0.80 | -0.80 | -0.80 | -0.80 |
-| Runs into something told in words and by photo (few) | 27 | 0.69 (0.39 to 0.88) | 0.74 (0.48 to 0.90) | 0.60 (0.27 to 0.79) | 0.77 (0.54 to 0.90) |
-| Runs into something never told | 280 | 0.76 (0.69 to 0.81) | 0.77 (0.70 to 0.82) | 0.71 (0.64 to 0.77) | 0.77 (0.70 to 0.82) |
-| Runs into nothing | 10,205 | 0.84 (0.83 to 0.84) | 0.84 (0.83 to 0.85) | 0.75 (0.74 to 0.76) | 0.84 (0.83 to 0.85) |
-| False lead: told, but said to be over, or no problem here | 896 | 0.85 (0.82 to 0.87) | 0.85 (0.82 to 0.87) | 0.73 (0.69 to 0.76) | 0.85 (0.82 to 0.87) |
-| Last contact by email | 3,799 | 0.83 (0.81 to 0.84) | 0.84 (0.82 to 0.85) | 0.75 (0.74 to 0.77) | 0.83 (0.82 to 0.85) |
-| Last contact by chat | 2,656 | 0.82 (0.80 to 0.84) | 0.83 (0.81 to 0.85) | 0.75 (0.73 to 0.77) | 0.83 (0.81 to 0.85) |
-| Last contact by phone | 4,228 | 0.84 (0.83 to 0.85) | 0.85 (0.84 to 0.86) | 0.77 (0.75 to 0.78) | 0.85 (0.83 to 0.86) |
-| 1 conversation | 1,816 | 0.78 (0.76 to 0.80) | 0.79 (0.77 to 0.81) | 0.74 (0.71 to 0.76) | 0.79 (0.77 to 0.81) |
-| 2 or 3 conversations | 2,888 | 0.83 (0.81 to 0.84) | 0.83 (0.81 to 0.85) | 0.76 (0.74 to 0.78) | 0.83 (0.81 to 0.84) |
-| 4 to 7 conversations | 3,044 | 0.83 (0.81 to 0.84) | 0.84 (0.82 to 0.85) | 0.76 (0.74 to 0.78) | 0.84 (0.82 to 0.85) |
-| 8 or more conversations | 2,935 | 0.87 (0.85 to 0.88) | 0.87 (0.86 to 0.89) | 0.77 (0.75 to 0.79) | 0.87 (0.86 to 0.89) |
-| Was denied a return before | 2,163 | 0.84 (0.82 to 0.86) | 0.85 (0.83 to 0.86) | 0.75 (0.72 to 0.77) | 0.84 (0.83 to 0.86) |
-| Told the shop a fact while being denied a return | 47 | 0.66 (0.41 to 0.80) | 0.73 (0.50 to 0.85) | 0.55 (0.27 to 0.74) | 0.74 (0.51 to 0.86) |
-| Never denied a return | 8,520 | 0.83 (0.82 to 0.84) | 0.84 (0.83 to 0.85) | 0.76 (0.75 to 0.77) | 0.84 (0.83 to 0.85) |
-| Had an approved return that was never sent | 2,200 | 0.84 (0.82 to 0.86) | 0.85 (0.84 to 0.87) | 0.77 (0.76 to 0.79) | 0.85 (0.84 to 0.87) |
-| Told the shop a fact about a return approved but never sent (few) | 17 | 0.51 (-0.05 to 0.86) | 0.66 (0.12 to 0.92) | 0.77 (0.41 to 0.96) | 0.67 (0.17 to 0.92) |
-| No approved return left unsent | 8,483 | 0.83 (0.82 to 0.84) | 0.83 (0.83 to 0.84) | 0.76 (0.74 to 0.77) | 0.83 (0.83 to 0.84) |
-| Customer for less than a year | 1,366 | 0.76 (0.73 to 0.79) | 0.77 (0.74 to 0.79) | 0.71 (0.67 to 0.74) | 0.77 (0.74 to 0.79) |
-| Customer for a year or more | 9,317 | 0.84 (0.83 to 0.85) | 0.85 (0.84 to 0.85) | 0.76 (0.75 to 0.77) | 0.85 (0.84 to 0.85) |
-| On sale for less than 3 months | 634 | 0.70 (0.65 to 0.74) | 0.73 (0.69 to 0.77) | 0.61 (0.56 to 0.66) | 0.73 (0.69 to 0.77) |
-| On sale for 3 months or more | 10,049 | 0.84 (0.83 to 0.85) | 0.85 (0.84 to 0.85) | 0.76 (0.75 to 0.77) | 0.84 (0.84 to 0.85) |
-| No photo in any conversation | 6,546 | 0.82 (0.81 to 0.83) | 0.83 (0.82 to 0.84) | 0.75 (0.74 to 0.77) | 0.83 (0.81 to 0.84) |
-| At least one photo | 4,137 | 0.85 (0.84 to 0.86) | 0.86 (0.85 to 0.87) | 0.76 (0.75 to 0.78) | 0.86 (0.85 to 0.87) |
+| Runs into something told in words and by photo (few) | 28 | 0.72 (0.44 to 0.89) | 0.77 (0.53 to 0.90) | 0.56 (0.17 to 0.76) | 0.79 (0.57 to 0.91) |
+| Runs into something never told | 284 | 0.76 (0.69 to 0.81) | 0.77 (0.71 to 0.82) | 0.70 (0.63 to 0.76) | 0.77 (0.71 to 0.82) |
+| Runs into nothing | 10,354 | 0.84 (0.83 to 0.84) | 0.84 (0.83 to 0.85) | 0.75 (0.74 to 0.76) | 0.84 (0.83 to 0.85) |
+| False lead: told, but said to be over, or no problem here | 902 | 0.85 (0.82 to 0.87) | 0.85 (0.82 to 0.87) | 0.73 (0.69 to 0.76) | 0.85 (0.82 to 0.87) |
+| Last contact by email | 3,845 | 0.83 (0.81 to 0.84) | 0.84 (0.82 to 0.85) | 0.76 (0.74 to 0.77) | 0.84 (0.82 to 0.85) |
+| Last contact by chat | 2,695 | 0.82 (0.80 to 0.84) | 0.83 (0.81 to 0.85) | 0.75 (0.73 to 0.77) | 0.83 (0.81 to 0.85) |
+| Last contact by phone | 4,303 | 0.84 (0.82 to 0.85) | 0.85 (0.83 to 0.86) | 0.76 (0.75 to 0.78) | 0.85 (0.83 to 0.86) |
+| 1 conversation | 1,839 | 0.78 (0.76 to 0.80) | 0.79 (0.77 to 0.82) | 0.74 (0.72 to 0.77) | 0.79 (0.77 to 0.82) |
+| 2 or 3 conversations | 2,940 | 0.83 (0.81 to 0.84) | 0.83 (0.81 to 0.84) | 0.76 (0.74 to 0.78) | 0.83 (0.81 to 0.84) |
+| 4 to 7 conversations | 3,090 | 0.83 (0.81 to 0.84) | 0.84 (0.83 to 0.85) | 0.76 (0.74 to 0.77) | 0.84 (0.83 to 0.85) |
+| 8 or more conversations | 2,974 | 0.86 (0.85 to 0.88) | 0.87 (0.86 to 0.89) | 0.77 (0.75 to 0.79) | 0.87 (0.86 to 0.89) |
+| Was denied a return before | 2,193 | 0.84 (0.82 to 0.85) | 0.84 (0.83 to 0.86) | 0.74 (0.72 to 0.77) | 0.84 (0.82 to 0.86) |
+| Told the shop a fact while being denied a return | 47 | 0.66 (0.41 to 0.80) | 0.73 (0.50 to 0.85) | 0.55 (0.27 to 0.74) | 0.74 (0.50 to 0.86) |
+| Never denied a return | 8,650 | 0.83 (0.82 to 0.84) | 0.84 (0.83 to 0.85) | 0.76 (0.75 to 0.77) | 0.84 (0.83 to 0.85) |
+| Had an approved return that was never sent | 2,232 | 0.84 (0.82 to 0.86) | 0.85 (0.84 to 0.87) | 0.77 (0.75 to 0.79) | 0.85 (0.84 to 0.87) |
+| Told the shop a fact about a return approved but never sent (few) | 18 | 0.59 (0.04 to 0.88) | 0.71 (0.21 to 0.93) | 0.80 (0.46 to 0.96) | 0.72 (0.23 to 0.94) |
+| No approved return left unsent | 8,611 | 0.83 (0.82 to 0.84) | 0.83 (0.83 to 0.84) | 0.76 (0.74 to 0.77) | 0.83 (0.83 to 0.84) |
+| Customer for less than a year | 1,381 | 0.76 (0.74 to 0.79) | 0.77 (0.74 to 0.79) | 0.71 (0.68 to 0.74) | 0.77 (0.74 to 0.79) |
+| Customer for a year or more | 9,462 | 0.84 (0.83 to 0.85) | 0.85 (0.84 to 0.85) | 0.76 (0.75 to 0.77) | 0.85 (0.84 to 0.85) |
+| On sale for less than 3 months | 642 | 0.70 (0.65 to 0.74) | 0.73 (0.69 to 0.77) | 0.61 (0.56 to 0.66) | 0.73 (0.69 to 0.77) |
+| On sale for 3 months or more | 10,201 | 0.84 (0.83 to 0.84) | 0.84 (0.84 to 0.85) | 0.76 (0.75 to 0.77) | 0.84 (0.84 to 0.85) |
+| No photo in any conversation | 6,654 | 0.82 (0.81 to 0.83) | 0.83 (0.82 to 0.84) | 0.75 (0.74 to 0.77) | 0.83 (0.82 to 0.84) |
+| At least one photo | 4,189 | 0.85 (0.84 to 0.86) | 0.86 (0.85 to 0.87) | 0.76 (0.75 to 0.78) | 0.86 (0.85 to 0.87) |
 
 ## What the customers told
 
@@ -174,70 +174,70 @@ Ranking score. No verdicts here: with this many groups, some differences look cl
 
 |  | Orders | Found | Pairs | Google right | GBM right |
 |---|---|---|---|---|---|
-| told in words only | 856 | 75.1% (72.0% to 78.0%) | 703 | 87.1% (84.4% to 89.3%) | 81.2% (78.2% to 84.1%) |
-| told by photo only | 195 | 44.6% (37.8% to 51.6%) | 191 | 79.1% (72.7% to 84.3%) | 48.7% (41.7% to 56.0%) |
-| told in words and by photo | 62 | 79.0% (67.4% to 88.7%) | 36 | 94.4% (81.9% to 100.0%) | 80.6% (65.0% to 91.7%) |
-| never told | 273 | 1.8% (0.4% to 4.2%) | 0 | - | - |
+| told in words only | 869 | 74.9% (71.9% to 77.8%) | 710 | 87.0% (84.4% to 89.3%) | 81.0% (77.9% to 83.7%) |
+| told by photo only | 199 | 44.7% (37.2% to 51.8%) | 195 | 79.0% (72.7% to 84.6%) | 49.2% (42.0% to 56.2%) |
+| told in words and by photo | 63 | 79.4% (67.8% to 88.9%) | 36 | 94.4% (81.9% to 100.0%) | 80.6% (65.0% to 91.7%) |
+| never told | 277 | 1.8% (0.4% to 4.2%) | 0 | - | - |
 | told less than 3 months ago | 77 | 67.5% (56.3% to 77.9%) | 43 | 95.3% (84.5% to 100.0%) | 76.7% (62.3% to 88.4%) |
-| told 3 to 12 months ago | 250 | 71.6% (65.3% to 77.4%) | 206 | 87.9% (82.7% to 92.2%) | 70.9% (64.1% to 77.2%) |
-| told 1 to 2 years ago | 244 | 70.1% (64.0% to 75.5%) | 208 | 85.6% (80.2% to 90.4%) | 80.8% (74.9% to 86.1%) |
-| told more than 2 years ago | 542 | 69.6% (65.5% to 73.3%) | 473 | 83.9% (80.3% to 87.3%) | 73.2% (68.9% to 77.2%) |
-| told by email | 436 | 67.0% (62.4% to 71.3%) | 377 | 84.6% (80.6% to 88.3%) | 70.8% (66.0% to 75.2%) |
-| told by chat | 309 | 65.7% (60.1% to 71.0%) | 250 | 85.2% (80.3% to 89.6%) | 71.6% (65.6% to 77.2%) |
-| told by phone | 368 | 77.2% (72.6% to 81.4%) | 303 | 87.5% (83.2% to 91.1%) | 81.5% (76.8% to 85.5%) |
-| told no fact while being denied a return | 1,055 | 69.7% (66.8% to 72.4%) | 880 | 86.0% (83.6% to 88.2%) | 74.3% (71.3% to 77.1%) |
-| told a fact while being denied a return | 58 | 75.9% (63.5% to 86.2%) | 50 | 80.0% (67.0% to 90.0%) | 78.0% (64.8% to 90.0%) |
-| told no fact about a return approved but never sent | 1,094 | 70.2% (67.4% to 72.9%) | 916 | 86.2% (83.9% to 88.4%) | 74.3% (71.4% to 77.1%) |
+| told 3 to 12 months ago | 255 | 71.0% (64.9% to 76.8%) | 210 | 88.1% (83.0% to 91.9%) | 71.0% (64.5% to 77.1%) |
+| told 1 to 2 years ago | 248 | 70.2% (64.2% to 75.6%) | 211 | 85.3% (79.9% to 90.0%) | 80.1% (74.2% to 85.3%) |
+| told more than 2 years ago | 551 | 69.5% (65.5% to 73.6%) | 477 | 83.9% (80.3% to 87.2%) | 73.2% (69.0% to 77.1%) |
+| told by email | 445 | 66.7% (62.2% to 71.2%) | 385 | 84.4% (80.5% to 88.0%) | 70.7% (65.9% to 75.1%) |
+| told by chat | 312 | 66.0% (60.5% to 71.2%) | 252 | 85.3% (80.4% to 89.3%) | 71.8% (66.0% to 77.4%) |
+| told by phone | 374 | 76.7% (72.1% to 81.0%) | 304 | 87.5% (83.3% to 91.1%) | 81.2% (76.5% to 85.5%) |
+| told no fact while being denied a return | 1,072 | 69.6% (66.7% to 72.3%) | 890 | 86.0% (83.5% to 88.2%) | 74.2% (71.1% to 77.0%) |
+| told a fact while being denied a return | 59 | 74.6% (62.2% to 86.4%) | 51 | 80.4% (67.5% to 90.2%) | 78.4% (65.4% to 90.2%) |
+| told no fact about a return approved but never sent | 1,112 | 70.0% (67.1% to 72.7%) | 927 | 86.2% (83.8% to 88.5%) | 74.2% (71.3% to 77.1%) |
 | told a fact about a return approved but never sent (few) | 19 | 57.9% (33.3% to 79.0%) | 14 | 50.0% (21.4% to 78.6%) | 85.7% (60.1% to 100.0%) |
-| 1 conversation | 178 | 74.7% (67.7% to 81.4%) | 159 | 88.0% (82.1% to 93.1%) | 79.2% (72.3% to 85.5%) |
-| 2 or 3 conversations | 357 | 73.1% (68.2% to 77.7%) | 324 | 84.3% (79.9% to 88.0%) | 73.2% (68.1% to 78.1%) |
-| 4 to 7 conversations | 352 | 68.5% (63.2% to 73.1%) | 292 | 86.6% (82.3% to 90.4%) | 77.4% (72.3% to 82.2%) |
-| 8 or more conversations | 226 | 63.7% (56.9% to 70.0%) | 155 | 84.5% (78.0% to 90.3%) | 67.1% (59.4% to 74.2%) |
+| 1 conversation | 180 | 75.0% (68.1% to 81.6%) | 161 | 88.2% (82.3% to 93.2%) | 78.9% (71.9% to 85.7%) |
+| 2 or 3 conversations | 361 | 72.6% (67.5% to 77.3%) | 327 | 84.4% (80.1% to 88.4%) | 73.4% (68.3% to 78.3%) |
+| 4 to 7 conversations | 358 | 68.4% (63.4% to 73.1%) | 295 | 86.8% (82.4% to 90.5%) | 77.3% (72.2% to 82.0%) |
+| 8 or more conversations | 232 | 63.8% (57.1% to 70.5%) | 158 | 83.5% (77.0% to 89.2%) | 66.5% (58.8% to 73.4%) |
 
 ### By circumstance
 
 |  | Orders | Found | Pairs | Google right | GBM right | False leads | False alarms |
 |---|---|---|---|---|---|---|---|
-| orders_to_compare | 86 | 8.1% (2.4% to 15.9%) | 47 | 66.0% (51.1% to 78.7%) | 87.2% (74.8% to 95.7%) | 182 | 1.1% (0.0% to 6.0%) |
-| petite | 71 | 62.0% (50.0% to 72.9%) | 52 | 86.5% (74.7% to 94.2%) | 67.3% (53.8% to 80.8%) | 92 | 8.7% (3.2% to 16.3%) |
-| tall | 68 | 63.2% (50.0% to 74.7%) | 44 | 79.5% (65.5% to 90.9%) | 75.0% (60.6% to 86.4%) | 63 | 3.2% (0.0% to 10.9%) |
-| iphone_home | 57 | 77.2% (64.8% to 87.7%) | 51 | 86.3% (74.3% to 94.1%) | 96.1% (86.8% to 100.0%) | 90 | 1.1% (0.0% to 6.0%) |
+| orders_to_compare | 87 | 8.1% (2.3% to 15.7%) | 47 | 66.0% (51.1% to 78.7%) | 87.2% (74.8% to 95.7%) | 184 | 1.1% (0.0% to 5.9%) |
+| petite | 71 | 62.0% (50.0% to 72.9%) | 52 | 86.5% (74.7% to 94.2%) | 67.3% (53.8% to 80.8%) | 93 | 8.6% (3.2% to 16.2%) |
+| tall | 69 | 62.3% (50.0% to 73.5%) | 44 | 79.5% (65.5% to 90.9%) | 75.0% (60.6% to 86.4%) | 63 | 3.2% (0.0% to 10.9%) |
+| iphone_home | 57 | 77.2% (64.8% to 87.7%) | 51 | 86.3% (74.3% to 94.1%) | 96.1% (86.8% to 100.0%) | 91 | 1.1% (0.0% to 6.0%) |
+| hates_assembly | 53 | 54.7% (41.4% to 67.9%) | 51 | 76.5% (63.2% to 86.3%) | 68.6% (55.0% to 80.4%) | 21 | 0.0% (0.0% to 15.5%) |
 | hates_synthetics | 52 | 75.0% (61.7% to 86.5%) | 44 | 90.9% (78.8% to 97.7%) | 86.4% (73.3% to 95.5%) | 127 | 3.9% (0.8% to 8.9%) |
-| hates_assembly | 51 | 56.9% (43.1% to 70.6%) | 49 | 77.5% (64.1% to 89.8%) | 69.4% (55.5% to 81.6%) | 21 | 0.0% (0.0% to 15.5%) |
-| android_home | 49 | 83.7% (71.0% to 91.8%) | 44 | 93.2% (81.8% to 100.0%) | 97.7% (88.2% to 100.0%) | 66 | 0.0% (0.0% to 5.8%) |
-| wool_itch | 45 | 93.3% (82.1% to 100.0%) | 33 | 93.9% (80.4% to 100.0%) | 57.6% (40.8% to 75.8%) | 95 | 1.1% (0.0% to 5.7%) |
+| android_home | 51 | 84.3% (72.0% to 94.1%) | 45 | 93.3% (82.1% to 100.0%) | 97.8% (88.4% to 100.0%) | 66 | 0.0% (0.0% to 5.8%) |
+| wool_itch | 46 | 93.5% (82.5% to 100.0%) | 33 | 93.9% (80.4% to 100.0%) | 57.6% (40.8% to 75.8%) | 95 | 1.1% (0.0% to 5.7%) |
 | wide_feet | 44 | 100.0% (91.6% to 100.0%) | 33 | 90.9% (76.4% to 100.0%) | 60.6% (43.7% to 75.8%) | 49 | 8.2% (0.0% to 19.3%) |
+| tiny_counter | 39 | 59.0% (43.4% to 74.4%) | 37 | 73.0% (56.8% to 86.5%) | 64.9% (48.8% to 81.1%) | 45 | 2.2% (0.0% to 11.6%) |
 | no_apps | 38 | 94.7% (82.7% to 100.0%) | 38 | 100.0% (90.8% to 100.0%) | 97.4% (86.5% to 100.0%) | 27 | 3.7% (0.0% to 18.3%) |
-| tiny_counter | 38 | 57.9% (42.1% to 73.7%) | 36 | 72.2% (56.0% to 86.1%) | 66.7% (50.0% to 80.6%) | 43 | 2.3% (0.0% to 12.1%) |
-| between_sizes | 32 | 65.6% (48.3% to 81.2%) | 28 | 75.0% (56.6% to 89.3%) | 75.0% (56.6% to 89.3%) | 93 | 11.8% (5.5% to 20.6%) |
-| partner_vetoes | 32 | 28.1% (12.9% to 45.6%) | 23 | 91.3% (73.2% to 100.0%) | 78.3% (58.1% to 95.7%) | 68 | 0.0% (0.0% to 6.1%) |
-| vegan | 31 | 93.5% (79.3% to 100.0%) | 19 | 100.0% (83.2% to 100.0%) | 100.0% (83.2% to 100.0%) | 54 | 7.4% (1.8% to 17.5%) |
-| helps_parent (few) | 29 | 10.3% (0.0% to 26.4%) | 27 | 59.3% (40.7% to 77.8%) | 51.8% (33.3% to 70.4%) | 53 | 1.9% (0.0% to 10.0%) |
+| partner_vetoes | 34 | 26.5% (11.8% to 43.3%) | 24 | 91.7% (74.2% to 100.0%) | 79.2% (59.5% to 95.8%) | 68 | 0.0% (0.0% to 6.1%) |
+| between_sizes | 32 | 65.6% (48.3% to 81.2%) | 28 | 75.0% (56.6% to 89.3%) | 75.0% (56.6% to 89.3%) | 94 | 11.7% (5.4% to 20.4%) |
+| vegan | 31 | 93.5% (79.3% to 100.0%) | 19 | 100.0% (83.2% to 100.0%) | 100.0% (83.2% to 100.0%) | 56 | 7.1% (1.8% to 17.0%) |
+| helps_parent | 30 | 10.0% (0.0% to 25.6%) | 28 | 57.1% (39.1% to 75.0%) | 50.0% (32.1% to 67.9%) | 53 | 1.9% (0.0% to 10.0%) |
+| no_drilling | 30 | 100.0% (88.6% to 100.0%) | 28 | 96.4% (82.3% to 100.0%) | 78.6% (60.5% to 92.9%) | 30 | 0.0% (0.0% to 11.3%) |
 | low_sugar (few) | 28 | 89.3% (72.8% to 100.0%) | 22 | 100.0% (85.1% to 100.0%) | 68.2% (47.3% to 86.4%) | 27 | 0.0% (0.0% to 13.8%) |
-| no_drilling (few) | 28 | 100.0% (87.9% to 100.0%) | 26 | 96.2% (81.1% to 100.0%) | 76.9% (57.7% to 92.3%) | 30 | 0.0% (0.0% to 11.3%) |
 | induction_hob (few) | 27 | 100.0% (87.5% to 100.0%) | 26 | 100.0% (87.1% to 100.0%) | 65.4% (46.2% to 80.8%) | 35 | 0.0% (0.0% to 10.2%) |
 | sleeps_hot (few) | 27 | 96.3% (81.7% to 100.0%) | 25 | 96.0% (80.5% to 100.0%) | 76.0% (56.6% to 92.0%) | 16 | 12.5% (0.0% to 36.0%) |
 | small_hands (few) | 27 | 77.8% (59.2% to 92.6%) | 26 | 88.5% (71.0% to 100.0%) | 61.5% (42.3% to 80.8%) | 12 | 0.0% (0.0% to 24.2%) |
-| fragrance_sensitive (few) | 24 | 95.8% (79.8% to 100.0%) | 20 | 100.0% (83.9% to 100.0%) | 65.0% (43.3% to 85.0%) | 23 | 0.0% (0.0% to 16.1%) |
-| no_plastic_food (few) | 19 | 100.0% (83.2% to 100.0%) | 18 | 88.9% (67.2% to 100.0%) | 88.9% (67.2% to 100.0%) | 16 | 0.0% (0.0% to 19.4%) |
+| fragrance_sensitive (few) | 25 | 96.0% (80.5% to 100.0%) | 20 | 100.0% (83.9% to 100.0%) | 65.0% (43.3% to 85.0%) | 23 | 0.0% (0.0% to 16.1%) |
+| no_plastic_food (few) | 20 | 100.0% (83.9% to 100.0%) | 19 | 89.5% (68.6% to 100.0%) | 89.5% (68.6% to 100.0%) | 16 | 0.0% (0.0% to 19.4%) |
+| big_dog (few) | 19 | 89.5% (68.6% to 100.0%) | 17 | 76.5% (52.7% to 94.1%) | 64.7% (41.2% to 88.2%) | 21 | 0.0% (0.0% to 16.8%) |
 | nickel_allergy (few) | 18 | 94.4% (74.2% to 100.0%) | 16 | 87.5% (64.0% to 100.0%) | 56.2% (31.2% to 81.2%) | 14 | 0.0% (0.0% to 21.5%) |
 | no_outdoor_space (few) | 18 | 100.0% (82.4% to 100.0%) | 14 | 92.9% (68.5% to 100.0%) | 85.7% (60.1% to 100.0%) | 23 | 0.0% (0.0% to 14.3%) |
 | back_injury (few) | 17 | 88.2% (65.7% to 100.0%) | 16 | 81.2% (57.0% to 100.0%) | 56.2% (31.2% to 76.9%) | 23 | 8.7% (0.0% to 26.9%) |
-| big_dog (few) | 17 | 88.2% (65.7% to 100.0%) | 16 | 75.0% (50.5% to 93.8%) | 68.8% (43.8% to 87.5%) | 21 | 0.0% (0.0% to 16.8%) |
 | heavy_chewer (few) | 16 | 75.0% (50.0% to 93.8%) | 16 | 87.5% (64.0% to 100.0%) | 62.5% (37.5% to 87.5%) | 22 | 4.5% (0.0% to 21.8%) |
 | picky_cat (few) | 16 | 50.0% (25.0% to 75.0%) | 15 | 80.0% (54.8% to 100.0%) | 80.0% (54.8% to 100.0%) | 17 | 11.8% (0.0% to 35.2%) |
 | low_vision (few) | 15 | 73.3% (48.0% to 93.3%) | 14 | 78.6% (52.4% to 100.0%) | 57.1% (28.6% to 85.7%) | 21 | 0.0% (0.0% to 16.1%) |
 | gluten_free (few) | 14 | 100.0% (78.5% to 100.0%) | 13 | 100.0% (77.2% to 100.0%) | 84.6% (57.8% to 100.0%) | 22 | 0.0% (0.0% to 14.9%) |
+| narrow_feet (few) | 14 | 78.6% (52.4% to 100.0%) | 14 | 85.7% (60.1% to 100.0%) | 50.0% (21.4% to 78.6%) | 26 | 3.9% (0.0% to 18.9%) |
 | one_event (few) | 14 | 14.3% (0.0% to 39.9%) | 14 | 78.6% (52.4% to 100.0%) | 42.9% (21.4% to 71.4%) | 27 | 0.0% (0.0% to 13.8%) |
-| narrow_feet (few) | 13 | 76.9% (49.7% to 100.0%) | 13 | 84.6% (57.8% to 100.0%) | 46.2% (23.1% to 76.9%) | 26 | 3.9% (0.0% to 18.9%) |
-| old_wiring (few) | 13 | 38.5% (15.4% to 64.5%) | 13 | 84.6% (57.8% to 100.0%) | 69.2% (42.4% to 92.3%) | 16 | 18.8% (0.0% to 43.0%) |
+| old_wiring (few) | 13 | 38.5% (15.4% to 64.5%) | 13 | 84.6% (57.8% to 100.0%) | 69.2% (42.4% to 92.3%) | 17 | 17.6% (0.0% to 41.2%) |
 | small_apartment (few) | 13 | 76.9% (49.7% to 100.0%) | 12 | 91.7% (64.6% to 100.0%) | 91.7% (64.6% to 100.0%) | 27 | 3.7% (0.0% to 18.3%) |
 | noise_sensitive (few) | 9 | 77.8% | 8 | 87.5% | 62.5% | 17 | 0.0% (0.0% to 19.4%) |
 | weak_wifi (few) | 9 | 88.9% | 9 | 77.8% | 77.8% | 10 | 10.0% |
 | mouthing_toddler (few) | 8 | 50.0% | 8 | 62.5% | 75.0% | 17 | 0.0% (0.0% to 21.5%) |
 | big_head (few) | 7 | 100.0% | 7 | 100.0% | 71.4% | 4 | 0.0% |
 | no_caffeine (few) | 6 | 83.3% | 5 | 60.0% | 80.0% | 7 | 0.0% |
-| narrow_stairs (few) | 4 | 100.0% | 4 | 100.0% | 100.0% | 8 | 37.5% |
+| narrow_stairs (few) | 4 | 100.0% | 4 | 100.0% | 100.0% | 9 | 33.3% |
 | old_tv (few) | 3 | 100.0% | 3 | 100.0% | 100.0% | 11 | 0.0% (0.0% to 25.9%) |
 | latex_allergy (few) | 2 | 100.0% | 1 | 100.0% | 100.0% | 3 | 33.3% |
 | sleeping_baby (few) | 2 | 50.0% | 2 | 50.0% | 50.0% | 11 | 9.1% (0.0% to 37.7%) |
@@ -247,17 +247,17 @@ Ranking score. No verdicts here: with this many groups, some differences look cl
 
 |  | Orders | Told | AUROC | Found | False alarms |
 |---|---|---|---|---|---|
-| everyday | 10,143 | 183 | 0.937 (0.916 to 0.955) | 58.5% (50.6% to 66.5%) | 1.0% (0.8% to 1.3%) |
-| twins | 1,860 | 930 | 0.931 (0.919 to 0.942) | 72.3% (69.3% to 75.2%) | 2.9% (1.9% to 4.2%) |
+| everyday | 10,291 | 190 | 0.938 (0.918 to 0.956) | 58.4% (50.8% to 65.7%) | 1.0% (0.9% to 1.3%) |
+| twins | 1,882 | 941 | 0.931 (0.920 to 0.942) | 72.2% (69.2% to 75.1%) | 2.9% (1.8% to 4.1%) |
 
 ### What the photos add
 
-Everyday orders with a photo in view, 4,137: ranking score 0.765 (0.749 to 0.780) with photos, 0.775 (0.759 to 0.789) without, difference -0.010 (-0.015 to -0.005).
+Everyday orders with a photo in view, 4,189: ranking score 0.764 (0.748 to 0.779) with photos, 0.774 (0.758 to 0.788) without, difference -0.010 (-0.014 to -0.005).
 
 | Twins | Pairs | Right with photos | Right without | Difference, points |
 |---|---|---|---|---|
-| told in words only | 703 | 87.1% (84.4% to 89.3%) | 87.1% (84.4% to 89.3%) | +0.0 (-0.8 to +0.8) |
-| told by photo only | 191 | 79.1% (72.7% to 84.3%) | 59.7% (52.6% to 67.0%) | +19.4 (+13.0 to +25.7) |
+| told in words only | 710 | 87.0% (84.4% to 89.4%) | 87.0% (84.4% to 89.4%) | +0.0 (-0.8 to +0.8) |
+| told by photo only | 195 | 79.0% (72.7% to 84.6%) | 60.0% (53.0% to 66.7%) | +19.0 (+12.7 to +25.1) |
 | told in words and by photo | 36 | 94.4% (81.9% to 100.0%) | 94.4% (81.9% to 100.0%) | +0.0 (-11.3 to +11.3) |
 
 ### False leads
@@ -266,23 +266,23 @@ How much riskier orders with a false lead are rated than orders of customers who
 
 |  | False leads | Others | Google | GBM | GBM, tables only |
 |---|---|---|---|---|---|
-| twins, over or somebody else's | 254 | 200 | +0.01 (-0.08 to +0.11) | -0.00 (-0.09 to +0.08) | -0.05 (-0.13 to +0.03) |
-| twins, over or somebody else's, against all others | 254 | 676 | -0.08 (-0.16 to +0.00) | -0.07 (-0.13 to -0.01) | -0.10 (-0.16 to -0.04) |
-| twins, over | 127 | 200 | -0.01 (-0.11 to +0.11) | +0.03 (-0.05 to +0.12) | -0.05 (-0.13 to +0.04) |
-| twins, somebody else's | 127 | 200 | +0.03 (-0.08 to +0.15) | -0.04 (-0.13 to +0.07) | -0.04 (-0.14 to +0.07) |
-| twins, no problem with this product | 476 | 200 | +0.12 (+0.03 to +0.21) | +0.09 (+0.01 to +0.16) | +0.08 (+0.00 to +0.15) |
-| everyday, any | 830 | 8857 | +0.09 (+0.03 to +0.14) | +0.04 (-0.01 to +0.07) | +0.04 (-0.00 to +0.08) |
-| everyday, over | 32 | 8857 | +0.14 (-0.07 to +0.35) | +0.22 (+0.06 to +0.38) | +0.17 (+0.04 to +0.32) |
-| everyday, no problem with this product | 802 | 8857 | +0.09 (+0.03 to +0.14) | +0.03 (-0.01 to +0.08) | +0.04 (-0.01 to +0.08) |
+| twins, over or somebody else's | 257 | 205 | +0.02 (-0.07 to +0.11) | -0.00 (-0.08 to +0.07) | -0.04 (-0.12 to +0.03) |
+| twins, over or somebody else's, against all others | 257 | 684 | -0.08 (-0.15 to +0.00) | -0.07 (-0.13 to -0.00) | -0.11 (-0.16 to -0.05) |
+| twins, over | 130 | 205 | -0.00 (-0.11 to +0.11) | +0.03 (-0.06 to +0.12) | -0.05 (-0.13 to +0.03) |
+| twins, somebody else's | 127 | 205 | +0.04 (-0.08 to +0.16) | -0.04 (-0.14 to +0.07) | -0.04 (-0.14 to +0.07) |
+| twins, no problem with this product | 479 | 205 | +0.13 (+0.04 to +0.22) | +0.09 (+0.02 to +0.17) | +0.08 (+0.01 to +0.16) |
+| everyday, any | 835 | 8989 | +0.08 (+0.03 to +0.14) | +0.03 (-0.01 to +0.08) | +0.04 (-0.00 to +0.08) |
+| everyday, over | 32 | 8989 | +0.14 (-0.09 to +0.36) | +0.22 (+0.06 to +0.37) | +0.17 (+0.04 to +0.30) |
+| everyday, no problem with this product | 807 | 8989 | +0.08 (+0.03 to +0.14) | +0.03 (-0.01 to +0.07) | +0.04 (-0.01 to +0.08) |
 
 ## Tokens and time
 
 | Run | Condition | Answered | Blocked | Failed | Tokens | Per request | Largest | Seconds |
 |---|---|---|---|---|---|---|---|---|
-| test | messy | 12,543 | 0 | 0 | 87,443,859 | 5,317 | 41,510 | 0.63 |
-| test | tables | 12,546 | 0 | 0 | 52,339,085 | 3,311 | 25,240 | 0.48 |
-| test | no_photos | 4,878 | 0 | 0 | 44,445,714 | 7,842 | 39,870 | 0.58 |
-| past | messy | 6,456 | 0 | 0 | 27,404,182 | 3,187 | 27,934 | 0.51 |
+| test | messy | 12,726 | 0 | 0 | 88,674,230 | 5,316 | 41,527 | 0.63 |
+| test | tables | 12,727 | 0 | 0 | 53,078,620 | 3,311 | 25,240 | 0.48 |
+| test | no_photos | 4,940 | 0 | 0 | 45,012,738 | 7,848 | 39,887 | 0.58 |
+| past | messy | 6,550 | 0 | 0 | 27,750,053 | 3,181 | 27,934 | 0.51 |
 
 ## Examples
 
@@ -290,15 +290,15 @@ From each group, the order whose likelihood by Google is the middle one of the g
 
 | Group | Order | Product | Regression | GBM | Google | GBM + Google | True odds | Came back |
 |---|---|---|---|---|---|---|---|---|
-| Twins: told in words | KQ8AB7443BE | Indoor Herb Garden Kit with Grow Light | 24% | 21% | 46% | 25% | 46% | yes |
+| Twins: told in words | KQ8AB7443BE | Indoor Herb Garden Kit with Grow Light | 24% | 21% | 46% | 24% | 46% | yes |
 | Twins: told by photo only | K7V2KNSEPJF | Reversible Belt with Metal Buckle | 13% | 13% | 31% | 15% | 34% | no |
 | Twins: told something that is no problem with this product | KQQ6RAM4P59 | Petite Knit Pajama Set | 21% | 22% | 20% | 22% | 13% | no |
 | Twins: told only old news or somebody else's problem | KCYRKDWVQAG | Cast Iron Skillet, 12 in | 10% | 8% | 15% | 9% | 4% | no |
 | Twins: told nothing on the subject | KQEYN5D5CFW | Nonstick Griddle Pan, 11 in | 15% | 17% | 15% | 17% | 8% | no |
 | Everyday: runs into something told in words | K6KN7EJ967T | Men's Piqué Polo Shirt | 29% | 35% | 39% | 35% | 57% | yes |
-| Everyday: runs into something a photo showed | KBPSB8KH9T6 | Women's Pleated Midi Skirt, Elastic Waist | 16% | 24% | 39% | 27% | 31% | yes |
-| Everyday: runs into something never told | KKF35TM23C5 | Women's Half-Zip Fleece Pullover | 27% | 23% | 26% | 24% | 40% | yes |
-| Everyday: a false lead | KR5FAVWJT7Y | USB-C and Lightning Wall Charger, 30 W | 14% | 11% | 13% | 11% | 12% | no |
-| Everyday: runs into nothing and came back | KWNBJ38P3DZ | Budget Smart Band, Android App | 12% | 14% | 20% | 14% | 14% | yes |
-| Everyday: runs into nothing and was kept | K3AQY8PKCVT | Nonstick Griddle Pan, 11 in | 11% | 10% | 11% | 10% | 10% | no |
-| All test orders: the customer told a fact while being denied a return | K2BCCSEFXJW | Women's Faux Leather Biker Jacket | 17% | 15% | 26% | 16% | 7% | no |
+| Everyday: runs into something a photo showed | KBSWX529BQV | Women's Fine Merino Turtleneck | 17% | 20% | 40% | 21% | 18% | no |
+| Everyday: runs into something never told | KVS2X92G4S2 | Low-Top Canvas Sneakers | 20% | 20% | 26% | 20% | 32% | no |
+| Everyday: a false lead | KA6AR4PYTKW | Air Fryer, 5.8 qt, Digital | 10% | 9% | 13% | 9% | 8% | no |
+| Everyday: runs into nothing and came back | K7B67PMJC46 | Doorway Pull-Up Bar | 14% | 16% | 20% | 16% | 85% | yes |
+| Everyday: runs into nothing and was kept | K96B5HNNYNM | Fashion Watch, Rose Gold Tone | 8% | 6% | 11% | 6% | 5% | no |
+| All test orders: the customer told a fact while being denied a return | KBW3CM79J4V | World Spice Collection, 20 Jars | 5% | 3% | 26% | 4% | 2% | no |
